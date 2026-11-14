@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 14 | 0 | 1 | 89 | 1 | 119 | 7 |
+| M4 | 14 | 14 | 0 | 0 | 90 | 1 | 119 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 11 | 0 | 16 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -509,7 +509,7 @@
 | FLT-016 | Experimental 3D flight for the player ship (ADR-0123) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-014 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | 35104965 | ADR-0123 accepted by the owner 2026-11-04; live check comes with DEV-031 (the toggle) |
 | FLT-017 | Experimental 3D flight for every ship, on by default (ADR-0123 amendment 1) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-016, DEV-031 | yes | done | claude (claude-opus-5-5) | 2026-11-08 | e314fdb3 | Owner request 2026-11-08: AI flies in 3D too, `flight3d` on by default; owner checked live: "looks good send it in" |
 | WPN-016 | Per-instance fire groups (M4) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-011 | yes | todo |  |  |  |  |
-| WPN-019 | Charge beam delivery (owner request 2026-11-08) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-007, WPN-009, WPN-018 | yes | review | claude (claude-opus-5-5) | 2026-11-08 | 85d2f309 | Owner request 2026-11-08; weapon `wpn_charge_lance` on block `weapon_charge_lance`; 41/41 focused tests; waiting for the owner's live check |
+| WPN-019 | Charge beam delivery (owner request 2026-11-08) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-007, WPN-009, WPN-018 | yes | done | claude (claude-opus-5-5) | 2026-11-14 | d16085cc | Owner request 2026-11-08; weapon `wpn_charge_lance` on block `weapon_charge_lance`; 41/41 focused tests; owner checked live and asked to merge it to main (2026-11-14) |
 | ABL-006 | Emergency repairs | [SPEC-24](specs/SPEC-24-abilities.md) | M4 | frontier | ABL-005, DMG-019, DMG-020 | yes | done | lead (claude-opus-5-5) | 2026-10-18 | — | Engines first, 35% of what is missing, 150 E, 90 s, hull items for pilots; lost bricks and blocks rebuilt; scenarios `emergency_repair`, `emergency_repair_brick`. |
 | GAL-014 | Brick-level structure diffs | [SPEC-30](specs/SPEC-30-galaxy-generation.md) | M4 | frontier | GAL-010 | yes | todo |  |  |  |  |
 | TRV-013 | Supercruise (in-system hop) | [SPEC-32](specs/SPEC-32-travel.md) | M4 | frontier | TRV-012, SPEC-23, SPEC-61 | no | dropped |  |  |  | Superseded by ADR-0122 (in-world cruise, TRV-015), owner 2026-10-21. |
@@ -1342,6 +1342,7 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 - **Owner, 2026-11-09:** "push both branches", then, asked about the owner-supplied clip's unknown licence: "upload it without the clip, don't put any noise on the shooting portion for now". The commit that added `Lance_Fire_Laser_3s.wav` (9f284325) stays only on the local `task/WPN-019-charge-beam`; the pushed branch is rebuilt from dd6724b1 (`task/WPN-019-charge-beam-noclip`, pushed as `task/WPN-019-charge-beam`) with one commit: `ChargeBeamData.fireCue` empty on `wpn_charge_lance`, `cue_weapon_lance_fire` and the reversed clip with its provenance row removed. The discharge keeps its muzzle flash; the trigger's charge-up cue still plays.
 - **Open:** SPEC-21 Q71 / ledger Q503 (Decider: Owner): trigger release, a HUD warning for the targeted player, the values, AI use.
 - **Checks:** compile clean; 41/41 focused EditMode tests pass (`ChargeBeamTests` ×4 new; `WeaponContentTests`, `BeamStepTests`, `WeaponFireTests`, `WeaponPowerAndStatsTests`, `WeaponInitTests`, `WeaponAimTests`, `WeaponContractTests`, `CombatGridSetupTests`, `RoleSystemPolicyTests`). Content-wide: 7/8; `ProjectContent_HasZeroValidationErrors` fails only on DLG-E013 (stale generated dialog tables), which this task does not touch. Not yet seen live; waiting for the owner's check.
+- **Done.** Owner, 2026-11-14: "merge this to main", then "get rid of the audio clip": merged without it, so the main beam fires silently; `Lance_Fire_Laser_3s.wav` was never merged and stays only on the local `task/WPN-019-charge-beam`.
 
 ### 2026-11-08 — FLT-017: experimental 3D flight for every ship, on by default (claude, claude-opus-5-5)
 - Owner, 2026-11-08: "give the other ships 3d controls also when experimental flight3d is toggled on? also make flight3d toggled to on by default". This reverses ADR-0123's player-only choice, so it is recorded as ADR-0123 amendment 1 on the owner's word.

@@ -939,11 +939,11 @@ Complexity: O(candidates × (shield test + DDA over ≤ segment cells with empty
 - **Do:** Implement §4.6d: `WeaponDelivery.ChargeBeam`, `ChargeBeamData` and its validation, the `ChargeBeams` blob rows, `ChargeBeamState` registration, the handler and step systems, the fire and power-demand hooks, `RoleSystemPolicy` rows, the gather job in `BeamRenderBridgeSystem`, the beam shader's solid mode, the audio loop, and the `wpn_charge_lance` weapon and block.
 - **Files:** `Assets/Game/Data/Definitions/Weapons/{WeaponDelivery,ChargeBeamData,WeaponDefinition}.cs`; `Assets/Game/Simulation/Weapons/{ChargeBeamDef,ChargeBeamState,ChargeBeamShotHandlerSystem,ChargeBeamStepSystem,ChargeBeamStepJob,WeaponDefsBlob,WeaponContent,WeaponFireJob,WeaponFireSystem,WeaponInitSystem,WeaponPowerDemandSystem}.cs`; `Assets/Game/App/Session/RoleSystemPolicy.cs`; `Assets/Game/Presentation/Vfx/{Jobs/ChargeBeamGatherJob.cs,Systems/BeamRenderBridgeSystem.cs,Shaders/FxBeam.shader}`; `Assets/Game/Presentation/Audio/Systems/AudioLoopBridgeSystem.cs`; `Assets/Game/Content/{Weapons/wpn_charge_lance,Blocks/weapon_charge_lance,ContentDatabase}.asset`; `Assets/Game/Tests/EditMode/Simulation/Weapons/{ChargeBeamTests,WeaponContentTests}.cs`
 - **Acceptance criteria:**
-  - [ ] A shot starts a charge; charging never damages and marks the hull it is on; the burn lasts exactly `BeamPulseTicks` and its damage sums to `Damage`.
-  - [ ] The beam turns toward the aim at exactly the track rate, never overshoots, and holds without an aim.
-  - [ ] Power loss, hulk or a changed mount cancels the sequence; shots during a sequence do not restart it.
-  - [ ] `wpn_charge_lance` bakes to its §4.6d values and validates; a charge beam without `ChargeBeamData` is WPN-E003.
-  - [ ] In the playground: the converging beams close onto the cursor, the lock ring pulses on the target, the thick beam burns for 3 s and lags a fast cursor (owner's check).
+  - [x] A shot starts a charge; charging never damages and marks the hull it is on; the burn lasts exactly `BeamPulseTicks` and its damage sums to `Damage`.
+  - [x] The beam turns toward the aim at exactly the track rate, never overshoots, and holds without an aim.
+  - [x] Power loss, hulk or a changed mount cancels the sequence; shots during a sequence do not restart it.
+  - [x] `wpn_charge_lance` bakes to its §4.6d values and validates; a charge beam without `ChargeBeamData` is WPN-E003.
+  - [x] In the playground: the converging beams close onto the cursor, the lock ring pulses on the target, the thick beam burns for 3 s and lags a fast cursor (owner's check).
 - **Tests:** `ChargeBeamTests.Sequence_MarksTargetThenBurns`, `.Tracking_LagsAtTrackRate`, `.Cancels_OnPowerHulkOrWeaponChange`, `.Handler_StartsOnlyIdleChargeBeams`; `WeaponContentTests.Bake_Table49_Values`, `.Validation_Codes`.
 
 ### WPN-016 — Per-instance fire groups (M4)
