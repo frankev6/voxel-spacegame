@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 699df5f0f0af4605ab185681bd824e7e, type: 3}
+  m_Name: district_tollhouse_nine
+  m_EditorClassIdentifier: Game.Data::Game.Data.Definitions.DistrictDefinition
+  id: district_tollhouse_nine
+  formerIds: []
+  displayName: "Tollhouse Nine"
+  region: "The Hollow system"
+  owner: {fileID: 11400000, guid: 449948a8b54a142c7b5fcdeaab8c1279, type: 2}
+  lifeform: 2
+  kind: 11
+  host: 5
+  blurb: "\"The Lantern\": a bustling toll town on five levels round the Well, with its station core in the Cradle on six tethers. The board at the Rock has a job here."
+  mapPosition: {x: 44, y: -34}
+  worldKm: {x: 9, y: -7}
+  playgroundGoto: "extraction goto=lantern"

@@ -50,7 +50,8 @@ namespace Game.Tests.EditMode.UI
                 new FleetView(new FleetViewModel(), Null<IFleetCommands>()),
                 new ShipEditorView(new ShipEditorViewModel(), Null<IShipEditorCommands>()),
                 new DockView(new DockViewModel(), Null<IDockCommands>()),
-                new LoadingView(new LoadingViewModel())
+                new LoadingView(new LoadingViewModel()),
+                new DistrictMapView(new DistrictMapViewModel(), Null<IDistrictMapCommands>())
             };
             var expected = new[]
             {
@@ -68,7 +69,8 @@ namespace Game.Tests.EditMode.UI
                 new Expected("fleet", UILayer.Screens, InputContext.Menu, true, true, true, false),
                 new Expected("ship-editor", UILayer.Hud, InputContext.Editor, false, false, false, true),
                 new Expected("dock", UILayer.Screens, InputContext.Menu, false, true, true, false),
-                new Expected("loading", UILayer.Modals, InputContext.None, true, true, true, true)
+                new Expected("loading", UILayer.Modals, InputContext.None, true, true, true, true),
+                new Expected("district-map", UILayer.Screens, InputContext.Menu, true, true, true, false)
             };
             Assert.AreEqual(expected.Length, screens.Length);
             for (int i = 0; i < screens.Length; i++)

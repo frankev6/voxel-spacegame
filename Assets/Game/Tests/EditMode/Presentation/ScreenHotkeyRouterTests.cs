@@ -26,7 +26,7 @@ namespace Game.Tests.EditMode.Presentation
             public void GetActiveReasons(List<string> result) { result.Clear(); }
         }
         sealed class Clock : IFrameClock { public int FrameCount => 10; public float UnscaledTime => 0; }
-        sealed class HudTag { } sealed class InventoryTag { } sealed class MapTag { } sealed class FleetTag { } sealed class ModalTag { }
+        sealed class HudTag { } sealed class InventoryTag { } sealed class MapTag { } sealed class FleetTag { } sealed class ModalTag { } sealed class DistrictTag { }
         sealed class View<T> : UIScreen
         {
             readonly string key;
@@ -44,14 +44,14 @@ namespace Game.Tests.EditMode.Presentation
             internal readonly Keyboard Keyboard = InputSystem.AddDevice<Keyboard>();
             internal readonly UINavigator Navigator;
             readonly InputServiceBridge bridge;
-            internal readonly UIScreen Hud = new View<HudTag>("hud"), Inventory = new View<InventoryTag>("inventory"), Map = new View<MapTag>("galaxy-map"), Fleet = new View<FleetTag>("fleet"), Pause = new View<ModalTag>("pause");
+            internal readonly UIScreen Hud = new View<HudTag>("hud"), Inventory = new View<InventoryTag>("inventory"), Map = new View<MapTag>("galaxy-map"), Fleet = new View<FleetTag>("fleet"), Pause = new View<ModalTag>("pause"), District = new View<DistrictTag>("district-map");
             internal readonly ScreenHotkeyRouter Router;
             internal Fixture()
             {
                 bridge = new InputServiceBridge(Input);
                 Navigator = new UINavigator(new PauseTokens(), bridge, new Clock(), new VisualElement());
-                foreach (var screen in new[] { Hud, Inventory, Map, Fleet, Pause }) Navigator.Register(screen);
-                Router = new ScreenHotkeyRouter(Navigator, Input, key => key == "inventory" ? Inventory : key == "galaxy-map" ? Map : key == "fleet" ? Fleet : null);
+                foreach (var screen in new[] { Hud, Inventory, Map, Fleet, Pause, District }) Navigator.Register(screen);
+                Router = new ScreenHotkeyRouter(Navigator, Input, key => key == "inventory" ? Inventory : key == "galaxy-map" ? Map : key == "fleet" ? Fleet : key == "district-map" ? District : null);
                 Router.Bind(); Navigator.SetRoot(Hud);
             }
             internal void Tap(Key key)
@@ -63,7 +63,14 @@ namespace Game.Tests.EditMode.Presentation
         [Test] public void SameKey_Closes()
         { using var f = new Fixture(); f.Tap(Key.I); f.Tap(Key.I); Assert.AreSame(f.Hud, f.Navigator.Top); Assert.AreEqual(InputContext.Flight, f.Input.CurrentContext); }
         [Test] public void OtherKey_Switches()
-        { using var f = new Fixture(); f.Tap(Key.I); f.Tap(Key.M); Assert.AreSame(f.Map, f.Navigator.Top); Assert.IsFalse(f.Inventory.IsOpen); Assert.IsTrue(f.Map.IsOpen); }
+        { using var f = new Fixture(); f.Tap(Key.I); f.Tap(Key.Comma); Assert.AreSame(f.Map, f.Navigator.Top); Assert.IsFalse(f.Inventory.IsOpen); Assert.IsTrue(f.Map.IsOpen); }
+        /// <summary>DEV-034 (ADR-0125): M opens the district map and closes it again; M from the galaxy map (comma) switches to it.</summary>
+        [Test] public void DistrictMapOnM()
+        {
+            using var f = new Fixture(); f.Tap(Key.M); Assert.AreSame(f.District, f.Navigator.Top);
+            f.Tap(Key.M); Assert.AreSame(f.Hud, f.Navigator.Top);
+            f.Tap(Key.Comma); f.Tap(Key.M); Assert.AreSame(f.District, f.Navigator.Top); Assert.IsFalse(f.Map.IsOpen);
+        }
         [Test] public void ModalOpen_Ignored()
         {
             using var f = new Fixture(); f.Navigator.Push(f.Pause); f.Tap(Key.I); Assert.AreSame(f.Pause, f.Navigator.Top); Assert.IsFalse(f.Inventory.IsOpen);

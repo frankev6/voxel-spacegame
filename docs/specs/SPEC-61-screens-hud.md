@@ -51,6 +51,7 @@ This spec defines every game screen: what it is for, its view model, its command
 | `ship-log` | `ShipLogView` | Screens | Menu | yes | yes | yes | no | `ShipLogViewModel` | `IShipLogCommands` | `ShipLogPresenter` (Presentation) |
 | `galaxy-map` | `GalaxyMapView` | Screens | Menu | yes | yes | yes | no | `GalaxyMapViewModel` | `IGalaxyMapCommands` | `GalaxyMapPresenter` (Presentation) |
 | `system-map` | `StarSystemMapView` | Screens | Menu | yes | yes | yes | no | `StarSystemMapViewModel` | `IStarSystemMapCommands` | `StarSystemMapPresenter` (Presentation) |
+| `district-map` | `DistrictMapView` | Screens | Menu | yes | yes | yes | no | `DistrictMapViewModel` | `IDistrictMapCommands` | `DistrictMapPresenter` (Presentation; DEV-034, ADR-0125) |
 | `fleet` | `FleetView` | Screens | Menu | yes | yes | yes | no | `FleetViewModel` | `IFleetCommands` | `FleetPresenter` (App) |
 | `ship-editor` | `ShipEditorView` | Hud | Editor | no | no | no | **yes** | `ShipEditorViewModel` (SPEC-51) | `IShipEditorCommands` (SPEC-51) | SPEC-51 host (App) |
 | `dock` | `DockView` | Screens | Menu | no | yes | yes | no | `DockViewModel` | `IDockCommands` | `DockPresenter` (App) |
@@ -339,10 +340,10 @@ All presenters are plain classes constructed by `Game.App` (`UiComposition`, HUD
 
 ### 5.5 `ScreenHotkeyRouter` (Presentation, `Assets/Game/Presentation/Presenters/ScreenHotkeyRouter.cs`)
 
-Actions (SPEC-03 §4.2): `OpenInventory` (I), `OpenShipLog` (L), `OpenGalaxyMap` (M), `OpenSystemMap` (N), `OpenFleet` (K; F is Interact) in **both** Flight and Menu maps. On `performed` of action → target screen T:
+Actions (SPEC-03 §4.2): `OpenInventory` (I), `OpenShipLog` (L), `OpenGalaxyMap` (comma; M until ADR-0125), `OpenSystemMap` (N), `OpenFleet` (K; F is Interact) and `OpenDistrictMap` (M, ADR-0125) in **both** Flight and Menu maps. On `performed` of action → target screen T:
 1. `top = navigator.Top`. If `top == T` → `navigator.Pop(T)`; return.
 2. If `top` is `FlightHudView` → `navigator.Push(T)`; return.
-3. If `top` is one of the five hotkey screens → `navigator.Pop(top); navigator.Push(T)`; return.
+3. If `top` is one of the six hotkey screens → `navigator.Pop(top); navigator.Push(T)`; return.
 4. Otherwise (pause, settings, confirm, merchant, dock, dialog, loading, editor) → ignore.
 
 ### 5.6 Screen layouts (wireframes; spacing in tokens, sizes as listed)

@@ -36,7 +36,7 @@ namespace Game.Tests.EditMode.Input
             B("Flight", "AutofireToggle", K + "z"); B("Flight", "Cruise", K + "j"); B("Flight", "SensorPing", K + "v"); B("Flight", "CameraOrbitHold", M + "middleButton");
             V("Flight", "CameraLook", "Vector2", M + "delta"); V("Flight", "CameraZoom", "Axis", M + "scroll/y"); B("Flight", "CameraRecenter", K + "c");
             foreach (var map in new[] { "Flight", "Menu" })
-            { B(map, "OpenInventory", K + "i"); B(map, "OpenShipLog", K + "l"); B(map, "OpenGalaxyMap", K + "m"); B(map, "OpenSystemMap", K + "n"); B(map, "OpenFleet", K + "k"); }
+            { B(map, "OpenInventory", K + "i"); B(map, "OpenShipLog", K + "l"); B(map, "OpenGalaxyMap", K + "comma"); B(map, "OpenSystemMap", K + "n"); B(map, "OpenFleet", K + "k"); B(map, "OpenDistrictMap", K + "m"); }
             for (int i = 1; i <= 9; i++) B("Dialog", $"Choice{i}", K + i);
             B("Dialog", "Continue", K + "space", K + "enter", K + "numpadEnter");
             B("Editor", "Primary", M + "leftButton"); B("Editor", "Secondary", M + "rightButton"); V("Editor", "Pointer", "Vector2", M + "position");
