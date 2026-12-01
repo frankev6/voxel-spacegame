@@ -551,6 +551,16 @@ namespace Game.Input
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""OpenDistrictMap"",
+                    ""type"": ""Button"",
+                    ""id"": ""e4062de1-e753-4cb5-8f47-12592b1853d9"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""StrafeModifier"",
                     ""type"": ""Button"",
                     ""id"": ""a4d88efa-fea6-4b6c-a3a8-0a2de8cde077"",
@@ -916,7 +926,7 @@ namespace Game.Input
                 {
                     ""name"": """",
                     ""id"": ""72cf4298-c622-598e-85f0-a8d2461a05b4"",
-                    ""path"": ""<Keyboard>/m"",
+                    ""path"": ""<Keyboard>/comma"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""KeyboardMouse"",
@@ -943,6 +953,17 @@ namespace Game.Input
                     ""processors"": """",
                     ""groups"": ""KeyboardMouse"",
                     ""action"": ""OpenFleet"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d8974cac-df3a-4fe9-914c-0b3894dd0e9b"",
+                    ""path"": ""<Keyboard>/m"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""KeyboardMouse"",
+                    ""action"": ""OpenDistrictMap"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1729,6 +1750,39 @@ namespace Game.Input
                 },
                 {
                     ""name"": """",
+                    ""id"": ""cdba3bf4-3110-4f5e-9372-d31a76a2fa37"",
+                    ""path"": ""OneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""282d9af3-045f-4d13-8eb5-0697840a2789"",
+                    ""path"": ""<Gamepad>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""binding"",
+                    ""id"": ""7c024717-43dd-447e-883b-0086d61997b5"",
+                    ""path"": ""<Gamepad>/dpad/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
                     ""id"": ""26dfd0c9-b571-580f-8ad4-9b03068cdc1a"",
                     ""path"": ""<Keyboard>/v"",
                     ""interactions"": """",
@@ -1793,6 +1847,16 @@ namespace Game.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""OpenDistrictMap"",
+                    ""type"": ""Button"",
+                    ""id"": ""8d404813-08a0-4300-9635-9eef313d137c"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -1821,7 +1885,7 @@ namespace Game.Input
                 {
                     ""name"": """",
                     ""id"": ""97a85f18-ce6e-5a50-a6a0-a2b00933217c"",
-                    ""path"": ""<Keyboard>/m"",
+                    ""path"": ""<Keyboard>/comma"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""KeyboardMouse"",
@@ -1848,6 +1912,17 @@ namespace Game.Input
                     ""processors"": """",
                     ""groups"": ""KeyboardMouse"",
                     ""action"": ""OpenFleet"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b33a6c31-a5c3-483c-b599-099298ba0e05"",
+                    ""path"": ""<Keyboard>/m"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""KeyboardMouse"",
+                    ""action"": ""OpenDistrictMap"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -2013,6 +2088,39 @@ namespace Game.Input
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
                     ""action"": ""OpenFleet"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5fbfc801-d9e1-4b92-ade7-657e997113e1"",
+                    ""path"": ""OneModifier"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""modifier"",
+                    ""id"": ""f847a29c-f86b-4ab6-afce-a7e94d3fb79a"",
+                    ""path"": ""<Gamepad>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""binding"",
+                    ""id"": ""c0449278-d276-4cb5-92dd-bac479090c8a"",
+                    ""path"": ""<Gamepad>/dpad/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""OpenDistrictMap"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
                 }
@@ -4399,6 +4507,7 @@ namespace Game.Input
             m_Flight_OpenGalaxyMap = m_Flight.FindAction("OpenGalaxyMap", throwIfNotFound: true);
             m_Flight_OpenSystemMap = m_Flight.FindAction("OpenSystemMap", throwIfNotFound: true);
             m_Flight_OpenFleet = m_Flight.FindAction("OpenFleet", throwIfNotFound: true);
+            m_Flight_OpenDistrictMap = m_Flight.FindAction("OpenDistrictMap", throwIfNotFound: true);
             m_Flight_StrafeModifier = m_Flight.FindAction("StrafeModifier", throwIfNotFound: true);
             m_Flight_AimDirection = m_Flight.FindAction("AimDirection", throwIfNotFound: true);
             // Menu
@@ -4408,6 +4517,7 @@ namespace Game.Input
             m_Menu_OpenGalaxyMap = m_Menu.FindAction("OpenGalaxyMap", throwIfNotFound: true);
             m_Menu_OpenSystemMap = m_Menu.FindAction("OpenSystemMap", throwIfNotFound: true);
             m_Menu_OpenFleet = m_Menu.FindAction("OpenFleet", throwIfNotFound: true);
+            m_Menu_OpenDistrictMap = m_Menu.FindAction("OpenDistrictMap", throwIfNotFound: true);
             // Dialog
             m_Dialog = asset.FindActionMap("Dialog", throwIfNotFound: true);
             m_Dialog_Choice1 = m_Dialog.FindAction("Choice1", throwIfNotFound: true);
@@ -4738,6 +4848,7 @@ namespace Game.Input
         private readonly InputAction m_Flight_OpenGalaxyMap;
         private readonly InputAction m_Flight_OpenSystemMap;
         private readonly InputAction m_Flight_OpenFleet;
+        private readonly InputAction m_Flight_OpenDistrictMap;
         private readonly InputAction m_Flight_StrafeModifier;
         private readonly InputAction m_Flight_AimDirection;
         /// <summary>
@@ -4876,6 +4987,10 @@ namespace Game.Input
             /// </summary>
             public InputAction @OpenFleet => m_Wrapper.m_Flight_OpenFleet;
             /// <summary>
+            /// Provides access to the underlying input action "Flight/OpenDistrictMap".
+            /// </summary>
+            public InputAction @OpenDistrictMap => m_Wrapper.m_Flight_OpenDistrictMap;
+            /// <summary>
             /// Provides access to the underlying input action "Flight/StrafeModifier".
             /// </summary>
             public InputAction @StrafeModifier => m_Wrapper.m_Flight_StrafeModifier;
@@ -5002,6 +5117,9 @@ namespace Game.Input
                 @OpenFleet.started += instance.OnOpenFleet;
                 @OpenFleet.performed += instance.OnOpenFleet;
                 @OpenFleet.canceled += instance.OnOpenFleet;
+                @OpenDistrictMap.started += instance.OnOpenDistrictMap;
+                @OpenDistrictMap.performed += instance.OnOpenDistrictMap;
+                @OpenDistrictMap.canceled += instance.OnOpenDistrictMap;
                 @StrafeModifier.started += instance.OnStrafeModifier;
                 @StrafeModifier.performed += instance.OnStrafeModifier;
                 @StrafeModifier.canceled += instance.OnStrafeModifier;
@@ -5112,6 +5230,9 @@ namespace Game.Input
                 @OpenFleet.started -= instance.OnOpenFleet;
                 @OpenFleet.performed -= instance.OnOpenFleet;
                 @OpenFleet.canceled -= instance.OnOpenFleet;
+                @OpenDistrictMap.started -= instance.OnOpenDistrictMap;
+                @OpenDistrictMap.performed -= instance.OnOpenDistrictMap;
+                @OpenDistrictMap.canceled -= instance.OnOpenDistrictMap;
                 @StrafeModifier.started -= instance.OnStrafeModifier;
                 @StrafeModifier.performed -= instance.OnStrafeModifier;
                 @StrafeModifier.canceled -= instance.OnStrafeModifier;
@@ -5160,6 +5281,7 @@ namespace Game.Input
         private readonly InputAction m_Menu_OpenGalaxyMap;
         private readonly InputAction m_Menu_OpenSystemMap;
         private readonly InputAction m_Menu_OpenFleet;
+        private readonly InputAction m_Menu_OpenDistrictMap;
         /// <summary>
         /// Provides access to input actions defined in input action map "Menu".
         /// </summary>
@@ -5191,6 +5313,10 @@ namespace Game.Input
             /// Provides access to the underlying input action "Menu/OpenFleet".
             /// </summary>
             public InputAction @OpenFleet => m_Wrapper.m_Menu_OpenFleet;
+            /// <summary>
+            /// Provides access to the underlying input action "Menu/OpenDistrictMap".
+            /// </summary>
+            public InputAction @OpenDistrictMap => m_Wrapper.m_Menu_OpenDistrictMap;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -5232,6 +5358,9 @@ namespace Game.Input
                 @OpenFleet.started += instance.OnOpenFleet;
                 @OpenFleet.performed += instance.OnOpenFleet;
                 @OpenFleet.canceled += instance.OnOpenFleet;
+                @OpenDistrictMap.started += instance.OnOpenDistrictMap;
+                @OpenDistrictMap.performed += instance.OnOpenDistrictMap;
+                @OpenDistrictMap.canceled += instance.OnOpenDistrictMap;
             }
 
             /// <summary>
@@ -5258,6 +5387,9 @@ namespace Game.Input
                 @OpenFleet.started -= instance.OnOpenFleet;
                 @OpenFleet.performed -= instance.OnOpenFleet;
                 @OpenFleet.canceled -= instance.OnOpenFleet;
+                @OpenDistrictMap.started -= instance.OnOpenDistrictMap;
+                @OpenDistrictMap.performed -= instance.OnOpenDistrictMap;
+                @OpenDistrictMap.canceled -= instance.OnOpenDistrictMap;
             }
 
             /// <summary>
@@ -6536,6 +6668,13 @@ namespace Game.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnOpenFleet(InputAction.CallbackContext context);
             /// <summary>
+            /// Method invoked when associated input action "OpenDistrictMap" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenDistrictMap(InputAction.CallbackContext context);
+            /// <summary>
             /// Method invoked when associated input action "StrafeModifier" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
             /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -6592,6 +6731,13 @@ namespace Game.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnOpenFleet(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenDistrictMap" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenDistrictMap(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Dialog" which allows adding and removing callbacks.
