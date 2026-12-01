@@ -319,6 +319,7 @@ assert ecs.count("Brick") > 0 "voxels present"
 | `replay` | `name=<file>` | SPEC-71 replay; done when the script ends | Pending |
 | `controls` | `open` (default) \| `close` \| `status`; `port` (47810; without it the next 9 ports are tried), `browser` (true) | Starts or stops the control sheet server (DEV-029) and opens its page with `Application.OpenURL`. Needs the bound `InputService` | Ok: the URL, `closed` or the status |
 | `flight3d` | `on` \| `off` \| `status` (default) | Sets the world switch `Flight3DMode` (DEV-031, ADR-0123 amendment 1), on by default: on unlocks 3D flight for every ship (up/down thrust and the facing toggles for the player; AI follows its target's height), off levels every ship and returns it to the plane. Solo only | Ok: the mode and the keys |
+| `district` | `list` (default) \| `status` \| `goto=<id>` (the `district_` prefix is optional) | The district map's districts (DEV-034, ADR-0125). `goto` teleports like the map's Teleport button, without the confirmation: a place's own goto, or the empty district's spot through `DevEcs.TeleportRoot` (§5.4). Playground only, solo only | Ok: the list, where the player is, or the arrival |
 | `key`, `mouse`, `click`, `ui` | as §6.1 | Runtime equivalents of the generic commands (for scenarios and the console) | Ok / Pending |
 
 CLI-only: `gh_scenario --file <path>` (starts a run, enters play mode first when needed; returns the run id), `gh_scenario_status --run <id>` (outcome, line, message, JSON path), `gh_scenario_stop --run <id>`, `gh_dev --cmd "<console line>"` (any registry command). Arguments of wrappers use the same names as the registry; ulong values are passed as strings.
@@ -786,6 +787,19 @@ Overlays and the console are dev-only and excluded from the 06 frame budgets; pe
   - [x] F at the Quartermaster opens the non-creative editor on the playground flagship; Exit returns to the Quartermaster with the Hollow rebuilt and the playground active.
   - [x] `give blocks=100` in the editor puts 100 of every block in cargo and the palette shows them.
 - **Tests:** `StateCommandTests.GiveBlocks_StocksEveryBlock` (EditMode); `PlaygroundTests.Quartermaster_RefitsAndReturns` (PlayMode).
+
+### DEV-034 — The district map: teleport between playable places (ADR-0125)
+- **Milestone:** M4
+- **Tier:** frontier — a new input action, screen and content type across Input, UI, Presentation, Data and the playground
+- **Depends on:** `DEV-028`, `HUD-016`, `EXT-009`
+- **Do:** Daniel (2026-12-01): "Can we make a warframe style map where you can choose to teleport between different playable levels/districts? it should be usable when you click M, for now it should just instantly spawn you in the relevant scene/map when you click and confirm you want to teleport to it, selecting an option should show you a blurb of information about the map, such as what lifeform owns the area, what type of location it is (planet, mining site, factory base, army base, civilian base, recon base, Ship Manufacturing Facility, Vault, ship & weapons factory, along with other options). Each type of base should be able to sit on Large Asteroids (on the surface), Large Spaceships, Giant Asteroids (interior), (not sure what to call it but a base that sits above a planet), etc. These locations can all be empty for now". `DistrictDefinition` (kind, host, lifeform, owner, region, blurb, map and world positions, optional goto) and `DistrictBuilder` (17 districts: the Hollow, Tollhouse Nine and the Rock with their own gotos, and 14 empty ones covering every requested kind and every host). `OpenDistrictMap` on M (galaxy map to comma) and the `district-map` screen on `MapCanvas`: nodes in their owner's colour, each region a spanning tree, regions joined to the Hollow; selecting shows type, built on, held by, lifeform and the blurb; Teleport confirms, closes the map and asks the bound `IDistrictTravel`. `PlaygroundDistricts` binds while the playground runs: places use their goto; empty districts are spots 450 km+ out with a plain stand-in for the host (no colliders), arrival south of it facing north, and the title card names them. `district list|status|goto=`.
+- **Files:** `Assets/Game/Data/Definitions/World/DistrictDefinition.cs`, `Assets/Game/Editor/Content/DistrictBuilder.cs`, `Assets/Game/Content/Districts/`, `Assets/Game/Input/Controls.inputactions` (+ regenerated `Controls.cs`), `Assets/Game/UI/{ViewModels/DistrictMapViewModel,Views/DistrictMapView,Views/Commands/IDistrictMapCommands}.cs`, `Assets/Game/UI/Views/Uxml/DistrictMapView.uxml`, `Assets/Game/UI/Data/UIConfig.asset`, `Assets/Game/Presentation/Presenters/{DistrictMapPresenter,ScreenHotkeyRouter}.cs`, `Assets/Game/App/Presenters/UiComposition.cs`, `Assets/Game/App/DevRuntime/Playground/{PlaygroundDistricts,DevPlayground}.cs`, `Assets/Game/App/DevRuntime/Commands/DistrictDevCommand.cs`, tests below.
+- **Acceptance criteria:**
+  - [x] M opens the district map from flight and closes it; comma opens the galaxy map.
+  - [x] Selecting a district shows its type, what it is built on, who holds it, its lifeform and its blurb.
+  - [x] Teleport asks first; confirming closes the map and puts the ship at the district (an empty one shows its stand-in and its name on the title card).
+  - [x] Outside the playground Teleport is disabled with the reason.
+- **Tests:** `DistrictMapPresenterTests` ×2, `ScreenHotkeyRouterTests.DistrictMapOnM`, `DistrictContentTests` ×2 (EditMode); `InputAssetTests`, `ScreenTableTests` updated.
 
 ## 10. Open questions
 

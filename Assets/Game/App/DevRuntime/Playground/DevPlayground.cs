@@ -48,6 +48,7 @@ namespace Game.App.DevRuntime.Playground
         Game.App.DevRuntime.Extraction.ExtractionRuntime extraction;   // SPEC-93: the den, the Lantern and the gates (ADR-0124)
         internal Game.App.DevRuntime.Extraction.ExtractionRuntime Extraction => extraction;
         readonly HollowSystem system = new();   // DEV-028: the Hollow's star system round the playground
+        readonly PlaygroundDistricts districts;   // DEV-034: the district map's teleport and the empty districts' stand-ins
         int hollowNearest = -2;
         double3 origin;
         bool active, entering;
@@ -63,7 +64,10 @@ namespace Game.App.DevRuntime.Playground
         int pending;
         string report = "";
         internal DevPlayground(DevRuntimeHost host)
-        { this.host = host; autoEnter = Application.isEditor && Game.App.Testing.GameRootTestHooks.SaveRoot == null && SceneManager.GetActiveScene().name == "World"; }
+        {
+            this.host = host; districts = new PlaygroundDistricts(host, this);
+            autoEnter = Application.isEditor && Game.App.Testing.GameRootTestHooks.SaveRoot == null && SceneManager.GetActiveScene().name == "World";
+        }
         internal void Bind(InputService service, UIRoot root)
         {
             input = service; ui = root;
@@ -183,7 +187,7 @@ namespace Game.App.DevRuntime.Playground
             hollow.Build();
             if (hollow.Missing != null) { report = hollow.Missing; GameLog.Warn(LogCategories.Dev, hollow.Missing); }
             extraction?.Dispose(); extraction = new Game.App.DevRuntime.Extraction.ExtractionRuntime(ctx, origin, ui) { Report = SetReport };
-            BuildPresentation();
+            BuildPresentation(); districts.Attach();
             Place(HollowLayout.Offset + HollowLayout.Entrance, HollowLayout.EntranceYaw);
         }
         internal bool Active => active;
@@ -301,7 +305,7 @@ namespace Game.App.DevRuntime.Playground
             hollow?.Dispose(); hollow = new PlaygroundHollow(ctx, origin);
             hollow.Build();
             extraction?.Dispose(); extraction = new Game.App.DevRuntime.Extraction.ExtractionRuntime(ctx, origin, ui) { Report = SetReport };
-            BuildPresentation();
+            BuildPresentation(); districts.Attach();
             SetReport(hollow.Missing ?? "Back from the refit bay. The Quartermaster has set the Hollow back as it was.");
         }
         internal bool Refitting => refitting;
@@ -446,6 +450,7 @@ namespace Game.App.DevRuntime.Playground
             if (located && !hollow.Built && HollowLayout.Near(at, 1500)) hollow.Build();
             hollow.Tick(located, ship3);
             extraction?.Tick(located, ship3);
+            districts.Tick(located, ship3);
             // DEV-028: the star system's bodies, the Scatter's cruise zone and edge markers for the bodies and the gate
             if (!system.Built) system.Build();
             if (ctx.TryGetFrame(out var frameNow))
@@ -482,12 +487,16 @@ namespace Game.App.DevRuntime.Playground
             if (st < 0 && located && math.distance(at, HollowOrbit.Tether) < HollowOrbit.CoastRadius) st = -2;
             // DEV-028: elsewhere in the system the plate names the body below, the belt or the Haze (codes -10 and down)
             if (st == -1 && located && !HollowLayout.Near(at, 2500)) { int place = HollowSystem.Locate(at); if (place >= 0) st = -10 - place; }
+            // DEV-034: at an empty district the plate names it (-1000 and down, by its index on the map)
+            var district = districts.CurrentEmpty;
+            if (st == -1 && district != null && ctx.TryGetService<DistrictMapPresenter>(out var map)) st = -1000 - Index(map, district);
             if (st != hollowNearest && heading != null)
             {
                 hollowNearest = st;
                 bool atHollow = located && HollowLayout.Near(at, 600);
                 heading.text = st >= 0 ? HollowLayout.Stations[st].Title + "  ·  " + input.GetBindingDisplay("Flight/Interact") + " ACTIVATE"
                     : st == -2 ? HollowOrbit.Name + "  ·  LOW ORBIT  ·  THE CLAN TETHER"
+                    : st <= -1000 && district != null ? district.DisplayName.ToUpperInvariant() + "  ·  " + DistrictText.Kind(district.Kind).ToUpperInvariant()
                     : st <= -10 ? HollowSystem.Place(-10 - st)
                     : atHollow ? "THE HOLLOW  ·  KHUCHAD CLAN HAVEN" : Race != null && Race.IsOpen ? "TRACK 01  ·  BATTLE GRAVEYARD"
                     : located && HollowLayout.Near(at, 2500) ? "THE HOLLOW" : "OPEN SPACE";   // owner: "wrongly saying the hollow when im not near"
@@ -499,6 +508,8 @@ namespace Game.App.DevRuntime.Playground
             // a report is an event: it shows for a few seconds, then the plate leaves (F1: playground status repeats it)
             if (panel != null) panel.style.display = report.Length > 0 && UnityEngine.Time.unscaledTime - reportAt < ReportSeconds ? DisplayStyle.Flex : DisplayStyle.None;
         }
+        static int Index(DistrictMapPresenter map, DistrictDefinition district)
+        { for (int i = 0; i < map.Districts.Count; i++) if (ReferenceEquals(map.Districts[i], district)) return i; return 0; }
         const float ReportSeconds = 8;
         float reportAt = float.NegativeInfinity;
         void SetReport(string value)
@@ -538,6 +549,7 @@ namespace Game.App.DevRuntime.Playground
             hollow?.Dispose();
             extraction?.Dispose(); extraction = null;
             system.Dispose(host.Context.HasGameplay ? host.Context.EntityManager : null);
+            districts.Detach();
             World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<Game.Presentation.Systems.HudSyncSystem>()?.SetMarkers(default, default);
         }
         public void Dispose()

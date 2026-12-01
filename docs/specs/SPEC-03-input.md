@@ -128,11 +128,12 @@ Action names are PascalCase and unique within their map. The **action path** use
 | `CameraRecenter` | Button | `<Keyboard>/c` | SPEC-62 |
 | `OpenInventory` | Button | `<Keyboard>/i` | SPEC-61 hotkeys |
 | `OpenShipLog` | Button | `<Keyboard>/l` | SPEC-61 |
-| `OpenGalaxyMap` | Button | `<Keyboard>/m` | SPEC-61 |
+| `OpenGalaxyMap` | Button | `<Keyboard>/comma` | SPEC-61 (M until ADR-0125) |
 | `OpenSystemMap` | Button | `<Keyboard>/n` | SPEC-61 |
 | `OpenFleet` | Button | `<Keyboard>/k` | SPEC-61 (F is Interact) |
+| `OpenDistrictMap` | Button | `<Keyboard>/m`; pad Start+D-pad Down | SPEC-61, the district map (DEV-034, ADR-0125) |
 
-**Menu**: `OpenInventory`, `OpenShipLog`, `OpenGalaxyMap`, `OpenSystemMap` and `OpenFleet`, with the same bindings as in Flight (SPEC-61 Q11), and nothing else.
+**Menu**: `OpenInventory`, `OpenShipLog`, `OpenGalaxyMap`, `OpenSystemMap`, `OpenFleet` and `OpenDistrictMap` (ADR-0125), with the same bindings as in Flight (SPEC-61 Q11), and nothing else.
 
 **Dialog**
 

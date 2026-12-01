@@ -27,6 +27,7 @@ namespace Game.App.Presenters
         Game.Presentation.Presenters.ScreenHotkeyRouter screenHotkeys;
         Game.Presentation.Presenters.GalaxyMapPresenter galaxyMapPresenter;
         Game.Presentation.Presenters.StarSystemMapPresenter systemMapPresenter;
+        readonly Game.Presentation.Presenters.DistrictMapPresenter districtMapPresenter;
         MainMenuPresenter menuPresenter;
         PausePresenter pausePresenter;
         bool rootsBound, disposed;
@@ -44,6 +45,7 @@ namespace Game.App.Presenters
         Func<ContentId, bool> rumorMapNavigation;
         internal GalaxyMapViewModel GalaxyMapModel { get; } = new GalaxyMapViewModel();
         internal StarSystemMapViewModel StarSystemMapModel { get; } = new StarSystemMapViewModel();
+        internal DistrictMapViewModel DistrictMapModel { get; } = new DistrictMapViewModel();
         internal FleetViewModel FleetModel { get; } = new FleetViewModel();
         internal ShipEditorViewModel ShipEditorModel { get; private set; } = new ShipEditorViewModel();
         internal DockViewModel DockModel { get; } = new DockViewModel();
@@ -84,6 +86,11 @@ namespace Game.App.Presenters
                 Game.Core.Services.Get<Game.App.Economy.MerchantDirectory>(), Game.Core.Services.Get<IGameFlow>());
             ui.Register(new DockView(DockModel, dockPresenter));
             Game.Core.Services.Register(dockPresenter); dockPresenter.Bind();
+            // DEV-034: the district map (M); the playground binds the teleport while it runs
+            districtMapPresenter = new Game.Presentation.Presenters.DistrictMapPresenter(DistrictMapModel, Game.Core.Services.Get<Game.Data.Services.ContentService>().Catalog,
+                ui.Confirm.Show, text => ui.Notifications.Post(new Game.UI.Data.Notification { Kind = Game.UI.Data.NotificationKind.Info, Label = text }));
+            var districtView = new DistrictMapView(DistrictMapModel, districtMapPresenter); ui.Register(districtView); districtMapPresenter.Bind(districtView);
+            Game.Core.Services.Register(districtMapPresenter);
             EventBus<SessionReset>.Subscribe(OnSessionReset);
         }
         public UIScreen MainMenu => ui.Navigator.Get<MainMenuView>();
@@ -182,6 +189,7 @@ namespace Game.App.Presenters
                     case "ship-log": screen = ui.Navigator.Get<ShipLogView>(); break;
                     case "galaxy-map": screen = ui.Navigator.Get<GalaxyMapView>(); break;
                     case "system-map": screen = ui.Navigator.Get<StarSystemMapView>(); break;
+                    case "district-map": screen = ui.Navigator.Get<DistrictMapView>(); break;
                     default: return null;
                 }
             }
@@ -291,6 +299,7 @@ namespace Game.App.Presenters
             shipLogPresenter?.Dispose(); rumorMapNavigation = null;
             DialogPresenter?.Dispose();
             Game.Core.Services.Unregister(dockPresenter); dockPresenter.Dispose();
+            Game.Core.Services.Unregister(districtMapPresenter); districtMapPresenter.Dispose();
             loadingPresenter.Dispose();
             saveSlotsPresenter.Dispose();
             settingsPresenter.Dispose();

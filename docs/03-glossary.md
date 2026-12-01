@@ -55,6 +55,8 @@
 | **Galaxy** | The whole procedurally generated map: star systems connected by lanes. Regenerated from the seed. |
 | **Star system** | One star and its bodies. Loaded one at a time for full simulation. "System" alone means an ECS system. |
 | **Body** | Anything in a star system with a stable `BodyId`: star, planet, moon, station, belt, gate, point of interest. |
+| **District** | A playable place on the district map (M), defined by a `DistrictDefinition`: its kind (mining site, vault, …), its host (what it is built on or in) and who holds it. Not the same as a town's districts inside one place (Tollhouse Nine's six districts). ADR-0125. |
+| **Host** (of a district) | What a district is built on or in: a large asteroid's surface, a giant asteroid's interior, a large spaceship, an orbital platform above a planet, and so on (`DistrictHost`). |
 | **On rails** | A body whose position is computed from time and orbit parameters, not simulated. |
 | **Lane** | A connection between two star systems used for jumps. Can be gated by facts. |
 | **Jump** | Travel along a lane: the current star system unloads and the target loads. |

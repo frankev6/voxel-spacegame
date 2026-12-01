@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 699df5f0f0af4605ab185681bd824e7e, type: 3}
+  m_Name: district_isel
+  m_EditorClassIdentifier: Game.Data::Game.Data.Definitions.DistrictDefinition
+  id: district_isel
+  formerIds: []
+  displayName: "Isel"
+  region: "The Vestari Border"
+  owner: {fileID: 11400000, guid: e09de45a585434042837b723f0c59ccf, type: 2}
+  lifeform: 3
+  kind: 0
+  host: 4
+  blurb: "A Vestari world under ice-blue skies. Foreign ships are turned back at the edge of its orbit."
+  mapPosition: {x: 380, y: -40}
+  worldKm: {x: 836, y: -88}
+  playgroundGoto: 

@@ -426,6 +426,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "OpenDistrictMap",
+                    "type": "Button",
+                    "id": "e4062de1-e753-4cb5-8f47-12592b1853d9",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "StrafeModifier",
                     "type": "Button",
                     "id": "a4d88efa-fea6-4b6c-a3a8-0a2de8cde077",
@@ -790,7 +799,7 @@
                 {
                     "name": "",
                     "id": "72cf4298-c622-598e-85f0-a8d2461a05b4",
-                    "path": "<Keyboard>/m",
+                    "path": "<Keyboard>/comma",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -817,6 +826,17 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "OpenFleet",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d8974cac-df3a-4fe9-914c-0b3894dd0e9b",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "OpenDistrictMap",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1603,6 +1623,39 @@
                 },
                 {
                     "name": "",
+                    "id": "cdba3bf4-3110-4f5e-9372-d31a76a2fa37",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "282d9af3-045f-4d13-8eb5-0697840a2789",
+                    "path": "<Gamepad>/start",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "7c024717-43dd-447e-883b-0086d61997b5",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
                     "id": "26dfd0c9-b571-580f-8ad4-9b03068cdc1a",
                     "path": "<Keyboard>/v",
                     "interactions": "",
@@ -1662,6 +1715,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "OpenDistrictMap",
+                    "type": "Button",
+                    "id": "8d404813-08a0-4300-9635-9eef313d137c",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1690,7 +1752,7 @@
                 {
                     "name": "",
                     "id": "97a85f18-ce6e-5a50-a6a0-a2b00933217c",
-                    "path": "<Keyboard>/m",
+                    "path": "<Keyboard>/comma",
                     "interactions": "",
                     "processors": "",
                     "groups": "KeyboardMouse",
@@ -1717,6 +1779,17 @@
                     "processors": "",
                     "groups": "KeyboardMouse",
                     "action": "OpenFleet",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b33a6c31-a5c3-483c-b599-099298ba0e05",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "KeyboardMouse",
+                    "action": "OpenDistrictMap",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1882,6 +1955,39 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "OpenFleet",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "5fbfc801-d9e1-4b92-ade7-657e997113e1",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "f847a29c-f86b-4ab6-afce-a7e94d3fb79a",
+                    "path": "<Gamepad>/start",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "c0449278-d276-4cb5-92dd-bac479090c8a",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "OpenDistrictMap",
                     "isComposite": false,
                     "isPartOfComposite": true
                 }
