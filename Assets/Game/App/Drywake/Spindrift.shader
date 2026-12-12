@@ -45,6 +45,21 @@ Shader "Drywake/Spindrift"
             }
             half4 Frag(Varying i):SV_Target
             {
+                if (_Print>3.5)
+                {
+                    // A hard mineral face and inked lip remain readable between
+                    // the tyre and its soft plume. Fade chips against the road.
+                    float2 chip=i.uv*2.-1.;
+                    float edge=max(abs(chip.y)*1.26,abs(chip.x+.31*chip.y)+.22*abs(chip.y));
+                    float aa=clamp(fwidth(edge),.05,.42);
+                    float opacity=1.-smoothstep(.83-aa,.83+aa,edge);
+                    float rim=smoothstep(.49-aa,.64+aa,edge);
+                    float3 stone=i.c.rgb*i.c.rgb*lerp(.79,1.46,step(.12,chip.y));
+                    stone=lerp(stone,float3(.031,.008,.028),rim*.95);
+                    stone*=lerp(float3(1.,1.,1.),float3(.31,.51,1.1),_Almanac.x);
+                    float contact=saturate((eyeDistance((uint2)i.p.xy)-rcp(i.p.w))*16.);
+                    return half4(stone,i.c.a*opacity*contact);
+                }
                 if (_Print>2.5)
                 {
                     // A bright enamel-independent core and a refracting outer jet.
@@ -146,7 +161,7 @@ Shader "Drywake/Spindrift"
 
                 // Ink goes OUTSIDE a nearby solid form. Reject single specks by
                 // requiring the neighbour behind the stroke to be foreground too.
-                int radius=clamp((int)round(_ScaledScreenParams.y/315.),2,6);
+                int radius=clamp((int)round(_ScaledScreenParams.y/lerp(422.,315.,_Almanac.x)),2,6);
                 int inner=radius+2;
                 int corner=max(1,(int)round(.71*radius));
                 float foreground=min(

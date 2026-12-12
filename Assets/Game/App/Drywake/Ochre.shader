@@ -109,7 +109,7 @@ Shader "Drywake/Ochre"
                     wet = smoothstep(.12,.95,paint.b+.28*grit);
                     paint = lerp(float3(.995,.838,.594),float3(.849,.53,.312),hard*.75+drift*.22);
                     float scuff=noise(q*float3(3.9,1.,9.1))-.5;
-                    paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(ripple+.145*scuff+.116*grain)*detail;
+                    paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(ripple+.171*scuff+.169*grain)*detail;
                     n = normalize(n+float3((ripple+grit*.12)*detail,0,ripple*detail));
                     if (salt>.001 || wet>.001)
                     {
@@ -129,8 +129,9 @@ Shader "Drywake/Ochre"
                     float tyre=1.-smoothstep(.145,.185,abs(axle-1.44));
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
                     float tread=1.-smoothstep(.29,.39,abs(frac(q.z*9.+.41*axle)-.5));
+                    tread=lerp(tread,.67,smoothstep(.024,.105,fwidth(q.z)));
                     float pressure=saturate(.75+grit*.54+scuff*.76);
-                    float groove=tyre*wash*detail*pressure*(.16+.52*tread);
+                    float groove=tyre*wash*detail*pressure*(.24+.43*tread);
                     paint*=1.-groove*float3(.85,1.,1.14);
                     float3 ground = i.pos-_Underbody;
                     float3 big = i.pos-_Hauler;
@@ -346,7 +347,10 @@ Shader "Drywake/Ochre"
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
                     col+=night*float3(.012,.162,.293)*exp(-.06*pool);
-                    col*=1.-.72*exp(-.237*pool);
+                    // Preserve cool shadows beneath the vehicle through dusk.
+                    float shadePool=exp(-.171*pool);
+                    col*=1.-.84*shadePool;
+                    col+=shadePool*float3(.013,.002,.022);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
                     // Warm spill along the freight road fades at the foot of each lamp.
                     float row=round((i.pos.z-12.)*.25);
@@ -377,7 +381,7 @@ Shader "Drywake/Ochre"
                     if (kind==3)
                     {
                         // Laminated glass remains navy under the cool sky reflection.
-                        col=col*float3(.13,.085,.197)+float3(.001,.001,.018);
+                        col=col*float3(.066,.044,.12)+float3(.001,.001,.012);
                     }
                     float rubber=1.-smoothstep(.139,.281,max(paint.r,max(paint.g,paint.b)));
                     float facing=saturate(dot(n,normalize(float3(.73,.24,.52))));
@@ -394,6 +398,12 @@ Shader "Drywake/Ochre"
                 }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
                 horizon=lerp(horizon,float3(.064,.128,.381),night);
+                // A warm, low veil in the afternoon separates the far side of
+                // the valley from the nearer rock beds. Keep moonlit stone blue.
+                float basin=smoothstep(18.,127.,d)*(1.-smoothstep(5.,65.,i.pos.y));
+                float3 mist=lerp(float3(.79,.411,.198),float3(.67,.139,.094),dusk);
+                mist=lerp(mist,float3(.114,.243,.555),night);
+                col=lerp(col,mist,.26*basin);
                 col=lerp(col,horizon,saturate(haze));
                 if (kind==6)
                 {

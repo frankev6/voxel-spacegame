@@ -6,6 +6,7 @@ namespace Game.App.Drywake
     internal sealed class Slipstream : System.IDisposable
     {
         readonly ParticleSystem motes, grit;
+        readonly Material shards;
         readonly TreadMarks tracks;
         readonly TurbineTrail burners;
         uint revision;
@@ -19,7 +20,9 @@ namespace Game.App.Drywake
             tracks = new TreadMarks(dust);
             burners = new TurbineTrail(dust,pack);
             motes = Clouds("Drift",dust,false);
-            grit = Clouds("Salt and gravel",dust,true);
+            shards = new Material(dust);
+            shards.SetFloat("_Print",4);
+            grit = Clouds("Salt and gravel",shards,true);
         }
 
         static ParticleSystem Clouds(string name,Material dust,bool ballistic)
@@ -210,11 +213,13 @@ namespace Game.App.Drywake
                                 water ? .67f : .81f+Next()*.79f,pigment);
                         if (c.Powered || water || c.Impact > 4)
                         {
-                            int chips = water || steel ? 1 : 1+(int)(Next()*(2+rush));
+                            int chips = water || steel ? 1 : 2+(int)(Next()*(3+rush));
                             for (int j=0;j<chips;j++)
                                 Puff(p,velocity+c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*3,
-                                    .043f+Next()*.078f,.36f+.32f*Next(),
-                                    water ? new Color32(195,233,255,211) : new Color32(127,65,35,235));
+                                    .038f+Next()*.077f,.32f+.24f*Next(),
+                                    water ? new Color32(195,233,255,211) :
+                                    c.Surface == GroundSurface.Salt ? new Color32(231,207,164,231) :
+                                    (j&1)==0 ? new Color32(139,79,49,245) : new Color32(238,157,65,236));
                         }
                     }
                 }
@@ -228,6 +233,7 @@ namespace Game.App.Drywake
             tracks.Dispose();
             if (motes) UnityEngine.Object.Destroy(motes.gameObject);
             if (grit) UnityEngine.Object.Destroy(grit.gameObject);
+            if (shards) UnityEngine.Object.Destroy(shards);
         }
     }
 }

@@ -252,7 +252,7 @@ def bake(write_mesh):
     """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
     import kits
-    from studio import (accent, at, beacon, beam, box, brass, cable, dial, hose, rust,
+    from studio import (accent, at, beacon, beam, box, brass, cable, dial, glass, hose, rust,
                         iron, mesh, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
 
@@ -375,7 +375,7 @@ def bake(write_mesh):
     # A tapered glint, brass seam and inset bead read through the low sun.
     with at(rot=(-.565, 0, 0)):
         box((0, 0, 0), (1.556, .041, .946), iron, .014)
-        box((0, -.018, 0), (1.473, .019, .891), '102755', .009)
+        box((0, -.018, 0), (1.473, .019, .891), glass, .009)
         for side in (-1, 1):
             box((side * .771, -.02, 0), (.102, .116, 1.057), trim, .017)
             box((side * .737, -.082, 0), (.014, .009, .976), accent)

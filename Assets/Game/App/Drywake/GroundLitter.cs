@@ -62,19 +62,35 @@ namespace Game.App.Drywake
             previous = world.Revision;
         }
 
+        // math.hash(int3) advances by a fixed stride within each tile. Diffuse
+        // adjacent indices before splitting the bits into two positions and a pose.
+        static uint Scatter(int2 key,int index)
+        {
+            unchecked
+            {
+                uint bits = math.hash(new int3(key,index));
+                bits = (bits^(bits>>16))*0x7feb352du;
+                bits = (bits^(bits>>15))*0x846ca68bu;
+                return bits^(bits>>16);
+            }
+        }
+
         void Rebuild(Mesh mesh,int2 key,Badlands world)
         {
             count = 0;
             for (int i = 0; i < Stones; ++i)
             {
-                uint hash = math.hash(new int3(key,i));
+                uint hash = Scatter(key,i);
                 float x = (key.x+(hash&1023u)/1024f)*Span;
                 float z = (key.y+((hash>>10)&1023u)/1024f)*Span;
                 var probe = new Vector3(x,Sand.Bed(x,z)+1.3f,z);
                 if (!world.Sample(probe,3,out var support) || world.Solid(support.Point+Vector3.up*.14f) ||
                     support.Surface == GroundSurface.Metal || support.Surface == GroundSurface.Brine) continue;
                 float yaw = (hash>>23)*.0123f;
-                float scale = (hash>>20 & 7u)*.016f+.017f;
+                float size = (hash>>20 & 7u)/7f;
+                float scale = .016f+.131f*size*size;
+                bool salt = support.Surface == GroundSurface.Salt;
+                if (salt) scale *= .53f;
                 if (support.Surface == GroundSurface.Hardpack) scale *= .7f;
                 Vector3 a = Vector3.ProjectOnPlane(new Vector3(Sin(yaw),0,Cos(yaw)),support.Normal).normalized*scale;
                 Vector3 b = Vector3.Cross(support.Normal,a)*.59f;
@@ -82,6 +98,7 @@ namespace Game.App.Drywake
                 Vector3 r = q+support.Normal*(scale*.69f);
                 Color32 tint = i%3 == 0 ? new Color32(186,83,48,6) :
                     i%3 == 1 ? new Color32(133,60,37,6) : new Color32(241,169,81,6);
+                if (salt) tint = i%3 == 0 ? new Color32(164,129,106,6) : new Color32(236,221,184,6);
                 Quad(r-a-b,r+a-b,r+a+b,r-a+b,tint);
                 Quad(q-a+b,r-a+b,r+a+b,q+a+b,tint);
                 Quad(q+a-b,r+a-b,r-a-b,q-a-b,tint);
