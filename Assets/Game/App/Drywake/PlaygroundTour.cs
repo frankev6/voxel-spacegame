@@ -19,12 +19,14 @@ namespace Game.App.Drywake
         MotorPool ride;
         float yaw;
         internal PlaygroundTour(string path,bool recordSprint=false,bool recordTurn=false,
-            bool recordCircuit=false,bool recordFinds=false,bool recordFreight=false,bool recordBowl=false)
+            bool recordCircuit=false,bool recordFinds=false,bool recordFreight=false,bool recordBowl=false,
+            bool recordGorge=false)
         {
             folder=path;
             sprint=recordSprint;
             turn=recordTurn;
-            circuit=recordBowl ? new BowlCircuit() : recordFreight ? new FreightCircuit() : recordCircuit ? new BrineCircuit() : null;
+            circuit=recordGorge ? new GorgeCircuit() : recordBowl ? new BowlCircuit() :
+                recordFreight ? new FreightCircuit() : recordCircuit ? new BrineCircuit() : null;
             finds=recordFinds;
             Directory.CreateDirectory(path);
             Application.runInBackground=true;

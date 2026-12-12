@@ -71,7 +71,8 @@ namespace Game.App.Drywake
             if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
                 Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
                 Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0,
-                Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0);
+                Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0,
+                Array.IndexOf(args,"-drywakeGorge")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;

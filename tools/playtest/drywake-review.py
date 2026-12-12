@@ -20,6 +20,7 @@ parser.add_argument('--turn',type=pathlib.Path)
 parser.add_argument('--route',type=pathlib.Path)
 parser.add_argument('--freight',type=pathlib.Path)
 parser.add_argument('--bowl',type=pathlib.Path)
+parser.add_argument('--gorge',type=pathlib.Path)
 parser.add_argument('--finds',type=pathlib.Path)
 args = parser.parse_args()
 out = args.out.resolve()
@@ -86,7 +87,7 @@ for source, name, count, poster, log, after in (
     for file in (name+'.mp4',log,poster):
         shutil.copyfile(source/file,out/file)
     html=html.replace(f'id="{name}" hidden',f'id="{name}"')
-for label,route in (('route',args.route),('freight',args.freight),('bowl',args.bowl)):
+for label,route in (('route',args.route),('freight',args.freight),('bowl',args.bowl),('gorge',args.gorge)):
     if not route:
         html=html.replace(f'src="{label}.mp4"','').replace(f'poster="{label}-poster.png"','')
         continue
@@ -103,7 +104,7 @@ for label,route in (('route',args.route),('freight',args.freight),('bowl',args.b
     shutil.copyfile(route/'route.mp4',out/(label+'.mp4'))
     shutil.copyfile(route/'route.tsv',out/(label+'.tsv'))
     shutil.copyfile(route/'result.txt',out/(label+'-result.txt'))
-    target={'freight':'Pack','bowl':'East','route':'Brine'}[label]
+    target={'freight':'Pack','bowl':'East','route':'Brine','gorge':'Fall'}[label]
     poster=next((int(r['frame'])+13 for r in rows if r['stage']==target),count//2)
     shutil.copyfile(frames[min(count-1,poster)],out/(label+'-poster.png'))
     if label=='route':

@@ -11,7 +11,7 @@ namespace Game.App.Drywake
         internal bool Helmet => circuit?.Helmet==true;
         int flush;
 
-        // Continuous input from the real spawn, two fixed steps per film frame.
+        // Use two fixed ticks per frame. The gorge alone stages a broken bridge start.
         // The steering script can change its mind between those steps.
         void Circuit(Valley world,ref float look,ref float pitch)
         {
