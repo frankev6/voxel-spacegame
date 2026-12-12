@@ -87,10 +87,41 @@ namespace Game.App.Drywake
             }
         }
 
+        readonly Vector4[] patches = new Vector4[8];
+
+        // Project the local contact into the presented pose, including while the clock is between ticks.
+        void ContactShadows(MotorPool ride)
+        {
+            int n = 0;
+            foreach (var contact in ride.Motion.Contacts)
+            {
+                if (!contact.Grounded || contact.Hover) continue;
+                var hub = contact.Part.Center+contact.Mount.Axis*contact.Travel;
+                var point = ride.Root.TransformPoint(hub)-contact.Normal*contact.Radius;
+                patches[n++] = new Vector4(point.x,point.y,point.z,1f/(contact.Radius*contact.Radius));
+                if (n==patches.Length) break;
+            }
+            Shader.SetGlobalVectorArray("_TyrePatch",patches);
+            Shader.SetGlobalInteger("_TyresDown",n);
+        }
+
         internal void Render(DriveSimulation s,int tick,Badlands world)
         {
             GarageView.RoadLights(s.Active);
             var nose = s.Active ?? s.Rides[0];
+            if (s.OnFoot)
+            {
+                float best=float.MaxValue;
+                foreach (var candidate in s.Rides)
+                {
+                    float distance=(candidate.Body.Position-s.Diver.Position).sqrMagnitude;
+                    if (distance>=best) continue;
+                    best=distance;
+                    nose=candidate;
+                }
+            }
+            ContactShadows(nose);
+            Shader.SetGlobalVector("_Underbody",nose.Root.position);
             Shader.SetGlobalVector("_Bonnet",nose.Body.Rotation*Vector3.forward);
             float step = Mathf.Clamp((tick-lastTick)*DriveSimulation.TickDelta,0,.075f);
             lastTick = tick;

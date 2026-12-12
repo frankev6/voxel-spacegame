@@ -41,8 +41,8 @@ Shader "Drywake/Sirocco"
                 float night=_Almanac.x,dusk=_Almanac.y;
                 float altitude=saturate(dir.y*1.23);
                 float3 sand=lerp(float3(.302,.741,.811),float3(1.,.146,.019),dusk);
-                float3 zenith=lerp(float3(.017,.199,.543),float3(.063,.009,.169),dusk);
-                float3 color=lerp(sand,zenith,pow(saturate(altitude*3.37),.66));
+                float3 zenith=lerp(float3(.017,.199,.543),float3(.036,.003,.143),dusk);
+                float3 color=lerp(sand,zenith,pow(saturate(altitude*(3.37+1.43*dusk)),.66));
                 float3 dark=lerp(float3(.038,.053,.249),float3(.002,.002,.027),pow(saturate(altitude*4.18),.49));
                 color=lerp(color,dark,night);
                 // High feather clouds streak along the same E/NE wind as the dune plumes.
@@ -57,8 +57,8 @@ Shader "Drywake/Sirocco"
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;
                 float sparkle=seed(floor(chart));
                 float star=1.-smoothstep(.038,.314,length(frac(chart)-.5));
-                color+=step(.921,sparkle)*star*night*smoothstep(.01,.12,dir.y)*float3(1.36,1.67,2.46);
-                color=lerp(color,lerp(float3(.913,.83,.686),float3(.11,.171,.362),night),cover*.88);
+                color+=step(.966,sparkle)*star*night*smoothstep(.01,.12,dir.y)*float3(1.36,1.67,2.46);
+                color=lerp(color,lerp(lerp(float3(.913,.83,.686),float3(.952,.132,.047),dusk),float3(.11,.171,.362),night),cover*.88);
                 float3 disc=lerp(float3(1.,.76,.448),float3(.12,.29,.384),night);
                 float radius=lerp(.060+.02*dusk,.032,night);
                 float edge=cos(radius);

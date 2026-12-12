@@ -121,7 +121,7 @@ namespace Game.App.Drywake
             float dawn = weights.y, night = weights.x;
             Vector3 set = Vector3.Lerp(new Vector3(.77f,.78f,.45f),new Vector3(.74f,.175f,-.65f),dawn);
             set = Vector3.Lerp(set,new Vector3(.42f,.66f,-.61f),night).normalized;
-            var disc = Vector3.Lerp(new Vector3(.165f,.153f,-1),new Vector3(.113f,.106f,-1),dawn);
+            var disc = Vector3.Lerp(new Vector3(.165f,.153f,-1),new Vector3(.113f,.133f,-1),dawn);
             disc = Vector3.Lerp(disc,new Vector3(-.087f,.175f,-1),night).normalized;
             sun.transform.rotation = Quaternion.LookRotation(-set);
             Shader.SetGlobalVector("_Almanac",new Vector4(weights.x,weights.y,tick/60f,0));

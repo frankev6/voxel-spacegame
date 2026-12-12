@@ -62,7 +62,7 @@ namespace Game.App.Drywake
             mark=chase ? new Vector3(160,0,41) : new Vector3(153,0,70);
             if (n==0)
             {
-                var pos=mark+(chase?new Vector3(-.41f,.03f,.62f):new Vector3(-1.036f,.03f,-.13f));
+                var pos=mark+(chase?new Vector3(-.17f,.03f,1.33f):new Vector3(-1.036f,.03f,-.13f));
                 keel.Place(new Pose(pos,Quaternion.Euler(0,chase?-168.2f:46.41f,0)));
                 sim.Diver.Position=mark+(chase?new Vector3(-.182f,3.25f,-1.148f):new Vector3(2.26f,.04f,1.675f));
                 sim.Diver.Yaw=chase?-225f:-34.95f;
@@ -70,9 +70,9 @@ namespace Game.App.Drywake
                 if (chase)
                 {
                     var truck=sim.Rides[9];
-                    truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-14.253f),Quaternion.Euler(0,-176,0)));
-                    truck.Body.Velocity=Vector3.back*6;
-                    keel.Body.Velocity=Vector3.back*5;
+                    truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-13.98f),Quaternion.Euler(0,-176,0)));
+                    truck.Body.Velocity=Vector3.back*10;
+                    keel.Body.Velocity=Vector3.back*6;
                     sim.Diver.Velocity=Vector3.up*4+Vector3.back*5;
                 }
             }

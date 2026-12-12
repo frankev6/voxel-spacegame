@@ -42,7 +42,6 @@ namespace Game.App.Drywake
             var pos=body.RenderPosition(blend);
             var rotation=body.RenderRotation(blend);
             var speed = Mathf.Clamp01(body.Velocity.magnitude/48);
-            Shader.SetGlobalVector("_Underbody",foot?s.Rides[0].Body.Position:pos);
             Shader.SetGlobalVector("_Hauler",s.Rides[9].Body.Position);
             suit.Present(first,build,dt,pitch,yaw,blend);
             bool bike=!foot && GarageDesigns.Saddle(s.Seat);

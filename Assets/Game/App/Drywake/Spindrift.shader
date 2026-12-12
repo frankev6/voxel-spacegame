@@ -56,8 +56,8 @@ Shader "Drywake/Spindrift"
                 float scale=clamp(_ScaledScreenParams.y/435.,1.5,3.6);
                 float across=max(max(eyeDistance(uv+dx*scale),eyeDistance(uv-dx*scale)),
                     max(eyeDistance(uv+dy*scale),eyeDistance(uv-dy*scale)));
-                float outer=smoothstep(.066,.18,(across-d)/max(.12,d));
-                float ink=max(max(.53*weight,.43*joint),.97*outer)*(1.-smoothstep(16.,149.,d));
+                float outer=smoothstep(.031,.13,(across-d)/max(.12,d));
+                float ink=max(max(.72*weight,.69*joint),.99*outer)*(1.-smoothstep(19.,174.,d));
                 float3 color=SampleSceneColor(uv);
                 // Only use the opaque copy for emissive rejection. All edges come
                 // from native-resolution depth, even with opaque downsampling.

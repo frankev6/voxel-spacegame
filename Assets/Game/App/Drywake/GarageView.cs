@@ -95,7 +95,7 @@ namespace Game.App.Drywake
         // The seat, light and exhaust all have independent lifetimes.
         static Vector3 Head(int index) => index switch
         {
-            Keel => new Vector3(.625f, .875f, 2.75f),
+            Keel => new Vector3(.69f, 1.138f, 2.25f),
             Spar => new Vector3(.523f, .875f, 2.75f),
             Mantle => new Vector3(.486f, 1.125f, 3.25f),
             Ballast => new Vector3(.625f, 1.125f, 3.75f),
@@ -155,8 +155,19 @@ namespace Game.App.Drywake
             if (design == Keel && part.Type == 2 && Mathf.Abs(part.Center.x) == 1.25f &&
                 part.Center.y == 1.875f && part.Center.z == 2.125f)
             {
-                var lip = art.Show("guardLip", model, Vector3.zero);
+                var lip = art.Show("guardLip", model, Vector3.zero, part.Paint);
                 lip.localRotation = Quaternion.Inverse(Orientation(part));
+            }
+            if (design == Keel)
+            {
+                // Each embellishment belongs to an actual cell. It disappears with the plate.
+                Attach("intake", new Vector3(0, .875f, 2.75f), Vector3.back);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Attach("recovery", new Vector3(side*.57f,.875f,2.75f), Vector3.back);
+                    Attach("hoses", new Vector3(side,1.25f,.5f), Vector3.left*side);
+                    Attach("snorkels", new Vector3(side,1.25f,-.52f), Vector3.left*side);
+                }
             }
             if (design == Spar)
                 Attach("winch", new Vector3(0, 1.093f, 2.5f), Vector3.back);

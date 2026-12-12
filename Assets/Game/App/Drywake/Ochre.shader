@@ -81,6 +81,8 @@ Shader "Drywake/Ochre"
             }
             float3 _Underbody, _Bonnet;
             float3 _Hauler;
+            int _TyresDown;
+            float4 _TyrePatch[8];
             half4 Frag(Varying i) : SV_Target
             {
                 int kind = (int)round(i.color.a * 255);
@@ -236,7 +238,10 @@ Shader "Drywake/Ochre"
                         float3(.096,.247,.39)*skyFill);
                     nightColor+=float3(.003,.002,.017)*(1.-top);
                     float amber=saturate(dot(n,normalize(float3(.82,.17,.52))));
-                    nightColor+=pigment*float3(.893,.21,.087)*amber;
+                    nightColor+=pigment*float3(.72,.21,.087)*amber;
+                    float falloff=smoothstep(5.,22.,d);
+                    nightColor*=lerp(float3(.91,.96,1.),float3(.28,.40,.59),falloff);
+                    nightColor+=pigment*float3(.03,.25,.32)*top;
                     nightColor+=float3(.002,.047,.076)*pow(saturate(dot(n,normalize(float3(-.7,.52,-.48)))),5.);
                 }
                 if (kind==5 || kind==6)
@@ -291,7 +296,11 @@ Shader "Drywake/Ochre"
                     col+=reflected*(apricot*dusk+frost*night);
                     float3 spill=i.pos-_Underbody-3.34*_Bonnet;
                     float scatter=exp(-.46*dot(spill,spill));
-                    col+=night*float3(.362,.019,.028)*scatter;
+                    col+=night*float3(.272,.019,.028)*scatter;
+                    float3 tail=i.pos-_Underbody+3.3*_Bonnet;
+                    col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
+                    col+=night*float3(.013,.121,.249)*exp(-.065*pool);
+                    col*=1.-.55*exp(-.29*pool);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
                     // Warm spill along the freight road fades at the foot of each lamp.
                     float row=round((i.pos.z-12.)*.25);
@@ -302,14 +311,25 @@ Shader "Drywake/Ochre"
                     col+=night*float3(.094,.082,.114)*footprint;
 
                 }
+                if ((kind>=5 && kind<=8) && pool<220.)
+                {
+                    float contact=0.;
+                    for(int j=0;j<_TyresDown;++j)
+                    {
+                        float3 delta=i.pos-_TyrePatch[j].xyz;
+                        float r2=dot(delta,delta)*_TyrePatch[j].w;
+                        contact=max(contact,saturate(1.-r2*1.65));
+                    }
+                    col*=1.-.82*contact*contact;
+                }
                 if (kind!=1 && kind<5)
                 {
                     // A narrow navy lip at grazing angles complements the screen contours.
                     float lip=1.-smoothstep(.035,.215,saturate(dot(n,v)));
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
-                float3 horizon=lerp(float3(.99,.523,.249),float3(.929,.157,.095),dusk);
-                horizon=lerp(horizon,float3(.088,.128,.381),night);
+                float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
+                horizon=lerp(horizon,float3(.064,.128,.381),night);
                 col=lerp(col,horizon,saturate(haze));
                 // Subtle screen-space printed stipple, locked to physical pixels.
                 float2 pixel=i.clip.xy;
@@ -320,6 +340,7 @@ Shader "Drywake/Ochre"
                 if (kind!=1)
                 {
                     col=pow(max(0.,col),1.124);
+                    if (kind<5) col*=lerp(float3(.86,.84,.881),float3(.98,1.,1.),saturate(n.y));
                     col=lerp(col,col*float3(1.,.93,.88),dusk*.38);
                 }
                 if (_Swatch>=4.5)

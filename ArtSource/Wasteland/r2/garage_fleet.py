@@ -329,6 +329,31 @@ def bake(write_mesh):
         box((x, .066, 0), (.12, .024, .077), tail, .008)
     write_mesh('tail')
 
+    # Keel uses the same service fittings as the approved study. Break them
+    # into local groups so removing a plate also removes its attached details.
+    box((0, -.021, -.121), (.484, .109, .237), iron, .02)
+    for j in range(7):
+        box(((j - 3)*.061, -.077, -.123), (.029, .046, .154), steel, .004, (0,.17,0))
+    write_mesh('intake')
+    box((0, -.028, -.014), (.53, .071, .182), paint, .013)
+    for x in (-.092, .092):
+        rod((x, -.017, -.043), (x, -.129, -.043), .065, steel, 16)
+        ring((x, -.137, -.117), (1,0,0), .08, .022, paint, 20)
+        rod((x-.033, -.135, -.043), (x+.033, -.135, -.043), .027, brass, 8)
+    for x in (-.218, .218):
+        box((x, -.07, -.011), (.027, .022, .139), accent, .005)
+    write_mesh('recovery')
+    cable((0, .26, .096), (0, -1.24, .08), .47, .031, iron)
+    cable((0, .25, .056), (0, -1.21, .054), .544, .019, rust)
+    for y in (.24, -1.21):
+        rod((0, y, .08), (0, y, -.034), .046, brass, 10)
+    write_mesh('hoses')
+    for y in (.076,.249):
+        rod((0, y, -.16), (0, y, .655), .072, trim, 18)
+        for z in (.23,.612):
+            rod((0, y, z), (0, y, z+.066), .077, steel, 18)
+        rod((0, y, .679), (0, y, .685), .053, soot, 18)
+    write_mesh('snorkels')
     # Open roll hoop with twin side cables.
     # One mesh per side, leaving the edge between the seats free of pillars.
     hose([(0, -1.012, .035), (0, -.409, .987), (0, .394, .987),
@@ -369,6 +394,12 @@ def bake(write_mesh):
         for y in (-.286, .286):
             rod((x, y, -.175), (x + side*.028, y, -.175), .024, brass, 6)
         box((side * .173, -.421, -.169), (.028, .016, .076), accent)
+    # Fluted end cap and wrapped hazard stripe.
+    for j in range(6):
+        box((.035 + j*.031, -.399, .013), (.013,.029,.09), iron, .003, (0,.37,0))
+    for x in (-.143,-.091):
+        box((x, -.399, .013), (.038,.025,.179), accent, .003, (0,-.28,0))
+    box((0,-.382,-.063),(.506,.03,.018),steel)
     write_mesh('guardLip')
     for n in range(7):
         box((0, (n - 3) * .127, 0), (.443, .139, .052),
