@@ -188,21 +188,34 @@ namespace Game.App.Drywake
                     if (c.Hover) amount = amount*.82f+(steel ? 0 : 8);
                     if (distance>50*50) amount *= .26f;
                     if (speed<.3f && !c.Hover && c.Impact < 4) continue;
-                    int count = Mathf.Min(4,Mathf.FloorToInt(amount*step+Next()))+(c.Impact > 4 ? 4 : 0);
+                    float rush = Mathf.Clamp01(speed / 32f);
+                    int count = Mathf.Min(7,Mathf.FloorToInt(amount*step*(1.36f+rush)+Next()))+(c.Impact > 4 ? 4 : 0);
                     for (int i = 0; i < count; ++i)
                     {
                         var side = ride.Body.Rotation*Vector3.right;
-                        var p = c.Point+c.Normal*.075f;
-                        float sweep = (Next()-.5f)*(water ? 8 : 2+slip*4);
-                        float kick = Mathf.Min(6,.14f*c.Impact+Next()*(water ? 4 : 1.44f));
-                        var velocity = gust*.49f+c.Normal*kick-c.Velocity*.11f+side*sweep;
-                        Color32 pigment = water ? new Color32(176,216,239,127) :
-                            c.Surface == GroundSurface.Salt ? new Color32(221,204,175,80) :
-                            new Color32(228,158,96,(byte)(76+51*slip));
-                        if (!steel) Puff(p,velocity,(c.Hover ? 1.5f : .9f)+Next(),water ? .67f : 1.44f,pigment);
+                        // Scatter along the patch's swept distance. A second,
+                        // lighter plume drifts outwards while gravel arcs back.
+                        float fraction = (i+Next())/count;
+                        var tangent = Vector3.ProjectOnPlane(c.Velocity,c.Normal);
+                        var p = c.Point-tangent*(step*fraction)+side*(c.Width*(Next()-.5f));
+                        p += c.Normal*(.055f+.15f*Next());
+                        float sweep = (Next()-.5f)*(water ? 8 : 2+slip*4+2*rush);
+                        float kick = Mathf.Min(6,.14f*c.Impact+Next()*(water ? 4 : 1.5f+rush));
+                        var velocity = gust*(.24f+.37f*Next())+c.Normal*kick-tangent*(.04f+.13f*Next())+side*sweep;
+                        Color32 pigment = water ? new Color32(176,216,239,108) :
+                            c.Surface == GroundSurface.Salt ? new Color32(221,204,175,64) :
+                            new Color32(228,158,96,(byte)(42+39*Next()+48*slip));
+                        if (!steel)
+                            Puff(p,velocity,(c.Hover ? 1.5f : .86f)+Next()*1.42f+rush*.6f,
+                                water ? .67f : .81f+Next()*.79f,pigment);
                         if (c.Powered || water || c.Impact > 4)
-                            Puff(p,velocity+c.Normal*(1.4f+Next()*2.3f),.04f+Next()*.053f,.66f,
-                                water ? new Color32(195,233,255,211) : new Color32(139,82,55,207));
+                        {
+                            int chips = water || steel ? 1 : 1+(int)(Next()*(2+rush));
+                            for (int j=0;j<chips;j++)
+                                Puff(p,velocity+c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*3,
+                                    .043f+Next()*.078f,.36f+.32f*Next(),
+                                    water ? new Color32(195,233,255,211) : new Color32(127,65,35,235));
+                        }
                     }
                 }
             }
