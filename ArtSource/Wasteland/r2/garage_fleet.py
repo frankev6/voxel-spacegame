@@ -211,10 +211,11 @@ def breakwater():
 
 
 def plans():
-    # The specialist studies carried demonstration hardware. This yard has
-    # passive freight, guards and lights in those locations instead.
-    ballast, kite, splinter = ([p for p in make() if p[0] not in (19, 20, 21)]
-                               for make in (fleet.ballast, fleet.kite, fleet.splinter))
+    ballast, kite, splinter = fleet.ballast(), fleet.kite(), fleet.splinter()
+    # The raised guard bracket occupies Echo's old socket. Move Echo onto
+    # the cab roof, where its view also clears the forward crossbar.
+    echo = next(p for p in kite if p[0] == 20)
+    echo[1:4] = [-1, -3, 10]
     for x in (-2, 0):
         fleet.place(kite)(10, x, -9, 5, c='trim')
         fleet.place(kite)(10, x, -9, 6, c='mark')
@@ -307,9 +308,16 @@ def bake(write_mesh):
                         iron, mesh, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
 
-    for part in (15, 16, 17, 18, 22, 23, 24):
+    for part in range(15, 25):
         expedition.component(part)
         write_mesh(str(part))
+    # The preview mesh and the two articulated sections share an origin.
+    for part, scale in ((19, 1), (20, .734)):
+        with at(scale=scale):
+            expedition.swivel_base(part == 20)
+            write_mesh(str(part) + 'Base')
+            expedition.swivel_head(part == 20)
+            write_mesh(str(part) + 'Head')
     with at(scale=2.67):
         wheel(detail=False)
         wheel_trim(False)

@@ -12,11 +12,12 @@ namespace Game.App.Drywake
         uint boarded, revision;
         bool bell;
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
-        internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24};
+        internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24,
+            GarageDesigns.Tempest,GarageDesigns.Echo,GarageDesigns.Rift};
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         static readonly string[] Labels={"Cast key","Frame joint","Brick","Slab","Batter","Pier","Plate","Tie",
             "Girder","Gusset","Tower","Grating","All-terrain","Flotation","Blade","Bogie","Cab seat","Saddle",
-            "Thruster","Jump bell","Sprint jet","Locker","Lift pad"};
+            "Thruster","Jump bell","Sprint jet","Locker","Lift pad","Tempest turret","Echo turret","Rift · Convergence"};
 
         internal PilotHud(UIDocument document)
         {
@@ -71,7 +72,7 @@ namespace Game.App.Drywake
                     !s.Driver ? "Passenger" :
                     "W/S   Drive and brake     A/D   Steer\nSpace   "+brake+"     "+ThrustHint(false)+
                     "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
-                    "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel";
+                    "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel\nLeft click   Fire     Scroll   Mount     T   Call or recall wardens";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nResets all edits, damage, finds and paint.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Repair build here    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
                     "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Patch part":"X   Excavate")+"\n"+controls+
@@ -100,6 +101,16 @@ namespace Game.App.Drywake
                 s.Driver && (s.Tick<640 || s.Tick-boarded<300) ? (ride.Motion.HasThrust?ThrustHint(false)+"    /    ":"")+
                     "Space · "+brake+"    /    F · Exit    /    G · Recovery" :
                 s.OnFoot && s.Tick<640 ? "Space · Jump / hold for jets    /    F · Seat    /    Esc · Controls" : "";
+            var patrol=world.Patrol;
+            bool armed=s.Driver && patrol.Mount!=null;
+            if (armed && ride.Motion.AirTime<.18f)
+            {
+                string call=patrol.Alive>0 ? "T  Recall "+patrol.Alive : "T  Call wardens";
+                prompt=patrol.Status+"   /   Left  Fire    "+(patrol.Count>1 && !patrol.Busy?"Scroll  Swap    ":"")+call;
+            }
+            if (s.Driver && !armed && patrol.Alive>0) prompt="Mount lost   /   T  Recall";
+            if (s.OnFoot && s.Tick<640 && prompt.StartsWith("Space"))
+                prompt="F   Seat    /    Armed rides   Ballast · Kite · Splinter";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             string message=s.Message;
@@ -111,7 +122,8 @@ namespace Game.App.Drywake
             }
             notice.text=message;
             notice.EnableInClassList("live",message.Length>0);
-            aim.style.display=build||s.OnFoot ? DisplayStyle.Flex : DisplayStyle.None;
+            aim.text=armed && patrol.Hit>0 ? "×" : "+";
+            aim.style.display=build||s.OnFoot||armed ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 }

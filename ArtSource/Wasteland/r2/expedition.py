@@ -86,13 +86,22 @@ def sprint():
 
 
 def swivel(echo=False):
-    # Fictional anomaly projectors. Read the active effect by the suspended core.
+    # Build a single preview mesh from the two pieces animated in the player.
+    swivel_base(echo)
+    swivel_head(echo)
+
+
+def swivel_base(echo):
     c=violet if echo else frost
     for z,r,tint in [(-.455,.45,trim),(-.384,.398,iron),(-.313,.368,brass),(-.258,.331,steel)]:
         rod((0,0,z),(0,0,z+.079),r,tint,40)
     for j in range(16):
         with at(rot=(0,0,j*pi/8)):
             box((0,.41,-.347),(.083,.084,.093),nick if j%4 else c,.012)
+
+
+def swivel_head(echo):
+    c=violet if echo else frost
     box((0,.107,-.069),(.627,.541,.249),iron,.048)
     for s in [-1,1]:
         box((s*.324,.038,.018),(.177,.657,.393),paint,.024)

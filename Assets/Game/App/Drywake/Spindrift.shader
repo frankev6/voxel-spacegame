@@ -127,6 +127,7 @@ Shader "Drywake/Spindrift"
             }
             half4 Frag(Varying i):SV_Target
             {
+                if (_Print>6.5) return half4(i.c.rgb*1.5,i.c.a);
                 if (_Print>4.5)
                 {
                     float3 view=_WorldSpaceCameraPos-i.world;

@@ -156,7 +156,7 @@ namespace Game.App.Drywake
                     tucked=pinched || tucked && clearTime<ShoulderRelease;
                 }
                 if (tucked) eye=pilot;
-                else look*=Quaternion.Euler((foot?6:9)*Mathf.Min(1,arm/2),0,0);
+                else look*=Quaternion.Euler((foot?6:valley.Patrol.Mount!=null?2:9)*Mathf.Min(1,arm/2),0,0);
             }
             suit.Present(first || tucked,build,dt,pitch,yaw,blend);
             float pressure=foot||Reduced ? 0 : speed*(first?10:14)+(ride.Motion.Boosting?5:0);

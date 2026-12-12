@@ -12,6 +12,7 @@ namespace Game.App.Drywake
         internal readonly Sand Dunes;
         internal readonly MotorPool[] Rides;
         internal readonly DriveSimulation Sim;
+        internal readonly WardenFlight Patrol = new WardenFlight();
         internal int RecentCut;
         readonly ModelLibrary library;
         readonly GroundSession session = new GroundSession();

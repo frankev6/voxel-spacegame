@@ -80,7 +80,10 @@ namespace Game.App.Drywake
             part.Id = ++nextId;
             Parts.Add(part);
             if (art == null) return;
-            var model = art.Show(view.Model(part), Root, part.Center, part.Paint);
+            bool split=part.Type is GarageDesigns.Tempest or GarageDesigns.Echo;
+            var key=view.Model(part);
+            var model = art.Show(split ? key+"Base" : key, Root, part.Center, part.Paint);
+            if (split) art.Show(key+"Head",model,Vector3.zero,part.Paint);
             model.localRotation = Quaternion.Euler(0,part.Turn*90,0);
             models.Add(part,model);
             view.Add(part,model);

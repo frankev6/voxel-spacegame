@@ -13,9 +13,11 @@ namespace Game.App.Drywake
         public Material Ochre, Sky, Dust;
         DayCycle sky;
         Slipstream effects;
+        WardenView wardens;
         MotorAudio motor;
         WorkshopGhost ghost;
         WorkshopStudy preview;
+        WardenStudy battle;
         ModelLibrary models;
         Valley valley;
         RigView view;
@@ -37,9 +39,10 @@ namespace Game.App.Drywake
 
         internal DayCycle Lighting => sky;
         internal DriveSimulation Simulation => valley?.Sim;
+        internal WardenFlight Patrol => valley?.Patrol;
         internal bool InWorkshop => building;
         internal bool FirstPerson => first;
-        bool Capturing => proof!=null || study!=null || tour!=null || preview!=null;
+        bool Capturing => proof!=null || study!=null || tour!=null || preview!=null || battle!=null;
 
         void Start()
         {
@@ -62,6 +65,7 @@ namespace Game.App.Drywake
             sky = new DayCycle(lightSource,eye,Dust);
             models = new ModelLibrary(Art,Ochre);
             valley = new Valley(models.Plans,models,transform,Ochre);
+            wardens = new WardenView(transform,eye.transform,models,Dust);
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
@@ -70,6 +74,7 @@ namespace Game.App.Drywake
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
             preview=WorkshopStudy.Begin(args);
+            battle=WardenStudy.Begin(args);
             int index=Array.IndexOf(args,"-drywakeTour");
             if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
                 Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
@@ -148,6 +153,12 @@ namespace Game.App.Drywake
         {
             if (!CaptureReady()) return;
             var sim=valley.Sim;
+            if (battle!=null)
+            {
+                battle.Play(valley,sky,Aim(),ref yaw,ref pitch);
+                Present(1f/30f);
+                return;
+            }
             if (preview!=null)
             {
                 first=true;
@@ -207,7 +218,7 @@ namespace Game.App.Drywake
             var look=keys.Look;
             yaw=Mathf.DeltaAngle(0,yaw+look.x*.105f);
             pitch=Mathf.Clamp(pitch-look.y*.09f,-68,69);
-            idle=look.sqrMagnitude>.4f||keys.Down("rightButton") ? 0 : idle+dt;
+            idle=look.sqrMagnitude>.4f||keys.Down("rightButton")||keys.Down("leftButton")||valley.Patrol.Charging||valley.Patrol.Burning ? 0 : idle+dt;
             if (!sim.OnFoot && idle>.9f)
             {
                 yaw=Mathf.LerpAngle(yaw,0,1-Mathf.Exp(-4*dt));
@@ -235,6 +246,10 @@ namespace Game.App.Drywake
             controls.Paint|=sim.Driver && keys.Pressed("c");
             controls.Interact|=keys.Pressed("f");
             controls.Recover|=keys.Pressed("r");
+            controls.Fire=sim.Driver && keys.Down("leftButton");
+            controls.Trigger|=sim.Driver && keys.Pressed("leftButton");
+            controls.Patrol|=sim.Driver && keys.Pressed("t");
+            if (sim.Driver && keys.Scroll!=0) controls.CycleMount=-(int)Mathf.Sign(keys.Scroll);
             controls.Cut=!building && keys.Down("x");
             int ticks = AccumulateTicks(ref tickFraction, dt);
             for (int tick = 0; tick < ticks; ++tick)
@@ -277,6 +292,7 @@ namespace Game.App.Drywake
             wires.Follow(valley.Rocks);
             sky.Render((int)valley.Sim.Tick);
             effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks,dt);
+            wardens.Present(valley.Patrol,blend);
             ghost.Present(at);
             return at;
         }
@@ -285,6 +301,7 @@ namespace Game.App.Drywake
         {
             keys?.Dispose();
             sky?.Dispose();
+            wardens?.Dispose();
             effects?.Dispose();
             valley?.Dispose();
             models?.Dispose();

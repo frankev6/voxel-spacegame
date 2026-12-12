@@ -10,10 +10,13 @@ namespace Game.App.Drywake
         public bool Boost, Brake, Jump, Interact, Recover, JumpEdge, Cut, Paint;
         public int Recovery;
         public Ray Aim;
+        public bool Fire, Trigger, Patrol;
+        public int CycleMount;
         public void Consume()
         {
             Paint = Interact = Recover = JumpEdge = false;
-            Recovery = 0;
+            Recovery = CycleMount = 0;
+            Trigger = Patrol = false;
         }
     }
 
@@ -128,6 +131,7 @@ namespace Game.App.Drywake
             }
             PairContacts();
             session.Commit(Rides);
+            world.Patrol.Step(world,input);
             if (!OnFoot && !Active.Parts.Contains(Seat)) Exit(true);
             if (OnFoot) MoveDiver(input);
             else

@@ -8,6 +8,7 @@ namespace Game.App.Drywake
     internal sealed class Fitting
     {
         internal uint Id;
+        internal uint ReadyTick; // Live mount only. Never enters a repair plan.
         internal int Type, Turn, Paint, Health;
         internal int3 Min, Size;
         internal Vector3 Center => (float3)(Min * 2 + Size) * (VoxelShape.Cell * .5f);

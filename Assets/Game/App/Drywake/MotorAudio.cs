@@ -12,6 +12,10 @@ namespace Game.App.Drywake
         uint last;
         volatile int knock;
         int heard;
+        volatile int emissions;
+        volatile float charge;
+        int played;
+        float chirp, ring, tone;
         float phase, filtered, target, low, burst, sampleLength, spool, whistle, air, rush;
         float splash, wake, churn, swell, washGain;
         uint sequence = 617u, waterSequence = 3701u;
@@ -29,6 +33,8 @@ namespace Game.App.Drywake
         {
             var sim=valley.Sim;
             var rig=sim.Active;
+            emissions=valley.Patrol.Fired;
+            charge=!quiet && valley.Patrol.Charging ? valley.Patrol.Age/(float)WardenFlight.Charge : 0;
             var body=rig?.Body??sim.Diver;
             float speed=body.Velocity.magnitude;
             var gust=valley.Rocks.Wind(body.Position,sim.Tick/60f);
@@ -63,6 +69,7 @@ namespace Game.App.Drywake
         void OnAudioFilterRead(float[] data, int channels)
         {
             if (knock != heard) { heard = knock; burst = .7f; }
+            if (emissions!=played) { played=emissions; chirp=.16f; }
             float dt = sampleLength;
             for (int i = 0; i < data.Length; i+=channels)
             {
@@ -97,6 +104,12 @@ namespace Game.App.Drywake
                     float foam=splash*.043f+Mathf.Max(0,splash-wake)*.22f;
                     sample+=hiss*foam+washGain*churn*wake*(.30f+Mathf.Min(.28f,washGain*Mathf.Abs(swell)*9f));
                 }
+                // Original short electronic cues. The sustained beam stays silent.
+                ring+=(charge-ring)*dt*50;
+                tone+=(104+chirp*2700+ring*840)*dt;
+                if (tone>1) tone-=1;
+                sample+=(ring*.055f+chirp)*Mathf.Sin(tone*6.28318f)+chirp*.48f*noise;
+                chirp*=1-32*dt;
                 echo[cursor]=sample;
                 cursor=(cursor+1)%echo.Length;
                 burst *= 1-19*dt;

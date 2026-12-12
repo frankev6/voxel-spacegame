@@ -58,6 +58,45 @@ namespace Game.Tests.EditMode.App
             Assert.That(ghost.Model.gameObject.activeSelf,Is.False);
         }
 
+        [TestCase(GarageDesigns.Ballast,GarageDesigns.Tempest)]
+        [TestCase(GarageDesigns.Kite,GarageDesigns.Echo)]
+        [TestCase(GarageDesigns.Splinter,GarageDesigns.Rift)]
+        public void Specialist_MountFitsOutsideTheSeatAndCanBeRebuilt(int design,int type)
+        {
+            Assert.That(PilotHud.Types,Does.Contain(type));
+            Assert.That(GarageDesigns.IsTurret(type));
+            var plan=art.Plans[design];
+            var mount=plan.Find(p=>p.Type==type);
+            Assert.That(mount,Is.Not.Null);
+            // Remove it from the template first. A factory socket would bypass
+            // the rider volume and wheel clearance checks in the workshop.
+            using var rig=new MotorPool(design,plan.FindAll(p=>p!=mount));
+            var fitted=mount.Fresh();
+            var initial=rig.Shape.Mass;
+            Assert.That(rig.Check(fitted),Is.Empty);
+            Assert.That(rig.Change(rig.Revision,null,fitted,null));
+            Assert.That(rig.Shape.Mass-initial,Is.EqualTo(GarageDesigns.Mass(type)).Within(.02f));
+            Assert.That(rig.Strike(rig.Body.Transform(fitted.Center),fitted.Strength,null));
+            Assert.That(rig.At(fitted.Min),Is.Null);
+            rig.Restore();
+            Assert.That(rig.At(fitted.Min).Type,Is.EqualTo(type));
+            Assert.That(rig.At(fitted.Min).Health,Is.EqualTo(fitted.Strength));
+        }
+
+        [TestCase(GarageDesigns.Tempest)]
+        [TestCase(GarageDesigns.Echo)]
+        public void Swivel_PreviewContainsBothSectionsAtTheirNeutralPose(int type)
+        {
+            var whole=art.Shape(type.ToString());
+            var pedestal=art.Shape(type+"Base");
+            var head=art.Shape(type+"Head");
+            var bounds=pedestal.bounds;
+            bounds.Encapsulate(head.bounds);
+            Assert.That(Vector3.Distance(bounds.min,whole.bounds.min),Is.LessThan(.001f));
+            Assert.That(Vector3.Distance(bounds.max,whole.bounds.max),Is.LessThan(.001f));
+            Assert.That(whole.GetIndexCount(0),Is.EqualTo(pedestal.GetIndexCount(0)+head.GetIndexCount(0)));
+        }
+
         [Test]
         public void SnappedWheel_UsesTheLostMountAndMirroredHubDespiteTheSelectedTurn()
         {
