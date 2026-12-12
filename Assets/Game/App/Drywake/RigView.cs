@@ -65,6 +65,12 @@ namespace Game.App.Drywake
             else
             {
                 var pivot=foot ? pos+Vector3.up*1.45f : pos+Vector3.up*(truck?5.8f:bike?1.44f:1.94f);
+                if (foot)
+                {
+                    var shoulder=look*Vector3.right;
+                    valley.Trace(pivot,shoulder,1.47f,out var stopRight);
+                    pivot+=shoulder*Mathf.Max(0,(stopRight-pivot).magnitude-.23f);
+                }
                 float distance=foot?3.86f: (truck?19:bike?6.1f:8.35f)+(Reduced?0:speed*1.96f);
                 Vector3 back=look*Quaternion.Euler(foot?10:14,0,0)*Vector3.back;
                 valley.Trace(pivot,back,distance,out var stop,ride);

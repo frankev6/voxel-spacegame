@@ -127,7 +127,8 @@ namespace Game.App.Drywake
             Diver.Rotation = Quaternion.identity;
             Diver.Velocity = supportVelocity = Vector3.zero;
             Diver.Save();
-            DiverGrounded = Flying = false;
+            Flying=false;
+            DiverGrounded=world.Floor(spawn+.1f*Vector3.up,.19f,out _,out _);
             Fuel = 1;
             ignition = grace = jumpBuffer = 0;
         }

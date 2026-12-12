@@ -10,7 +10,7 @@ namespace Game.App.Drywake
             {
                 Vector3 point = Vector3.Lerp(eye,target,i/24f);
                 var other = At(point);
-                if (other != null && other != seat && other.Structural && point.y > target.y-.14f) return true;
+                if (other != null && other != seat && other.Structural && other.Type < 6 && point.y > target.y-.14f) return true;
             }
             return false;
         }
