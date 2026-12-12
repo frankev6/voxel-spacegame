@@ -13,29 +13,34 @@ namespace Game.App.Drywake
                 float side=i*.5f;
                 // Wind has broken through the east shoulder. The west abutment
                 // runs towards the road in two long, offset sandstone ribs.
-                float west=Exp(-Pow((side+27)*.156f,2));
-                float toe=Exp(-Pow((side+20)*.263f,2));
+                float west=Exp(-Pow((side+32)*.154f,2));
+                float toe=Exp(-Pow((side+16)*.246f,2));
                 float east=Exp(-Pow((side-27)*.163f,2));
-                float ledge=west*14+toe*9+east*4;
+                float ledge=west*16+toe*8+east*5;
                 int reach=CeilToInt(18+2*ledge);
                 for (int j=-28;j<=reach;j++)
                 {
                     float edge=Abs(j)*.5f+Sin(side*.48f)+Noise(i>>2,j>>2);
                     float bend=side+.53f*Sin(j*.4f);
-                    float vault=9.35f+1.77f*Cos(side*.118f)+Noise(i>>1,j>>2)*.68f;
-                    float spring=Abs(bend)-(bend>0 ? 14 : 11);
+                    // A broken soffit casts short bands of shade across the
+                    // longer road shadow. Keep the hauler's centre line clear.
+                    float joint=Noise((i+j/3)>>1,j>>2);
+                    float vault=8.1f+1.14f*Cos(side*.161f)+joint*.98f;
+                    float spring=Abs(bend)-(bend>0 ? 15 : 7.5f);
                     if (spring>0) vault-=Pow(spring,1.56f);
                     if (spring>4) vault=-9;
                     // A shallow saddle splits the skyline above the crown. Keep
                     // two metres of continuous stone over the lane at its thinnest.
                     float crest=13.2f+.91f*Sin(side*.37f)+.73f*Cos(side*.56f)+Noise(i>>2,j>>2)*1.4f;
-                    float apex=crest+west*(8+2*Sin(side*1.49f))+east*3;
-                    apex-=3*toe;
+                    float apex=crest+west*(6+2*Sin(side*1.49f))+east*3;
+                    // Remnant fins stand proud of the eroded west shoulder.
+                    apex+=Exp(-Pow((side+11)*.31f,2))*(2.8f+1.2f*Sin(side*2.13f));
+                    apex-=2.35f*toe;
                     if (side>28) apex=Min(apex,2+(47-side)*.77f);
                     apex=Max(apex,vault+2);
                     for (int k=FloorToInt(vault);k<=CeilToInt(apex);k++)
                     {
-                        float shelf=1.43f*Sin(k*1.21f+side*.19f)+Noise(i>>2,k);
+                        float shelf=1.81f*Sin(k*1.21f+side*.19f)+1.35f*Noise(i>>2,k)+.43f*Noise(i,k);
                         float rib=j>0 ? ledge*(1.24f-.026f*Max(k,0)) : .32f*ledge;
                         if (edge>5.2f+rib+shelf) continue;
                         beds.Add(328+i,j,Max(2*k,FloorToInt(2*vault)),Min(2*k+2,CeilToInt(apex*2)));

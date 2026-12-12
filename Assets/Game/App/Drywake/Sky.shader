@@ -80,8 +80,8 @@ Shader "Drywake/Sirocco"
                 // The lower bank falls into shade first. Thin strands still pick up
                 // apricot light against the violet sky.
                 float fade=smoothstep(.025,.144,dir.y);
-                float strand=smoothstep(.43,.76,layer+.06*(filaments-.9))*fade;
-                float3 coral=lerp(float3(.19,.014,.006),float3(.4,.065,.022),rake);
+                float strand=smoothstep(.48,.707,layer+.089*(filaments-.9))*fade;
+                float3 coral=lerp(float3(.22,.014,.006),float3(.57,.092,.036),rake);
                 color+=dusk*coral*strand*(1.-night);
                 color+=night*float3(.009,.008,.029)*smoothstep(.45,.81,.68*swell+.32*curl)*fade;
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;
@@ -92,7 +92,7 @@ Shader "Drywake/Sirocco"
                 float3 cream=lerp(float3(.811,.733,.659),float3(.974,.89,.71),smoothstep(.32,.66,layer));
                 color=lerp(color,lerp(lerp(cream,float3(.952,.132,.047),dusk),float3(.11,.171,.362),night),cover*.9);
                 float3 disc=lerp(float3(1.,.76,.448),float3(.093,.202,.349),night);
-                float radius=lerp(.060+.02*dusk,.032,night);
+                float radius=lerp(.060+.008*dusk,.032,night);
                 float edge=cos(radius);
                 color+=disc*(.027*pow(s,6.)+.235*pow(s,114.))*float3(1.,1.-.59*dusk,1.-.56*dusk);
                 color+=night*float3(.04,.913,.799)*pow(s,357.);

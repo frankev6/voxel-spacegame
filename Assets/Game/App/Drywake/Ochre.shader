@@ -480,6 +480,9 @@ Shader "Drywake/Ochre"
                     float3 bounce=lerp(float3(.135,.175,.097),float3(.125,.047,.014),dusk);
                     bounce=lerp(bounce,float3(.036,.069,.192),night);
                     col+=bounce*cover*dry;
+                    // Grazing sunset catches the dry grains beyond the back axle.
+                    float apron=dry*saturate(.68-.32*ahead)*max(0.,exp(-.026*pool)-exp(-.145*pool));
+                    col+=apron*dusk*float3(.34,.193,.047);
                     // Retain grain in warm and blue light pools as well as
                     // in sunlit albedo. The dark side of a ripple stays cool.
                     col*=1.-dry*dusk*float3(.18,.28,.31)*(1.-.6*cover);
@@ -536,6 +539,15 @@ Shader "Drywake/Ochre"
                     col+=float3(.007,.012,.048)*shield*night*(.19+.81*farSide);
                     col+=float3(.013,.009,.015)*shield*farSide;
                     col+=pigment*night*float3(.014,.106,.176)*saturate(n.y+.34);
+                    if (kind!=3)
+                    {
+                        // Recesses lose warm bounce first. Exposed upper edges
+                        // still catch cool skylight above a dark cabin.
+                        float shelter=(1.-smoothstep(.04,.34,ndl*shade))*(1.-smoothstep(.45,.93,n.y));
+                        col*=1.-shelter*float3(.34,.44,.13)*(.65+.35*max(dusk,night));
+                        float coolTop=reflective*smoothstep(.58,.9,n.y)*(1.-smoothstep(.36,.76,paint.r-paint.b));
+                        col+=float3(.003,.115,.178)*night*coolTop;
+                    }
                 }
                 if (kind==7 || kind==8)
                     col+=float3(.072,.083,.139)*(.12+.88*paint)*(.46+.54*night);

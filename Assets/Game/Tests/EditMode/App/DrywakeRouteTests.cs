@@ -31,6 +31,22 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void FreightGate_LeavesBothDirectionsClearUnderTheBrokenSoffit()
+        {
+            using var dunes = new Sand();
+            using var world = new Badlands(sand:dunes);
+            world.Populate();
+            for (int i=-9;i<=9;i++)
+            for (int j=-30;j<=30;j++)
+            {
+                var top=new Vector3(164.25f+.5f*i,7.75f,.25f+.5f*j);
+                if (world.Solid(top) || !world.Sample(top,9,out var hit) || hit.Point.y>.15f)
+                    Assert.Fail($"Hauler lane blocked at {top}");
+            }
+            Assert.That(world.Solid(new Vector3(164.25f,11,.25f)),Is.True);
+        }
+
+        [Test]
         public void Cut_HighRoadAndLowRoad_CrossWithoutFillingTheGap()
         {
             using var world = new Badlands();

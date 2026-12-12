@@ -161,10 +161,12 @@ Shader "Drywake/Spindrift"
                     float opacity=1.-smoothstep(.83-aa,.83+aa,edge);
                     float rim=smoothstep(.49-aa,.64+aa,edge);
                     float3 stone=i.c.rgb*i.c.rgb*lerp(.79,1.46,step(.12,chip.y));
+                    float mineral=smoothstep(.08,.35,i.c.r-i.c.b);
+                    stone+=mineral*float3(.24,.124,.013)*step(.12,chip.y);
                     stone=lerp(stone,float3(.031,.008,.028),rim*.95);
                     stone*=lerp(float3(1.,1.,1.),float3(.31,.51,1.1),_Almanac.x);
                     float contact=saturate((eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams))*16.);
-                    return half4(stone,i.c.a*opacity*contact);
+                    return half4(stone,saturate(i.c.a*(1.+.45*mineral))*opacity*contact);
                 }
                 if (_Print>2.5)
                 {
