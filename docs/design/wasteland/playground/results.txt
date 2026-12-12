@@ -1,7 +1,13 @@
+EditMode 281 passed, 0 failed, 0 skipped
+PlayMode 9 passed, 0 failed, 0 skipped
 PASS Keel  reverse 10.5 m/s  turn 178.6 deg  exit 16.3 m/s
-PASS Vandal  peak 72.4 m/s  airborne 2.33 s  end (243.59, 7.81, 264.66)
+PASS Vandal  peak 72.5 m/s  airborne 2.32 s  end (235.40, 6.78, 258.63)
 PASS exchange=True crossed=True air=1.699999 cut=190
+PASS Freight road / WalkOff tick 1561, Diver (46.24, 0.01, 75.26). Ejected at 12.03 m/s, landed aft z -3.53 at 7.85 m/s. Walked 68 moving ticks, stepped off at 2.25 m/s.
+PASS Wind bowl / Park tick 4108, (28.15, 0.01, 13.13). Peak 29.3 m/s, lateral 6.0 m/s, recovered True.
+PASS Belfry / Home at tick 6801, (28.24, 0.01, 13.19). Keel air 1.48s. Undertow brine support north 91, south 83 ticks.
+PASS Needle / Rim tick 1990, chassis (-703.19, 38.45, -542.05), 0.5 m/s at 172.1°. Fall 1.60s, lost 1, restored at (-537.84, -34.58, -277.13) facing 60.1°. Max climb offset 0.58 m.
 10 approaches, 10 seats, 4 regional samples
 a68885ec 7447 files, 2649 C# sources, 19 assemblies
-current 2102 files, 874 C# sources, 14 assemblies
-Checked 2827 removed GUIDs and 2478 packed paths
+current 2146 files, 896 C# sources, 14 assemblies
+Checked 2827 removed GUIDs and 2490 packed paths

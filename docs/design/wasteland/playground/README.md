@@ -1,6 +1,8 @@
 # The Belfry · Native playtest
 
-The December 12 build uses `15076b95` on `task/WLD-001-wasteland-buggies`. The Mac preview is in `Builds/Unity/Handling/Drywake.app`. The earlier `TurnTest` player is still available and commits more readily to a fast reverse slide. [Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
+Open `Builds/Unity/Summit/Drywake.app` on the Mac. The December 12 player was built from `366db4dc` on `task/WLD-001-wasteland-buggies`. Open `Builds/Unity/ValleyReview/index.html` alongside it for the four longer films, the lighting comparisons and the ten ride views. The earlier Handling player is still available for comparison.
+
+[Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
 
 [Watch the turn](turn.mp4) · [Ride swap](exchange.mp4) · [Vandal on the steps](vandal.mp4)
 
@@ -11,6 +13,9 @@ The December 12 build uses `15076b95` on `task/WLD-001-wasteland-buggies`. The M
 1. Take Splinter from the east gate. Accelerate across the bank with hands off the steering, then turn hard. Compare the same corner on Needle and Vandal.
 2. Back up in Keel with S. Try a short steering input, then let go of steering while still reversing. For a full turnaround hold S and D longer. As the car swings through, change to W, steer briefly the other way and straighten out. The chase camera looks down the road while the bonnet swings through the shot.
 3. Take Vandal to the steel steps at the tunnel. Carry steering across the lip. Release and press it again to roll. Trim with a tap, hold Space to slow rotation, then use Left Shift in the air. Try a hard landing and wait on a flank before using R. G then 3 restores the stock ride nearby, discarding edits on that ride.
+4. Take the low bridge in the western gorge too slowly. Restore on the floor, climb the long shelf below the gallery and turn back onto the high bridge at the crest.
+5. Follow the rails of the broken ferry in the wind bowl. Cut the cyan locker with X and move in on foot. Back in a driver’s seat, C changes the finish of that machine. There are two more colours in the quarry and under the tunnel skylight. The sorting pulse at the crawler can be jumped. A full playground reset clears discoveries and paint.
+6. Compare the brine crossing on tyres and on Undertow. Wheels reach the shallow bed. Pads skim the surface while the bed can support them. Wakes fade while pressed reeds keep the line of a previous run. Walk the cistern stair to view the crossing from 24 m above the water.
 
 ## What the measurements mean
 
@@ -28,30 +33,54 @@ The [baseline](baseline.tsv) uses the drive code from `f07c51d4`. The [current m
 
 The wind bowl starts on a bank. Splinter tipped past horizontal on the earlier run. All ten stayed upright in the current six-second throttle-only run. Some drift downslope remains. The side trial drops a vehicle from just above a flat surface onto its left flank. All ten settled upright. On uneven terrain an overbalanced vehicle can settle on its roof. A driver still has to right it.
 
+The bike contact change is visible in the same six-second Road trial. Compared with [Handling](handling-preview.tsv), Needle ended 0.23 m off line instead of 6.50 m and Vandal ended 0.057 m off instead of 3.83 m under throttle alone. Full lock on the bank has a cost. Needle’s peak slip angle rose from 36.1° to 50.2° and its exit speed fell from 5.74 to 3.63 m/s. It stayed upright.
+
 In the intermediate TurnTest build, a short reverse correction swung Keel 159.6°. The current result is 47.3°, still moving backwards. The [separate native turn](turn.tsv) on salt reached 10.5 m/s in reverse, turned through 178.6° under sustained steering and exited at 16.3 m/s. Speed in the log is signed along the chassis, so it crosses zero in a sideways slide. The original camera run had too little clear ground after the turn and hit a rock at frame 174. The new one starts farther west and coasts on the runout.
 
 The [run summaries](results.txt) use the full simulation. The turn log samples every third frame and the sprint log every sixth, so peaks and final values can fall between samples.
 
-## Evidence in the player
+## Final fixes
 
-Open `Builds/Unity/Review/index.html` locally. The videos are silent 1280 × 720 captures at 30 fps. The same player runs the regular simulation, driver camera, shading, motion and effects. The films use scripted actions. The [approved shots](../approved/README.md) have matched camera studies at 2048 × 1200. The positions are staged for those six stills. The two light cycles compress ten game minutes into six seconds each.
+Summit adds two corrections to the Valley Run preview. The chase camera pitches into a steep fall to keep the pilot in frame. A bridge edge can still skim the bottom of the tyre. In [the excavation view](cut.png), the sand mesh now closes against exposed half-metre cells at a freshly opened edge. A sloping patch used to leave a thin line of sky visible through that join. The tyre heights and materialised volumes are unchanged.
 
-- [Exchange](exchange.mp4) follows the Diver from the deck through Keel, a rolling exit and Needle in 214 consecutive frames. The obstructed camera temporarily uses the helmet. The [tick log](ticks.txt) switches to a separate jump test at stage 4. Keel spent 1.70 s airborne and cleared the bore. The two landing approaches share a simulation tick. A separate cut removed 190 cells from the arch.
-- The seat test walks to, boards, moves and exits each machine from a staged start. The [seat log](seats.tsv) records the occupied seat, distance and speed. The four additional samples start directly in their respective regions. The brine sample is a short Undertow run. Full laps and a complete water crossing remain to be observed in ordinary play.
-- [Vandal log](vandal.tsv) covers the 10-second run up the steel steps with thrust continuing into flight. Peak forward speed reached 72.4 m/s. The longest flight lasted 2.33 seconds. All 20 parts remained fitted. The landing includes a bounce and some sideways drift.
-- **Sand detail** in the comparison page opens the midnight view at the boots and tyre. Compare the old smooth ground with the mineral washes, wind ripples and small reflective inclusions. The active wheel marks come from loaded tyre patches. The existing pair of impressions along the eastern haul road is part of the terrain material. **Before AO** predates several material and rock changes as well as the contact and line pass.
+## Four longer drives
 
-## Checks and limits
+The local comparison page plays silent 1280 × 720 captures at 30 fps. The simulation receives scripted inputs at 60 Hz. The first three drives start at the Belfry. The gorge ride starts on the lower bridge. Each film follows one continuous run. The log position follows the Diver, including the seat offset. Use the crossing chapter buttons to revisit the jump, cockpit view, seat swap and water.
 
-Apple M5 Pro, Mac17,8, macOS 27, Metal, Unity 6000.6.5f1. Clean compile. 247 focused EditMode and 9 PlayMode checks passed. A virtual keyboard exercised W, V, B and Escape through the normal Input System bindings in the opening scene. The driving replays supply fixed inputs directly. The same four-second Vandal run reproduced 60 Hz motion at 10, 30, 120 and 144 render frames per second. The camera tests exercise 30, 60 and 120 Hz. These rates are simulated test inputs.
+| Drive | What the recording covers | Log |
+|---|---|---|
+| Crossing | Walk to Keel, cross the sleepers at up to 4 m/s, take the arch and shelf, pass through the bore both ways, return and take Undertow across the brine and back. About 2.11 km under power. | [Crossing](route.tsv) |
+| Wind bowl | Drive 1.37 km out and back, including 34 ticks over 3 m/s of lateral speed on the south bank. | [Bowl](bowl.tsv) |
+| Breakwater | Walk upstairs, enter the cab, brake to a stop, pull away, eject, fly onto the moving deck, walk across it and step off. | [Freight](freight.tsv) |
+| Gorge | Miss the span on Needle. A 1.60 s fall costs one fitting. G then 3 restores the ride on the floor. Climb 73 m in 350 m of driving. The snap upright is the requested recovery. The chase view now looks down during the fall while keeping the horizon on ordinary jumps. | [Gorge](gorge.tsv) |
 
-| Cleanup measure | Before at a68885ec | At 15076b95 |
+## Additional checks
+
+- [Exchange](exchange.mp4) follows the Diver from the deck through Keel, a rolling exit and Needle in 214 consecutive frames. The [tick log](ticks.txt) switches to a separate jump at stage 4. Keel spent 1.70 s airborne. The driver and chase views of the landing use the same simulation tick. A separate before and after study removed 190 cells from the arch.
+- [Seats](seats.tsv) records ten individual approaches, boarding, movement and exits. Four regional checks start in place. [Vandal](vandal.tsv) peaks at 72.5 m/s on the steel steps, stays up for 2.32 s and keeps all 20 parts. The landing still bounces. The [outer lap](outer-lap.tsv) starts on the rim and covers 6,270 m in 168 s in simulation.
+- The hall test pulls a plate from the workshop and fits it to Keel. Keel and Needle pass through the same cut in opposite directions. Their approaches are staged. Another test opens a wider arch breach with repeated cuts. In the front-wheel test a right turn on three wheels ended about 6 m from the line after refitting the wheel through its socket. Removing a saddle, fitting a rail in the rider’s space and putting the saddle back is refused.
+- The heavy Mantle missed the same bridge as Needle, lost a part, restored and drove 9.4 m on the floor. A separate clearance check sampled both wheel paths and the centre from the western hairpin over the entire high bridge. Only the lower bridge and the climb to the crest were driven in the gorge film.
+- A staged Needle rolls on Breakwater’s moving deck. Its tyres receive the velocity of the supporting point and press down on the carrier. Moving the carrier out from under it removes the support. A separate collapse check drops attached metal when the last stone support goes, preserving pieces held up by a second pier.
+
+## Visual comparisons
+
+[Day](keel.png) · [Dusk](sundown.png) · [Midnight](midnight.png) · [Hauler](chase.png) · [Cistern](cistern.png) · [Side chamber](bore.png)
+
+The [approved originals](../approved/README.md) and native comparison plates use the same two lenses at 2048 × 1200. The six stills stage the subjects. The player renders the normal terrain, live material, local wear, wheels, light and particle effects. In the review, **Sand detail** in the top navigation opens the magnified wipe. **Ground detail** magnifies the change beside the boots and tyre. Loaded patches stamp fresh marks. The old grading-machine prints on the freight road are part of the terrain. **Before AO** also predates several rock and surface changes.
+
+The parked and driving films each compress a ten-minute lighting cycle into six seconds. The six exploration views revisit the same sites in all three light phases. The enamel views show the same Keel after the Diver uncovered all three lockers, with staged approaches between sites.
+
+## Verification and limits
+
+Apple M5 Pro, Mac17,8, macOS 27, Metal, Unity 6000.6.5f1. Clean compile. 281 focused EditMode tests and 9 PlayMode tests passed, with no skips. PlayMode used a virtual keyboard and mouse through the ordinary Input System bindings in the opening scene, including movement, camera change, workshop rotation, removal and replacement of a steel cell, entering Needle, driving, ejecting and pausing. The four-second Vandal run reproduced fixed-step motion at simulated render rates of 10, 30, 120 and 144 Hz. These rates are test inputs.
+
+| Cleanup measure | Before at a68885ec | At 366db4dc |
 |---|---:|---:|
-| Tracked paths under Assets | 7,447 | 2,102 |
-| C# sources | 2,649 | 874 |
+| Tracked paths under Assets | 7,447 | 2,146 |
+| C# sources | 2,649 | 896 |
 | Assembly definitions | 19 | 14 |
-| Working Assets, KiB | 210,700 | 90,320 |
+| Working Assets, KiB | 210,700 | 90,916 |
 
-The packed-content audit checked 2,827 removed GUIDs and 2,478 packed paths. The final local release player occupied 95,812 KiB and the warm build command took 20.4 s. The earlier Salt Road development player occupied 215,112 KiB with a 22.85 s build. Build options and caches differed. A clean import and build at the earlier ground revision `c218f9c2` took 102.3 s and passed the exchange, jump and cut. There is no matched comparison of frame rate, initial import or time to control. Voxel physics, damage, identity and replication retain shared dependencies including some space-named types.
+The content audit checked 2,827 removed GUIDs and 2,490 packed paths. The release player occupied 96,284 KiB. The warm build took 14.6 s. The earlier Salt Road development player occupied 215,112 KiB with a 22.85 s build under different options and caches. The earlier ground revision `c218f9c2` took 102.3 s for a clean import and build. There is no matched comparison for frame rate, hitches, initial import or time to control. Some shared voxel physics, damage, identity and replication types still have space names.
 
-**Still open.** The [day view](keel.png) and night shot show the direction. Unity has a different arch silhouette, simpler wheel and cab wear, softer light pools and differences in airborne dust and the hauler. Some glints and fine tread patterns can shimmer at speed. The water still reads shallow. The six matched studies, regional starts and short scripted routes leave the continuous drive, manual camera feel, first-time player observations and final visual acceptance open. The later wreck, water and grass passes remain in [the map plan](../../../specs/SPEC-94-wasteland.md#32-the-valley).
+**Open observations.** Frank liked the look and handling of the previous Handling build. This release still needs an unbriefed player’s first choices, manual camera and steering impressions and a full human playthrough of the [acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest). The separate scripted runs cannot answer those questions. The game keeps a wider road and more visible sky behind Breakwater. The arch silhouette, softer pools of light, brighter cabin, brighter dusk sand and lower gravel density differ from the approved shots. Small glints and tread cuts can shimmer. The waterline is fixed over the cuttable bed and reflections fade near the screen edge. Finds and workshop changes are session-only.
