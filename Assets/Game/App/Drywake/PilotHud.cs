@@ -8,6 +8,9 @@ namespace Game.App.Drywake
         readonly Label rig, reading, fuel, notice, keys, menu, aim;
         readonly VisualElement root;
         bool hidden;
+        MotorPool selected;
+        uint boarded, revision;
+        bool bell;
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24};
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
@@ -36,29 +39,52 @@ namespace Game.App.Drywake
         }
 
         internal void Toggle()=>hidden=!hidden;
+
+        string ThrustHint(bool airborne)
+        {
+            if (!selected.Motion.HasThrust) return "";
+            if (selected.Motion.Mixed) return airborne ? "Shift · Tap for lift, hold for jet" : "Shift · Lift    /    W + Shift · Jet";
+            if (bell) return "Tap Shift · Lift";
+            return airborne ? "Shift · Thrust" : "W + Shift · Thrust";
+        }
+
         internal void Present(Valley world, Ray look, bool build,int block,int turn,Placement at,
             bool paused,bool recovery,bool confirm,bool reduced,bool bearings=false)
         {
             var s=world.Sim;
+            var ride=s.Active;
+            if (selected!=ride || (ride!=null && revision!=ride.Revision))
+            {
+                selected=ride;
+                boarded=s.Tick;
+                revision=ride?.Revision??0;
+                bell=ride!=null && ride.Parts.Exists(p=>p.Type==GarageDesigns.Bell && p.Health>0);
+            }
             root.visible=!hidden || paused;
             if (!root.visible) return;
+            string brake=s.Driver && ride.Design!=GarageDesigns.Needle && ride.Design!=GarageDesigns.Vandal ? "Handbrake" : "Brake";
             menu.style.display=paused ? DisplayStyle.Flex : DisplayStyle.None;
             if (paused)
             {
                 string title=(s.Active??s.Last)?.Name??"Diver";
-                menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
+                string controls=s.OnFoot ? "WASD   Move     Shift   Sprint\nSpace   Jump     Hold Space   Pack thrust\nB   Build     Scroll   Part     Q   Rotate" :
+                    !s.Driver ? "Passenger" :
+                    "W/S   Drive and brake     A/D   Steer\nSpace   "+brake+"     "+ThrustHint(false)+
+                    "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
+                    "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel";
+                menu.text=confirm ? "RESET PLAYGROUND\n\nResets all edits, damage, finds and paint.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease and tap W to dip the nose\nB   Build on foot    G   Recovery    H   Hide HUD\nC   Cycle recovered enamel while driving\n\nHold Tab   Bearings     N   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Repair":"X   Excavate")+"\n"+controls+
+                    "\nG   Recovery     H   Hide HUD     Hold Tab   Bearings\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
-            var ride=s.Active;
             rig.text=build?"WORKSHOP    /    "+turn*90+"°":s.OnFoot?"DIVER   /   PACK":ride.Name.ToUpperInvariant();
             reading.text=build ? Labels[block] : s.OnFoot ? Mathf.RoundToInt(s.Fuel*100)+"%" :
                 Mathf.RoundToInt(ride.Body.Velocity.magnitude*3.6f)+" km/h";
             string reserve="";
             if (s.Driver && ride.Motion.HasThrust)
             {
-                reserve="    /    "+(ride.Motion.Mixed?"Lift ":"")+Mathf.RoundToInt(ride.Motion.Boost*100)+"%";
+                reserve="    /    "+(bell?"Lift ":"Jet ")+Mathf.RoundToInt(ride.Motion.Boost*100)+"%";
                 if (ride.Motion.Mixed) reserve+="    Jet "+Mathf.RoundToInt(ride.Motion.JetCharge*100)+"%";
             }
             fuel.text=build ? (at.Issue=="" ? "Ready" : at.Issue) : s.OnFoot ?
@@ -67,10 +93,12 @@ namespace Game.App.Drywake
             string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Repair" :
                 s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
                     (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
-                s.Driver && ride.Motion.AirTime>.18f ? "W/S · Pitch    /    A/D · Roll    /    Q/E · Yaw    /    Space · Stop spin" :
+                s.Driver && ride.Motion.AirTime>.18f ? "W/S · Pitch    A/D · Roll    Q/E · Yaw    Space · Slow spin"+
+                    (ride.Motion.HasThrust?"    "+ThrustHint(true):"") :
                 s.NearbyFind!=0 ? (!s.OnFoot ? "Striped locker   /   Explore on foot" :
                     s.Exposed ? "Move closer to recover enamel" : "X   Cut open the striped locker") :
-                s.Driver && s.Tick<640 ? (ride.Motion.HasThrust?"Shift · Boost    /    ":"")+"Space · Brake    /    F · Exit    /    G · Recovery" :
+                s.Driver && (s.Tick<640 || s.Tick-boarded<300) ? (ride.Motion.HasThrust?ThrustHint(false)+"    /    ":"")+
+                    "Space · "+brake+"    /    F · Exit    /    G · Recovery" :
                 s.OnFoot && s.Tick<640 ? "Space · Jump / hold for jets    /    F · Seat    /    Esc · Controls" : "";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
