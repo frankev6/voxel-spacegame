@@ -7,15 +7,17 @@ namespace Game.App.Drywake
     {
         readonly ParticleSystem motes, grit;
         readonly TreadMarks tracks;
+        readonly TurbineTrail burners;
         uint revision;
         uint state = 413;
         float Next() => ((state = unchecked(1664525*state+1013904223))>>8)*(1f/16777216f);
         float ambient, stepDistance;
         int lastTick;
 
-        internal Slipstream(Material dust)
+        internal Slipstream(Material dust,Transform pack = null)
         {
             tracks = new TreadMarks(dust);
+            burners = new TurbineTrail(dust,pack);
             motes = Clouds("Drift",dust,false);
             grit = Clouds("Salt and gravel",dust,true);
         }
@@ -94,6 +96,7 @@ namespace Game.App.Drywake
             lastTick = tick;
             var body = s.OnFoot ? s.Diver : s.Active.Body;
             float seconds = tick*DriveSimulation.TickDelta;
+            burners.Render(s,world,seconds);
             Breeze(world,body.Position,seconds,step);
             if (step <= 0) return;
             var wind = world.Wind(body.Position+Vector3.up,seconds);
@@ -124,7 +127,7 @@ namespace Game.App.Drywake
             {
                 for (int i = -1; i <= 1; i+=2)
                 {
-                    Vector3 p = body.Position+body.Rotation*new Vector3(i*.24f,1,-.39f);
+                    Vector3 p = burners.Visible ? burners.Outlet(i) : body.Position+body.Rotation*new Vector3(i*.25f,1,-.334f);
                     Puff(p,body.Rotation*Vector3.down*9+wind*.22f,.48f,.12f,new Color32(166,217,255,242));
                     if (world.Sample(p,3,out var ground))
                         Puff(ground.Point+Vector3.up*.1f,wind*.44f+Vector3.right*i*3+Vector3.up,.88f,.67f,new Color32(229,163,96,104));
@@ -177,6 +180,7 @@ namespace Game.App.Drywake
 
         public void Dispose()
         {
+            burners.Dispose();
             tracks.Dispose();
             if (motes) UnityEngine.Object.Destroy(motes.gameObject);
             if (grit) UnityEngine.Object.Destroy(grit.gameObject);

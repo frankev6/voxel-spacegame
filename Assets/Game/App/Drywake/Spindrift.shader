@@ -67,6 +67,18 @@ Shader "Drywake/Spindrift"
             half4 Frag(Varying i):SV_Target
             {
                 if (_Print>.5 && _Print<1.5) return contour(i.p.xy);
+                if (_Print>2.5)
+                {
+                    // A bright enamel-independent core and a refracting outer jet.
+                    float3 glow=i.c.rgb*i.c.rgb*2.46;
+                    if (i.uv.x>.5)
+                    {
+                        float2 uv=i.p.xy/_ScaledScreenParams.xy;
+                        float2 warp=sin(i.p.yx*.165+float2(11.,24.)*_Almanac.z)*3.;
+                        glow=lerp(SampleSceneColor(uv+warp/_ScaledScreenParams.xy),glow,.25);
+                    }
+                    return half4(glow,i.c.a);
+                }
                 float2 v=i.uv*2.-1.;
                 float a=saturate(1.-dot(v,v));
                 float3 tint=lerp(i.c.rgb,i.c.rgb*float3(.27,.48,.97),_Almanac.x*.82);
