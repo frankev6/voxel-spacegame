@@ -40,6 +40,7 @@ No runtime or benchmarking work.
 - **Do:** Render and present an original direction with alternatives and a concrete first heist.
 - **Files:** ArtSource/Wasteland, docs/design/wasteland, branch notes
 - **Acceptance criteria:** Inspect a humanoid with a horizontal two-cell pack, buggy, motorcycle, eight-wheel hauler, walkable base, reachable landmarks, voxel kit, driving and building views. Show co-op choices and how salvage changes exploration.
+- **Round 2 acceptance:** Compare three construction kits independently of paint on one chassis, with reusable structural blocks and detailed functional parts. Show three palettes, editable and damaged home, four pack mounts, the Diver and two new characters, Needle and a late bike, rare hover travel, a flagless hauler and terrain with vertical routes. Preserve the first study.
 - **Tests:** One browser walkthrough of the rendered book and interactions, including narrow layout. Run the documentation checker separately.
 
 ## 10. Open questions

@@ -18,7 +18,7 @@
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
 | M4 | 14 | 14 | 0 | 0 | 91 | 1 | 120 | 7 |
-| A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
+| A0 | 4 | 2 | 0 | 0 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
@@ -630,7 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
-| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | review | codex (gpt-6) | 2026-12-12 | 580aa1b0 | [Drywake](design/wasteland/index.html) ready for direction choice, Q504. Branch only. |
+| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6) | 2026-12-12 | 580aa1b0 | Drywake round 2. Compare interchangeable kits and palettes before implementation, Q504. |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |
