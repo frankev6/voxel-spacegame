@@ -18,7 +18,7 @@
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
 | M4 | 14 | 14 | 0 | 0 | 91 | 1 | 120 | 7 |
-| A0 | 4 | 2 | 0 | 0 | 11 | 0 | 17 | 0 |
+| A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
@@ -630,7 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
-| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6) | 2026-12-12 | 580aa1b0 | Drywake round 2. Compare interchangeable kits and palettes before implementation, Q504. |
+| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | review | codex (gpt-6) | 2026-12-12 | b8a673a5 | [Drywake II](design/wasteland/r2/index.html#kits) ready for the visual choice, Q505–506. No runtime work. |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |
@@ -1220,7 +1220,9 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 501 | 2026-10-16 | SPEC-91 §10 | Eight hit-force and hazard questions (feel targets, drift, who triggers mines, visibility, chain reactions, guest fire prediction, AI avoidance, debris pushes) | The defaults in SPEC-91 §10 | Owner (1–5), tech lead (6–8) | Owner approved the defaults, 2026-10-16 **Answered 2026-10-16:** the SPEC-91 §10 defaults. Q1 (feel targets): owner flew the hit force 2026-10-17, "feels right". |
 | 502 | 2026-10-16 | SPEC-92 §10 | Eight racing questions (planar crossings, respawn and hulks, weapons, laps and players, AI racers, names, track location, ramming) | The defaults in SPEC-92 §10 | Owner | Owner approved the defaults, 2026-10-16 **Answered 2026-10-16:** the SPEC-92 §10 defaults, except Q5 (AI racers), superseded 2026-10-17 by the owner asking for AI racers (RACE-017), and Q6, answered 2026-10-17: the track is **Battle Graveyard**. |
 | 503 | 2026-11-08 | SPEC-21 Q71, WPN-019 | Charge beam: does releasing the trigger cancel a charge; a HUD warning and sound for the targeted player; the values (1.5 s charge, 3 s burn, 30°/s track, 36,000 damage, 8 s cycle); should AI ships carry it? | Sequence commits once triggered; in-world lock ring only; values as SPEC-21 §4.6d; no AI ship carries it | Owner | |
-| 504 | 2026-12-12 | SPEC-94 §10, WLD-001 | Which vehicle construction direction should reach a prototype? | [Keel](design/wasteland/index.html#rigs) first, with Spar and Mantle as alternatives | Owner | Open. Frank specified “you can use a new form of "blocks" as long as they are voxels and recognizable.” |
+| 504 | 2026-12-12 | SPEC-94 §10, WLD-001 | Which vehicle construction direction should reach a prototype? | [Keel](design/wasteland/index.html#rigs) first | Owner | Reframed by Frank, “the three vehicles are all great and actually fit within the same world which is great. what I meant when i said "give me options" was referring to the voxel/block types” |
+| 505 | 2026-12-12 | SPEC-94 §10 Q1, WLD-001 | Which kit should define vehicle and world construction? | [Foundry](design/wasteland/r2/index.html#kits) for clear seams, or Trestle or Moult | Owner | Open. Frank specified “they should change the look and feel of the visuals entirely depending on the kit.” |
+| 506 | 2026-12-12 | SPEC-94 §10 Q2, WLD-001 | Which palette should define the valley? | [Oxide](design/wasteland/r2/index.html#paint), with Fjord and Bruise alternatives | Owner | Open. Frank said “i don't like the "cutesy/calm" color palette chosen, give me options” |
 
 ## Measurements
 
@@ -1333,6 +1335,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-001 · Drywake II (codex, gpt-6)
+
+- Frank, verbatim, “its imperative we hit the look on the nail before starting so iteration is easier.” Also “voxel didn't mean "low poly"”, “VOXEL/blocks everything, even the hideout which means you can upgrade the hideout and build it up, or blow it up too.” and “you should be able to add blocks on the top part of the jet pack too, so theres 4 places to add blocks, not just 2.”
+- Frank on the options, “what I meant when i said "give me options" was referring to the voxel/block types” and “they should change the look and feel of the visuals entirely depending on the kit.” On colour, “i don't like the "cutesy/calm" color palette chosen, give me options”. Q504 superseded by Q505–506. No approval of a kit or palette yet.
+- [Volume II](design/wasteland/r2/index.html) at `b8a673a5`, 44 original procedural Blender plates, three kit and three palette comparisons, first-person fit, editable vehicle and home, crew, four sockets, Needle, Vandal, Undertow and the Breakwater. [Proposed ADR-0126](decisions/ADR-0126-wasteland-study.md) records general-purpose parts and the lift pad reward. A 25 cm placement grid and the pack mass and speed numbers are illustrative. The first book is preserved.
+- Spec-required walkthrough passed on desktop and narrow layouts. Tested lift, add, blast, undo, rebuild, rotation, separate plans, kit and weather swaps, fitting, hideout, heist and enlarged images. Verified the [portable export](../ArtSource/Wasteland/README.md) over loopback, including 16 distinct 900 px pack views. Checked JavaScript syntax, non-overlap and connected clearances for 12 layouts. The bench shows occupied boxes and omits dressing, structural physics and netcode.
+- The docs check still reports the same ABL-006 dependency on unknown DMG-020 and orphan warning as base. No Unity, C# edits, merge or push. Scope remains visual review only.
 
 ### 2026-12-12 — WLD-001 · Drywake visual proposal (codex, gpt-6)
 

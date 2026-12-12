@@ -34,7 +34,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **This worktree only** · WLD-001 is the [Drywake concept book](design/wasteland/index.html) on `task/WLD-001-wasteland-buggies` from local main `6aad4a30`. Frank wants options before the redesign. Compare Keel, Spar and Mantle, then try the voxel bench. See [Q504 and the log](LEDGER.md#log), [render source](../ArtSource/Wasteland/README.md) and [proposed ADR-0126](decisions/ADR-0126-wasteland-study.md). No game changes. Main and the separate performance checkout stay untouched.
+- **This worktree only** · WLD-001 [Drywake II](design/wasteland/r2/index.html#kits) on `task/WLD-001-wasteland-buggies` from local main `6aad4a30`. The choice is now the structural kit and palette. Keel, Spar and Mantle stay. [Round one](design/wasteland/index.html), [ledger](LEDGER.md#log), [render source](../ArtSource/Wasteland/README.md) and [proposed ADR-0126](decisions/ADR-0126-wasteland-study.md). No Unity changes. Main and the separate performance checkout stay untouched.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
@@ -87,7 +87,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 3. Next
 
-**On WLD-001** · Frank reviews the [three options](design/wasteland/index.html#rigs). The recommended first playable test after a direction choice is a moving-deck transfer. Keep it separate from the mainline work below. Do not merge this experiment to main.
+**On WLD-001** · Frank reviews [the kits](design/wasteland/r2/index.html#kits) and [colour](design/wasteland/r2/index.html#paint), Q505–506. Try Foundry and Oxide first. Stay in look development until Frank settles the direction. Then propose one moving-deck transfer. Do not merge this experiment to main.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 
