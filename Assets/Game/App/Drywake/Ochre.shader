@@ -215,7 +215,7 @@ Shader "Drywake/Ochre"
                     }
                     // Impressions of the broad grader across the eastern haul-road shoulder.
                     // The driven tyres lay their own temporary tracks over this older pass.
-                    float centre=154.66-.16*(q.z-72.)-.20*sin(.20*(q.z-70.));
+                    float centre=154.66-.16*(q.z-72.)-.20*sin(.20*(q.z-70.))+.87*(1.-smoothstep(46.,67.,q.z));
                     float axle=abs(q.x-centre);
                     float lateral=axle-1.44;
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
@@ -225,14 +225,14 @@ Shader "Drywake/Ochre"
                     float phase=frac(tooth)-.5;
                     float blur=clamp(fwidth(tooth)*.53,.025,.32);
                     float fade=1.-smoothstep(.21,.76,fwidth(tooth));
-                    float width=.166+.023*scuff+.022*grit;
+                    float width=.193+.023*scuff+.022*grit;
                     float tyre=1.-smoothstep(width-.016,width+.012,abs(lateral));
                     float bite=1.-smoothstep(.259-blur,.259+blur,abs(phase));
                     float ridgeLip=1.-smoothstep(.024,.056+blur,abs(phase+.284));
                     float pressure=saturate(.89+grit*.42+scuff*.59)*tyre*wash*detail;
                     float groove=pressure*lerp(.55,.19+.72*bite,fade);
                     printLip=pressure*ridgeLip*fade;
-                    paint*=1.-groove*float3(.55,.69,.71);
+                    paint*=1.-groove*float3(.52,.73,.79);
                     imprint=groove;
                     dunes.yzw*=1.-tyre*wash*.85;
                     float3 ground = i.pos-_Underbody;
@@ -441,6 +441,10 @@ Shader "Drywake/Ochre"
                     float sunny=smoothstep(.08,.58,shade);
                     float throwLight=(.24+.76*sunny)*max(deck,flank);
                     col+=float3(.389,.244,.073)*dusk*throwLight*saturate(.25+pigment.r);
+                    // Ground-level reflection of the low sun on the approach
+                    // side of the wheels. Fade with the actual daylight.
+                    float3 run=i.pos-_Underbody+1.4*_Bonnet;
+                    col+=float3(.68,.35,.125)*dusk*exp(-.083*dot(run,run))*dry;
                     col+=float3(.003,.105,.123)*night*throwLight;
                     col*=lerp(float3(1.,1.,1.),float3(.71,.86,.94),flank*(1.-sunny)*.64);
                     col+=dusk*float3(.274,.129,.026)*flank*(.36+.64*saturate(pigment.r));
@@ -449,7 +453,7 @@ Shader "Drywake/Ochre"
                     col+=dusk*float3(.136,.062,.003)*flank;
                     col+=night*float3(.448,.012,.009)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
-                    col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
+                    col+=night*float3(.43,.012,.026)*exp(-.31*dot(tail,tail));
                     col+=night*float3(.006,.117,.239)*exp(-.06*pool);
                     // Preserve cool shadows beneath the vehicle through dusk.
                     float shadePool=exp(-.154*pool);
@@ -551,6 +555,17 @@ Shader "Drywake/Ochre"
                 mist=lerp(mist,float3(.114,.243,.555),night);
                 col=lerp(col,mist,.26*basin);
                 col=lerp(col,horizon,saturate(haze));
+                // Sky glimpsed at grazing angles above the hot, dry pan. The
+                // broad patches move downwind and vanish when the sun drops.
+                if (kind==5 && i.color.g>.52 && d>64. && v.y<.075)
+                {
+                    float pan=smoothstep(.52,.93,i.color.g)*(1.-wet)*smoothstep(.95,.999,n.y);
+                    float heat=pan*(1.-night)*(1.-.82*dusk)*smoothstep(64.,153.,d);
+                    float2 thermal=i.pos.xz-float2(.944,.33)*_Almanac.z*1.14;
+                    float shimmer=duneNoise(thermal*.025)+.21*duneNoise(thermal*.073);
+                    float grazing=smoothstep(-.004,.004,v.y)*(1.-smoothstep(.014,.067,v.y));
+                    col=lerp(col,float3(.477,.753,.948),.33*grazing*heat*smoothstep(.38,.89,shimmer));
+                }
                 if (kind==6)
                 {
                     float3 lineColor=lerp(float3(.061,.016,.031),float3(.005,.004,.047),night);

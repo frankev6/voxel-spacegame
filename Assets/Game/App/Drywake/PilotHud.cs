@@ -22,9 +22,22 @@ namespace Game.App.Drywake
             notice=root.Q<Label>("notice"); keys=root.Q<Label>("keys"); menu=root.Q<Label>("menu");
             aim=root.Q<Label>("aim");
         }
+        // Use the lens, including reverse chase and free look. Bearings never
+        // assume that the bonnet points where the driver is looking.
+        internal static string Bearing(string name,Vector3 delta,Vector3 forward)
+        {
+            delta.y=forward.y=0;
+            int distance=Mathf.RoundToInt(delta.magnitude);
+            if (distance<=3) return name+"   Here";
+            float bearing=Vector3.SignedAngle(forward,delta,Vector3.up);
+            string side=Mathf.Abs(bearing)<8 ? "Ahead" : Mathf.Abs(bearing)>168 ? "Behind" :
+                (bearing<0 ? "Left " : "Right ")+Mathf.RoundToInt(Mathf.Abs(bearing))+"°";
+            return name+"   "+distance+" m   "+side;
+        }
+
         internal void Toggle()=>hidden=!hidden;
         internal void Present(Valley world, Ray look, bool build,int block,int turn,Placement at,
-            bool paused,bool recovery,bool confirm,bool reduced)
+            bool paused,bool recovery,bool confirm,bool reduced,bool bearings=false)
         {
             var s=world.Sim;
             root.visible=!hidden || paused;
@@ -35,7 +48,7 @@ namespace Game.App.Drywake
                 string title=(s.Active??s.Last)?.Name??"Diver";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease and tap W to dip the nose\nB   Build on foot    G   Recovery    H   Hide HUD\nC   Cycle recovered enamel while driving\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease and tap W to dip the nose\nB   Build on foot    G   Recovery    H   Hide HUD\nC   Cycle recovered enamel while driving\n\nHold Tab   Bearings     N   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
             var ride=s.Active;
@@ -61,8 +74,15 @@ namespace Game.App.Drywake
                 s.OnFoot && s.Tick<640 ? "Space · Jump / hold for jets    /    F · Seat    /    Esc · Controls" : "";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
-            notice.text=s.Message;
-            notice.EnableInClassList("live",s.Message.Length>0);
+            string message=s.Message;
+            if (bearings)
+            {
+                message=Bearing("Belfry",Belfry.Spawn-s.Diver.Position,look.direction);
+                if (s.OnFoot && s.Last!=null)
+                    message+="    /    "+Bearing(s.Last.Name,s.Last.Body.Position-s.Diver.Position,look.direction);
+            }
+            notice.text=message;
+            notice.EnableInClassList("live",message.Length>0);
             aim.style.display=build||s.OnFoot ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }

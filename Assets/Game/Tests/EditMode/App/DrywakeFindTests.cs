@@ -8,6 +8,16 @@ namespace Game.Tests.EditMode.App
     [Category("Drywake")]
     public sealed class DrywakeFindTests
     {
+        [Test]
+        public void BearingsUseTheCameraAndIgnoreHeight()
+        {
+            var d=new Vector3(50,60,0);
+            Assert.That(PilotHud.Bearing("Test",d,Vector3.forward),Does.Contain("50 m   Right 90°"));
+            Assert.That(PilotHud.Bearing("Test",d,Vector3.back),Does.Contain("Left 90°"));
+            Assert.That(PilotHud.Bearing("Test",d,Vector3.left),Does.Contain("Behind"));
+            Assert.That(PilotHud.Bearing("Test",d,Vector3.right),Does.Contain("Ahead"));
+        }
+
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]

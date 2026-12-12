@@ -88,7 +88,9 @@ namespace Game.App.Drywake
             var rotation=seated ? ride.Root.rotation*orient : body.RenderRotation(alpha);
             var position=seated ? ride.Root.TransformPoint(local)-rotation*origin : body.RenderPosition(alpha);
             root.SetPositionAndRotation(position,rotation);
-            var pelvisAt=origin+Vector3.up*(seated?0:bob-.035f);
+            float rest=seated || !sim.DiverGrounded ? 0 : (1-walk)*(1-bend);
+            float breath=.006f*Mathf.Sin(sim.Tick*.045f)*rest;
+            var pelvisAt=origin+Vector3.up*(seated?0:bob-.035f+.038f*rest+breath);
             lean=Mathf.Lerp(lean,seated ? (bike?26:5) : sim.Flying?24:walk*10+bend*18,t);
             float steer=sim.Driver ? ride.Motion.Steer : 0;
             var twist=Quaternion.Euler(lean, -stride*8+steer*8, -steer*6-stride*3);
@@ -99,7 +101,7 @@ namespace Game.App.Drywake
             var wind=world.Rocks.Wind(position,sim.Tick/60f);
             var knot=new Vector3(-.16f,1.45f,0);
             Pivot(scarf,knot,knot,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,
-                Mathf.Lerp(-94,-32,Mathf.Clamp01(speed/9))+wind.x*2,0));
+                Mathf.Lerp(-103,-34,Mathf.Clamp01(speed/9))+Mathf.Clamp(wind.x*1.6f,0,11),0));
             scarf.gameObject.SetActive(!seated || bike);
             pack.gameObject.SetActive(!seated || bike);
             chest.gameObject.SetActive(!first);
@@ -119,7 +121,11 @@ namespace Game.App.Drywake
                     if (world.Floor(probe,.84f,out var floor,out _))
                         foot.y+=Mathf.Clamp(floor.Point.y-position.y,-.14f,.24f);
                 }
-                var knee=Joint(hip,foot,new Vector3(s*.22f,0,1),.383f,.421f);
+                // Relax into the authored, staggered stance when both boots
+                // are on the floor. Keep the knee solver on steps and landings.
+                float flat=rest*(1-Mathf.Clamp01(Mathf.Abs(foot.y-.153f)*8));
+                foot=Vector3.Lerp(foot,limb.Foot,flat);
+                var knee=Vector3.Lerp(Joint(hip,foot,new Vector3(s*.22f,0,1),.383f,.421f),limb.Knee,flat);
                 Pivot(limb.Thigh,limb.Hip,hip,Quaternion.FromToRotation(limb.Knee-limb.Hip,knee-hip));
                 Pivot(limb.Shin,limb.Knee,knee,Quaternion.FromToRotation(limb.Foot-limb.Knee,foot-knee));
                 Pivot(limb.Boot,limb.Foot,foot,Quaternion.Euler(lift*24+(sim.Flying?32:0),0,0));
@@ -137,7 +143,10 @@ namespace Game.App.Drywake
                     hand=new Vector3(s*.54f,1.11f,.34f);
                 else if (build || first)
                     hand = new Vector3(.225f*s,1.203f+.06f*stride,.462f);
-                var elbow=Joint(shoulder,hand,new Vector3(.35f*s,-1,-.8f),.301f,.27f);
+                float relaxed=first || build ? 0 : rest;
+                hand=Vector3.Lerp(hand,limb.Hand+Vector3.up*breath,relaxed);
+                var elbow=Vector3.Lerp(Joint(shoulder,hand,new Vector3(.35f*s,-1,-.8f),.301f,.27f),
+                    limb.Elbow+Vector3.up*breath,relaxed);
                 Pivot(limb.Arm,limb.Shoulder,shoulder,Quaternion.FromToRotation(limb.Elbow-limb.Shoulder,elbow-shoulder));
                 Pivot(limb.Cap,limb.Shoulder,shoulder,twist);
                 var sleeve=Quaternion.FromToRotation(limb.Hand-limb.Elbow,hand-elbow);
