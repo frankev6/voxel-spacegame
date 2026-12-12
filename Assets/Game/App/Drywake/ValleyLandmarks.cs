@@ -1,0 +1,119 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Game.App.Drywake
+{
+    internal sealed partial class Badlands
+    {
+        static float Ease(float start,float end,float value) => SmoothStep(0,1,InverseLerp(start,end,value));
+
+        internal void Populate()
+        {
+            dunes ??= ownedDunes;
+            var beds = new RockBeds();
+            Vault(beds,8,65,6,26,32);
+            Vault(beds,0,260,43,42,47);
+            Mesa(beds,28,68,10,15,41);
+            Mesa(beds,-23,70,9,14,35);
+            Mesa(beds,38,221,18,19,46);
+            Mesa(beds,-34,219,16,21,53);
+            Mesa(beds,-30,292,16,18,44);
+            Mesa(beds,38,301,23,25,71);
+            Mesa(beds,-103,150,16,24,52);
+            Mesa(beds,-107,331,22,17,47);
+            Mesa(beds,-65,-88,15,23,32);
+            Mesa(beds,99,-185,24,17,52);
+            Mesa(beds,204,-43,22,12,57);
+            Mesa(beds,-295,-69,14,12,56);
+            Mesa(beds,-351,-126,18,16,66);
+            for (int i = 0; i < 7; ++i)
+            {
+                float z = -570+i*67;
+                float x = -542-39*Sin(z*.011f);
+                Mesa(beds,x-92,z,18,23,58+21*Noise(i,5));
+                Mesa(beds,x+91,z+7,16,27,53+29*Noise(i,1));
+            }
+            beds.Bake(this);
+            // A level deck across the cut above the tunnel, with separate approach roads.
+            works.Box(-48,26,254,48,26.5f,266);
+            for (int side = -1; side <= 1; side += 2)
+            for (int i = 0; i < 106; ++i)
+            {
+                float x = side == 1 ? 48+i : -49-i;
+                float y = 26.5f-.25f*i;
+                works.Box(x,Max(-.5f,y-1),254,x+1,y,266);
+                if (i%12 == 0)
+                {
+                    works.Box(x,-.5f,254,x+1,y,255);
+                    works.Box(x,-.5f,265,x+1,y,266);
+                }
+            }
+            Belfry.Foundations(works);
+            stone.Flush();
+            works.Flush();
+        }
+
+        void Vault(RockBeds beds, int centre, int z0, int halfDepth, int top, int width)
+        {
+            for (int x = -width*2; x < width*2; x++)
+            {
+                float lateral = x * Cell;
+                float lip = 2*Sin(.42f*lateral) + Noise(x>>2,z0)*3;
+                float ledge = halfDepth > 20 ? 7 : 3;
+                for (int z = -2*halfDepth-32; z <= 2*halfDepth+32; z++)
+                {
+                    float bend = lateral + 1.4f*Sin(z*.15f);
+                    float edge = Abs(z*Cell) - halfDepth - lip;
+                    if (edge > ledge+1.5f) continue;
+                    float cap = top + 4*Sin(.27f*bend) + .37f*Abs(bend) + 2*Cos(z*.16f) + 6*Noise(x>>3,z>>3) + Noise(x,z);
+                    float a = bend/16;
+                    float roof = 5 + 12*Sqrt(Max(0,1-a*a)) + Sin(z*.31f) + Noise(x>>1,z>>2)*2;
+                    if (Abs(bend) > 15.6f + Noise(x>>2,z>>2)*1.3f) roof = -14;
+                    // Correlated strata make the front and the inside of the vault step back by different amounts.
+                    if (halfDepth > 20)
+                    {
+                        // A side cut opens east to the sky, then dives back under the cap.
+                        float branch = Abs(z*.5f-11-.24f*lateral);
+                        if (lateral > 4 && branch < 6) roof = Max(roof,11-branch*.37f);
+                        if ((lateral-27)*(lateral-27)+branch*branch < 26) continue;
+                        float crossing = Abs(z*.5f);
+                        cap = Lerp(26,cap,Ease(7,12,crossing));
+                    }
+                    int hi = CeilToInt(cap*2);
+                    int lo = FloorToInt(roof*2);
+                    for (int layer = lo >> 2; layer <= hi >> 2; ++layer)
+                    {
+                        float shelf = ledge*(.52f*Sin(layer*1.47f+.058f*x)+Noise(x>>3,layer)*.78f);
+                        if (edge > shelf + Noise(x,layer)*.84f) continue;
+                        if (lo < 0 && Abs(bend) < 18+Noise(layer,x>>3)*2 && layer < 6 && Abs(bend)<15+Sin(layer*1.34f)) continue;
+                        beds.Add(x+2*centre,z+2*z0,Max(lo,4*layer),Min(hi,4*layer+4));
+                    }
+                }
+            }
+        }
+
+        void Mesa(RockBeds beds, float x0, float z0, int rx, int rz, float height)
+        {
+            // Stacked beds with different erosion lengths leave horizontal shelves and vertical joint lines.
+            float ground = Sand.Bed(x0,z0);
+            for (int j = -2*rz; j < 2*rz; j++)
+            for (int i = -2*rx; i < 2*rx; i++)
+            {
+                float u = i*Cell/rx, v = j*Cell/rz;
+                float edge = Max(Abs(u),Abs(v)) + .32f*Min(Abs(u),Abs(v)) +
+                    .09f*Sin(i*.39f+j*.12f) + .17f*Noise(i>>2,j>>2) + .04f*Noise(i,j);
+                if (edge > 1.14f) continue;
+                int x = FloorToInt(x0*2)+i, z = FloorToInt(z0*2)+j;
+                float crown = height*(1.04f - .22f*edge + .11f*Noise(i>>3,j>>3)) + 2*Noise(i>>1,j>>1);
+                for (int k = -3; k < 12; k++)
+                {
+                    if (edge > 1 - .026f*k + .22f*Noise(k,(int)x0)) continue;
+                    int lo = FloorToInt(2*(ground + k*height/10));
+                    int hi = FloorToInt(2*(ground + Min(crown,(k+1)*height/10)));
+                    beds.Add(x,z,lo,hi);
+                }
+            }
+        }
+
+    }
+}

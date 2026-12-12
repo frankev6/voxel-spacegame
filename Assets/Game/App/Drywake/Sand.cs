@@ -1,73 +1,162 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake
 {
-    /// <summary>SPEC-94. Compacted columns have a continuous driving surface. Each edit changes tyre height too.</summary>
+    /// <summary>SPEC-94 §§3.2,5.3. A continuous cap over packed sediment. On first excavation
+    /// a patch becomes ordinary half-metre solids down to bedrock, and its cap is retired.</summary>
     internal sealed class Sand : IDisposable
     {
-        const int Side = 64;
+        internal const int Bedrock = -64;
+        const int Side = 64, Step = 2;
         readonly Dictionary<Vector2Int, Mesh> tiles = new Dictionary<Vector2Int, Mesh>();
-        readonly Dictionary<Vector2Int, float> carved = new Dictionary<Vector2Int, float>();
+        readonly HashSet<int2> quarried = new HashSet<int2>();
+        readonly HashSet<Vector2Int> changed = new HashSet<Vector2Int>();
         readonly Material material;
         readonly Transform root;
+        readonly float[] heights;
+        readonly VoxelBank bank;
+        internal VoxelBank Bank => bank;
 
         internal Sand(Transform parent = null, Material surface = null)
         {
             material = surface;
             root = parent;
+            bank = new VoxelBank(parent,surface,2);
             if (material == null) return;
-            for (int z = -4; z <= 10; ++z)
-            for (int x = -6; x <= 4; ++x) UpdateTile(new Vector2Int(x,z));
+            heights = new float[1025*1025];
+            for (int z = -512; z <= 512; ++z)
+            for (int x = -512; x <= 512; ++x)
+                heights[(z+512)*1025+x+512] = Bed(x*Step,z*Step);
+            for (int z = -8; z < 8; ++z)
+            for (int x = -8; x < 8; ++x) UpdateTile(new Vector2Int(x,z));
         }
 
-        static float Ease(float start, float end, float v) => SmoothStep(0,1,InverseLerp(start,end,v));
-
-        internal static float Bed(float x, float z)
+        static float Ease(float start,float end,float value)
         {
-            float u = .042f*z+.016f*x+1.2f*Sin(x*.026f)+.58f*Sin(z*.03f-x*.02f);
-            float dunes = 13*(Sin(u)+.28f*Sin(2*u-.4f)+.11f*Cos(3*u)) +
-                11*Sin(.047f*x+.013f*z) + 17*Cos(.019f*z-.025f*x) + 15*Sin(.028f*z+.005f*x);
-            float dy = Max(0,Abs(z-159)-191);
-            float road = Abs(Sqrt((x+77.5f)*(x+77.5f)+dy*dy)-68);
-            float track = 1.35f*Sin(z*.062f) + 2.3f*Sin(z*.02f+x*.025f) + .21f*Sin(z*.166f+x*.12f);
-            float straight = 1-Ease(7,42,Abs(x));
-            straight *= 1-Ease(350,428,z);
-            float result = Lerp(dunes, track, Max(straight,1-Ease(7,43,road)));
+            float t = Clamp01((value-start)/(end-start));
+            return t*t*(3-2*t);
+        }
+
+        static float Salt(float x,float z) =>
+            Ease(172,367,z-.21f*x+21*Sin(.019f*x))*(1-Ease(141,345,x));
+        static float Brine(float x,float z)
+        {
+            float strand = Abs(z-505-38*Sin(.014f*x));
+            float river = Abs(x+228-46*Sin(.011f*z));
+            float slip = Abs(x+35+.46f*(z-22))+Max(0,Abs(z-94)-60);
+            return Max((1-Ease(4,12,slip))*Ease(23,54,z),
+                Max((1-Ease(12,28,strand))*(1-Ease(530,662,Abs(x+257))),
+                    (1-Ease(11,26,river))*Ease(113,233,z)));
+        }
+        static float Pack(float x,float z)
+        {
+            float hall = 1-Ease(52,94,Max(Abs(x),Abs(z)));
+            float road = 1-Ease(5,14,Abs(x));
+            float rim = 1-Ease(6,23,Abs(Max(Abs(x),Abs(z))-790));
+            float quarry = 1-Ease(7,19,Abs(z+64+44*Sin(x*.013f)));
+            return Max(Max(rim,hall),Max(road*(1-Ease(286,352,z)),quarry));
+        }
+
+        internal static GroundSurface Surface(float x,float z) =>
+            Brine(x,z) > .5f ? GroundSurface.Brine : Salt(x,z) > .5f ? GroundSurface.Salt :
+            Pack(x,z) > .5f ? GroundSurface.Hardpack : GroundSurface.Sand;
+
+        internal static float Bed(float x,float z)
+        {
+            float edge = Max(Abs(x),Abs(z));
+            if (edge <= 52) return Foundation(x,z);
+            float phase = .029f*x+.012f*z+.72f*Sin(.021f*z)+.47f*Sin(.013f*x-.024f*z);
+            float crest = Sin(phase)-.28f*Sin(2*phase)+.09f*Sin(3*phase);
+            float swell = Sin(.011f*x-.017f*z)+.55f*Cos(.014f*z+.007f*x);
+            float dune = Ease(80,430,x);
+            float h = (7+11*dune)*crest + (8+5*dune)*swell + 17*dune;
+            // Fold a low pass around the banked wind bowl, with a return through its west saddle.
+            float radius = Sqrt((x-479)*(x-479)+(z-95)*(z-95));
+            float bank = 12+19*Ease(42,136,radius)-14*(1-Ease(13,46,Abs(z-95)))*(1-Ease(390,488,x));
+            h = Lerp(h,bank,1-Ease(127,226,radius));
+            float gorge = Abs(x+542+39*Sin(.011f*z));
+            float relief = -34+31*Ease(31,87,gorge)+48*Ease(105,139,gorge);
+            h = Lerp(h,relief+2*swell,(1-Ease(165,276,gorge))*(1-Ease(178,363,Abs(z+352))));
+            // Graded shoulders of the outside lap, then a steep slip face at the boundary.
+            h = Lerp(h,6+5*swell,1-Ease(15,107,Abs(edge-790)));
+            h = Lerp(h,1.4f*Sin(.011f*z)-1.4f,Salt(x,z));
+            h = Lerp(h,0,Brine(x,z));
+            float haul = Abs(Sqrt((x-109)*(x-109)+Pow(Max(0,Abs(z-20)-82),2))-55);
+            h = Lerp(h,0,1-Ease(12,52,haul));
+            // Clear crossing under the bore and a level approach to its upper road.
+            float crossing = Max(Abs(x)-177,Abs(z-260)-48);
+            h = Lerp(h,0,1-Ease(0,42,crossing));
+            float track = 1.3f*Sin(z*.061f)+2*Sin(z*.019f)+.15f*Sin(z*.16f);
+            h = Lerp(h,track,(1-Ease(12,41,Abs(x)))*(1-Ease(170,213,z))*Ease(0,32,z));
             float ramp = Max(0,z-86);
-            result += Min(10,.0054f*ramp*ramp)*(1-Ease(129,141,z))*(1-Ease(3.4f,8.8f,Abs(x)));
-            result *= Ease(20,54,Sqrt(x*x+z*z));
-            // A continuous slip face turns the outer dune back toward the basin.
-            return result + 85*Ease(0,65,Max(Abs(x+32)-245,Abs(z-224)-385));
+            h += Min(10,.0054f*ramp*ramp)*(1-Ease(129,141,z))*(1-Ease(3.4f,9.4f,Abs(x)));
+            h *= Ease(66,127,edge);
+            return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
         }
 
-        float Sample(int x, int z) => carved.TryGetValue(new Vector2Int(x,z), out var h) ? h : Bed(x,z);
+        static float Foundation(float x,float z) =>
+            -.5f*(1-Ease(24,26,Abs(x)))*(1-Ease(25,27,Abs(z+7)));
 
-        internal float Height(float x, float z)
+        float Vertex(int x,int z) =>
+            heights != null && Abs(x)<=512 && Abs(z)<=512 ? heights[(z+512)*1025+x+512] : Bed(x*Step,z*Step);
+
+        internal bool Converted(float x,float z) => quarried.Count != 0 &&
+            quarried.Contains(new int2(FloorToInt(x/Step),FloorToInt(z/Step)));
+
+        internal float Cap(float x,float z,out Vector3 normal)
         {
-            int i = FloorToInt(x), j = FloorToInt(z);
-            x -= i;
-            z -= j;
+            int i = FloorToInt(x/Step), j = FloorToInt(z/Step);
+            float a = Vertex(i,j), b = Vertex(i+1,j), c = Vertex(i,j+1), d = Vertex(i+1,j+1);
+            x = x/Step-i;
+            z = z/Step-j;
             if (x+z <= 1)
-                return Sample(i,j)*(1-x-z) + Sample(i+1,j)*x + Sample(i,j+1)*z;
-            return Sample(i+1,j+1)*(x+z-1) + Sample(i+1,j)*(1-z) + Sample(i,j+1)*(1-x);
+            {
+                normal = new Vector3(a-b,Step,a-c).normalized;
+                return a*(1-x-z)+b*x+c*z;
+            }
+            normal = new Vector3(c-d,Step,b-d).normalized;
+            return d*(x+z-1)+b*(1-z)+c*(1-x);
+        }
+
+        internal float Height(float x,float z)
+        {
+            float top = Cap(x,z,out _);
+            if (!Converted(x,z)) return top;
+            return bank.Top(new Vector3(x,top+.5f,z),top+1-Bedrock,out float y) ? y : Bedrock;
+        }
+
+        // Keep a border of untouched, materialised cells at each incision so the walls of a
+        // tunnel are closed, even when it crosses a terrain tile or the edge of a previous cut.
+        internal void Expose(Vector3 centre,float radius)
+        {
+            changed.Clear();
+            for (int z = FloorToInt((centre.z-radius)/Step)-1; z <= FloorToInt((centre.z+radius)/Step)+1; ++z)
+            for (int x = FloorToInt((centre.x-radius)/Step)-1; x <= FloorToInt((centre.x+radius)/Step)+1; ++x)
+            {
+                var patch = new int2(x,z);
+                if (quarried.Contains(patch)) continue;
+                if (Max(Max(Vertex(x,z),Vertex(x+1,z)),Max(Vertex(x,z+1),Vertex(x+1,z+1))) < centre.y-radius-.5f) continue;
+                quarried.Add(patch);
+                changed.Add(new Vector2Int(x>>6,z>>6));
+                for (int i = x*4; i < x*4+4; ++i)
+                for (int j = z*4; j < z*4+4; ++j)
+                {
+                    float h = Cap((i+.5f)*.5f,(j+.5f)*.5f,out _);
+                    bank.Column(i,j,Bedrock*2,RoundToInt(h*2));
+                }
+            }
+            if (material != null) foreach (var key in changed) UpdateTile(key);
         }
 
         internal void Cut(Vector3 centre)
         {
-            int ox = RoundToInt(centre.x), oz = RoundToInt(centre.z);
-            for (int x = ox-3; x <= ox+3; x++)
-            for (int z = oz-3; z <= oz+3; z++)
-            {
-                float d = (x-ox)*(x-ox)+(z-oz)*(z-oz);
-                if (d >= 10) continue;
-                carved[new Vector2Int(x,z)] = Max(Bed(x,z)-8,Sample(x,z)-Round((10-d)*.6f)*.25f);
-            }
-            if (material == null) return;
-            for (int i = (ox-4)>>6; i <= (ox+4)>>6; i++)
-            for (int j = (oz-4)>>6; j <= (oz+4)>>6; j++) UpdateTile(new Vector2Int(i,j));
+            Expose(centre,2.35f);
+            bank.Excavate(centre,2.35f,new List<int3>());
+            bank.Flush();
         }
 
         void UpdateTile(Vector2Int key)
@@ -90,20 +179,22 @@ namespace Game.App.Drywake
             for (int x = 0; x <= Side; x++)
             {
                 int i = x+Side*key.x, j = z+Side*key.y, k = x+Width*z;
-                p[k] = new Vector3(i, Sample(i,j),j);
-                c[k] = new Color32(225,154,88,5);
-                if (z == Side || x == Side) continue;
+                float u = Step*i, v = Step*j;
+                p[k] = new Vector3(u,Vertex(i,j),v);
+                c[k] = new Color32((byte)(255*Pack(u,v)),(byte)(255*Salt(u,v)),(byte)(255*Brine(u,v)),5);
+                if (z == Side || x == Side || quarried.Contains(new int2(i,j))) continue;
                 t[face++] = k; t[face++] = k+Width; t[face++] = k+1;
                 t[face++] = k+1; t[face++] = k+Width; t[face++] = k+Width+1;
             }
             mesh.vertices = p;
             mesh.colors32 = c;
-            mesh.triangles = t;
+            mesh.SetTriangles(t,0,face,0);
             mesh.RecalculateNormals();
         }
 
         public void Dispose()
         {
+            bank.Dispose();
             foreach (var mesh in tiles.Values) UnityEngine.Object.Destroy(mesh);
         }
     }

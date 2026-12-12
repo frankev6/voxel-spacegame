@@ -43,6 +43,14 @@ namespace Game.App.Drywake
             if (high <= low) return;
             var key = new int2(x,z);
             heads.TryGetValue(key, out var old);
+            // Successive strata usually touch. Join the run before allocating a node
+            // so a 60 m mesa costs roughly one union/find node per column.
+            if (old != null && low <= old.High && high >= old.Low)
+            {
+                old.Low = math.min(low,old.Low);
+                old.High = math.max(high,old.High);
+                return;
+            }
             var bed = new Bed { Low = low, High = high, Next = old };
             heads[key] = bed;
         }
