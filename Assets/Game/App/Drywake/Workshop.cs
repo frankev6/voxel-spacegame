@@ -51,23 +51,33 @@ namespace Game.App.Drywake
             return opening.Intersects(bounds);
         }
 
+        bool FactoryFit(Fitting part)
+        {
+            foreach (var q in original)
+                if (q.Type==part.Type && math.all(q.Min==part.Min) &&
+                    math.all(q.Size==part.Size) && q.Turn==part.Turn) return true;
+            return false;
+        }
+
         internal string Check(Fitting part)
         {
             if (Parts.Count>=original.Count+160 || math.any(math.abs(part.Min)>64)) return "Build limit";
-            bool factory=original.Exists(q=>q.Type==part.Type && math.all(q.Min==part.Min) &&
-                math.all(q.Size==part.Size) && q.Turn==part.Turn);
+            bool factory=FactoryFit(part);
             bool attached=false;
             foreach (var p in Parts)
             {
                 if (Touching(p,part,out bool overlap)) attached=true;
                 if (overlap) return "Occupied";
-                if (!factory && GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part)) return "Seat blocked";
+                // A player can build in either order. A stock saddle can
+                // still conflict with a hand-built rail added while it was out.
+                if ((GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part) ||
+                    GarageDesigns.IsSeat(part.Type) && BlocksSeat(part,p)) &&
+                    !(factory && FactoryFit(p))) return "Seat blocked";
                 if (!GarageDesigns.IsWheel(p.Type) && !GarageDesigns.IsWheel(part.Type)) continue;
                 var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
                 var other=wheel==p?part:p;
                 var above=wheel.Min+new int3(0,wheel.Size.y,0);
-                if (!part.Structural && factory &&
-                    original.Exists(q=>q.Type==p.Type && math.all(q.Min==p.Min))) continue;
+                if (!part.Structural && factory && FactoryFit(p)) continue;
                 if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
                     math.all(other.Min+other.Size>above)) return "Wheel travel";
             }
