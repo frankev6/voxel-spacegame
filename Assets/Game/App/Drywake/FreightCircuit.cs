@@ -25,8 +25,8 @@ namespace Game.App.Drywake
         };
         internal const int TickLimit = 2100;
         Leg leg;
-        int gate, stopped, flight, walked;
-        float look, launchSpeed, landSpeed, stepSpeed, landing;
+        int gate, stopped, flight, walked, settled;
+        float look, tilt = 10, launchSpeed, landSpeed, stepSpeed, landing;
         bool burning, crossed;
         uint lastInput;
         public bool Finished { get; private set; }
@@ -64,8 +64,9 @@ namespace Game.App.Drywake
                         }
                         delta = stairs[gate] - p;
                     }
-                    return Walk(new Vector3(delta.x, 0, delta.y), Atan2(delta.x, delta.y) * Rad2Deg,
-                        gate == 1 ? 15 : 5, gate < 4);
+                    // Look along the catwalk while stepping round the support post.
+                    float heading = gate >= 3 ? 81 : Atan2(delta.x, delta.y) * Rad2Deg;
+                    return Walk(new Vector3(delta.x, 0, delta.y), heading, gate == 1 ? 15 : 5, gate < 4);
                 case Leg.Cabin:
                     var seat = truck.Parts.Find(GarageDesigns.Driver);
                     var eye = s.Diver.Position + Vector3.up * 1.56f;
@@ -93,8 +94,9 @@ namespace Game.App.Drywake
                     launchSpeed = speed;
                     lastInput = truck.LastInput;
                     leg = Leg.Pack;
-                    look = body.Yaw;
-                    return new DriveInput { Interact = true, Yaw = look };
+                    look = body.Yaw - 23;
+                    tilt = 11;
+                    return new DriveInput { Interact = true, Yaw = look, Pitch = tilt };
                 case Leg.Pack:
                     burning |= s.Flying;
                     if (s.Deck == truck)
@@ -109,7 +111,9 @@ namespace Game.App.Drywake
                     // coast down. The rig brakes under drag during the same arc.
                     flight++;
                     var thrust = flight <= 55 ? body.Rotation * new Vector3(-.4f, 0, -.917f) : Vector3.zero;
-                    var jet = Walk(thrust, body.Yaw - 135, 26);
+                    // Turn back towards the cab during descent, while the eye is
+                    // above the rails. Keep the thrust vector relative to the truck.
+                    var jet = Walk(thrust, body.Yaw - (flight <= 60 ? 135 : 0), flight <= 85 ? 30 : 15);
                     jet.Jump = flight <= 38;
                     jet.JumpEdge = flight == 1;
                     return jet;
@@ -127,9 +131,10 @@ namespace Game.App.Drywake
                     if (s.Deck == truck)
                     {
                         stepSpeed = speed;
-                        return Walk(body.Rotation * (new Vector3(-6, 0, .3f) - local), body.Yaw - 90, 14);
+                        return Walk(body.Rotation * (new Vector3(-6, 0, .3f) - local), body.Yaw + 26, 17);
                     }
-                    if (!s.DiverGrounded) return Walk(Vector3.zero, body.Yaw, 10);
+                    if (!s.DiverGrounded || ++settled < 60)
+                        return Walk(Vector3.zero, body.Yaw + 26, 7);
                     return End(s, burning && crossed && landing < -2 && landSpeed > 4 &&
                         walked >= 30 && stepSpeed > 1 && local.x < -4 && s.Deck == null, "Freight road");
                 default:
@@ -142,10 +147,11 @@ namespace Game.App.Drywake
 
         DriveInput Walk(Vector3 direction, float heading, float pitch, bool sprint = false)
         {
-            look = MoveTowardsAngle(look, heading, 4.5f);
+            look = MoveTowardsAngle(look, heading, 2.25f);
+            tilt = MoveTowards(tilt, pitch, .9f);
             direction.y = 0;
             var move = Quaternion.Euler(0, -look, 0) * Vector3.ClampMagnitude(direction, 1);
-            return new DriveInput { Throttle = move.z, Steer = move.x, Yaw = look, Pitch = pitch, Boost = sprint };
+            return new DriveInput { Throttle = move.z, Steer = move.x, Yaw = look, Pitch = tilt, Boost = sprint };
         }
 
         DriveInput End(DriveSimulation sim, bool ok, string reason)

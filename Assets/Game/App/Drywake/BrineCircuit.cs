@@ -74,9 +74,9 @@ namespace Game.App.Drywake
         public string Summary { get; private set; } = "Circuit incomplete";
 
         // Four normal F interactions, in order. Confirm each transfer on the following tick.
-        int transfers, next = 1;
+        int transfers, settled, next = 1;
         uint deadline;
-        bool packUsed, arch, bore, returnBore, northBank, padReturn, landed;
+        bool packUsed, clearOfTyres, arch, bore, returnBore, northBank, padReturn, landed;
         int wetNorth, wetSouth;
         float longest;
 
@@ -90,6 +90,9 @@ namespace Game.App.Drywake
             if (transfers == 4)
             {
                 var park = s.Rides[GarageDesigns.Undertow].Body;
+                Stage = "Home";
+                if (s.OnFoot && ++settled < 60)
+                    return new DriveInput { Yaw = park.Yaw - Min(30, settled), Pitch = 7 };
                 bool ok = packUsed && arch && landed && bore && returnBore && northBank && padReturn &&
                     wetNorth > 32 && wetSouth > 32 && s.OnFoot && park.Velocity.magnitude < 1 &&
                     (park.Position - new Vector3(30, 0, 12)).sqrMagnitude < 9;
@@ -166,8 +169,14 @@ namespace Game.App.Drywake
             var aim = new Ray(eye, sight);
             float yaw = Atan2(sight.x, sight.z) * Rad2Deg;
             // Approach the open right side of both cabs, staying off the wheel guards.
-            var target = ride.Body.Transform(transfers == 0 ? new Vector3(2.12f, 0, -.28f) :
+            var target = ride.Body.Transform(transfers == 0 ? new Vector3(2.65f, 0, -.28f) :
                 new Vector3(3.2f, 0, .2f));
+            if (transfers == 2 && !clearOfTyres)
+            {
+                // Walk round the front wheel of the car we just parked.
+                target = sim.Rides[GarageDesigns.Keel].Body.Transform(new Vector3(3.2f, 0, 4.6f));
+                clearOfTyres = Vector3.ProjectOnPlane(target - d.Position, Vector3.up).sqrMagnitude < .4f;
+            }
             var delta = Vector3.ProjectOnPlane(target - d.Position, Vector3.up);
             var move = Quaternion.Euler(0, -yaw, 0) * Vector3.ClampMagnitude(delta * 1.6f, 1);
             if (sim.Flying) packUsed = true;
@@ -175,8 +184,8 @@ namespace Game.App.Drywake
             return new DriveInput
             {
                 Aim = aim, Yaw = yaw, Pitch = Clamp(-Asin(sight.normalized.y) * Rad2Deg - 8, -16, 22),
-                Throttle = move.z, Steer = move.x, Jump = arrest,
-                Interact = delta.magnitude < 1.4f && sim.DiverGrounded &&
+                Throttle = move.z, Steer = move.x, Jump = arrest, Boost = transfers == 0 && d.Position.z < -10.5f,
+                Interact = (transfers == 0 || clearOfTyres) && delta.magnitude < 1.4f && sim.DiverGrounded &&
                     sim.FindSeat(aim, out var picked, out var part) && picked == ride && part == seat
             };
         }
