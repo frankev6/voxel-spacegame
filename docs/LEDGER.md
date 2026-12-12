@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 16 | 15 | 0 | 0 | 99 | 1 | 131 | 8 |
+| M4 | 15 | 16 | 0 | 0 | 99 | 1 | 131 | 7 |
 | A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -622,7 +622,7 @@
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | done | codex (gpt-6) | 2026-12-12 | 6997b312 | Physical refit, disconnected mass, expiry, overlap and revision checks. Native cut removed 175 cells. |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 81e890c3 | Ten real seat authorities and supports passed. Eject for a coasting deck. Full native jump and bore cleared. |
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  |  |
-| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | todo |  |  |  |  |
+| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  |  |
 | WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | no | todo |  |  |  |  |
 | DMG-020 | Core floor: ships wreck below 20% of their core's capacity; the core ladder | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 |  | done | lead (claude-opus-5-5) | 2026-10-18 | — | ORPHAN: not in any spec `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
