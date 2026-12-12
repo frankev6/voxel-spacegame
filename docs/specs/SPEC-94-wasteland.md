@@ -518,6 +518,15 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** Check both tips and LFS, run the native proof and tests, check the remote tip after a normal push.
 - **Tests:** Documentation checks and applicable native player evidence per [the QA guide](../05-testing.md).
 
+### WLD-019 — Open Drywake on Windows
+- **Milestone:** M4
+- **Tier:** frontier — integration
+- **Depends on:** `WLD-018`
+- **Do:** Give Daniel a Windows x64 player and a short path from a clean Git LFS checkout to Editor Play. Keep the single scene and ordinary input. Prefer a self-contained Mono build and no install for a player.
+- **Files:** Editor build entry point, boot checks, contributor and player guides.
+- **Acceptance criteria:** Verify the published assets from a clean clone. Build a complete Windows player with the game and model library, check the archive and keep Windows launch separate from cross-compilation. On a Windows PC extract the folder, run Drywake.exe, see the Diver, board with F, drive and exit. Missing Git LFS content must give a useful recovery step.
+- **Tests:** Boot and bake checks, Win64 build, packed content audit, ZIP integrity and executable architecture. Leave the on-device check open until observed.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
