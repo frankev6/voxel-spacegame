@@ -263,12 +263,20 @@ namespace Game.App.Drywake
                                 .81f+Next()*.79f,pigment);
                         if (i<spray || c.Powered || c.Impact > 4)
                         {
+                            // Release loose gravel where the tread leaves the patch.
+                            // Reverse swaps the trailing edge without swapping the wheels.
+                            var back=i<spray ? -tangent.normalized : Vector3.zero;
+                            var lip=p+back*(.37f*c.Radius);
                             int chips = steel ? 1 : 2+(int)(Next()*(3+rush));
                             for (int j=0;j<chips;j++)
-                                Puff(p,velocity+c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*3,
-                                    .038f+Next()*.077f,.32f+.24f*Next(),
+                            {
+                                var lift=c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*(i<spray ? 5 : 3);
+                                var throwSpeed=back*(Mathf.Min(8,speed*.88f)*(.51f+.49f*Next()));
+                                float width=(i<spray ? .058f : .038f)+Next()*.077f;
+                                Puff(lip,velocity+lift+throwSpeed,width,.32f+.24f*Next(),
                                     c.Surface == GroundSurface.Salt ? new Color32(231,207,164,231) :
                                     (j&1)==0 ? new Color32(139,79,49,245) : new Color32(238,157,65,236));
+                            }
                         }
                     }
                 }

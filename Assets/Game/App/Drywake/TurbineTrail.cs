@@ -16,7 +16,7 @@ namespace Game.App.Drywake
         struct Ember
         {
             internal Vector3 Origin, Velocity, Ejection, Drag, Side;
-            internal float Born, Life, Width;
+            internal float Born, Life, Width, Span;
         }
 
         readonly Ember[] embers = new Ember[Ports*14];
@@ -216,15 +216,16 @@ namespace Game.App.Drywake
             float pulse = Sin(born*52f+phase);
             // The pack sheds a narrow, longer-lived shower below the blue flame.
             bool pilot = scale == PackScale;
-            float flow = pilot ? 14f+4f*pulse : (16f+5f*pulse)*scale;
+            float flow = pilot ? 17f+3f*pulse : (16f+5f*pulse)*scale;
             var jet = axis*flow+side*(2.9f+1.7f*Sin(angle*1.47f));
             // Store the launch frame in world space. Old sparks keep going when
             // the driver cuts thrust, turns, or loses the engine.
             embers[cursor] = new Ember {
                 Origin = p+side*.121f, Velocity = velocity+jet, Ejection = jet,
-                Drag = (air-jet)*5f+Vector3.down*11f, Side = side, Born = born,
-                Life = pilot ? .16f+.045f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
-                Width = pilot ? .039f+.012f*pulse : .014f+.006f*pulse
+                Drag = (air-jet)*(pilot ? 3.7f : 5f)+Vector3.down*11f, Side = side, Born = born,
+                Life = pilot ? .18f+.023f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
+                Width = pilot ? .061f+.014f*pulse : .014f+.006f*pulse,
+                Span = pilot ? .016f : .009f
             };
             cursor = (cursor+1)%embers.Length;
         }
@@ -238,7 +239,7 @@ namespace Game.App.Drywake
                 if (t < 0 || t >= e.Life) continue;
                 float fade = 1f-t/e.Life;
                 var head = e.Origin+(e.Velocity+e.Drag*(t*.5f))*t;
-                var streak = (e.Ejection+e.Drag*t)*.009f;
+                var streak = (e.Ejection+e.Drag*t)*e.Span;
                 var tail = head-streak;
                 var across = Vector3.Cross(streak.normalized,e.Side);
                 float width = e.Width*fade;
