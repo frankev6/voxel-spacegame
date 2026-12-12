@@ -124,6 +124,10 @@ namespace Game.App.Drywake
                 if (edge > 1.14f) continue;
                 int x = FloorToInt(x0*2)+i, z = FloorToInt(z0*2)+j;
                 float crown = height*(1.04f - .22f*edge + .11f*Noise(i>>3,j>>3)) + 2*Noise(i>>1,j>>1);
+                // Beds lie level, but the sand can drop several storeys over the
+                // footprint. Join the toe to the actual sloping cap at this cell.
+                // Keep the upper shelves eroded and the cut through the vault open.
+                int foot = FloorToInt(dunes.Cap((x+.5f)*Cell,(z+.5f)*Cell,out _)/Cell)-1;
                 for (int k = -3; k < 12; k++)
                 {
                     if (edge > 1 - .026f*k + .22f*Noise(k,(int)x0)) continue;
@@ -131,6 +135,7 @@ namespace Game.App.Drywake
                     int hi = FloorToInt(2*(ground + Min(crown,(k+1)*height/10)));
                     if (z >= 122 && z < 138 && x >= -60 && x < 62) hi = Min(hi,59);
                     if (z >= 138 && z < 175 && x >= 46 && x < 62) hi = Min(hi,FloorToInt(59-.25f*(z-138)));
+                    if (k <= 1 && hi > lo) lo = Min(lo,foot);
                     beds.Add(x,z,lo,hi);
                 }
             }

@@ -50,6 +50,27 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void EasternMesa_LowerShelves_ReachTheDuneOnTheDownhillFace()
+        {
+            using var dunes = new Sand();
+            using var world = new Badlands(sand:dunes);
+            world.Populate();
+            float ledge = Sand.Bed(348,261)+6;
+            int columns = 0;
+            for (float x = 325.25f; x < 342; x += .5f)
+            for (float z = 220.25f; z < 302; z += .5f)
+            {
+                float bottom = dunes.Height(x,z);
+                if (bottom+3 > ledge || !world.Solid(new Vector3(x,ledge,z))) continue;
+                columns++;
+                for (float y = bottom+.25f; y < ledge; y += .5f)
+                    if (!world.Solid(new Vector3(x,y,z)))
+                        Assert.Fail($"Disconnected mesa foot at ({x}, {y}, {z})");
+            }
+            Assert.That(columns,Is.GreaterThan(100));
+        }
+
+        [Test]
         public void StageBreak_LastStanchion_EmitsBoundedChunksAndPermitsRebuild()
         {
             using var world = new Badlands();
