@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 19 | 0 | 0 | 100 | 1 | 134 | 7 |
+| M4 | 14 | 16 | 0 | 0 | 103 | 1 | 134 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -622,12 +622,12 @@
 | WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | dad79fc8 | First yard, approach, walk, ride and effects. Day and night art follows in 010. |
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | done | codex (gpt-6) | 2026-12-12 | 6997b312 | Physical refit, disconnected mass, expiry, overlap and revision checks. Native cut removed 175 cells. |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 81e890c3 | Ten real seat authorities and supports passed. Eject for a coasting deck. Full native jump and bore cleared. |
-| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 | ac380db1 | Summit IV eases grass and its shadows over 168–96 m. The pack and every intact nozzle grow and cool with red-orange edges. Chase lighting and terrain silhouettes still differ from Blender. |
+| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 | 677342a2 | Blue outlets expand through white and gold into turbulent orange and red flame with independent sparks. Native side, chase and pack captures passed. The broader lighting and terrain match remains open. |
 | WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | done | codex (gpt-6) | 2026-12-12 | 77e5f1d2 | Ship and campaign imports retired in dependency groups. Play scene, keyboard, native drive, renderer, physics, replica and static checks pass. |
-| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | in-progress | codex (gpt-6) | 2026-12-12 | 83263a60 | Summit IV passed 291 EditMode and 9 PlayMode checks, the Mac player proof and both brine approaches. Sprint and crossing logs match Summit III. Human playtest and broader visual acceptance remain open. |
-| WLD-013 | Preview the selected workshop fitting | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  | Show actual selected mesh and pose. |
-| WLD-014 | Park a stopped ride on a slope | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-009 | yes | in-progress | drive (gpt-6.3-astra) | 2026-12-12 |  | Brake only a stopped, supported ride under 50 degrees. |
-| WLD-015 | Repair the current build for this session | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Session repair remembers fitted parts and intentional pulls. |
+| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | in-progress | codex (gpt-6) | 2026-12-12 | e81b756b | Summit V passed 310 EditMode and 9 PlayMode checks, the Mac build audit, workshop and full wetland route. Human playtest and broader visual comparison remain open. |
+| WLD-013 | Preview the selected workshop fitting | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | e0afbb85 | All 23 preview models through four turns, vehicle trim, hub sign, socket orientation and real mouse and keyboard checks passed. See the native Summit V views. |
+| WLD-014 | Park a stopped ride on a slope | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-009 | yes | done | drive (gpt-6.3-astra) | 2026-12-12 | cbb3cab4 | All ten rides held a stopped exit on 15°. Keel held at 49.9° and slid at 50° and 51°. Reboard, impact, carrier, excavation and moving exit checks passed. |
+| WLD-015 | Repair the current build for this session | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009 | yes | done | codex (gpt-6) | 2026-12-12 | 265646d9 | Edited build survives damage and G then 3, including custom sockets, rotation, paint and intentional pulls. Native fit, loss and repair passed with the final clearance checks at 0a1a175a. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1352,6 +1352,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-010, WLD-012 to WLD-015 · Summit V · workshop, parking and exhaust
+
+- `e0afbb85` uses the selected mesh at its actual orientation and footprint. `cbb3cab4` holds grounded, stopped dismounts below 50° and releases on boarding, impact and loss of support. `265646d9` separates construction from crash loss. `da9f66ae` and `0a1a175a` check the installed jet, impact and G then 3 recovery. E patches a part. G then 3 repairs the vehicle last driven or edited. Reopening or confirming a full reset clears the session plan.
+- Frank clarified the flame should change colour along its length and billow. `677342a2` anchors the blue lip, rolls gold into orange and red and sends small sparks into the slipstream. No imported imagery. [Summit V footage](design/wasteland/playground/changes.mp4) includes staged first-person views from 9 to 22 seconds. Player and shot details in `e81b756b`.
+- Built native Mac player `Builds/Unity/Summit5/Drywake.app` from `0a1a175a`. Background compile, signature, asset audit, 310 EditMode and 9 PlayMode tests passed. The packaged player completed the exchange, jump, crossing and cut. Ten workshop images, both flame films, six lighting plates and a 3,401-frame return drive passed. The full log comparison flagged eight walking samples differing by at most 7 cm after the parking change. Every vehicle sample matched. All six shoreline measurements repeated on matching crossing frames. WLD-010 and WLD-012 retain the existing visual and human review gaps.
 
 ### 2026-12-12 — WLD-013 to WLD-015 · Workshop follow-up
 
