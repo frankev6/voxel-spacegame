@@ -30,7 +30,11 @@ namespace Game.App.Drywake
         internal void Present(bool first,bool build,float yaw,float pitch,float dt,float blend)
         {
             var s = valley.Sim;
-            foreach (var rig in s.Rides) rig.Pose(blend,dt);
+            foreach (var rig in s.Rides)
+            {
+                rig.Cockpit=first && s.Active==rig;
+                rig.Pose(blend,dt);
+            }
             var ride = s.Active;
             bool foot = ride==null;
             var body = foot ? s.Diver : ride.Body;

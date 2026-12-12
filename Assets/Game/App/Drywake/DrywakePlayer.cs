@@ -32,6 +32,10 @@ namespace Game.App.Drywake
         LightStudy study;
         RoadWires wires;
 
+        internal DriveSimulation Simulation => valley?.Sim;
+        internal bool InWorkshop => building;
+        internal bool FirstPerson => first;
+
         void Start()
         {
             Application.targetFrameRate = 90;

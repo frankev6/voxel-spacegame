@@ -18,6 +18,7 @@ namespace Game.App.Drywake
         internal readonly int Design;
         internal readonly Transform Root;
         internal readonly DriveSuspension Motion;
+        internal bool Cockpit;
         readonly GarageView view;
         readonly Dictionary<Fitting,Transform> models = new Dictionary<Fitting,Transform>();
         readonly ModelLibrary art;
@@ -106,7 +107,7 @@ namespace Game.App.Drywake
         internal void Pose(float blend,float dt)
         {
             Root.SetPositionAndRotation(Body.RenderPosition(blend),Body.RenderRotation(blend));
-            view.Pose(Motion,blend);
+            view.Pose(Motion,blend,Cockpit);
         }
 
         internal Fitting At(int3 cell)
