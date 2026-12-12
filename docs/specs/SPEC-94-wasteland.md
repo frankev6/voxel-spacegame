@@ -527,6 +527,15 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** Verify the published assets from a clean clone. Build a complete Windows player with the game and model library, check the archive and keep Windows launch separate from cross-compilation. On a Windows PC extract the folder, run Drywake.exe, see the Diver, board with F, drive and exit. Missing Git LFS content must give a useful recovery step.
 - **Tests:** Boot and bake checks, Win64 build, packed content audit, ZIP integrity and executable architecture. Leave the on-device check open until observed.
 
+### WLD-020 — Three explorable places · concept study
+- **Milestone:** M4
+- **Tier:** frontier — design
+- **Depends on:** `WLD-018`
+- **Do:** Propose three large, distinct journeys in the valley, each with its own playable discovery, visual reveal and reason to return. No implementation commitment.
+- **Files:** Procedural studies in ArtSource/Wasteland and a local visual proposal under docs/design/wasteland.
+- **Acceptance criteria:** Frank can follow each place from a real landmark to the reveal and back, see the Diver or a vehicle for scale, and tell what works today from what needs new simulation. Preview the actual layout in low resolution and check the presentation offline.
+- **Tests:** Inspect renders, follow all routes in the proposal, check links and docs. No Unity gameplay change.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
