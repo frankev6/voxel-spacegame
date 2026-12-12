@@ -9,6 +9,36 @@ namespace Game.Tests.EditMode.App
     {
         const float Dt=1f/60;
 
+        [TestCase(208.88f,114.51f)]
+        [TestCase(213.04f,113.70f)]
+        public void WindBowl_RecoilCannotDropChaseLensIntoTheBank(float x,float z)
+        {
+            using var sand=new Sand();
+            using var world=new Badlands(sand:sand);
+            var bank=new Vector3(x,sand.Cap(x,z,out var normal),z);
+            var low=bank-Vector3.up*.04f;
+            var lifted=RigView.ClearCrest(world,low);
+            Assert.That(Vector3.Dot(lifted-bank,normal),Is.GreaterThan(.34f));
+            Assert.That(lifted.x,Is.EqualTo(x));
+            Assert.That(lifted.z,Is.EqualTo(z));
+            var high=bank+Vector3.up*2;
+            Assert.That(RigView.ClearCrest(world,high),Is.EqualTo(high));
+        }
+
+        [Test]
+        public void CameraFloorRespectsSolidHeadroomAndExcavatedGround()
+        {
+            using var sand=new Sand();
+            using var world=new Badlands(sand:sand);
+            var low=new Vector3(10.25f,.05f,32.25f);
+            Assert.That(RigView.ClearCrest(world,low).y,Is.GreaterThan(low.y));
+            world.Column(20,64,1,2);
+            Assert.That(RigView.ClearCrest(world,low),Is.EqualTo(low));
+            var hole=new Vector3(-64,0,64);
+            Assert.That(world.Cut(hole,2),Is.GreaterThan(0));
+            Assert.That(RigView.ClearCrest(world,hole),Is.EqualTo(hole));
+        }
+
         [TestCase(30)]
         [TestCase(60)]
         [TestCase(120)]

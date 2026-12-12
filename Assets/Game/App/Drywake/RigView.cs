@@ -161,9 +161,29 @@ namespace Game.App.Drywake
             suit.Present(first || tucked,build,dt,pitch,yaw,blend);
             float pressure=foot||Reduced ? 0 : speed*(first?10:14)+(ride.Motion.Boosting?5:0);
             camera.fieldOfView=Mathf.Lerp(camera.fieldOfView,(first?76:64)+pressure,1-Mathf.Exp(-5*dt));
-            camera.transform.SetPositionAndRotation(eye-Vector3.up*(tucked?0:bump),look);
+            if (!tucked) eye.y-=bump;
+            if (!first && !foot) eye=ClearCrest(valley.Rocks,eye);
+            camera.transform.SetPositionAndRotation(eye,look);
             lamps.transform.SetPositionAndRotation(pilot+rotation*Vector3.forward*(foot?.36f:1.7f),
                 foot?look:rotation*Quaternion.Euler(7,0,0));
+        }
+
+        // The arm can graze a crest almost parallel to the slope. Pulling it
+        // forward then gives almost no clearance under the lower lens corners.
+        // Use the final eye after recoil and the current surface after any cuts.
+        internal static Vector3 ClearCrest(Badlands ground,Vector3 eye)
+        {
+            const float margin=.36f;
+            if (!ground.Sample(eye+Vector3.up*.2f,.9f,out var bed) ||
+                bed.Surface==GroundSurface.Rock || bed.Surface==GroundSurface.Metal) return eye;
+            float height=bed.Point.y+margin/Mathf.Max(.55f,bed.Normal.y);
+            if (height<=eye.y) return eye;
+            // Do not push the lens through the underside of a bridge or tunnel.
+            var check=eye;
+            for (check.y=bed.Point.y+.1f;check.y<=height+.15f;check.y+=.1f)
+                if (ground.Solid(check)) return eye;
+            eye.y=height;
+            return eye;
         }
 
         bool Occluded(Vector3 pilot,Vector3 eye,Vector3 offset) =>
