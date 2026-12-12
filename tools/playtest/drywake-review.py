@@ -104,7 +104,7 @@ for label,route in (('route',args.route),('freight',args.freight),('bowl',args.b
     shutil.copyfile(route/'route.mp4',out/(label+'.mp4'))
     shutil.copyfile(route/'route.tsv',out/(label+'.tsv'))
     shutil.copyfile(route/'result.txt',out/(label+'-result.txt'))
-    target={'freight':'Pack','bowl':'East','route':'Brine','gorge':'Fall'}[label]
+    target={'freight':'Pack','bowl':'East','route':'Brine','gorge':'Underpass'}[label]
     poster=next((int(r['frame'])+13 for r in rows if r['stage']==target),count//2)
     shutil.copyfile(frames[min(count-1,poster)],out/(label+'-poster.png'))
     if label=='route':

@@ -111,7 +111,7 @@ namespace Game.App.Drywake
             Finished = true;
             Passed = success;
             var b = ride.Body;
-            Summary = $"{(success ? "PASS" : "FAIL")} {ride.Name} / {Stage} tick {tick}, {b.Position}, " +
+            Summary = $"{(success ? "PASS" : "FAIL")} {ride.Name} / {Stage} tick {tick-1}, chassis {b.Position}, " +
                 $"{ride.Motion.Speed:F1} m/s at {b.Yaw:F1}°. Fall {air:F2}s, lost {lost}, " +
                 $"restored at {floor} facing {heading:F1}°. Max climb offset {error:F2} m.";
             return default;

@@ -25,17 +25,19 @@ namespace Game.App.Drywake
             var sim=world.Sim;
             string log=Path.Combine(folder,"route.tsv");
             if (frame==0) File.WriteAllText(log,"frame\ttick\tstage\tride\tposition\tspeed\n");
+            string recovery=null;
             for (int k=0;k<2 && !circuit.Finished;++k)
             {
                 if (sim.Tick>BrineCircuit.TickLimit) throw new InvalidOperationException(circuit.Summary);
                 var input=circuit.Next(world);
                 if (circuit.Finished) break;
+                if (input.Recovery!=0) recovery=circuit.Stage;
                 world.Step(input);
                 look=sim.OnFoot ? input.Yaw : 0;
                 pitch=sim.OnFoot ? input.Pitch : 0;
             }
-            if (frame%6==0 || circuit.Finished)
-                File.AppendAllText(log,$"{frame}\t{sim.Tick}\t{circuit.Stage}\t{sim.Active?.Name??"Diver"}\t"+
+            if (frame%6==0 || circuit.Finished || recovery!=null)
+                File.AppendAllText(log,$"{frame}\t{sim.Tick}\t{recovery??circuit.Stage}\t{sim.Active?.Name??"Diver"}\t"+
                     $"{sim.Diver.Position}\t{sim.Diver.Velocity.magnitude:F2}\n");
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"route{frame:D4}.png"));
             ++frame;
