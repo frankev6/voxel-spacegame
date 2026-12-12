@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using Game.Data;
-using Game.Data.Definitions;
 using Game.Data.Services;
-using Game.Data.Validation;
 using Game.Tests.Common.Perf;
 using Game.Tests.EditMode.Data;
 using Game.Voxel.Data;
@@ -15,14 +12,13 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs.LowLevel.Unsafe;
 using Unity.PerformanceTesting;
-using UnityEditor;
 
 namespace Game.Tests.EditMode.Voxel
 {
     public sealed class VoxsBufferedInflateTests
     {
         [TearDown] public void Cleanup() => TestContentFactory.DestroyAll();
-        static void Compare(byte[] bytes, ContentCatalog catalog)
+        static void Compare(byte[] bytes, ContentCatalog catalog, bool requireValid = false)
         {
             bool oldOk = VoxsCodec.TryDecodeLegacyInput(bytes, catalog, Allocator.TempJob, out var old, out var oldError);
             using (old)
@@ -31,6 +27,7 @@ namespace Game.Tests.EditMode.Voxel
                 using (current)
                 {
                     Assert.AreEqual(oldOk, newOk, "acceptance differs for " + BitConverter.ToString(bytes.Take(32).ToArray()));
+                    if (requireValid) Assert.IsTrue(oldOk, oldError);
                     if (!oldOk) return; // Inflater errors can differ in text; rejection must not differ.
                     Assert.AreEqual(old.CellSize, current.CellSize); Assert.AreEqual(old.AnchorInstance, current.AnchorInstance);
                     Assert.AreEqual(old.Partial, current.Partial); Assert.AreEqual(old.DriftWarningCount, current.DriftWarningCount);
@@ -70,31 +67,43 @@ namespace Game.Tests.EditMode.Voxel
             // Concatenated complete streams are trailing input, not a second payload.
             Compare(valid.Concat(valid.Skip(8)).ToArray(), catalog);
         }
-        static (ContentCatalog catalog, ShipBlueprintDefinition[] ships) Hollow()
+        // The reduced ground catalogue has no shipped space blueprints. Exercise
+        // both readers on signed brick coordinates, palettes, damage and instances.
+        static byte[] Reference(ContentCatalog catalog, out int solid)
         {
-            var database = AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Game/Content/ContentDatabase.asset");
-            Assert.IsNotNull(database);
-            var report = new ValidationReport("Buffered inflate fixture");
-            var catalog = ContentCatalog.Build(database.Definitions, report); Assert.IsFalse(report.HasErrors, report.ToText());
-            var ships = catalog.All<ShipBlueprintDefinition>().Where(s => s.IdString.StartsWith("ship_hollow_", StringComparison.Ordinal))
-                .OrderBy(s => s.IdString, StringComparer.Ordinal).ToArray();
-            Assert.Greater(ships.Length, 0); return (catalog, ships);
+            using var grid = VoxsTestStructures.ReferenceShip(catalog, damaged: true);
+            solid = 0;
+            foreach (var cell in grid.Source.Cells) if (!cell.IsAir) solid++;
+            Assert.Greater(solid, 0);
+            var bytes = VoxsCodec.Encode(grid.Source, VoxsBlockNames.FromCatalog(catalog), VoxsEncodeOptions.ForSaveChunk);
+            Assert.Greater(bytes.Length, 8192, "The reference must cross an inflater buffer boundary.");
+            return bytes;
         }
+
         [Test]
-        public void ShippedHollow_AllDecodedFieldsMatchLegacy()
+        public void StructureCorpus_AllDecodedFieldsMatchLegacy()
         {
-            var (catalog, ships) = Hollow();
-            foreach (var ship in ships) Compare(ship.Payload.ToArray(), catalog);
+            var catalog = VoxsCodecTests.Catalog();
+            Compare(Reference(catalog, out _), catalog, requireValid: true);
+            for (uint seed = 1; seed <= 5; seed++)
+            {
+                using var grid = VoxsTestStructures.Random(catalog, seed);
+                var bytes = VoxsCodec.Encode(grid.Source, VoxsBlockNames.FromCatalog(catalog), VoxsEncodeOptions.ForAsset);
+                Compare(bytes, catalog, requireValid: true);
+            }
         }
+
         [Test]
-        public void HollowLargest_StorageProducesIdenticalCanonicalBytes()
+        public void LargeStructure_StorageProducesIdenticalCanonicalBytes()
         {
-            var (catalog, ships) = Hollow(); var ship = ships.OrderByDescending(s => s.Payload.Length).First();
-            Assert.IsTrue(VoxsCodec.TryDecode(ship.Payload, catalog, Allocator.TempJob, out var decoded, out var error), error);
+            var catalog = VoxsCodecTests.Catalog();
+            var bytes = Reference(catalog, out int solid);
+            Assert.IsTrue(VoxsCodec.TryDecode(bytes, catalog, Allocator.TempJob, out var decoded, out var error), error);
             using (decoded)
             using (var legacy = VoxelStructureCodec.FromDecodedLegacyStorage(decoded))
             using (var current = VoxelStructureCodec.FromDecoded(decoded))
             {
+                Assert.AreEqual(solid, current.SolidCellCount);
                 var names = VoxsBlockNames.FromCatalog(catalog);
                 CollectionAssert.AreEqual(VoxelStructureCodec.Encode(legacy, names, VoxsEncodeOptions.ForSaveChunk),
                     VoxelStructureCodec.Encode(current, names, VoxsEncodeOptions.ForSaveChunk));
@@ -104,12 +113,12 @@ namespace Game.Tests.EditMode.Voxel
             }
         }
         [Test, Performance, Category("Performance")]
-        public void HollowLargest_FullStructureDecodePaired()
+        public void LargeStructure_FullStructureDecodePaired()
         {
             using var settings = new ReferenceSettings(); PerfSettings.AssertReference();
-            var (catalog, ships) = Hollow();
-            var ship = ships.OrderByDescending(s => s.Payload.Length).First(); byte[] bytes = ship.Payload.ToArray();
-            Compare(bytes, catalog);
+            var catalog = VoxsCodecTests.Catalog();
+            var bytes = Reference(catalog, out int solid);
+            Compare(bytes, catalog, requireValid: true);
             var baseline = new double[300]; var buffered = new double[300];
             var legacyCodec = new double[300]; var bufferedCodec = new double[300];
             var legacyStorage = new double[300]; var bufferedStorage = new double[300];
@@ -126,7 +135,7 @@ namespace Game.Tests.EditMode.Voxel
                     legacyStorage[i] = a.storage; bufferedStorage[i] = b.storage;
                 }
             }
-            TestContext.WriteLine($"{ship.IdString}: {bytes.Length} compressed bytes, {ship.CellCount} solid cells, {brickCount} bricks, {instanceCount} instances, {denseCells} dense cells; full decode+structure storage (legacy one-byte+managed storage versus buffered+Burst storage), disposal excluded; 60 warmup/300 paired samples");
+            TestContext.WriteLine($"Synthetic reference: {bytes.Length} compressed bytes, {solid} solid cells, {brickCount} bricks, {instanceCount} instances, {denseCells} dense cells; full decode+structure storage (legacy one-byte+managed storage versus buffered+Burst storage), disposal excluded; 60 warmup/300 paired samples");
             new PerfRun(TestContext.CurrentContext.Test.FullName).AddSamples("LegacyDecodeMs", baseline)
                 .AddSamples("BufferedDecodeMs", buffered)
                 .AddSamples("LegacyCodecMs", legacyCodec).AddSamples("BufferedCodecMs", bufferedCodec)
@@ -144,7 +153,7 @@ namespace Game.Tests.EditMode.Voxel
                     double storageStart = timer.Elapsed.TotalMilliseconds;
                     using var structure = legacy ? VoxelStructureCodec.FromDecodedLegacyStorage(decoded) : VoxelStructureCodec.FromDecoded(decoded); timer.Stop();
                     brickCount = decoded.BrickCoords.Length; instanceCount = decoded.Instances.Length; denseCells = decoded.Cells.Length;
-                    Assert.AreEqual(ship.CellCount, structure.SolidCellCount);
+                    Assert.AreEqual(solid, structure.SolidCellCount);
                     return (timer.Elapsed.TotalMilliseconds, codecMs, timer.Elapsed.TotalMilliseconds - storageStart);
                 }
             }

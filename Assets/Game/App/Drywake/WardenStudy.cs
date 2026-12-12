@@ -57,6 +57,8 @@ namespace Game.App.Drywake
                 ok &= sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),ride,driver),ride,driver);
                 yaw=0;
                 pitch=-6;
+                // Clear the forced exit notice from the previous staged setup.
+                sim.Say(ride.Name);
                 startFired=f.Fired;
                 startDefeated=f.Defeated;
                 startStrikes=f.Strikes;
