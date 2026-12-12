@@ -29,7 +29,8 @@ namespace Game.App.Drywake
                     // A shallow saddle splits the skyline above the crown. Keep
                     // two metres of continuous stone over the lane at its thinnest.
                     float crest=13.2f+.91f*Sin(side*.37f)+.73f*Cos(side*.56f)+Noise(i>>2,j>>2)*1.4f;
-                    float apex=crest+west*(8+2*Sin(side*1.49f))+toe*3+east*3;
+                    float apex=crest+west*(8+2*Sin(side*1.49f))+east*3;
+                    apex-=3*toe;
                     if (side>28) apex=Min(apex,2+(47-side)*.77f);
                     apex=Max(apex,vault+2);
                     for (int k=FloorToInt(vault);k<=CeilToInt(apex);k++)

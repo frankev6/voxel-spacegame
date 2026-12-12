@@ -24,21 +24,23 @@ namespace Game.App.Drywake
             Mesa(beds,-107,331,22,17,47);
             Mesa(beds,-65,-88,15,23,32);
             Mesa(beds,99,-185,24,17,52);
-            Mesa(beds,204,-43,22,12,57);
-            Mesa(beds,-295,-69,14,12,56);
-            Mesa(beds,-351,-126,18,16,66);
+            Mesa(beds,204,-43,22,12,23,Relief.Bench);
+            Mesa(beds,-295,-69,11,12,47,Relief.Fork);
+            Mesa(beds,-351,-126,18,16,64,Relief.Fin);
             for (int i = 0; i < 7; ++i)
             {
                 float z = -570+i*67;
                 float x = -542-39*Sin(z*.011f);
-                Mesa(beds,x-92,z,18,23,58+21*Noise(i,5));
-                Mesa(beds,x+91,z+7,16,27,53+29*Noise(i,1));
+                Mesa(beds,x-92,z,18,20+3*(i%3),55+40*Noise(i,5),(Relief)(i%4));
+                Mesa(beds,x+91,z+7,16,27,46+32*Noise(i,1),(Relief)((i+1)%4));
             }
             for (int i = 0; i < 9; ++i)
             {
                 float x = -650+150*i;
-                Mesa(beds,x,-695+43*Noise(i,7),22+i%6,20,58+55*Noise(i,15));
-                if (i%3 != 0) Mesa(beds,686+60*Noise(i,2),x,20,25,71+63*Noise(i,17));
+                float height = i==6 ? 36 : 58+55*Noise(i,15);
+                Mesa(beds,x,-695+43*Noise(i,7),22+9*(i%4),20,height,(Relief)((i+2)%4));
+                if (i%3 != 0)
+                    Mesa(beds,686+60*Noise(i,2),x,20,20+12*(i%3),71+63*Noise(i,17),(Relief)(i%4));
             }
             Mesa(beds,348,261,23,48,57);
             Mesa(beds,377,314,19,24,79);
@@ -112,26 +114,68 @@ namespace Game.App.Drywake
             }
         }
 
-        void Mesa(RockBeds beds, float x0, float z0, int rx, int rz, float height)
+        enum Relief { Fork, Bench, Fin, Table }
+
+        // Shape the high beds inside the footprint. A cleft reaches down to a
+        // common plinth, a bench steps back, and a fin erodes on one flank.
+        static float Skyline(Relief shape,float u,float v,float joint)
         {
-            // Stacked beds with different erosion lengths leave horizontal shelves and vertical joint lines.
+            float seam=.14f*joint+.16f*v;
+            float cross=Abs(v+.17f*u);
+            switch (shape)
+            {
+                case Relief.Fork:
+                    float cleft=Max(0,.27f-Abs(u+seam));
+                    float cap=u+seam<0 ? .77f : 1.04f;
+                    return Min(cap-2.8f*cleft,1.29f-.76f*Abs(u)-.41f*cross);
+                case Relief.Bench:
+                    float run=Floor((u+.13f*v+seam)*3.7f)*.17f;
+                    return Min(1.03f,.78f+run-.27f*cross);
+                case Relief.Fin:
+                    return 1.09f-.94f*Abs(v-.24f*u+seam)-.51f*Abs(u-.28f);
+                default:
+                    float notch=Max(0,.31f-Abs(v-.44f*u+.19f));
+                    return Min(.99f+.08f*u,1.37f-.72f*Abs(u)-.33f*cross-notch);
+            }
+        }
+
+        void Mesa(RockBeds beds, float x0, float z0, int rx, int rz, float height, Relief? relief=null)
+        {
             float ground = Sand.Bed(x0,z0);
+            int cx=FloorToInt(x0*2), cz=FloorToInt(z0*2);
+            float bias=Noise(cx,cz);
+            var shape=relief ?? (Relief)(((cx>>1)^(cz>>1))&3);
+            // Most joints run down the long axis of a mesa. Shift the beds
+            // laterally as the wind strips soft layers from exposed ribs.
+            float sign=bias<0 ? -1 : 1;
+            float tilt=(shape==Relief.Fork ? .21f : .53f)*Noise(cz,cx);
             for (int j = -2*rz; j < 2*rz; j++)
             for (int i = -2*rx; i < 2*rx; i++)
             {
+                int x = cx+i, z = cz+j;
                 float u = i*Cell/rx, v = j*Cell/rz;
+                float a = rz>rx ? v : u, b = rz>rx ? u : v;
+                float joint=Noise(x>>3,z>>3);
+                float flute=Abs(Sin(11*a+5*b+3*bias))+Abs(Sin(7*b-4*a+bias));
                 float edge = Max(Abs(u),Abs(v)) + .32f*Min(Abs(u),Abs(v)) +
                     .09f*Sin(i*.39f+j*.12f) + .17f*Noise(i>>2,j>>2) + .04f*Noise(i,j);
                 if (edge > 1.14f) continue;
-                int x = FloorToInt(x0*2)+i, z = FloorToInt(z0*2)+j;
-                float crown = height*(1.04f - .22f*edge + .11f*Noise(i>>3,j>>3)) + 2*Noise(i>>1,j>>1);
+                float top=Skyline(shape,(a+tilt*b)*sign,b-tilt*a,joint);
+                float crown = height*Clamp(top+.11f*joint+.09f*(flute-1.3f),.13f,1.11f)+Noise(x>>1,z>>1);
                 // Beds lie level, but the sand can drop several storeys over the
                 // footprint. Join the toe to the actual sloping cap at this cell.
                 // Keep the upper shelves eroded and the cut through the vault open.
                 int foot = FloorToInt(dunes.Cap((x+.5f)*Cell,(z+.5f)*Cell,out _)/Cell)-1;
                 for (int k = -3; k < 12; k++)
                 {
-                    if (edge > 1 - .026f*k + .22f*Noise(k,(int)x0)) continue;
+                    float limit=1-.026f*k+.22f*Noise(k,(int)x0);
+                    if (k>1)
+                    {
+                        // A resistant seam protrudes only on its exposed face.
+                        float seam=Noise((x+3*k)>>3,z>>3)+.38f*(flute-1.3f);
+                        limit-=Max(0,.13f-.22f*seam+.075f*Sin(k*1.7f+3*b));
+                    }
+                    if (edge > limit) continue;
                     int lo = FloorToInt(2*(ground + k*height/10));
                     int hi = FloorToInt(2*(ground + Min(crown,(k+1)*height/10)));
                     if (z >= 122 && z < 138 && x >= -60 && x < 62) hi = Min(hi,59);
