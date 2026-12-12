@@ -10,7 +10,7 @@ namespace Game.App.Drywake
         readonly TreadMarks tracks;
         readonly TurbineTrail burners;
         readonly Floodline flood;
-        readonly float[] wetUntil = new float[160];
+        readonly ContactHistory<(Fitting part,float until)> wet = new();
         uint revision;
         uint state = 413;
         float Next() => ((state = unchecked(1664525*state+1013904223))>>8)*(1f/16777216f);
@@ -202,11 +202,13 @@ namespace Game.App.Drywake
                 float distance = (ride.Body.Position-body.Position).sqrMagnitude;
                 if (distance > 135*135) continue;
                 var gust = world.Wind(ride.Body.Position+Vector3.up,seconds);
-                int slot = ride.Design*16;
+                int patch=0;
                 foreach (var c in ride.Motion.Contacts)
                 {
-                    flood.Roll(slot,c);
-                    tracks.Roll(tick,slot++,c,ride.Body);
+                    flood.Roll(ride.Design,patch,c);
+                    tracks.Roll(tick,ride.Design,patch,c,ride.Body);
+                    ref var tyre=ref wet.At(ride.Design,patch++);
+                    if (tyre.part!=c.Part) tyre=(c.Part,0);
                     if (!c.Grounded || c.Load <= 0) continue;
                     float speed = c.Velocity.magnitude;
                     bool water = c.Surface == GroundSurface.Brine;
@@ -223,11 +225,11 @@ namespace Game.App.Drywake
                     }
                     if (water)
                     {
-                        wetUntil[slot-1]=seconds+1.18f;
+                        tyre.until=seconds+1.18f;
                         Spray(c,gust,step,speed);
                         continue;
                     }
-                    if (wetUntil[slot-1]>seconds && Next()<(wetUntil[slot-1]-seconds)*step*22)
+                    if (tyre.until>seconds && Next()<(tyre.until-seconds)*step*22)
                         Puff(c.Point+Vector3.up*.24f,c.Velocity*.13f+Vector3.up*1.6f,.056f,.31f,
                             new Color32(179,223,239,187));
                     if (grass || !rock && !steel && Sand.Rushes(c.Point.x,c.Point.z)>.29f) continue;
@@ -241,7 +243,7 @@ namespace Game.App.Drywake
                     int count = Mathf.Min(7,Mathf.FloorToInt(amount*step*(1.36f+rush)+Next()))+(c.Impact > 4 ? 4 : 0);
                     // A loaded tyre flings grains even while coasting. Keep this
                     // independent of the broad dust rate so the road stays visible.
-                    int spray = sand && !c.Hover && speed>2 && distance<38*38
+                    int spray = (sand || c.Surface==GroundSurface.Hardpack) && !c.Hover && speed>2 && distance<38*38
                         ? Mathf.Min(5,(int)(step*Mathf.Min(52,speed*5.5f)*Mathf.Clamp(c.Load,.5f,1.45f)+Next())) : 0;
                     int bursts = Mathf.Max(count,spray);
                     for (int i = 0; i < bursts; ++i)

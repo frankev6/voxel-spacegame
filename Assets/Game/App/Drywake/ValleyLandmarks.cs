@@ -120,7 +120,7 @@ namespace Game.App.Drywake
                             for (int y=4*layer;y<4*layer+4;y++)
                             {
                                 float notch=y%4==2 ? .58f : -.13f;
-                                if (branch>lipWidth+notch+.32f*Noise(x,y))
+                                if (y==0 || branch>lipWidth+notch+.32f*Noise(x,y))
                                     beds.Add(x+2*centre,z+2*z0,Max(lo,y),Min(hi,y+1));
                             }
                             continue;

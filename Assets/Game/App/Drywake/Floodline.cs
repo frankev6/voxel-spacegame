@@ -19,7 +19,7 @@ namespace Game.App.Drywake
         readonly Color32[] tones = new Color32[4*Capacity];
         readonly Vector2[] tex = new Vector2[4*Capacity];
         readonly int[] faces = new int[6*Capacity];
-        readonly Trail[] trails = new Trail[160];
+        readonly ContactHistory<Trail> trails = new();
         int first, live;
         float seconds;
         struct Trail
@@ -131,9 +131,9 @@ namespace Game.App.Drywake
             crests[(first+live++)%Capacity]=crest;
         }
 
-        internal void Roll(int slot,WheelContact c)
+        internal void Roll(int design,int patch,WheelContact c)
         {
-            ref var last=ref trails[slot];
+            ref var last=ref trails.At(design,patch);
             if (!c.Grounded || c.Load<=0 || c.Surface!=GroundSurface.Brine)
             {
                 last=default;

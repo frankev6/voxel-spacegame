@@ -9,6 +9,18 @@ namespace Game.Tests.EditMode.App
     public sealed class DrywakeWorkshopTests
     {
         [Test]
+        public void ExtendedAxles_DoNotOverwriteAnotherRidesTrackOrWake()
+        {
+            var traces=new ContactHistory<int>();
+            traces.At(GarageDesigns.Spar,0)=3;
+            traces.At(GarageDesigns.Keel,16)=4;
+            traces.At(GarageDesigns.Breakwater,30)=9;
+            Assert.That(traces.At(GarageDesigns.Spar,0),Is.EqualTo(3));
+            Assert.That(traces.At(GarageDesigns.Keel,16),Is.EqualTo(4));
+            Assert.That(traces.At(GarageDesigns.Breakwater,30),Is.EqualTo(9));
+        }
+
+        [Test]
         public void KeelWindow_RejectsSolidArmourButAcceptsOpenTrestle()
         {
             using var valley=new Valley(DrywakeFittingTests.ReadDesigns());

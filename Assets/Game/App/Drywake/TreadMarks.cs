@@ -4,6 +4,20 @@ using UnityEngine.Rendering;
 
 namespace Game.App.Drywake
 {
+    // The workshop can add more axles than any production chassis has.
+    // Interleave the machines so growing one trail never aliases a neighbour.
+    internal sealed class ContactHistory<T> where T : struct
+    {
+        T[] entries=new T[8*GarageDesigns.Count];
+
+        internal ref T At(int design,int patch)
+        {
+            int slot=patch*GarageDesigns.Count+design;
+            if (slot>=entries.Length) Array.Resize(ref entries,Math.Max(slot+1,entries.Length*2));
+            return ref entries[slot];
+        }
+    }
+
     /// <summary>SPEC-94 §5.4. Persistent world-space tread segments in one fixed-size ring.
     /// Each footprint follows its own tyre and stops on a missing or unloaded contact.</summary>
     internal sealed class TreadMarks : IDisposable
@@ -18,7 +32,7 @@ namespace Game.App.Drywake
             public GroundSurface Surface;
         }
 
-        readonly Trace[] traces = new Trace[160];
+        readonly ContactHistory<Trace> traces = new();
         readonly Vector3[] points = new Vector3[4*Capacity];
         readonly Color32[] tones = new Color32[4*Capacity];
         readonly Vector2[] uvs = new Vector2[4*Capacity];
@@ -55,11 +69,10 @@ namespace Game.App.Drywake
             view.sharedMaterial = material;
         }
 
-        internal void Roll(int tick,int slot,WheelContact c,DriveBody body)
+        internal void Roll(int tick,int design,int patch,WheelContact c,DriveBody body)
         {
-            if (slot<0 || slot>=traces.Length) return;
             tickNow = tick;
-            ref var trace = ref traces[slot];
+            ref var trace = ref traces.At(design,patch);
             if (c.Hover || c.OnVehicle || !c.Grounded || c.Load <= 0 || c.Surface == GroundSurface.Brine ||
                 (c.Surface == GroundSurface.Metal && c.Slip<1.5f))
             {

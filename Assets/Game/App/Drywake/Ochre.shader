@@ -280,7 +280,7 @@ Shader "Drywake/Ochre"
                     // their broad steps legible in the blue of a tunnel.
                     float oxide=smoothstep(.13,.74,band+.33*(grit-.5));
                     float split=1.-smoothstep(.014,.057+min(.18,fwidth(fissure)),fissure);
-                    beddingLight=detail*(.21*(oxide-.52)+.13*vein-.42*split+.26*ledge);
+                    beddingLight=detail*(.21*(oxide-.52)+.13*vein-.24*split+.26*ledge);
                     n = normalize(n+.14*(grit-.5)+.12*grain*detail);
                 }
                 else if (kind == 7 || kind == 8)
