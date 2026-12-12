@@ -5,7 +5,7 @@ namespace Game.App.Drywake
 {
     /// <summary>SPEC-94 §11. Scripted driver in a fresh valley. The gates steer and set a
     /// target speed only. Boarding, dismounts and all movement go through Valley.Step.</summary>
-    internal sealed class BrineCircuit
+    internal sealed class BrineCircuit : IDriveCircuit
     {
         readonly struct Gate
         {
@@ -67,10 +67,11 @@ namespace Game.App.Drywake
             new(30, 12, 0, "Park")
         };
         internal const int TickLimit = 8400;
-        internal bool Finished { get; private set; }
-        internal bool Passed { get; private set; }
-        internal string Stage { get; private set; } = "Deck";
-        internal string Summary { get; private set; } = "Circuit incomplete";
+        public bool Helmet => Stage == "Bore south";
+        public bool Finished { get; private set; }
+        public bool Passed { get; private set; }
+        public string Stage { get; private set; } = "Deck";
+        public string Summary { get; private set; } = "Circuit incomplete";
 
         // Four normal F interactions, in order. Confirm each transfer on the following tick.
         int transfers, next = 1;
@@ -79,7 +80,7 @@ namespace Game.App.Drywake
         int wetNorth, wetSouth;
         float longest;
 
-        internal DriveInput Next(Valley world)
+        public DriveInput Next(Valley world)
         {
             var s = world.Sim;
             if (Finished) return default;
