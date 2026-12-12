@@ -75,6 +75,72 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void BoardFromTheSpur_FlyTheTwoGaps_VisitTheRoomAndWalkBackBelow()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            var street=valley.Rocks.Crossing;
+            // Only the starting boots are staged. No clock, support, velocity or
+            // fuel edits between the red bumpers and the end of the return road.
+            sim.Diver.Position=new Vector3(-660,50.02f,-470);
+            void Walk(float x,float z)
+            {
+                for (int i=0;i<2400;++i)
+                {
+                    Vector3 p=sim.Diver.Position;
+                    Vector3 d=new Vector3(x-p.x,0,z-p.z);
+                    if (d.magnitude<.06f && sim.DiverGrounded)
+                    {
+                        for (int k=0;k<12;++k) valley.Step(default);
+                        return;
+                    }
+                    valley.Step(new DriveInput { Throttle=Mathf.Min(1,d.magnitude*1.5f),
+                        Yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg });
+                }
+                Assert.Fail($"Stopped at {sim.Diver.Position} on the way to {x}, {z}");
+            }
+
+            void FlyEast(float speed)
+            {
+                float launch=sim.Diver.Position.y;
+                bool released=false;
+                for (int i=0;i<180;++i)
+                {
+                    float rise=sim.Diver.Position.y-launch;
+                    if (rise>4.35f) released=true;
+                    valley.Step(new DriveInput { Yaw=90, JumpEdge=i==0, Jump=!released,
+                        Throttle=rise>3 && sim.Diver.Velocity.x<speed ? 1 : 0 });
+                    if (released && sim.DiverGrounded) return;
+                }
+                Assert.Fail($"Failed landing at {sim.Diver.Position}");
+            }
+
+            Walk(-649,-470);
+            Walk(-649,-463);
+            Assert.That(sim.OnStreet);
+            FlyEast(2.8f);
+            Assert.That(sim.Diver.Position.y,Is.EqualTo(53.25f).Within(.04f),"school");
+            Walk(-646,-463);
+            while (sim.Tick<LastCrossing.Leg) valley.Step(default);
+            Assert.That(sim.Diver.Position.x,Is.EqualTo(street.Position.x+3).Within(.15f));
+            Assert.That(sim.OnStreet);
+            FlyEast(5.5f);
+            Assert.That(sim.OnDeck,Is.False,"far quay");
+            Assert.That(sim.Diver.Position.y,Is.EqualTo(53.25f).Within(.04f));
+            Walk(-482,-459.5f);
+            Walk(-473.5f,-459.5f);
+            Walk(-473.5f,-470);
+            Walk(-464,-470);
+            Assert.That(sim.Diver.Position.y,Is.EqualTo(56).Within(.04f),"lit room");
+            Walk(-473.5f,-470);
+            Walk(-473.5f,-480);
+            Walk(-570,-480);
+            Assert.That(sim.Diver.Position.y,Is.EqualTo(38.5f).Within(.04f),"maintenance road");
+            Walk(-660,-480);
+            Assert.That(sim.Diver.Position.y,Is.EqualTo(50).Within(.04f),"west quay");
+        }
+
+        [Test]
         public void EditInFlight_NewCellMovesAndDestructionPersistsOnTheReturn()
         {
             using var valley=new Valley(DrywakeFittingTests.ReadDesigns());

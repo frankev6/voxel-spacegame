@@ -47,7 +47,7 @@ namespace Game.App.Drywake
                 float rim=68+ridge+7*Sin(.073f*z-.106f*x)+6*fracture;
                 float inner=63+ridge*.31f+fracture;
                 float outer=70+ridge*.47f+fracture*2;
-                if (r<inner-1.5f || r>outer+1.5f) continue;
+                if (r<inner-4.5f || r>outer+1.5f) continue;
                 bool mouth=z<0 && Abs(x)<7;
                 bool passage=x<0 && Abs(z-6)<3.5f;
                 int lo=passage ? 13 : -9;
@@ -63,7 +63,23 @@ namespace Game.App.Drywake
                     beds.Add(X*2+i,Z*2+j,lo,hi);
                     continue;
                 }
-                float extent=Max(inner-r,r-outer);
+                // Each old waterline left a shelf of hard salt. Give the
+                // surviving parts a shared horizontal bed and a broken lip.
+                if (r<inner)
+                {
+                    for (int n=0;n<13;n++)
+                    {
+                        float wave=Sin(.083f*x+.105f*z+2.4f*n);
+                        float edge=Badlands.Noise((i>>3)-5*n,(j>>3)+n);
+                        float shelf=n%4==0 ? 3.5f : 1.65f;
+                        if (r<inner-shelf-.83f*wave-2*edge) continue;
+                        int y=11*n+RoundToInt(2*wave+fracture+edge);
+                        int height=n%4==0 ? 5 : 3;
+                        beds.Add(X*2+i,Z*2+j,Max(lo,y),Min(hi,y+height));
+                    }
+                    continue;
+                }
+                float extent=r-outer;
                 for (int y=lo;y<hi;y+=11)
                     if (.7f+1.6f*Badlands.Noise((i>>3)+(j>>3),y)>extent)
                         beds.Add(X*2+i,Z*2+j,y,Min(y+11,hi));
@@ -86,7 +102,13 @@ namespace Game.App.Drywake
                 if (edge>18+2*chip) continue;
                 int top=RoundToInt(39+3*chip+3*Cos(.39f*z));
                 int low=RoundToInt(32+3*chip+2*Sin(.4f*x));
-                if (edge>14+chip || x< -108 || (x> -74 && edge>=3.5f)) low=-9;
+                float relief=1.7f*Sin(.4f*x+Sign(z-6))+.8f*Cos(.83f*x);
+                if (edge>14+chip+relief || x< -108 || (x> -74 && edge>=3.5f)) low=-9;
+                else if (edge>9+relief && x< -74)
+                {
+                    low-=RoundToInt((edge-9-relief)*1.55f);
+                    beds.Add(X*2+i,Z*2+j,-9,RoundToInt((edge-9-relief)*1.25f));
+                }
                 if (x> -74 && edge<3.5f) low=13;
                 // Root shaft at the western end. Its crust sits above a shelf,
                 // so cutting through it cannot drop a player into an abyss.
@@ -423,16 +445,37 @@ namespace Game.App.Drywake
                 Boat(x,-.5f,z,true);
                 Box(x-.25f,.25f,Min(z,6),x+.25f,.5f,Max(z,6),Copper);
                 Box(x-.25f,.5f,Min(z,6+s*1.5f),x+.25f,1.75f,Max(z,6+s*1.5f),Copper);
-                Tree(x,1.5f,z,j*3+s);
-                Tree(x+2.75f,1.5f,z-1,j*7+s);
+                int seed=j*7+s;
+                Tree(x,1.5f,z,seed);
+                if (s<0 || j==1) Tree(x+2.75f,1.5f,z-1,seed+4);
+                else
+                {
+                    for (int k=1;k<10;k++)
+                    {
+                        float u=x+1+k*.25f;
+                        float h=2.75f+Badlands.Noise(k,seed);
+                        Box(u,1.75f,z-.75f,u+.25f,h,z+.25f,k%3==0?Lime:Leaf);
+                    }
+                }
+                // Shoots, fresh fruit and hanging roots interrupt the
+                // regular shape of the repurposed rowboat.
+                for (int k=0;k<19;k++)
+                {
+                    float u=x-4.5f+k*.5f;
+                    float v=z-s*1.5f;
+                    float h=2.5f+Badlands.Noise(k,seed);
+                    if (h<=2.25f) continue;
+                    Box(u,2,v,u+.5f,h,v+.5f,k%2==0?Leaf:Lime);
+                    if (k%4==0) Box(u,.5f,v-s*.25f,u+.25f,h,v-s*.25f+.25f,Leaf);
+                }
                 // Lamp strings suspended across the channel from tree
                 // supports, each sagging by a full metre at midspan.
-                Box(x-3,-1,z-.25f,x-2.5f,10,z+.25f,Iron);
+                Box(x-3,-1,z-.25f,x-2.5f,10.75f,z+.25f,Iron);
                 for (int k=0;k<12;k++)
                 {
-                    float h=8.5f+Floor(k*k/25f)*.25f;
+                    float h=7.5f+j*.5f+Floor(k*k/18f)*.25f;
                     Box(x-3,h,6+s*k*.5f-.25f,x-2.75f,h+.5f,6+s*k*.5f+.25f,Iron);
-                    if (k%4==1)
+                    if (k%4==1 && (s>0 || k>1))
                         Box(x-3.25f,h-.5f,6+s*k*.5f-.25f,x-2.75f,h,6+s*k*.5f+.25f,Lamp);
                 }
             }
@@ -460,20 +503,39 @@ namespace Game.App.Drywake
 
         void Tree(float x,float y,float z,int seed)
         {
-            Box(x-.5f,y,z-.5f,x+.5f,y+4,z+.5f,Iron);
-            for (int i=0;i<7;i++)
+            float rise=5+2*Badlands.Noise(seed,1);
+            float bend=Sin(seed)*.75f;
+            for (int k=0;k<6;k++)
+            {
+                float u=x+bend*k*.25f;
+                float w=k<2?.5f:.375f;
+                Box(u-w,y+k*.5f,z-w,u+w,y+k*.5f+.75f,z+w,Iron);
+            }
+            for (int i=0;i<8;i++)
             {
                 float a=i*2.4f+seed;
-                float u=1.75f*Sin(a),v=1.5f*Cos(a);
-                float h=y+4+i*.5f+Badlands.Noise(seed,i);
-                for (int k=0;k<4;k++)
+                float u=2.25f*Sin(a),v=1.5f*Cos(a);
+                float h=y+rise+(i-3)*.5f+Badlands.Noise(seed,i);
+                for (int k=0;k<=5;k++)
                 {
-                    float px=x+u*k*.25f,pz=z+v*k*.25f;
-                    Box(px-.375f,y+2+k*.5f,pz-.375f,px+.375f,h,pz+.375f,Iron);
+                    float f=k*.2f;
+                    float px=x+bend+u*f,pz=z+v*f;
+                    float b=Lerp(y+2,h,f);
+                    Box(px-.375f,b-.625f,pz-.375f,px+.375f,b+.625f,pz+.375f,Iron);
                 }
-                Box(x+u-1.5f,h-.75f,z+v-1.25f,x+u+1.5f,h+.5f,z+v+1.25f,Leaf);
-                Box(x+u-.75f,h+.5f,z+v-1,x+u+1,h+1.25f,z+v+1,i%3==0?Leaf:Lime);
-                Box(x+u-.25f,h-1.25f,z+v-.25f,x+u+.25f,h-.75f,z+v+.25f,i%3==1?Lamp:Copper);
+                float cx=x+bend+u,cz=z+v;
+                byte leaf=i%3==0?Lime:Leaf;
+                Box(cx-1,h-.5f,cz-1,cx+1.25f,h+.5f,cz+1,leaf);
+                for (int k=0;k<6;k++)
+                {
+                    float px=cx+Badlands.Noise(i*9+k,seed)*2.5f;
+                    float pz=cz+Badlands.Noise(seed,i*7-k)*2;
+                    float b=h+Badlands.Noise(k,i)*1.25f;
+                    Box(px-.625f,b-.375f,pz-.5f,px+.625f,b+.875f,pz+.5f,k%4==0?Lime:leaf);
+                }
+                float drop=.75f+.25f*(i%3);
+                Box(cx-.25f,h-drop,cz-.25f,cx+.25f,h,cz+.25f,Leaf);
+                Box(cx-.25f,h-drop-.5f,cz-.25f,cx+.25f,h-drop,cz+.25f,i%2==0?Ochre:Copper);
             }
         }
     }

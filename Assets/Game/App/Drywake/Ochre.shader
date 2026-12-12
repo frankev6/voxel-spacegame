@@ -11,7 +11,7 @@ Shader "Drywake/Ochre"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
         HLSLINCLUDE
         float4 _Almanac, _FloodWind, _RushFocus;
-        float3 BendReed(float3 p,float4 c,float4 uv)
+        float3 WindAndWake(float3 p,float4 c,float4 uv)
         {
             if (abs(c.a*255.-9.)<.3)
             {
@@ -21,6 +21,14 @@ Shader "Drywake/Ochre"
                 float t=saturate((distance(uv.zw,_RushFocus.xy)-_RushFocus.z)*_RushFocus.w);
                 p.xz+=_FloodWind.xz*(.026+.014*sin(dot(p.xz,float2(.94,.33))-_Almanac.z*3.6))*uv.x;
                 p=lerp(p,uv.zyw,t*t*(3.-2.*t));
+            }
+            // Only the two animals carry this UV flag. Bend in object space
+            // so the lit, depth and shadow passes follow the same stroke.
+            else if (uv.w == -22.)
+            {
+                float phase = _Almanac.z*2.9 - .104*p.x;
+                p.y += uv.x*sin(phase) - uv.y*cos(phase*.71);
+                p.z += uv.z*cos(phase*.54);
             }
             return p;
         }
@@ -50,10 +58,11 @@ Shader "Drywake/Ochre"
             Varying Vert(float3 p:POSITION, float3 n:NORMAL, float4 c:COLOR,float4 uv:TEXCOORD0)
             {
                 Varying o;
-                p=BendReed(p,c,uv);
+                o.local=p;
+                p=WindAndWake(p,c,uv);
                 o.pos = TransformObjectToWorld(p);
                 o.clip = TransformWorldToHClip(o.pos);
-                o.local = p;
+                if (uv.w != -22.) o.local = p;
                 o.n = TransformObjectToWorldNormal(n);
                 o.color = c;
                 return o;
@@ -631,6 +640,27 @@ Shader "Drywake/Ochre"
                         float lightness=dot(col,float3(.26,.64,.10));
                         col=lerp(col,lightness*float3(.35,.87,.98),max(vapor,grotto)*.76);
                     }
+                    // The staff is enamel with retroreflective ivory marks.
+                    // Use its actual pigment, so cuts and repairs stay visible.
+                    if (kind==7 && abs(quay.x)<4.01 && abs(quay.y)<2.01)
+                    {
+                        float red=smoothstep(.16,.37,i.color.r-i.color.g);
+                        float ivory=smoothstep(.10,.19,i.color.r-i.color.b)*step(.44,i.color.g);
+                        col+=float3(.48,.014,.003)*red*(1.-.45*night);
+                        col+=float3(.96,.75,.34)*ivory;
+                        scatter*=.35;
+                    }
+                    if (kind==7 && grotto>.05)
+                    {
+                        // Foliage transmits warm light. Vein patches interrupt
+                        // the steel finish used for the surrounding skiffs.
+                        float leaves=smoothstep(.035,.08,i.color.g-i.color.r)*step(i.color.b*1.6,i.color.g);
+                        float fruit=step(1.45*i.color.g,i.color.r)*step(2.35*i.color.b,i.color.g);
+                        float mottling=hash(floor(q*9.))*.12+noise(q*3.6)*.47;
+                        float3 chlorophyll=pow(i.color.rgb,2.2)*float3(1.18,1.42,.76);
+                        col=lerp(col,chlorophyll*(.55+mottling+.25*n.y+.14*shade)+.01,grotto*leaves);
+                        col+=grotto*fruit*float3(.76,.29,.008)*smoothstep(2.4,3.2,i.pos.y);
+                    }
                     if (kind!=1)
                     {
                         col+=float3(.004,.037,.044)*vapor*(1.-.57*night);
@@ -681,7 +711,7 @@ Shader "Drywake/Ochre"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             float4 Vert(float3 p:POSITION,float4 c:COLOR,float4 uv:TEXCOORD0):SV_POSITION
-            { return TransformObjectToHClip(BendReed(p,c,uv)); }
+            { return TransformObjectToHClip(WindAndWake(p,c,uv)); }
             half Frag(float4 p:SV_POSITION):SV_Target { return p.z; }
             ENDHLSL
         }
@@ -697,7 +727,7 @@ Shader "Drywake/Ochre"
             float3 _LightDirection;
             float4 Vert(float3 p:POSITION, float3 n:NORMAL,float4 c:COLOR,float4 uv:TEXCOORD0):SV_POSITION
             {
-                p=BendReed(p,c,uv);
+                p=WindAndWake(p,c,uv);
                 return TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(p), TransformObjectToWorldNormal(n), _LightDirection));
             }
             half4 Frag():SV_Target { return 0; }

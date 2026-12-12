@@ -61,6 +61,19 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void RegisterNeedsTheActualRoomAndDisappearsWithItsFloor()
+        {
+            using var world=new Valley(DrywakeFittingTests.ReadDesigns());
+            Vector3 room=new Vector3(-464,56,-470);
+            world.Sim.Diver.Position=room+Vector3.up*.04f;
+            world.Step(default);
+            Assert.That(world.Journeys.Inscription,Does.Contain("SCHOOL REGISTER"));
+            world.Rocks.Cut(room,.7f);
+            world.Step(default);
+            Assert.That(world.Journeys.Inscription,Is.Null);
+        }
+
+        [Test]
         public void CalfFollowsAndBothPassBelowTheSand()
         {
             Assert.That(Expeditions.Progress(120,0),Is.Positive);

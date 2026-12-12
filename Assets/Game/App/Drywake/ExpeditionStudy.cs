@@ -64,17 +64,17 @@ namespace Game.App.Drywake
             int length=shot==11?290:shot==9?136:shot==5?150:84;
             if (frame==0)
             {
-                sim.ReturnHome();
+                if (shot!=1) sim.ReturnHome();
                 if (shot==0)
                 {
                     sim.Diver.Position=ferry.Position+new Vector3(0,.08f,-1);
                     while (sim.Tick<970) world.Step(default);
                 }
-                if (shot==1 || shot==2)
+                if (shot==2)
                 {
-                    if (shot==2)
-                        while (sim.Tick<LastCrossing.Leg) world.Step(default);
-                    sim.Diver.Position=ferry.Position+(shot==1 ? new Vector3(0,.05f,-1) : new Vector3(2.75f,3.3f,7));
+                    while (sim.Tick<LastCrossing.Leg-280) world.Step(default);
+                    sim.Diver.Position=ferry.Position+new Vector3(2.75f,3.3f,7);
+                    sim.Diver.Velocity=ferry.Velocity;
                 }
                 if (shot==3)
                 {
@@ -109,14 +109,15 @@ namespace Game.App.Drywake
             pitch=Helmet ? Mathf.Atan2(sim.Diver.Position.y+1.649f-mark.y,Mathf.Max(1,sim.Diver.Position.x-mark.x))*Mathf.Rad2Deg : 0;
             if (frame>length/3) pitch=0;
             if (shot==8) pitch=-6;
-            for (int k=0;k<(shot==0?8:2);k++)
+            for (int k=0;k<(shot==0?8:shot==2?5:2);k++)
             {
                 var origin=sim.Diver.Position+Vector3.up*(Helmet?1.649f:1.5f);
                 world.Step(new DriveInput { Cut=fire && k==0,Aim=new Ray(origin,(mark-origin).normalized),
-                    Throttle=shot==8?1:shot==1 && frame<32?.48f:shot==5 && t>.44f && t<.88f ? 1:0,Yaw=yaw });
+                    Throttle=shot==8?1:shot==1 && frame<60?.48f:shot==5 && t>.44f && t<.88f ? 1:0,Yaw=yaw });
             }
             if (fire) ok &= world.RecentCut>0 && !world.Rocks.Solid(mark);
-            if (shot==0) ok &= sim.OnStreet;
+            if (shot<=1) ok &= sim.OnStreet;
+            if (shot==2 && frame==length-1) ok &= sim.OnStreet && ferry.Position.x==LastCrossing.East;
             if (shot==5 && frame==length-1) ok &= sim.Diver.Position.x<HighWaterMark.Seal.x-1;
             if (shot==8 && frame==length-1) ok &= sim.Driver && keel.Body.Position.z>324;
             if (shot==11 && frame==140) ok &= j.Answer>0;
@@ -125,11 +126,11 @@ namespace Game.App.Drywake
             switch (shot)
             {
                 case 0: Lens(new Vector3(-676,57+3*t,-479),p+Vector3.up*4,38); break;
-                case 1: Lens(p+new Vector3(-.85f,1.65f,-3.5f+t),p+new Vector3(0,2.3f,9),62); break;
-                case 2: Lens(p+new Vector3(.2f,5.95f,6+t),p+new Vector3(8,5,7),59); break;
+                case 1: Lens(new Vector3(p.x-.9f,52.1f,sim.Diver.Position.z-3.3f),p+new Vector3(0,2.3f,9),62); break;
+                case 2: Lens(p+new Vector3(-.35f,5.83f,6+t),p+new Vector3(8,5,7),59); break;
                 case 3: Lens(new Vector3(-525,76+4*t,417+t*3),new Vector3(-525,37-4*t,475),74); break;
-                case 4: Lens(new Vector3(-535,3,464+t*4),HighWaterMark.Leak+Vector3.up*1.4f,61); break;
-                case 6: Lens(new Vector3(-599-2*t,3.8f,481),new Vector3(-620,5,481),65); break;
+                case 4: Lens(new Vector3(-534,4.3f,467+t*3),HighWaterMark.Leak+Vector3.up*.1f,72); break;
+                case 6: Lens(new Vector3(-597.5f-t,2.95f,481.5f),new Vector3(-622,3.7f,481),69); break;
                 case 9: Lens(new Vector3(478,33,418+2*t),new Vector3(480,35,431),67); break;
                 case 10: Lens(new Vector3(478,34,421),BoneChoir.Plug,55); break;
                 case 11: Lens(BoneChoir.Shelf+new Vector3(0,2.35f,-5f),new Vector3(486,37,499),56); break;

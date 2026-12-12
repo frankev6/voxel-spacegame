@@ -25,9 +25,23 @@ namespace Game.App.Drywake
             animal.Fins(1);
             var mesh=new Mesh { name="Saltback",indexFormat=IndexFormat.UInt32 };
             mesh.SetVertices(animal.vertices);
+            // Bake a travelling stroke along the spine and a slower downward
+            // sweep on the long fins. Coincident vertices share the same bend.
+            var stroke=new Vector4[animal.vertices.Count];
+            for (int i=0;i<stroke.Length;i++)
+            {
+                Vector3 v=animal.vertices[i];
+                float tail=SmoothStep(0,1,InverseLerp(1,34,v.x));
+                float fin=SmoothStep(0,1,InverseLerp(8,18,Abs(v.z)));
+                stroke[i]=new Vector4(4.4f*tail,3.2f*fin,1.85f*tail,-22);
+            }
+            mesh.SetUVs(0,stroke);
             mesh.SetColors(animal.colors);
             mesh.SetTriangles(animal.indices,0);
             mesh.RecalculateNormals();
+            var bounds=mesh.bounds;
+            bounds.Expand(new Vector3(0,10,4));
+            mesh.bounds=bounds;
             return mesh;
         }
 

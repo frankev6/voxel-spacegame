@@ -18,6 +18,7 @@ namespace Game.App.Drywake
         internal bool Open { get; private set; }
         internal bool Water { get; private set; }
         internal string Hint { get; private set; }
+        internal string Inscription { get; private set; }
         internal int Calls { get; private set; }
         int rest;
 
@@ -33,7 +34,19 @@ namespace Game.App.Drywake
             var sim=valley.Sim;
             Vector3 p=sim.Diver.Position;
             var rocks=valley.Rocks;
-            Hint=null;
+            Hint=Inscription=null;
+            if (sim.OnFoot)
+            {
+                // The writing belongs to the room, rack or platform under it.
+                // If that surface is gone, there is nothing left to read.
+                var room=new Vector3(-464,56,-470);
+                var rack=new Vector3(-615,1,481);
+                if (At(room)) Inscription="SCHOOL REGISTER   /   LAST CROSSING\n29 children.  8 houses.  Take the school too.\nLeave one lamp for the return trip.";
+                else if (At(rack)) Inscription="BOAT SIX   /   FOURTH BERTH\nStill afloat.  Planted two rows of quince.\nFirst fruit goes up to the school.";
+                else if (At(BoneChoir.Shelf) && Calls>0)
+                    Inscription="FERRY WATCH   /   NIGHT ORDERS\nHold the crossing after a reply.\nThe small ones always follow.";
+                bool At(Vector3 feet) => (p-feet).sqrMagnitude<4.5f*4.5f && rocks.Solid(feet-.125f*Vector3.up);
+            }
             if (Answer>=0 && ++Answer>=Passage) { Answer=-1; rest=360; }
             if (rest>0) --rest;
             Beat=(int)(sim.Tick%Measure);
@@ -64,8 +77,7 @@ namespace Game.App.Drywake
             else if (sim.OnStreet) Hint="School lane   /   Follow the chalk";
             else if ((p-new Vector3(-660,50,-470)).sqrMagnitude<25*25)
                 Hint="Last Crossing   /   Wait at the red bumpers or jump";
-            else if ((p-new Vector3(-463,56,-470)).sqrMagnitude<6*6)
-                Hint="Six empty bolts   /   Just like home";
+            if (Inscription!=null && (Answer<0 || Answer>495)) Hint="Hold Tab   /   Read the inscription";
         }
 
         // The calf leaves the sand later and follows a shallower arc.

@@ -59,6 +59,7 @@ namespace Game.App.Drywake
             Square(w,.5f,.25f,6.5f);
             Square(w,1,2.5f,6.5f);
             Square(w,2.25f,3.25f,6.5f);
+            w.Box(2,3,9.25f,7,3.25f,10.5f,Teal);
             Mural(w,6.75f,3.25f,7,true);
             w.Box(6,3.25f,8,6.5f,3.75f,8.5f,Oxide);
             w.Box(6,3.25f,8.75f,6.5f,3.5f,9,Bone);
@@ -77,9 +78,12 @@ namespace Game.App.Drywake
 
         static void House(VoxelBank w,int side,float z,int storeys,byte paint,bool school=false)
         {
-            // Each door is a real opening. The pitched eaves point down the lane.
+            // The narrow house leaves a drying terrace next to the school.
+            // Keep the entire mural in view, including the sun above the paint tins.
+            bool narrow=side>0 && z>10;
+            float Along(float a) => narrow ? 12.375f+.75f*a : z+a;
             void Panel(float x,float y,float a,float end,float top,float b,byte tint) =>
-                w.Box(side>0 ? x : -end,y,z+a,side>0 ? end : -x,top,z+b,tint);
+                w.Box(side>0 ? x : -end,y,Along(a),side>0 ? end : -x,top,Along(b),tint);
             for (int f=0;f<storeys;++f)
             {
                 float y=f*3;
@@ -96,7 +100,55 @@ namespace Game.App.Drywake
                 for (int i=0;i<2;++i)
                 {
                     Panel(2,y+1,.25f+i,2.25f,y+1.75f,1+i,i==f ? Lamp : Teal);
-                    Panel(6.5f,y+1,-1.75f+2*i,6.75f,y+2,-.25f+2*i,i==f ? Lamp : Iron);
+                    float a=-2.25f+i*2.25f;
+                    bool lit=(i==f) != (Abs(z)>10);
+                    Panel(6.5f,y+.75f,a,6.75f,y+2.25f,a+2,Rubber);
+                    Panel(6.5f,y+1,a+.25f,6.75f,y+2,a+1.75f,lit ? Lamp : Teal);
+                    Panel(6.5f,y+1,a+1,6.75f,y+2,a+1.25f,Iron);
+                    Panel(6.75f,y+.75f,a,7,y+1,a+2,Bone);
+                    Panel(6.75f,y+2,a,7,y+2.25f,a+2,Iron);
+                    if (!lit)
+                    {
+                        Panel(6.75f,y+1,a+.25f,7,y+1.25f,a+1.5f,Leaf);
+                        Panel(6.75f,y+1.25f,a+.75f,7,y+1.5f,a+1,Lime);
+                    }
+                }
+                // Shuttered gable ends face the vehicle lane. Narrow, dark casements
+                // break up the light at night. The school repeats the painted summit.
+                if (z==6.75f)
+                {
+                    Panel(2,y,-2.5f,6.75f,y+.5f,-2.25f,school ? Teal : Iron);
+                    Panel(2.25f,y,-2.75f,2.5f,y+3,-2.5f,Iron);
+                    Panel(6.25f,y,-2.75f,6.5f,y+3,-2.5f,Iron);
+                    if (school)
+                    {
+                        Panel(3,y+.5f,-2.5f,5.75f,y+2.75f,-2.25f,Teal);
+                        Panel(3.25f,y+2,-2.5f,3.75f,y+2.5f,-2.25f,Safety);
+                        for (int i=0;i<5;++i)
+                        {
+                            float band=y+.75f+i*.25f;
+                            Panel(3.25f+.25f*i,band,-2.75f,5.5f-.25f*i,band+.25f,-2.5f,i>=3 ? Bone : Oxide);
+                        }
+                        Panel(3,y+.5f,-2.75f,5.75f,y+.75f,-2.5f,Leaf);
+                        Panel(2.75f,y+2.75f,-2.75f,6,y+3,-2.5f,Ochre);
+                    }
+                    else
+                    {
+                        Panel(3,y+.75f,-2.5f,5.75f,y+2.5f,-2.25f,Rubber);
+                        for (int i=0;i<3;++i)
+                        {
+                            float a=3.25f+i*.75f;
+                            Panel(a,y+1,-2.5f,a+.5f,y+2.25f,-2.25f,i==f ? Lamp : Teal);
+                            Panel(a,y+1.75f,-2.5f,a+.5f,y+2,-2.25f,Iron);
+                        }
+                        Panel(2.5f,y+.75f,-2.75f,3,y+2.5f,-2.5f,Ochre);
+                        Panel(5.75f,y+.75f,-2.75f,6.25f,y+2.5f,-2.5f,Ochre);
+                        Panel(3,y+2.5f,-3,5.75f,y+2.75f,-2.5f,Bone);
+                        Panel(3,y+.5f,-3,5.75f,y+.75f,-2.5f,Steel);
+                        Panel(3.25f,y+.75f,-3,4.25f,y+1,-2.5f,Copper);
+                        Panel(3.5f,y+1,-3,4,y+1.25f,-2.5f,Leaf);
+                        Panel(3.75f,y+1.25f,-3,4,y+1.5f,-2.5f,Lime);
+                    }
                 }
                 Panel(1.5f,y+.5f,1,2,y+1,2,Oxide);
                 Panel(1.5f,y+1,1.25f,2,y+1.25f,2,Leaf);

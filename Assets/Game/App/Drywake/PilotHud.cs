@@ -126,6 +126,8 @@ namespace Game.App.Drywake
                     "\n"+Bearing("Ribs",(s.Diver.Position.x<422 && s.Diver.Position.z<280 ?
                         new Vector3(479,24,95) : Expeditions.Ribs)-s.Diver.Position,look.direction);
             }
+            if (bearings && world.Journeys.Inscription!=null)
+                message=world.Journeys.Inscription+"\n\n"+message;
             notice.text=message;
             notice.EnableInClassList("live",message.Length>0);
             aim.text=armed && patrol.Hit>0 ? "×" : "+";
