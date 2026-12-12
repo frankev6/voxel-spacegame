@@ -20,7 +20,7 @@ You start on the service deck above a yard full of machines. You can see a high 
 
 On the way back, a bad landing tears off a guard. Leave the damaged car where it stopped. Climb to the roof, take a bike through the gallery, then come back in the crawler to see the same drop from below. The car, its missing plate and the hole in the wall are still there. Nothing assigned this outing. That freedom is the first slice.
 
-**The next playable build** starts on foot with two genuinely different rides, a yard you can explore vertically, an inviting way out in at least three directions, and a short return to the other ride. It already has credible tyre contact, wind, dust, camera and landing feedback. The full slice adds the rest of the retained designs and valley to that standard.
+**Current slice.** Start on foot with ten rides and a vertical, editable hideout. Three rigs carry interchangeable mounts for an optional fight. Judge tyre contact, wind, dust, camera, landing and recovery on a free drive first. The patrol should add a fresh challenge without interrupting that drive.
 
 ## 2. Scope
 
@@ -283,7 +283,7 @@ Display speed, useful contact or boost feedback, pack reserve, a nearby interact
 
 ### 5.6 Optional patrols and vehicle fittings
 
-The three original expedition meshes have type IDs 19–21 and appear at the end of the workshop list. Ballast carries Tempest, a three-bolt burst with visible travel. Kite carries Echo, a short, immediate cyan pulse on its roof. Splinter carries the Rift fork. Its Convergence Lance preserves Daniel’s [charge sequence](SPEC-21-weapons.md#46d-charge-beam-delivery-chargebeam-wpn-019) from d16085cc. Six spokes rotate and close for 90 ticks. The burn lasts 180 ticks. Tracking during the committed sequence is limited to 30° per second. A cycle takes 480 ticks. Release keeps the commitment. Losing the mount or driver ends it. Cooldown belongs to that installed fitting. Gameplay time comes from the existing clock.
+The three original expedition meshes have type IDs 19–21 and appear at the end of the workshop list. Ballast carries Tempest, a three-bolt burst with visible travel. Kite carries Echo, a short, immediate cyan pulse on its roof. Splinter carries the Rift fork. The final fork weighs 8 kg in the game. The study’s 18 kg shifted too much load onto the single front wheel in a banked turn. Its Convergence Lance preserves Daniel’s [charge sequence](SPEC-21-weapons.md#46d-charge-beam-delivery-chargebeam-wpn-019) from d16085cc. Six spokes rotate and close for 90 ticks. The burn lasts 180 ticks. Tracking during the committed sequence is limited to 30° per second. A cycle takes 480 ticks. Release keeps the commitment. Losing the mount or driver ends it. Cooldown belongs to that installed fitting. Gameplay time comes from the existing clock.
 
 Select a fitted mount with the wheel while driving. Aim through the active lens and use left click. T calls up to three hovering wardens in clear space ahead or recalls the surviving patrol. They mark a point before returning a pulse. Terrain and other vehicles intercept shots. Return hits use live voxel damage. Leaving the seat disengages the patrol. Drones use a simplified hit volume and health pool. Warden defeats give no loot. The yard stays quiet unless the player explicitly calls a patrol. Multiplayer, autonomous raiding and progression remain future work.
 
@@ -316,7 +316,7 @@ No public contract changes in this document. Before migration, the lead records 
 
 ## 8. Performance and removing the space game
 
-**The branch should become a Drywake project.** A smaller player alone does not prove faster Editor startup. Measure the separate costs of import, compilation, scene startup and play. Record the initial state before the first removal.
+**Measure the Drywake project itself.** A smaller player alone does not prove faster Editor startup. Measure the separate costs of import, compilation, scene startup and play. Record the initial state before the first removal.
 
 | Keep and exercise | Separate before removing callers | Retire from the active Unity project after the replacement works |
 |---|---|---|

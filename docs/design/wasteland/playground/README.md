@@ -4,7 +4,7 @@
 
 [Watch the patrol](wardens.mp4) · [Tick log](wardens.tsv) · [Play it yourself](../../../../README.md#call-a-patrol)
 
-The Apple Silicon player at `Builds/Unity/Summit6/Drywake.app` uses `59b65247`, Unity 6000.6.5f1. Rebuild from the repository with [the guarded workflow](../../../08-tools.md). The app and `Builds/Unity/Summit6/Review/index.html` are generated locally. The page pairs the patrol with a continuous seat swap, the tour, the six approved references and the new native captures.
+The Apple Silicon player at `Builds/Unity/Summit6/Drywake.app` uses `43cdcd16`, Unity 6000.6.5f1. Rebuild from the repository with [the guarded workflow](../../../08-tools.md). The app and `Builds/Unity/Summit6/Review/index.html` are generated locally. The page pairs the patrol with a continuous seat swap, the tour, the six approved references and the new native captures.
 
 | Start | Watch for | Recorded result |
 |---|---|---|
@@ -17,6 +17,8 @@ The silent movie contains three staged starts with scripted camera input at the 
 The same player passed the uncut exchange from the deck to Keel and Needle, the separate jump and bore check (1.70 s airborne), 190 cut cells, ten workshop views, ten seat approaches and four regional samples. All twelve stills in the exchange proof were present. The workshop staged damage and recovered the rotated fitting. The local comparison page also contains the two 180-frame transitions.
 
 **Open visual review.** Comparing the six native frames to the originals, the chase arch opens onto more sky and the canyon has less haze. The front of Keel and the Diver are darker at night. Ground lighting and the orange pack plume differ from the reference. The new exhaust follows Frank’s later feedback. Keep the art and fresh-player reviews open.
+
+To reproduce on another Mac, follow [the player capture instructions](../../../../tools/playtest/README.md#warden-encounter). Git tracks the encoded movie through LFS and the text log directly. The offline validator needs the raw capture folder with all PNGs, player log and result. Build paths in this record identify local checkpoints.
 
 ## Summit V and earlier
 
@@ -59,7 +61,7 @@ In the intermediate TurnTest build, a short reverse correction swung Keel 159.6�
 
 The [run summaries](results.txt) use the full simulation. The turn log samples every third frame and the sprint log every sixth, so peaks and final values can fall between samples.
 
-## Final fixes
+## Summit V fixes
 
 **Summit V** · The [30-second reel](changes.mp4) starts behind the Diver, cuts to Vandal from the side and follows a boosted launch up the steps. Flame now starts blue at the outlet, blooms through white and gold and breaks into irregular orange and red tips. Small sparks keep travelling after cutoff. At 9 seconds the reel switches to ten held first-person views from the Mac player. At 22 seconds it resumes motion on the wetland approach. Starts and viewpoints are staged.
 
@@ -109,7 +111,7 @@ The [approved originals](../approved/README.md) and native comparison plates use
 
 The parked and driving films each compress a ten-minute lighting cycle into six seconds. The six exploration views revisit the same sites in all three light phases. The enamel views show the same Keel after the Diver uncovered all three lockers, with staged approaches between sites.
 
-## Verification and limits
+## Earlier verification and limits
 
 Apple M5 Pro, Mac17,8, macOS 27, Metal, Unity 6000.6.5f1. Clean compile. 284 focused EditMode tests and 9 PlayMode tests passed, with no skips. PlayMode used a virtual keyboard and mouse through the ordinary Input System bindings in the opening scene, including movement, camera change, workshop rotation, removal and replacement of a steel cell, entering a staged nearby Needle, driving, ejecting and pausing. The four-second Vandal run reproduced fixed-step motion at simulated render rates of 10, 30, 120 and 144 Hz. These rates are test inputs.
 
