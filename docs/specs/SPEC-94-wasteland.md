@@ -268,7 +268,9 @@ Keep useful muscle memory from the first drive. Actions go through input binding
 | B, number keys, pointer | Build, choose part, place or remove. Show the rotation binding. | Leave the seat for build mode |
 | X | Excavate with an aimed tool outside construction | Keep the existing playground cut shortcut while evaluating terrain |
 | R, G | Recover or return using explicit actions | Right the rig or open recovery choices. G then 3 restores the design here, also available on foot |
-| H, Esc | Toggle HUD, pause solo or release pointer | Same |
+| C | Walk close to a breached locker for a new colour | Cycle the unlocked primary enamels on this ride, including its factory finish |
+| Hold Tab | Camera-relative bearing and range to home and the last ride | Camera-relative bearing and range to home |
+| H, N, Esc | Toggle HUD, advance lighting, pause solo or release pointer | Same |
 
 Display speed, useful contact or boost feedback, pack reserve, a nearby interaction and the selected fitting when relevant. Keep the centre clear. Remove the permanent boarding objective, pad count, mission compass and long control strip. Short contextual prompts fade after use. Only show directions home or to parked rides when requested.
 

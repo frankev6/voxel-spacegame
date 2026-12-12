@@ -14,10 +14,11 @@ Drop from the striped edge, aim at a driver’s seat and press **F**. Head strai
 | Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on a bike or slide on four wheels |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
-| C | Approach an opened locker to recover enamel | Cycle recovered finishes on this ride |
+| C | Walk up to an opened locker for automatic pickup | Cycle recovered finishes on this ride |
 | B | First-person workshop | Exit the seat before working |
 | X | Cut rock or structures outside the workshop | Cut where you look |
 | R, G | Return home, recovery menu | Right nearby, recovery menu |
+| Hold Tab | Find home and your last ride | Find home |
 | H, N, Esc | HUD, advance daylight, pause | Same |
 
 Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry the launch angle. If you’re already steering at takeoff, release and tap that key again to roll. Tap W again to dip the nose, or pull up with S. For forward jets use W + Left Shift on the ground or Left Shift alone in midair. Release Left Shift to recharge. Kite fires its lift bells on the first press and burns its rear jets if you hold.
@@ -32,7 +33,7 @@ In the workshop, scroll through the parts or use 1–9 for the first nine. **Q**
 
 Take the east road to the wind bowl. A broken sand ferry lies on the inside bank. Follow the exposed rail down into the hold, aim at the cyan stripe and hold **X**. Step close to the opened locker on foot. **C** in the driver’s seat cycles your recovered colours and the factory finish. The chosen coat stays with that machine through a refit or a restore.
 
-Look for two more lockers near the Hanging Yard and in the side passage off the bore. At the crawler, jump the expanding ring or take cover behind the wreck. The slipway leads out to the Floodline. Try the shallow crossing on tyres and on Undertow’s lift pads.
+Look for two more lockers near the Hanging Yard and in the side passage off the bore. At the crawler, jump the expanding ring or take cover behind the wreck. The slipway leads out to the Floodline. Try the shallow crossing on tyres and on Undertow’s lift pads. Follow the causeway into the breached cistern and take the inside stair to a lookout 24 metres above the water.
 
 ## Run locally
 

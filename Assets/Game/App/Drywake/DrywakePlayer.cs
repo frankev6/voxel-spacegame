@@ -71,7 +71,7 @@ namespace Game.App.Drywake
             if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
                 Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
                 Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0,
-                Array.IndexOf(args,"-drywakeFreight")>=0);
+                Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
@@ -259,7 +259,7 @@ namespace Game.App.Drywake
             float blend=proof!=null || study!=null || tour!=null ? 1 : (float)tickFraction;
             view.Present(first,building,yaw,pitch,dt,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
-            hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced);
+            hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced,keys.Down("tab"));
             if (motor) motor.Follow(valley,controls.Throttle,false);
             wires.Follow(valley.Rocks);
             sky.Render((int)valley.Sim.Tick);

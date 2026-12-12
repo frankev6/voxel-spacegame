@@ -106,15 +106,15 @@ namespace Game.App.Drywake
             var sim=world.Sim;
             var from=n switch
             {
-                0=>new Vector3(489,0,98), 1=>new Vector3(-253,0,-82),
+                0=>new Vector3(514,0,96), 1=>new Vector3(-253,0,-82),
                 2=>new Vector3(17,0,274), 3=>new Vector3(-63,0,449),
-                4=>new Vector3(-295,0,516), _=>new Vector3(Basin.Gorge(-380)+165,45,-380)
+                4=>new Vector3(-289,0,533), _=>new Vector3(Basin.Gorge(-380)+36,45,-375)
             };
             var target=n switch
             {
-                0=>new Vector3(501,14,110), 1=>new Vector3(-270,3,-72),
+                0=>new Vector3(504,14,110), 1=>new Vector3(-270,3,-72),
                 2=>new Vector3(24,1,277), 3=>new Vector3(-80,0,490),
-                4=>new Vector3(-327,5,485), _=>new Vector3(Basin.Gorge(-380),20,-350)
+                4=>new Vector3(-327,9,485), _=>new Vector3(Basin.Gorge(-350),18,-335)
             };
             if (frame==0)
             {

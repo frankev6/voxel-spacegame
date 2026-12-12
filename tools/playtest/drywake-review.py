@@ -18,6 +18,8 @@ parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures befor
 parser.add_argument('--sprint',type=pathlib.Path)
 parser.add_argument('--turn',type=pathlib.Path)
 parser.add_argument('--route',type=pathlib.Path)
+parser.add_argument('--freight',type=pathlib.Path)
+parser.add_argument('--bowl',type=pathlib.Path)
 parser.add_argument('--finds',type=pathlib.Path)
 args = parser.parse_args()
 out = args.out.resolve()
@@ -84,34 +86,46 @@ for source, name, count, poster, log, after in (
     for file in (name+'.mp4',log,poster):
         shutil.copyfile(source/file,out/file)
     html=html.replace(f'id="{name}" hidden',f'id="{name}"')
-if args.route:
-    route=args.route
+for label,route in (('route',args.route),('freight',args.freight),('bowl',args.bowl)):
+    if not route:
+        html=html.replace(f'src="{label}.mp4"','').replace(f'poster="{label}-poster.png"','')
+        continue
     if not (route/'result.txt').read_text().startswith('PASS '):
-        raise ValueError("Circuit failed")
+        raise ValueError(label+" drive failed")
     with (route/'route.tsv').open() as f:
         rows=list(csv.DictReader(f,delimiter='\t'))
     count=int(rows[-1]['frame'])+1
     frames=sorted(route.glob('route*.png'))
     if count<1 or [f.stem for f in frames]!=[f'route{i:04d}' for i in range(count)]:
-        raise ValueError("Circuit missing frames")
+        raise ValueError(label+" drive missing frames")
     if not (route/'route.mp4').is_file():
         subprocess.run(['swift',root/'tools/drywake-film.swift',route,'route'],check=True,timeout=260)
-    shutil.copyfile(route/'route.mp4',out/'route.mp4')
-    shutil.copyfile(route/'route.tsv',out/'route.tsv')
-    shutil.copyfile(route/'result.txt',out/'route-result.txt')
-    markers=[]
-    for row in rows:
-        stage=row['stage']
-        if not markers or stage!=markers[-1][0]:
-            markers.append([stage,int(row['frame'])/30])
-    html=html.replace('const stages=[]','const stages='+json.dumps(markers))
-    html=html.replace('id="route" hidden','id="route"').replace('hidden href="#route"','href="#route"')
+    shutil.copyfile(route/'route.mp4',out/(label+'.mp4'))
+    shutil.copyfile(route/'route.tsv',out/(label+'.tsv'))
+    shutil.copyfile(route/'result.txt',out/(label+'-result.txt'))
+    target={'freight':'Pack','bowl':'East','route':'Brine'}[label]
+    poster=next((int(r['frame'])+13 for r in rows if r['stage']==target),count//2)
+    shutil.copyfile(frames[min(count-1,poster)],out/(label+'-poster.png'))
+    if label=='route':
+        markers=[]
+        for row in rows:
+            stage=row['stage']
+            if stage in ('Deck','Sleepers','Arch','Shelf','Bore','Salt','Bore south','Swap','Viaduct','Brine','Brine south','Freight','Belfry') and not any(m[0]==stage for m in markers):
+                markers.append([stage,int(row['frame'])/30])
+        html=html.replace('const stages=[]','const stages='+json.dumps(markers))
+    html=html.replace(f'id="{label}" hidden',f'id="{label}"').replace(f'hidden href="#{label}"',f'href="#{label}"')
 if args.finds:
+    for i in range(1,4):
+        filename=f'coat{i}.png'
+        shutil.copyfile(args.finds/filename,out/filename)
     for site in ('ferry','hoist','receiver','ford','pier','gorge'):
         for phase in ('day','dusk','night'):
             file=site+'-'+phase+'.png'
             shutil.copyfile(args.finds/file,out/file)
     html=html.replace('id="finds" hidden','id="finds"').replace('hidden href="#finds"','href="#finds"')
+else:
+    for i in range(1,4):
+        html=html.replace(f'src="coat{i}.png"','').replace(f'href="coat{i}.png"','')
 if args.tour:
     if not (args.tour/'complete.txt').is_file():raise ValueError("Tour did not finish")
     shutil.copyfile(args.tour/'seats.tsv',out/'seats.tsv')

@@ -19,4 +19,15 @@ Add `-drywakeSprint` to `-drywakeTour` with a fresh output directory for a separ
 
 Run the same command with `-drywakeTurn` in place of `-drywakeSprint` for a 210-frame reverse turn on salt. The steering change follows Keel’s actual heading. The car needs to exit in forward motion with the driver and parts intact. Use `tools/test.sh editmode DrywakeHandlingMeasurements` for `Logs/wld/handling.tsv`, a repeatable 60 Hz comparison across all ten rides. Start tests in the background with the C# freeze in place.
 
+For the longer drives, use the same tour command and a fresh output directory for each of these switches. The movies use the native player with scripted analogue inputs at 60 Hz and two ticks per frame.
+
+| Switch | Evidence |
+|---|---|
+| `-drywakeCircuit` | Walk from spawn, board Keel, cross the sleepers, jump and return through the bore. Switch to Undertow, cross the brine in both directions and return. |
+| `-drywakeFreight` | Walk to Breakwater, drive, stop, eject while accelerating, jet to the deck and dismount. |
+| `-drywakeBowl` | Take the east branch to the wind bowl, slide on the bank and come back. |
+| `-drywakeFinds` | Six staged stops in three lighting conditions and three paint samples earned by excavation. |
+
+The three drives write `routeNNNN.png`, `route.tsv` and `result.txt`. Check that the result starts with PASS. Encode each drive using `swift tools/drywake-film.swift Logs/wld/route route` with the actual directory. Allow several gigabytes for the PNGs. A fresh folder prevents frames from a longer run leaking into a replacement. Use `--route`, `--freight`, `--bowl` and `--finds` with those four folder paths on the review command.
+
 Make a local side-by-side review with `python3 tools/playtest/drywake-review.py Logs/wld/stills Logs/wld/cycle Logs/wld/drive Logs/wld/review --tour Logs/wld/tour --sprint Logs/wld/sprint --turn Logs/wld/turn`. Supply the actual directories from the six-plate run, accelerated cycle, filmed verification, tour and sprint. Optionally pass `--before Logs/wld/before` to include all six native plates from before the ambient occlusion pass. Add `--sand Logs/wld/sand` for a second six-frame baseline from before the sand update. The Ground detail button compares the near tyre and boots at higher magnification. The script checks image size and frame sequencing, encodes video on macOS and includes the OFL font licences.
