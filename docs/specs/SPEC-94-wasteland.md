@@ -258,6 +258,8 @@ Scale effects by distance, visibility and a pooled budget. Preserve the wheel co
 
 **Thrusters and speed.** Frank wants ignition, sustained boost, release and high-speed coasting to be distinguishable without the speedometer. Inspect Vandal from behind and from the side in flight. Look for a hot throat, taper, heat distortion, fine sparks carried by velocity and a brief afterglow. The jet leaves its own nozzle through rotation and stops when the part is lost. Check acceleration through the camera, material-specific spray, nearby streaks, passing scale and a rising air sound. Keep the landing visible. Check the reduced motion setting separately.
 
+**Grass and ignition in motion.** Follow the Floodline from both banks at speed. Grass should already trace the far shore before the skiff reaches the water. No row of blades or shadows should appear together. Tyres must still press tracks into the grass and excavation must remove unsupported roots. Tap and release the Diver’s jets, Vandal’s rear outlets and Kite’s lift. Grow the flame from the nozzle, with a white and cyan core, orange at the lip and red toward the tips. Heat ripples must leave the background visible. Let the flame contract on release and resume smoothly on another tap. Keep thrust and fuel immediate. Compare the [native short drive](../design/wasteland/playground/flow.mp4) with the previous build at full and half speed.
+
 ### 5.5 Everyday controls
 
 Keep useful muscle memory from the first drive. Actions go through input bindings. Defaults are provisional.

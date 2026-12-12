@@ -17,6 +17,8 @@ Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise w
 
 Add `-drywakeSprint` to `-drywakeTour` with a fresh output directory for a separate Vandal start, sprint up the tunnel wall, boosted flight and landing. The player saves 300 frames and a driving log.
 
+Use `-drywakeTour "$PWD/Logs/wld/flow" -drywakeFlow` in a fresh directory for a 14-second effects check. The three staged starts show the Diver’s jetpack, two Vandal burns and Undertow crossing the Floodline. Check `result.txt` and `flow.tsv` for the actual ignition ticks, rushes and water. Encode with `swift tools/drywake-film.swift Logs/wld/flow flow`. Inspect the transitions and far bank in the film. The automated result checks the inputs and crossing only.
+
 Run the same command with `-drywakeTurn` in place of `-drywakeSprint` for a 210-frame reverse turn on salt. The steering change follows Keel’s actual heading. The car needs to exit in forward motion with the driver and parts intact. Use `tools/test.sh editmode DrywakeHandlingMeasurements` for `Logs/wld/handling.tsv`, a repeatable 60 Hz comparison across all ten rides. Start tests in the background with the C# freeze in place.
 
 For the longer drives, use the same tour command and a fresh output directory for each of these switches. The movies use the native player with scripted analogue inputs at 60 Hz and two ticks per frame.

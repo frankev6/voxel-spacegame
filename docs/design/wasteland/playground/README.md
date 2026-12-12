@@ -1,6 +1,6 @@
 # The Belfry · Native playtest
 
-Open `Builds/Unity/Summit3/Drywake.app` on the Mac. The December 12 player was built from `20e05201` on `task/WLD-001-wasteland-buggies`. Open `Builds/Unity/ValleyReview/index.html` alongside it for the four longer films, the lighting comparisons and the ten ride views. Handling, Valley Run and the first two Summit players are still available for comparison.
+Open `Builds/Unity/Summit4/Drywake.app` on the Mac. This December 12 build uses `ac380db1` on `task/WLD-001-wasteland-buggies`. [Watch the new effects in Unity](flow.mp4) or open `Builds/Unity/Summit4/comparison.mp4` locally for Summit III and IV side by side at half speed. The longer films, six lighting comparisons and ride views in `Builds/Unity/ValleyReview/index.html` show Summit III (`20e05201`).
 
 [Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
 
@@ -40,6 +40,12 @@ In the intermediate TurnTest build, a short reverse correction swung Keel 159.6�
 The [run summaries](results.txt) use the full simulation. The turn log samples every third frame and the sprint log every sixth, so peaks and final values can fall between samples.
 
 ## Final fixes
+
+Summit IV brings the far bank into view gradually. In the [14-second drive](flow.mp4), check the pack from the start, Vandal from 3 seconds and the grass from 6 seconds. Only the starting poses are staged. The [input log](flow.tsv) records each frame at two simulation ticks per frame. The flame grows over 105 ms and cools over 165 ms at normal frame rates. Tapping again picks up the remaining glow. Heat distorts the background around a red and orange margin. The flight controls, charge cost and movement stay immediate.
+
+The old wetland mesh ended about 55 m from the player. The new patches grow from the soil between 168 and 96 m. Their depth and shadows follow the same curve. Pressed tracks survive a return and excavation removes unsupported tufts. In the side-by-side film, look along the left horizon from 6 seconds, then the right bank from 15 seconds. At the strongest old flash, frames 2258 and 2259, the number of dark pixels in the far bank changed by 4,908 in Summit III and 190 in IV. The measurement uses luma below 115 in the original 1280 × 720 rectangle x 0–539 and y 285–342. It flags abrupt changes and includes ordinary perspective motion. Both builds recorded identical sprint and full crossing logs. The extra grass keeps more geometry resident. Live frame cost in the densest bank is unmeasured.
+
+The packaged Mac player passed the seat exchange, takeoff, crossing and rock cut. The final selection passed 291 EditMode and 9 PlayMode tests, plus the build audit. The six lighting shots were rechecked for outlet colour. The broader lighting match and fresh-player run remain open.
 
 Summit III keeps the chase lens above a steep bank after the suspension kicks. Four frames in the wind bowl showed sky below the sand in both earlier Summit builds. The correction only applies to the vehicle chase view. The new tests also cover an overhang and a freshly dug hole. Check the same instant at 52.4 seconds [before](crest-before.png) and [after](crest-after.png). Frames 526, 528, 1572 and 1573 are all clear in Summit III.
 
