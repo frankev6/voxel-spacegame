@@ -67,10 +67,8 @@ namespace Game.App.Drywake
             return false;
         }
 
-        string Conflict(Fitting part,Fitting p,bool factory,out bool touching)
+        string Clearance(Fitting part,Fitting p,bool factory)
         {
-            touching=Touching(p,part,out bool overlap);
-            if (overlap) return "Occupied";
             // Check both orders. An old saddle can conflict with a new guard.
             if ((GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part) ||
                 GarageDesigns.IsSeat(part.Type) && BlocksSeat(part,p)) &&
@@ -92,9 +90,10 @@ namespace Game.App.Drywake
             bool attached=false;
             foreach (var p in Parts)
             {
-                string issue=Conflict(part,p,factory,out bool touching);
+                attached|=Touching(p,part,out bool overlap);
+                if (overlap) return "Occupied";
+                string issue=Clearance(part,p,factory);
                 if (issue!="") return issue;
-                attached|=touching;
             }
             if (!attached) return "Needs support";
             // Damage cannot be used to grow an unbounded repair plan. A new
@@ -104,11 +103,12 @@ namespace Game.App.Drywake
             {
                 foreach (var p in repairPlan)
                 {
-                    string issue=Conflict(part,p,factory,out _);
-                    if (issue=="Occupied") replacing=true;
+                    Touching(part,p,out bool overlap);
+                    if (overlap) { replacing=true; continue; }
                     // A rail beside a missing wheel or seat must not silently
                     // erase that device from the next repair.
-                    else if (issue!="") return issue;
+                    string issue=Clearance(part,p,factory);
+                    if (issue!="") return issue;
                 }
             }
             return !replacing && repairPlan.Count>=original.Count+160 ? "Build limit" : "";

@@ -59,7 +59,10 @@ namespace Game.App.Drywake
                     passed &= valley.Sim.Last==car && car.At(jet.Next.Min)==jet.Next;
                 }
                 else if (shot.name=="broken")
+                {
                     passed &= car.Strike(car.Body.Transform(jet.Next.Center),jet.Next.Strength+1,null);
+                    valley.Sim.Say("");
+                }
                 else
                 {
                     valley.Step(new DriveInput {Recovery=3});
