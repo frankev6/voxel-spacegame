@@ -1336,6 +1336,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ## Log
 
+### 2026-12-12 — WLD-001 · Five Blender art studies
+
+- `aa0c9070` · [Matched Blender shots](../ArtSource/Wasteland/treatments/study.py) of the Keel with the Diver and a transfer to the Breakwater. Compared ink, cel shading, worn enamel, gouache and dithered pixel art using the same Foundry and Trestle build.
+- Reviewed all ten renders and reproduced both angles for every style in draft mode. Images delivered in chat. Style selection remains open. No changes to the Unity player.
+
 ### 2026-12-12 — WLD-001 · Salt Road playtest and Drywake III
 
 - `6d6133e8` · Native Unity 6000.6.5f1 development player. Drive (gpt-6.3-astra) implemented suspension, movement, boarding and their tests. Game.Voxel brick masks, compound colliders and mass for a local fixed-step driver. Four springs, eject, jet, moving roof transfer, pad return, single-cell fitting, structural damage, sand excavation and breakable rock. Local controls and limits in SPEC-94. The ship simulation, multiplayer and save integration remain out of this first playtest.
