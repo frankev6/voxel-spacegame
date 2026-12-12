@@ -8,7 +8,8 @@ namespace Game.App.Drywake
         readonly Valley valley;
         readonly Camera camera;
         readonly Light lamps;
-        float follow, arm, bump, recoil;
+        ChaseHeading chase;
+        float arm, bump, recoil;
         MotorPool previous;
         // Hold the helmet view across the narrow gap between the wheel and
         // truss. A momentary clear sightline must not flip the camera twice.
@@ -51,20 +52,20 @@ namespace Game.App.Drywake
             if (first || !foot) tucked=false;
             bool bike=!foot && GarageDesigns.Saddle(s.Seat);
             bool truck=!foot && ride.Design==9;
-            // Keep the landing in frame through a loop or a barrel roll. Heading
-            // follows the flight path when the nose crosses vertical.
             bool flying=!foot && ride.Motion.AirTime>.055f;
-            var flat=Vector3.ProjectOnPlane(body.Velocity,Vector3.up);
-            float heading=!flying ? body.Yaw : flat.sqrMagnitude<16 ? follow :
-                Mathf.Atan2(flat.x,flat.z)*Mathf.Rad2Deg;
             if (previous!=ride)
             {
-                follow=body.Yaw;
+                chase.Reset(body.Yaw);
                 arm=0;
                 shoulder=1.24f;
                 previous=ride;
             }
-            follow=Mathf.LerpAngle(follow,heading,1-Mathf.Exp(-(flying?4f:9f)*dt));
+            float heading=0;
+            if (!foot)
+            {
+                heading=chase.Advance(body.Yaw,body.Velocity,flying,Reduced,dt);
+                if (first) heading=chase.Upright;
+            }
             if (s.Tick!=impactTick && s.Impact>5)
             {
                 recoil=Mathf.Min(2.7f,s.Impact*.105f);
@@ -74,7 +75,7 @@ namespace Game.App.Drywake
             bump+=recoil*dt;
             if (Reduced) bump=recoil=0;
             var seatRotation=foot ? Quaternion.identity : GarageDesigns.Orientation(s.Seat);
-            Quaternion look=Quaternion.Euler(pitch,(foot?0:follow)+yaw,0);
+            Quaternion look=Quaternion.Euler(pitch,heading+yaw,0);
             Vector3 eye;
             var pilot = foot ? pos+Vector3.up*1.649f :
                 pos+rotation*(GarageDesigns.Seat(s.Seat)+seatRotation*new Vector3(0,bike?.695f:.765f,bike?.38f:.035f));
