@@ -45,6 +45,51 @@ Shader "Drywake/Spindrift"
                 if (encoded>0. && encoded<.9999) return 192.*encoded;
                 return LinearEyeDepth(LoadSceneDepth(pixel),_ZBufferParams);
             }
+            float saltHash(float2 p)
+            {
+                float3 f=frac(p.xyx*float3(.1031,.11369,.13787));
+                f+=dot(f,f.yxz+19.19);
+                return frac((f.x+f.y)*f.z);
+            }
+            float saltNoise(float2 p)
+            {
+                float2 cell=floor(p),f=frac(p);
+                f=f*f*(3.-2.*f);
+                return lerp(lerp(saltHash(cell),saltHash(cell+float2(1,0)),f.x),
+                    lerp(saltHash(cell+float2(0,1)),saltHash(cell+1.),f.x),f.y);
+            }
+            // Trace into the opaque plate for nearby reeds, vehicles and pier
+            // walls. Reject foreground occluders. Fall back to sky off screen.
+            float3 reflection(float3 p,float3 ray,float3 sky,float range)
+            {
+                if (range>86. || ray.y<.025) return sky;
+                float4 start=TransformWorldToHClip(p+float3(0.,.034,0.));
+                float4 stepCS=mul(UNITY_MATRIX_VP,float4(ray,0.));
+                float travel=0., span=.38;
+                [loop] for (int k=0;k<9;k++)
+                {
+                    travel+=span;
+                    float4 probe=start+stepCS*travel;
+                    float2 uv=probe.xy*(.5/probe.w)+.5;
+                    #if UNITY_UV_STARTS_AT_TOP
+                        uv.y=1.-uv.y;
+                    #endif
+                    float2 borders=min(uv,1.-uv);
+                    float margin=min(borders.x,borders.y);
+                    if (margin<0. || probe.w<=0.) break;
+                    float4 hit=LOAD_TEXTURE2D_X(_CameraOpaqueTexture,(uint2)(uv*_ScaledScreenParams.xy));
+                    float delta=probe.w-hit.a*192.;
+                    if (delta>=0. && hit.a>0. && hit.a<.999)
+                    {
+                        float fit=1.-smoothstep(.84,1.53,delta/span);
+                        float fade=smoothstep(.0,.08,margin)*(1.-smoothstep(42.,86.,range));
+                        float3 tint=min(hit.rgb,1.45)*float3(.74,.9,1.);
+                        return lerp(sky,tint,.81*fit*fade*smoothstep(.025,.12,ray.y));
+                    }
+                    span*=1.66;
+                }
+                return sky;
+            }
             half4 Frag(Varying i):SV_Target
             {
                 if (_Print>4.5)
@@ -55,37 +100,50 @@ Shader "Drywake/Spindrift"
                     float2 q=i.world.xz;
                     float t=_Almanac.z;
                     float night=_Almanac.x, dusk=_Almanac.y;
-                    float swell=sin(dot(q,float2(2.1,.77))-t*2.74+sin(q.y*1.7+t));
-                    float phase=dot(q,float2(9.4,3.3))+2.*swell+sin(q.y*3.4)-t*5.;
+                    float2 fetch=float2(dot(q,float2(.944,.33)),dot(q,float2(-.33,.944)));
+                    float reach=saltNoise(fetch*float2(.24,.18)-float2(.16*t,0));
+                    float shear=saltNoise(fetch*float2(1.13,.74)-float2(.43*t,0)+reach*1.6);
+                    float swell=sin(fetch.x*2.16-t*2.74+5.*reach+.82*shear);
+                    float phase=fetch.x*12.8+1.45*swell+4.2*shear+6.2*reach-t*5.;
                     float resolved=1.-smoothstep(.45,2.5,fwidth(phase));
-                    float curl=sin(phase)*resolved;
-                    float chop=cos(q.x*2.9-q.y*8.1-t*3.+swell)*resolved;
+                    float curl=sin(phase)*resolved*(.33+.86*reach);
+                    float crossWave=fetch.y*8.7+fetch.x*4.3-t*3.1+1.2*swell+8.*shear;
+                    float chop=cos(crossWave)*(1.-smoothstep(.45,2.5,fwidth(crossWave)));
+                    float foamSeed=saltNoise(fetch*float2(4.2,2.8)+shear*2.4-float2(t*.67,0.));
                     float3 white=lerp(float3(.89,1.,.985),float3(.12,.66,.98),night);
                     if (_Print>5.5)
                     {
                         float across=i.c.r>.5 ? (length(i.uv*2.-1.)-.77)*3.4 : i.uv.x*2.-1.;
                         across+=.17*curl+.08*chop;
-                        float rim=1.-smoothstep(.09,.31,abs(across-.31));
-                        float foam=(1.-smoothstep(.23,.92,abs(across)))*(.62+.24*chop);
-                        return half4(white*(.45+rim),i.c.a*saturate(rim+foam));
+                        float beads=saltNoise(fetch*float2(10.,8.)+2.*shear-float2(t*.45,0.));
+                        float grains=lerp(beads,.5,smoothstep(.025,.091,max(length(ddx(fetch)),length(ddy(fetch)))));
+                        float lather=smoothstep(.30,.75,.64*foamSeed+.36*grains+.12*curl);
+                        float rim=1.-smoothstep(.07,.33,abs(across-.29));
+                        float foam=(1.-smoothstep(.23,.92,abs(across)))*(.25+.47*foamSeed+.14*chop);
+                        return half4(white*(.48+rim*.53),i.c.a*saturate((rim*.69+foam)*(.32+.9*lather)));
                     }
                     float wind=.54+.069*length(_FloodWind.xz);
-                    float3 n=normalize(float3((.076*swell+.062*curl)*wind,1.,(.035*swell+.065*chop)*wind));
+                    float3 n=normalize(float3((.052*swell+.068*curl)*wind,1.,(.035*swell+.059*chop)*wind));
                     float3 bounced=reflect(-view,n);
                     float gleam=pow(saturate(dot(bounced,_Daystar)),74.);
                     float fresnel=pow(1.-saturate(dot(view,n)),3.);
-                    float depth=max(0.,eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams));
-                    float bank=1.-smoothstep(.02,.16,depth*max(.12,view.y)+.018*curl);
-                    float3 sky=lerp(float3(.22,.675,.88),float3(.98,.274,.095),dusk);
+                    float eye=max(.01,LinearEyeDepth(i.p.z,_ZBufferParams));
+                    float depth=max(0.,eyeDistance((uint2)i.p.xy)-eye)*abs(view.y)*distanceToEye/eye;
+                    float bank=1.-smoothstep(.003,.039,depth+.011*curl);
+                    float lace=smoothstep(.39,.83,foamSeed+.12*chop);
+                    float3 sky=lerp(float3(.245,.601,.867),float3(.98,.274,.095),dusk);
                     sky=lerp(sky,float3(.093,.232,.49),night);
-                    float3 blue=lerp(float3(.018,.22,.246),float3(.069,.047,.132),dusk);
+                    float3 reflected=reflection(i.world,reflect(-view,normalize(lerp(float3(0,1,0),n,.41))),sky,distanceToEye);
+                    float3 blue=lerp(float3(.012,.116,.145),float3(.069,.047,.132),dusk);
                     blue=lerp(blue,float3(.003,.022,.102),night);
-                    float facet=smoothstep(.48,.76,.69*curl+.32*chop+.16*swell);
-                    float3 color=lerp(blue,sky,saturate(.18+.63*fresnel+.14*swell+.28*curl));
-                    color+=white*(.19*facet+gleam*1.58);
-                    color=lerp(color,white,.68*bank*(.78+.22*swell));
-                    color=lerp(color,sky,.53*smoothstep(50.,220.,distanceToEye));
-                    return half4(color,saturate(.31+.36*i.uv.x+.24*fresnel+.21*bank+.4*gleam));
+                    blue*=.68+.68*reach;
+                    float facet=smoothstep(.56,.81,.61*curl+.26*chop+.29*foamSeed)*resolved;
+                    float3 color=lerp(blue,reflected,saturate(.11+.59*fresnel+.08*swell+.22*curl+.21*(shear-.45)));
+                    color+=white*(.33*facet+gleam*1.58);
+                    color=lerp(color,white,.57*bank*lace);
+                    color=lerp(color,sky,.48*smoothstep(50.,220.,distanceToEye));
+                    float blend=.18+.45*smoothstep(.005,.34,depth)+.24*fresnel+.31*gleam;
+                    return half4(color,saturate(blend*(1.-.53*bank)+.36*bank*lace));
                 }
                 if (_Print>3.5)
                 {
