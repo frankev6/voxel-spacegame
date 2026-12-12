@@ -40,10 +40,10 @@ Shader "Drywake/Sirocco"
                 float s=saturate(dot(dir,_Daystar));
                 float night=_Almanac.x,dusk=_Almanac.y;
                 float altitude=saturate(dir.y*1.23);
-                float3 sand=lerp(float3(.302,.741,.811),float3(1.,.146,.019),dusk);
-                float3 zenith=lerp(float3(.017,.199,.543),float3(.036,.003,.143),dusk);
+                float3 sand=lerp(float3(.302,.741,.811),float3(.988,.158,.043),dusk);
+                float3 zenith=lerp(float3(.017,.199,.543),float3(.073,.004,.117),dusk);
                 float3 color=lerp(sand,zenith,pow(saturate(altitude*(3.37+1.43*dusk)),.66));
-                float3 dark=lerp(float3(.038,.053,.249),float3(.002,.002,.027),pow(saturate(altitude*4.18),.49));
+                float3 dark=lerp(float3(.038,.053,.249),float3(.003,.004,.046),pow(saturate(altitude*4.18),.49));
                 color=lerp(color,dark,night);
                 // High feather clouds streak along the same E/NE wind as the dune plumes.
                 float2 plane=dir.xz/max(.095,dir.y);
@@ -51,23 +51,30 @@ Shader "Drywake/Sirocco"
                 uv=uv*float2(.9,1.12)-float2(_Time.y*.004,0.);
                 float veil=weather(uv*.55);
                 float filaments=weather(uv+veil*1.7)+weather(uv*3.4+veil)*.46+weather(uv*12.3)*.19;
-                filaments+=weather(uv*31.+veil)*.074;
-                float cover=smoothstep(.964,.983,filaments)*smoothstep(.26,.58,veil)*smoothstep(.035,.17,dir.y);
-                cover*=(1.-.95*night)*(1.-.81*dusk);
+                float cirrus=weather(uv*float2(1.2,7.1)+3.3*veil);
+                filaments+=weather(uv*31.+veil)*.12+.078*cirrus;
+                float cover=smoothstep(1.006,1.036,filaments)*smoothstep(.26,.58,veil)*smoothstep(.035,.17,dir.y);
+                cover*=(1.-.95*night)*(1.-.89*dusk);
+                // Low sun catches the underside of high cirrus long after the shadow
+                // line has crossed the road. Retain clear intervals around the disc.
+                float strand=smoothstep(.44,.87,cirrus)*smoothstep(.48,1.06,filaments);
+                color+=dusk*float3(.293,.045,.018)*strand*(1.-night);
+                color+=night*float3(.009,.008,.029)*strand;
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;
                 float sparkle=seed(floor(chart));
-                float star=1.-smoothstep(.038,.314,length(frac(chart)-.5));
-                color+=step(.966,sparkle)*star*night*smoothstep(.01,.12,dir.y)*float3(1.36,1.67,2.46);
+                float footprint=clamp(length(fwidth(chart))*.28,.014,.22);
+                float star=1.-smoothstep(.092-footprint,.295+footprint,length(frac(chart)-.5));
+                color+=step(.966,sparkle)*star*night*smoothstep(.01,.12,dir.y)*float3(1.63,1.91,2.96);
                 color=lerp(color,lerp(lerp(float3(.913,.83,.686),float3(.952,.132,.047),dusk),float3(.11,.171,.362),night),cover*.88);
-                float3 disc=lerp(float3(1.,.76,.448),float3(.12,.29,.384),night);
+                float3 disc=lerp(float3(1.,.76,.448),float3(.093,.202,.349),night);
                 float radius=lerp(.060+.02*dusk,.032,night);
                 float edge=cos(radius);
-                color+=disc*(.043*pow(s,6.)+.27*pow(s,114.));
-                color+=night*float3(.021,.936,.682)*pow(s,379.);
+                color+=disc*(.027*pow(s,6.)+.235*pow(s,114.))*float3(1.,1.-.37*dusk,1.-.36*dusk);
+                color+=night*float3(.04,.913,.799)*pow(s,357.);
                 float3 solar=lerp(float3(.921,.938,.637),float3(1.,.703,.336),dusk);
                 color=lerp(color,lerp(solar,float3(1.,.961,.728),night),smoothstep(edge-.00004,edge,s));
                 float dots=sin(dot(i.p.xy,float2(.69,.27)))+cos(dot(i.p.xy,float2(-.27,.69)));
-                color*=1.-(.065+.121*dusk)*smoothstep(1.14,1.7,dots);
+                color*=1.-(.069+.189*dusk)*smoothstep(1.11,1.61,dots);
                 uint2 xy=(uint2)i.p.xy;
                 uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
                 float dither=(rank/15.-.5)*.020;

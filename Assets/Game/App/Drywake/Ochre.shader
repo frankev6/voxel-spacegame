@@ -92,22 +92,24 @@ Shader "Drywake/Ochre"
                 v /= d;
                 float3 paint = i.color.rgb;
                 float3 q = i.local;
-                float grain = hash(floor(q*115.))-.5;
+                float grain = (hash(floor(q*115.))-.5)*(1.-smoothstep(.008,.038,length(fwidth(q))));
                 float detail = 1.-smoothstep(10.,60.,d);
                 float wet=0.;
+                float sedimentInk=0., ledge=0.;
                 if (kind == 5)
                 {
                     // The triangle vertices carry hardness, salt and water weights. The same
                     // field at the tyre patch supplies the corresponding physical surface.
                     float hard=paint.r, salt=paint.g;
                     float wind = q.x*.9+q.z*.3 + 1.14*noise(q*.23) + .4*noise(q*.63);
-                    float ripple = sin(wind*19.)*.029+sin(wind*9.)*.016;
+                    float ripple = (sin(wind*19.)*.015+sin(wind*9.)*.011)*(1.-smoothstep(.035,.15,fwidth(wind)));
                     float grit = noise(q*1.25)-.5;
                     float ridge = sin(q.z*.21+q.x*.8+noise(q*.37)*6.);
                     float drift = noise(q*.016);
                     wet = smoothstep(.12,.95,paint.b+.28*grit);
-                    paint = lerp(float3(1.,.731,.438),float3(.83,.426,.225),hard*.75+drift*.22);
-                    paint *= .83+.24*noise(q*.082)+.07*grit+.04*ridge+(ripple+.13*grain)*detail;
+                    paint = lerp(float3(.995,.838,.594),float3(.849,.53,.312),hard*.75+drift*.22);
+                    float scuff=noise(q*float3(3.9,1.,9.1))-.5;
+                    paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(ripple+.145*scuff+.116*grain)*detail;
                     n = normalize(n+float3((ripple+grit*.12)*detail,0,ripple*detail));
                     if (salt>.001 || wet>.001)
                     {
@@ -127,7 +129,7 @@ Shader "Drywake/Ochre"
                     float tyre=1.-smoothstep(.145,.185,abs(axle-1.44));
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
                     float tread=1.-smoothstep(.29,.39,abs(frac(q.z*9.+.41*axle)-.5));
-                    float pressure=saturate(.83+grit*.68);
+                    float pressure=saturate(.75+grit*.54+scuff*.76);
                     float groove=tyre*wash*detail*pressure*(.16+.52*tread);
                     paint*=1.-groove*float3(.85,1.,1.14);
                     float3 ground = i.pos-_Underbody;
@@ -138,6 +140,20 @@ Shader "Drywake/Ochre"
                 }
                 else if (kind == 6)
                 {
+                    // The terrain and loose stone use the same half-metre grain.
+                    // Break horizontal courses into unequal runs, offsetting the
+                    // vertical fractures so a long shelf never reads as a grid.
+                    float2 plane=abs(n.y)>.5 ? q.xz : abs(n.x)>.5 ? q.zy : q.xy;
+                    float2 span=max(float2(.0001,.0001),fwidth(plane));
+                    float2 cell=floor(plane*2.);
+                    float2 seam=.5*abs(frac(plane*2.+.5)-.5);
+                    float2 pen=1.-smoothstep(0.,.007+.88*span,seam);
+                    float2 visible=1.-smoothstep(.067,.22,span);
+                    float bedding=noise(float3(plane.x*.47,floor(plane.y*2.+.5),33.));
+                    float crack=hash(float3(floor(plane.x*2.+.5),cell.y,41.));
+                    sedimentInk=max(pen.y*visible.y*smoothstep(.24,.69,bedding),
+                        pen.x*visible.x*smoothstep(.62,.915,crack));
+                    ledge=visible.y*max(0.,1.-abs(seam.y-.022)/(.014+span.y))*smoothstep(.29,.87,bedding);
                     float lamina = q.y + .56*noise(q*.22) + .13*noise(q*1.5)+.055*noise(q*4.);
                     float grit = noise(q*6.5);
                     float band = noise(float3(lamina*6.,.3,.7));
@@ -146,7 +162,7 @@ Shader "Drywake/Ochre"
                     float fissure = abs(noise(q*float3(1.12,.63,.94)+grit*.11)-.43);
                     float striation = frac(lamina*9.);
                     paint *= (1.-.39*(1.-smoothstep(.0,.022,fissure))*(.55+.45*detail));
-                    paint *= 1.-.24*smoothstep(.74,.99,striation)*detail;
+                    paint *= 1.-.24*smoothstep(.74,.99,striation)*detail*(1.-smoothstep(.014,.047,fwidth(lamina)));
                     float mineral=noise(float3(q.x*.07,lamina*.64,q.z*.07));
                     paint=lerp(paint,paint*float3(.77,.86,1.27),smoothstep(.38,.81,mineral));
                     float shelf=smoothstep(.35,.67,n.y);
@@ -213,15 +229,19 @@ Shader "Drywake/Ochre"
                 if (kind==6)
                 {
                     float clay=smoothstep(-.22,.7,n.y+.32*shade);
-                    day+=pigment*float3(.52,.323,.22)*clay*(1.-.61*dusk);
-                    day=lerp(day,day*float3(1.35,.69,.656)+float3(.022,.004,.014),dusk);
+                    day+=pigment*float3(.714,.393,.241)*(.34+.66*clay)*(1.-.71*dusk);
+                    day*=float3(1.19,1.07,1.04);
+                    day=lerp(day,day*float3(1.23,.57,.67)+float3(.041,.006,.019),dusk);
+                    day+=float3(.104,.042,.013)*ledge*(1.-.48*dusk);
                 }
                 if (kind<5)
                 {
                     float enamel=kind==2 ? .9 : .45;
                     day+=pigment*(float3(.18,.138,.128)+float3(.164,.275,.496)*saturate(dot(n,v)))*enamel;
                     day*=.62+.38*smoothstep(.04,.67,shade*ndl+.43*saturate(n.y));
-                    day+=float3(.009,.005,.025)*(1.-ndl*shade);
+                    day+=float3(.012,.006,.033)*(1.-ndl*shade);
+                    float bounce=saturate(dot(n,normalize(float3(.37,.43,.71))));
+                    day+=pigment*float3(.37,.236,.13)*(.19+.81*bounce)*(1.-dusk);
                     float sunset=saturate(dot(n,normalize(float3(.44,.39,.81))));
                     day+=pigment*float3(.99,.72,.46)*dusk*(.24+.76*sunset);
                 }
@@ -243,12 +263,16 @@ Shader "Drywake/Ochre"
                     nightColor*=lerp(float3(.91,.96,1.),float3(.28,.40,.59),falloff);
                     nightColor+=pigment*float3(.03,.25,.32)*top;
                     nightColor+=float3(.002,.047,.076)*pow(saturate(dot(n,normalize(float3(-.7,.52,-.48)))),5.);
+                    float side=saturate(dot(n,normalize(float3(-.83,.132,-.43))));
+                    nightColor+=float3(.006,.21,.277)*smoothstep(.74,.97,side)*(.07+.93*top);
+                    nightColor*=1.-.36*(1.-top)*(1.-red);
+                    nightColor+=float3(.071,.021,.015)*pow(amber,6.);
                 }
                 if (kind==5 || kind==6)
                 {
                     float albedo=dot(paint,float3(.43,.47,.1));
                     nightColor=albedo*albedo*lerp(float3(.042,.043,.194),
-                        float3(.113,.282,.684),ndl*shade)+float3(.016,.014,.064);
+                        float3(.113,.282,.684),ndl*shade)+float3(.021,.019,.085);
                     uint2 xy=(uint2)i.clip.xy;
                     uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
                     float dither=(rank/15.-.5)*.020;
@@ -270,8 +294,19 @@ Shader "Drywake/Ochre"
                     col+=rim*lerp(float3(.035,.043,.068),float3(.044,.386,.704),night)*
                         smoothstep(-.42,.93,n.y+dot(n,sun.direction)*.5);
                     col+=glint*shade*lerp(float3(1.,.85,.71),float3(.17,.57,1.),night)*.54;
-                    if (kind == 3) col += float3(.12,.21,.28)*(rim+.18);
+                    if (kind == 3) col += float3(.093,.17,.267)*(rim+.13);
                     if (kind == 1) col += pigment*3.;
+                    else
+                    {
+                        // Broad amber bounce from the canyon walls, then a narrow
+                        // sky reflection where enamel rolls around a worn edge.
+                        float3 reflectedDir=reflect(-v,n);
+                        float copper=smoothstep(.73,.984,dot(reflectedDir,normalize(float3(.71,.19,.68))));
+                        float blue=smoothstep(.762,.988,dot(reflectedDir,normalize(float3(-.87,.34,-.27))));
+                        float alloy=saturate(.23+1.27*paint.b);
+                        col+=alloy*float3(.177,.072,.023)*copper*(.81+.28*dusk);
+                        col+=alloy*lerp(float3(.017,.073,.119),float3(.017,.277,.379),night)*blue;
+                    }
                 }
                 float haze=1.-exp2(-.00018*max(0.,d-14.)*pow(d,.35)-.33*smoothstep(15.,150.,d));
                 float cavern=smoothstep(206.,231.,i.pos.z)*(1.-smoothstep(282.,311.,i.pos.z))*
@@ -291,15 +326,22 @@ Shader "Drywake/Ochre"
                     float nearby=exp(-.036*pool);
                     float wash=smoothstep(.11,.53,ndl*shade);
                     float reflected=nearby*(.17+.83*wash);
-                    float3 apricot=float3(.76,.52,.22)*pigment;
-                    float3 frost=float3(.022,.177,.326);
+                    float3 apricot=float3(1.08,.84,.406)*pigment;
+                    float3 frost=float3(.015,.223,.396);
                     col+=reflected*(apricot*dusk+frost*night);
                     float3 spill=i.pos-_Underbody-3.34*_Bonnet;
+                    float deck=exp(-.038*dot(spill,spill));
+                    float flank=exp(-.057*pool);
+                    float sunny=smoothstep(.08,.58,shade);
+                    float throwLight=(.24+.76*sunny)*max(deck,flank);
+                    col+=float3(.389,.244,.073)*dusk*throwLight*saturate(.25+pigment.r);
+                    col+=float3(.003,.105,.123)*night*throwLight;
+                    col*=lerp(float3(1.,1.,1.),float3(.71,.86,.94),flank*(1.-sunny)*.64);
                     float scatter=exp(-.46*dot(spill,spill));
                     col+=night*float3(.272,.019,.028)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
-                    col+=night*float3(.013,.121,.249)*exp(-.065*pool);
+                    col+=night*float3(.012,.162,.293)*exp(-.06*pool);
                     col*=1.-.55*exp(-.29*pool);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
                     // Warm spill along the freight road fades at the foot of each lamp.
@@ -331,11 +373,17 @@ Shader "Drywake/Ochre"
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
                 horizon=lerp(horizon,float3(.064,.128,.381),night);
                 col=lerp(col,horizon,saturate(haze));
+                if (kind==6)
+                {
+                    float3 lineColor=lerp(float3(.061,.016,.031),float3(.009,.007,.065),night);
+                    float lineFade=1.-smoothstep(57.,143.,d);
+                    col=lerp(col,lineColor,sedimentInk*lineFade*(.37+.26*night));
+                }
                 // Subtle screen-space printed stipple, locked to physical pixels.
                 float2 pixel=i.clip.xy;
                 float dots=sin(dot(pixel,float2(.69,.27)))+cos(dot(pixel,float2(-.27,.69)));
                 float shadow=1.-smoothstep(.035,.34,dot(col,float3(.28,.59,.13)));
-                col*=1.-.145*shadow*smoothstep(1.14,1.7,dots);
+                col*=1.-.231*shadow*smoothstep(1.16,1.62,dots);
                 col+=(hash(float3(pixel,.334))-.5)*.019*min(1.,4.*col);
                 if (kind!=1)
                 {
