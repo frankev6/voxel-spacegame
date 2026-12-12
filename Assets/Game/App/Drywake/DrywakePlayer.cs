@@ -135,6 +135,7 @@ namespace Game.App.Drywake
                 try { tour.Advance(valley,sky,ref yaw,ref pitch); }
                 catch (InvalidOperationException e)
                 {
+                    tour.Fail(e.Message);
                     GameLog.Info(LogCategories.Test,e.Message);
                     Application.Quit(1);
                     return;

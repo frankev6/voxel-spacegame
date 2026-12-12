@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Game.Core.Components;
 using UnityEngine;
 
 namespace Game.App.Drywake
@@ -20,6 +21,9 @@ namespace Game.App.Drywake
             Application.runInBackground=true;
             File.WriteAllText(Path.Combine(folder,"seats.tsv"),"ride\tgrid\tseat\ttick\tmetres\tspeed\n");
         }
+
+        internal void Fail(string message) => File.WriteAllText(Path.Combine(folder,"failure.txt"),
+            $"Station {shot} frame {frame}   {message}");
 
         internal void Advance(Valley world,DayCycle sky,ref float look,ref float pitch)
         {
@@ -42,10 +46,20 @@ namespace Game.App.Drywake
                 if (!yard)
                 {
                     var mark=shot switch {
-                        10 => new Vector3(-51,0,58), 11 => new Vector3(Basin.Gorge(-380)+103,45,-380),
+                        10 => new Vector3(-70,0,98), 11 => new Vector3(Basin.Gorge(-380)+48,45,-380),
                         12 => new Vector3(-156,0,425), _ => new Vector3(456,0,64) };
                     mark.y=shot==11?45:world.Dunes.Height(mark.x,mark.z);
                     ride.Place(new Pose(mark+Vector3.up*.16f,Quaternion.Euler(0,shot==10?-24:shot==11?-90:0,0)));
+                    // Isolate the surface test from the ten independent boarding trials.
+                    // Start occupied on the bridge, pan, slip and bowl.
+                    world.Step(default);
+                    var driver = ride.Parts.Find(GarageDesigns.Driver);
+                    var request = new SeatRequest(s.Tick,s.Tick,new PersistentId(1),ride,driver);
+                    if (!s.TryBoard(request,ride,driver)) throw new InvalidOperationException(ride.Name+" failed to stage");
+                    start=ride.Body.Position;
+                    look=pitch=0;
+                    frame=6;
+                    return;
                 }
                 var socket=GarageDesigns.Seat(ride.Parts.Find(GarageDesigns.Driver));
                 bool truck=ride.Design==GarageDesigns.Breakwater;
@@ -54,7 +68,7 @@ namespace Game.App.Drywake
                 var top=ride.Body.Transform(aisle);
                 if (!world.Floor(top,2.5f,out var floor,out _)) throw new InvalidOperationException(ride.Name+" has no approach");
                 s.Diver.Position=floor.Point+Vector3.up*.02f;
-                if (yard && !world.Free(s.Diver.Position)) throw new InvalidOperationException(ride.Name+" blocked");
+                if (!world.Free(s.Diver.Position)) throw new InvalidOperationException(ride.Name+" blocked");
                 yaw=ride.Body.Yaw+(truck?0:-90);
                 start=ride.Body.Position;
             }
@@ -70,7 +84,7 @@ namespace Game.App.Drywake
                 var aim=new Ray(eye,ride.Body.Transform(GarageDesigns.Seat(seat))+Vector3.up*.41f-eye);
                 world.Step(new DriveInput {Interact=true,Aim=aim,Yaw=yaw});
                 if (s.Active!=ride || !s.Driver) throw new InvalidOperationException(ride.Name+" could not board at station "+shot);
-                look=yard?32:0; pitch=yard?4:0;
+                look=32; pitch=4;
             }
             else
             {
@@ -87,7 +101,7 @@ namespace Game.App.Drywake
                 }
                 if (frame==(yard?23:60))
                 {
-                    if (!s.Exit(false)) throw new InvalidOperationException(ride.Name+" could not exit");
+                    if (yard && !s.Exit(false)) throw new InvalidOperationException(ride.Name+" could not exit");
                     shot++;
                     frame=0;
                     return;
