@@ -67,7 +67,8 @@ namespace Game.App.Drywake
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
             int index=Array.IndexOf(args,"-drywakeTour");
-            if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],Array.IndexOf(args,"-drywakeSprint")>=0);
+            if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
+                Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;

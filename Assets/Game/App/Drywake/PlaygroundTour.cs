@@ -11,16 +11,18 @@ namespace Game.App.Drywake
     {
         readonly string folder;
         int shot, frame;
-        readonly bool sprint;
+        readonly bool sprint, turn;
+        float arc;
         float longest,peak;
         uint revision;
         Vector3 start;
         MotorPool ride;
         float yaw;
-        internal PlaygroundTour(string path,bool recordSprint=false)
+        internal PlaygroundTour(string path,bool recordSprint=false,bool recordTurn=false)
         {
             folder=path;
             sprint=recordSprint;
+            turn=recordTurn;
             Directory.CreateDirectory(path);
             Application.runInBackground=true;
             File.WriteAllText(Path.Combine(folder,"seats.tsv"),"ride\tgrid\tseat\ttick\tmetres\tspeed\n");
@@ -73,9 +75,55 @@ namespace Game.App.Drywake
             frame++;
         }
 
+        // No camera overrides or pose changes after staging. Turn with the
+        // same full-lock keys as a driver, then feed in power to exit.
+        void ReverseTurn(Valley world, DayCycle sky)
+        {
+            var sim = world.Sim;
+            if (frame == 0)
+            {
+                sky.SetTime(.138f);
+                ride = sim.Rides[GarageDesigns.Keel];
+                ride.Place(new Pose(new Vector3(-130, .04f, 284), Quaternion.Euler(0, -90, 0)));
+                world.Step(default);
+                var seat = ride.Parts.Find(GarageDesigns.Driver);
+                var request = new SeatRequest(sim.Tick, sim.Tick, new PersistentId(1), ride, seat);
+                if (!sim.TryBoard(request, ride, seat)) throw new InvalidOperationException("No driver");
+                revision = ride.Revision;
+                File.WriteAllText(Path.Combine(folder, "turn.tsv"), "frame\tposition\tspeed\tyaw_change\tthrottle\tsteer\n");
+            }
+            if (frame >= 210)
+            {
+                if (++frame < 214) return;
+                bool ok = sim.Active == ride && ride.Revision == revision && peak > 6 &&
+                    arc > 145 && arc < 213 && ride.Motion.Speed > 7 && (ride.Body.Rotation * Vector3.up).y > .85f;
+                File.WriteAllText(Path.Combine(folder, "result.txt"),
+                    $"{(ok?"PASS":"FAIL")} Keel  reverse {peak:F1} m/s  turn {arc:F1} deg  exit {ride.Motion.Speed:F1} m/s");
+                Application.Quit(ok ? 0 : 1);
+                return;
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                float speed = ride.Motion.Speed;
+                peak = Mathf.Max(peak, -speed);
+                if (arc > 135) shot = 1;
+                float pedal = frame < 10 ? 0 : shot == 0 ? -1 : 1;
+                float steer = frame < 49 ? 0 : shot == 0 ? 1 : speed < -1 || arc > 170 ? 0 : -1;
+                if (k == 0 && frame % 3 == 0)
+                    File.AppendAllText(Path.Combine(folder, "turn.tsv"),
+                        $"{frame}\t{ride.Body.Position}\t{speed:F2}\t{arc:F1}\t{pedal}\t{steer}\n");
+                float heading = ride.Body.Yaw;
+                world.Step(new DriveInput { Throttle = pedal, Steer = steer, AirControl = new Vector3(pedal, 0, -steer) });
+                arc -= Mathf.DeltaAngle(heading, ride.Body.Yaw);
+            }
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"turn{frame:D4}.png"));
+            frame++;
+        }
+
         internal void Advance(Valley world,DayCycle sky,ref float look,ref float pitch)
         {
             var s=world.Sim;
+            if (turn) { look=pitch=0; ReverseTurn(world,sky); return; }
             if (sprint) { RideStairs(world,sky,ref look,ref pitch); return; }
             if (shot>=14)
             {
