@@ -622,7 +622,7 @@
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  |  |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | fleet (gpt-6.3-astra) | 2026-12-12 |  |  |
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  |  |
-| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009, WLD-010, NET-007, NET-008 | no | todo |  |  |  |  |
+| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | no | todo |  |  |  |  |
 | WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | no | todo |  |  |  |  |
 | DMG-020 | Core floor: ships wreck below 20% of their core's capacity; the core ladder | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 |  | done | lead (claude-opus-5-5) | 2026-10-18 | — | ORPHAN: not in any spec `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |

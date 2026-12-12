@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | First Unity drive delivered. Playground specified on 2026-12-12. Implementation pending. |
+| **Status** | Unity playground running on the WLD branch. Integration and native art comparison in progress. |
 | **Area code** | WLD |
-| **Module(s)** | Game.App, Game.Simulation, Game.Voxel, Game.Presentation, Game.Input, Game.UI and their existing content, Editor and test paths |
+| **Module(s)** | Game.App, Game.Simulation, Game.Voxel, Game.Presentation, Game.Input and their existing content, Editor and test paths |
 | **Depends on specs** | SPEC-02 fixed tick, SPEC-04 block data, SPEC-10–13 voxel structures, rendering, physics and destruction. Preserve SPEC-90 replication boundaries. |
 | **Milestone** | A0, owner-directed WLD branch experiment |
 
@@ -68,7 +68,7 @@ Every retained design is a physical, immediately usable machine. The nine smalle
 | Catwalk ramp | **Needle**, trail bike | Ride the service path and narrow shelf | Light steering, easy low-speed balance, visible lean. Forgives a correction that Vandal would punish. |
 | Raised sprint bay | **Vandal**, late-game bike | Chase top speed on a long straight | A stretched wheelbase, planted rear and hard jet surge. Needs space to turn. Available immediately here. |
 | Brine slipway | **Undertow**, four lift pads | Cross the shallows and slide across salt | No wheel contacts. Each pad follows available ground within its lift range. Dips over voids, lists on a lost pad, throws spray. |
-| Outer through-bay | **Breakwater**, eight-wheel hauler | Drive a moving landmark or practise boarding | Wide turning sweep, delayed load transfer, axle-by-axle impacts and an accessible cab. Starts parked. An optional local circuit can carry the Diver on its deck. No prize or timer. |
+| Outer through-bay | **Breakwater**, eight-wheel hauler | Drive a moving landmark or practise boarding | Wide turning sweep, delayed load transfer, axle-by-axle impacts and an accessible cab. Starts parked. Momentum after exit carries the Diver on its deck. No prize or timer. |
 
 **Pickup rule.** Walk to a particular seat or saddle, look at it and use the same action on every machine. A menu may locate a machine or recover a wreck. It cannot stand in for the parked machines. First show Keel and Needle together. A second four-wheel reskin would hide the hardest transition.
 
@@ -383,7 +383,7 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Milestone:** M4
 - **Tier:** frontier — multiple locomotion models
 - **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`
-- **Do:** A. Bring every §3.1 design to the yard including the controllable hauler. Hook up per-device presentation, hover, leaning, axle articulation and the alternate moving-deck mode.
+- **Do:** A. Bring every §3.1 design to the yard including the controllable hauler. Hook up per-device presentation, hover, leaning, axle articulation and the moving-deck support after the driver ejects.
 - **Files:** Vehicle definitions, dynamics, rig-specific views and vehicle tests
 - **Acceptance criteria:** Drive all ten from their seats. Show a reason to pick each on the same map. No chassis selection screen, hidden unlock or global car reset.
 - **Tests:** DrywakeFleetTests iterate the ten real designs, enter, drive, coast, leave, revisit and test an impaired device on each family.
@@ -400,8 +400,8 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 ### WLD-011 — Retire remaining space-only runtime and Editor imports
 - **Milestone:** M4
 - **Tier:** frontier — remove dependencies without losing shared tech
-- **Depends on:** `WLD-008`, `WLD-009`, `WLD-010`, `NET-007`, `NET-008`
-- **Do:** Lead. Finish the staged §8 cuts. Resolve mixed dependencies explicitly and record any retained space-named code with an actual consumer.
+- **Depends on:** `WLD-007`, `WLD-008`, `WLD-009`, `NET-007`, `NET-008`
+- **Do:** Lead. Finish the staged §8 cuts once the playable valley, breakage and ten rides work. Keep WLD-010 visual review open through WLD-012 so the comparisons cover the cleaned build. Resolve mixed dependencies explicitly and record any retained space-named code with an actual consumer.
 - **Files:** Traced Unity modules, assets, boot, Editor, import and build tooling
 - **Acceptance criteria:** Clean checkout builds and starts directly in the yard. No dormant ship boot, prefab shuffle or unrelated importer runs. Document before and after measurements and remaining dependencies.
 - **Tests:** Assembly and project guards, existing affected voxel and replica fixtures, missing-reference scan, normal Play and native build with its content report.
@@ -412,7 +412,7 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Depends on:** `WLD-011`
 - **Do:** Lead with both agents. Replace the old straight-drive acceptance run with §11. Retain a short handling regression. Record live defects separately from future game ideas.
 - **Files:** Player verification, playtest fixtures, branch handoff and ledger
-- **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly. Show the six matched Unity views and the continuous lighting transition under §11. Keep visual acceptance open while visible differences remain.
+- **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly. Show the six matched Unity views and the continuous lighting transition under §11. Keep WLD-010 and visual acceptance open while visible differences remain.
 - **Tests:** DrywakePlaygroundTests, fixed-input replay at varied render rates, the §11 manual drive and focused branch regression checks. No multiplayer or benchmark gate.
 
 ## 10. Open questions
@@ -442,7 +442,7 @@ The following is a playtest route for the team. Never turn it into a quest or re
 2. **Pick a line.** Enter Keel, cross the sleepers at walking speed, then accelerate through the arch. Turn off the obvious path, drift the bowl, launch from the shelf and take the bore home. Repeat one section in first person. Inspect tyre load, camera stability, material changes and the landing.
 3. **Change machines.** Park off the apron. Get out, walk to Needle, take the high route and look down at the car you just left. Miss a gap on purpose. Return without a full reset. Compare a heavy machine on the same broken ground and cross the brine on Undertow.
 4. **Change the world.** Pull a plate from the hall, fit it to a rig and compare the handling. Break a critical part. Open a route through rock or a wall and pass through it. Bring another vehicle through from the opposite side. Revisit the damaged rig and make it driveable again.
-5. **Change support.** Drive the hauler, park it, then set it moving on its optional circuit. Leave a moving ride, jet onto the deck, walk across it and step off. No loot prompt, job state or completion screen may intervene.
+5. **Change support.** Drive the hauler, park it, then accelerate again on the freight road. Leave a moving ride, jet onto the deck, walk across it and step off. No loot prompt, job state or completion screen may intervene.
 6. **Let go.** Give a fresh player the controls with no briefing. Observe the first choice, missed interactions, places they slow down, places they try to reach and what they voluntarily repeat. Record their comments on steering, weight, speed, camera, on-foot comfort and visual quality separately from automated checks.
 
 **Delivery evidence.** A runnable native player, a short uncut foot → vehicle → foot → different vehicle sequence, matched driver-height and third-person views of the same landing, the arch before and after a cut, and a vehicle checklist with all ten actual seats exercised. Include the build commit, machine, input device, run log, focused test results, measured cleanup change and known rough edges. Verify normal input as well as scripted runs. A straight-line automated pass cannot establish handling quality.

@@ -16,3 +16,11 @@ ProjectSetup and EditorBuildSettings register one tracked Drywake scene. The Edi
 ## Consequences
 
 The application and scene change are deliberately branch-local. The old game, legacy migration tools and their fixtures can be recovered from a68885ec. A clean checkout requires Git LFS. A playable build alone cannot demonstrate improved Editor performance.
+
+## Integrated playground amendment, December 12
+
+There is one local driver. Exiting Breakwater leaves a coasting platform with inherited point velocity. No automatic driving circuit, remote orders or extra movement writer. This resolves the optional circuit in SPEC-94 in favour of Frank’s one-vehicle direction.
+
+The native player now demonstrates the replacement scene, terrain, ten seat authorities and the driving regression. The remaining ship shell contains failing camera input and static-state checks. Remove its consumers before final colour comparison, keeping both WLD-010 and the visual gate open through the cleaned player review. Cleanup depends on the functional valley in WLD-007. Visual acceptance still requires the six views and transition in §11.
+
+Keep a reduced, test-only block catalogue for voxel rendering, collider, damage and save fixtures. Remove retired runtime ordering attributes, obsolete role rows, configuration references and assembly friends along with the absent systems. Keep transport message types and the shared writer guards. The player uses the Drywake application identity to avoid sharing preferences with the space project.
