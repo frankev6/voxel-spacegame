@@ -115,6 +115,7 @@ namespace Game.App.Drywake
             h = Basin.Shelf(x,z,h);
             // Graded shoulders of the outside lap, then a steep slip face at the boundary.
             h = Lerp(h,6+5*swell,1-Ease(15,107,Abs(edge-790)));
+            h = Basin.HighRoad(x,z,h);
             h = Lerp(h,1.4f*Sin(.011f*z)-1.4f,Salt(x,z));
             float haul = Abs(Sqrt((x-109)*(x-109)+Pow(Max(0,Abs(z-20)-82),2))-55);
             h = Lerp(h,0,1-Ease(12,52,haul));

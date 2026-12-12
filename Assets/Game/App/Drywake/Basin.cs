@@ -27,6 +27,24 @@ namespace Game.App.Drywake
             if (Abs(x-EastRoad(z))<13) return true;
             return z>=-449 && z< -275 && Abs(x-Gorge(z)+60)<4;
         }
+
+        // Grade the landings after the outside lap shoulder. At the west
+        // crest the driver turns through the saddle onto the high return.
+        internal static float HighRoad(float x,float z,float ground)
+        {
+            if (x< -774 || x> -350 || z< -578 || z> -336) return ground;
+            float span=Abs(z+380);
+            float lane=-728-19*Band(span,12,139);
+            float climb=Lerp(38.5f,44.75f,SmoothStep(0,1,InverseLerp(-541,-411,z)));
+            float shelf=Band(Abs(x-lane),10,23)*Band(Abs(z+458),100,118);
+            float turn=Band(Abs(x+716),18,33)*Band(Abs(z+557),9,16);
+            float landing=Band(Abs(x+736),24,36)*Band(span,15,34);
+            ground=Lerp(ground,climb,Max(shelf,Max(turn,landing)));
+            ground=Lerp(ground,44.75f,Band(Abs(x+404),20,37)*Band(span,9,33));
+            // Leave both the steel wearing surface and lower roads unobstructed.
+            return Min(ground,Lerp(44.75f,80,SmoothStep(0,1,InverseLerp(8,19,span))));
+        }
+
         internal static float Shelf(float x,float z,float ground)
         {
             if (x < -80 && Abs(z-65) < 31)

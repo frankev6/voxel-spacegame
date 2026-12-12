@@ -66,6 +66,39 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void HighBridge_BothLandingsJoinTheWestCrestAndEastRim()
+        {
+            using var world=new Badlands();
+            world.Populate();
+            var lane=new[] {new Vector2(-703,-542),new Vector2(-705,-555),new Vector2(-724,-555),
+                new Vector2(-728,-546),new Vector2(-729,-508),new Vector2(-738,-462),
+                new Vector2(-744,-422),new Vector2(-747,-395),new Vector2(-746,-385),
+                new Vector2(-737,-380),new Vector2(-383,-380)};
+            // Probe both wheel lines and the centre through the hairpin, up
+            // the return, across the deck and 21 m beyond the east abutment.
+            for (int side=-2;side<=2;side+=2)
+            {
+                float? previous=null;
+                for (int i=1;i<lane.Length;i++)
+                {
+                    var leg=lane[i]-lane[i-1];
+                    var offset=new Vector2(leg.y,-leg.x).normalized*side;
+                    int steps=Mathf.CeilToInt(leg.magnitude);
+                    for (int j=0;j<=steps;j++)
+                    {
+                        var p=lane[i-1]+offset+leg*((float)j/steps);
+                        var top=new Vector3(p.x,55,p.y);
+                        if (!world.Sample(top,19,out var hit) || world.Solid(top) || hit.Normal.y<.88f)
+                            Assert.Fail($"High road missing or obstructed at {p}");
+                        if (previous.HasValue && Mathf.Abs(hit.Point.y-previous.Value)>.4f)
+                            Assert.Fail($"High road step at {p} from {previous} to {hit.Point.y}");
+                        previous=hit.Point.y;
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void EasternMesa_LowerShelves_ReachTheDuneOnTheDownhillFace()
         {
             using var dunes = new Sand();
