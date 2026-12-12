@@ -51,3 +51,4 @@
 *.obj filter=lfs diff=lfs merge=lfs -text
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.mmg filter=lfs diff=lfs merge=lfs -text
+Assets/Game/App/Drywake/Art.bytes filter=lfs diff=lfs merge=lfs -text

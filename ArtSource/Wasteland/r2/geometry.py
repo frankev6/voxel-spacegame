@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 destination = Path(sys.argv[sys.argv.index('--') + 1])
-art = Path(__file__).resolve().parents[2] / "ArtSource/Wasteland/r2"
+art = Path(__file__).resolve().parent
 sys.path.insert(0, str(art))
 # The art modules use the Blender entry point as their shared drawing namespace.
 sys.argv = ['blender', '--', 'drive', str(destination)]

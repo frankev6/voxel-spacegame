@@ -1,55 +1,32 @@
 using System;
 using System.IO;
-using Game.App.Drywake;
 using Game.Core;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Game.Editor.Build
 {
-    /// <summary>SPEC-94. Only the disposable experiment scene goes into this player. Ship build settings stay intact.</summary>
     public static class DrywakeBuild
     {
-        const string Bake = "Assets/DrywakeBake/";
-        const string Scene = Bake + "Drywake.unity";
-        const string Source = "Assets/Game/App/Drywake/";
+        internal const string Scene = "Assets/Game/Scenes/Drywake.unity";
 
-        static T Asset<T>(string path) where T : UnityEngine.Object =>
-            AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new InvalidOperationException("Missing " + path);
-
-        static Material Surface(string name)
+        [InitializeOnLoadMethod]
+        static void UsePlayground()
         {
-            var material = new Material(Asset<Shader>(Source+name+".shader"));
-            AssetDatabase.CreateAsset(material,Bake+name+".mat");
-            return material;
+            if (Application.isBatchMode) return;
+            EditorApplication.delayCall += () =>
+                EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene);
         }
 
+        [MenuItem("Game/Drywake/Build Mac")]
         public static void BuildMac()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            var obj = new GameObject("Drywake");
-            var ui = obj.AddComponent<UIDocument>();
-            ui.panelSettings = Asset<PanelSettings>("Assets/Game/UI/Theme/GamePanelSettings.asset");
-            ui.visualTreeAsset = Asset<VisualTreeAsset>(Source+"PilotHud.uxml");
-            var player = obj.AddComponent<DrywakePlayer>();
-            player.Art = Asset<TextAsset>(Bake+"Art.bytes");
-            player.Ochre = Surface("Ochre");
-            player.Sky = Surface("Sky");
-            player.Dust = Surface("Spindrift");
-            if (!EditorSceneManager.SaveScene(scene,Scene)) throw new IOException("Cannot write scene.");
-            // A Resources prefab pulls the entire ship catalogue (including unused audio) into every build.
-            // Park only that prefab by GUID for this batch, then restore its original path even on failure.
-            const string ShipRoot = "Assets/Game/App/Resources/GameRoot.prefab";
-            const string Parked = Bake + "GameRoot.prefab";
             string title = PlayerSettings.productName;
             var fullscreen = PlayerSettings.fullScreenMode;
             var platform = UnityEditor.Build.NamedBuildTarget.Standalone;
             string bundle = PlayerSettings.GetApplicationIdentifier(platform);
-            if (AssetDatabase.AssetPathToGUID(ShipRoot) != "") Move(ShipRoot,Parked);
-            else if (AssetDatabase.AssetPathToGUID(Parked) == "") throw new IOException("GameRoot prefab missing.");
             try
             {
                 PlayerSettings.productName = "Drywake";
@@ -59,17 +36,10 @@ namespace Game.Editor.Build
             }
             finally
             {
-                Move(Parked,ShipRoot);
                 PlayerSettings.productName = title;
                 PlayerSettings.fullScreenMode = fullscreen;
                 PlayerSettings.SetApplicationIdentifier(platform,bundle);
             }
-        }
-
-        static void Move(string from, string to)
-        {
-            string error = AssetDatabase.MoveAsset(from,to);
-            if (!string.IsNullOrEmpty(error)) throw new IOException(error);
         }
 
         static void BuildScene()
@@ -79,11 +49,14 @@ namespace Game.Editor.Build
                 scenes = new[] { Scene },
                 target = BuildTarget.StandaloneOSX,
                 locationPathName = Path.GetFullPath("Builds/Unity/Stage/Drywake.app"),
-                extraScriptingDefines = new[] { "DRYWAKE_PLAYER" },
                 options = BuildOptions.Development
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Drywake build " + report.summary.result);
+            Directory.CreateDirectory("Logs/wld");
+            using (var output = File.CreateText("Logs/wld/packed-assets.txt"))
+                foreach (var group in report.packedAssets)
+                    foreach (var asset in group.contents) output.WriteLine(asset.sourceAssetPath);
             GameLog.Info(LogCategories.Editor,"Drywake Mac OK");
         }
     }

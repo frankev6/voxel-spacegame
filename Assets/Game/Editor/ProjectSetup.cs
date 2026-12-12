@@ -27,7 +27,7 @@ namespace Game.Editor
         public const string DisableAutoBootstrapDefine = "UNITY_DISABLE_AUTOMATIC_SYSTEM_BOOTSTRAP_RUNTIME_WORLD";
 
         /// <summary>Build order is binding: docs/01-architecture.md §4.1.</summary>
-        public static readonly string[] Scenes = { "Boot", "MainMenu", "World", "BlueprintLab" };
+        public static readonly string[] Scenes = { "Drywake" };
 
         [MenuItem("Game/Project Setup/Apply Required Settings")]
         public static void ApplyAll()

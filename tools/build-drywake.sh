@@ -7,11 +7,11 @@ fi
 if editor_open; then echo "Close the Editor for this checkout before a batch build."; exit 1; fi
 set -e
 mkdir -p Logs/drywake Builds/Unity/Stage
-if [[ "${1:-}" != "--reuse-art" || ! -f Logs/drywake/art.bin || ! -f Logs/drywake/art.json ]]; then
+if [[ "${1:-}" == "--bake" || ! -s Assets/Game/App/Drywake/Art.bytes ]]; then
   "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup --python-exit-code 1 \
-    --python tools/drywake/geometry.py -- "$PWD/Logs/drywake/art.bin" > Logs/drywake/art.log
+    --python ArtSource/Wasteland/r2/geometry.py -- "$PWD/Logs/drywake/art.bin" > Logs/drywake/art.log
+  python3 ArtSource/Wasteland/r2/unity_bake.py Logs/drywake/art.bin Assets/Game/App/Drywake/Art.bytes
 fi
-python3 ArtSource/Wasteland/r2/unity_bake.py Logs/drywake/art.bin Assets/DrywakeBake/Art.bytes
 log="$OUT_DIR/build-drywake.log"
 "$(unity_editor)" -batchmode -nographics -quit -projectPath "$PROJECT_ROOT" -logFile "$log" \
   -buildTarget OSXUniversal -executeMethod Game.Editor.Build.DrywakeBuild.BuildMac >/dev/null 2>&1 || {
@@ -20,7 +20,7 @@ log="$OUT_DIR/build-drywake.log"
     exit 1
   }
 test -f Builds/Unity/Stage/Drywake.app/Contents/Info.plist
-test -f Assets/Game/App/Resources/GameRoot.prefab
+test -s Logs/wld/packed-assets.txt
 if grep -q 'Assets/Game/Audio/Sfx/repair_weld.wav' "$log"; then
   echo "Unexpected ship audio in Drywake. See $log"; exit 1
 fi

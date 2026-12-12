@@ -51,6 +51,5 @@ __pycache__/
 mono_crash.*
 *.mem.*.blob
 
-# Generated Drywake player scene and procedural mesh bake
-/Assets/DrywakeBake/
-/Assets/DrywakeBake.meta
+
+/Assets/DrywakeBake*
