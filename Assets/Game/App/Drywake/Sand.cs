@@ -44,14 +44,38 @@ namespace Game.App.Drywake
 
         static float Salt(float x,float z) =>
             Ease(172,367,z-.21f*x+21*Sin(.019f*x))*(1-Ease(141,345,x));
-        static float Brine(float x,float z)
+        // One datum for the floating pads, water mesh and wheel spray. The cap
+        // stays solid under the water and can still be excavated independently.
+        internal const float WaterLevel = 0;
+        internal const float MaxDepth = .56f;
+        internal static float Brine(float x,float z) => Channel(x,z,out _);
+
+        internal static float Rushes(float x,float z)
         {
-            float strand = Abs(z-505-38*Sin(.014f*x));
-            float river = Abs(x+228-46*Sin(.011f*z));
+            if (x>54 || z<41 || z>699 || x< -366) return 0;
+            float water=Channel(x,z,out float shore);
+            if (shore<.55f || water>.62f) return 0;
+            float tufts = .49f+.24f*Sin(.33f*z+.63f*x)+.18f*Sin(.89f*z-.45f*x)+.21f*Sin(.15f*x);
+            return Ease(.55f,.96f,shore)*(1-Ease(.33f,.62f,water))*Ease(.21f,.64f,tufts);
+        }
+
+        static float Channel(float x,float z,out float shore)
+        {
+            shore = 0;
+            if (z < 23 || x > 435) return 0;
+            float line = 1.8f*Sin(.19f*x+.087f*z)+.85f*Sin(.18f*z-.26f*x);
+            float strand = Abs(z-505-38*Sin(.014f*x)+line);
+            float river = Abs(x+228-46*Sin(.011f*z)-line);
             float slip = Abs(x+35+.46f*(z-22))+Max(0,Abs(z-94)-60);
+            float end = 1-Ease(530,662,Abs(x+257));
+            float brook = Ease(113,233,z)*(1-Ease(740,790,z));
+            // The waterline sits on a shallow shelf. Taper into the rolling
+            // pan on either side so a crossing doesn't become a jump.
+            shore = Max((1-Ease(13,31,slip))*Ease(23,36,z),
+                Max((1-Ease(29,63,strand))*(1-Ease(615,688,Abs(x+257))),
+                    (1-Ease(27,46,river))*Ease(108,161,z)*(1-Ease(774,818,z))));
             return Max((1-Ease(4,12,slip))*Ease(23,54,z),
-                Max((1-Ease(12,28,strand))*(1-Ease(530,662,Abs(x+257))),
-                    (1-Ease(11,26,river))*Ease(113,233,z)));
+                Max((1-Ease(12,28,strand))*end,(1-Ease(11,26,river))*brook));
         }
         static float Pack(float x,float z)
         {
@@ -72,7 +96,7 @@ namespace Game.App.Drywake
         internal static float Bed(float x,float z)
         {
             float edge = Max(Abs(x),Abs(z));
-            if (edge <= 52) return Foundation(x,z);
+            if (edge <= 52 && (x > -26 || z < 30)) return Foundation(x,z);
             float phase = .029f*x+.012f*z+.72f*Sin(.021f*z)+.47f*Sin(.013f*x-.024f*z);
             float crest = Sin(phase)-.28f*Sin(2*phase)+.09f*Sin(3*phase);
             float swell = Sin(.011f*x-.017f*z)+.55f*Cos(.014f*z+.007f*x);
@@ -89,7 +113,6 @@ namespace Game.App.Drywake
             // Graded shoulders of the outside lap, then a steep slip face at the boundary.
             h = Lerp(h,6+5*swell,1-Ease(15,107,Abs(edge-790)));
             h = Lerp(h,1.4f*Sin(.011f*z)-1.4f,Salt(x,z));
-            h = Lerp(h,0,Brine(x,z));
             float haul = Abs(Sqrt((x-109)*(x-109)+Pow(Max(0,Abs(z-20)-82),2))-55);
             h = Lerp(h,0,1-Ease(12,52,haul));
             // Clear crossing under the bore and a level approach to its upper road.
@@ -106,6 +129,16 @@ namespace Game.App.Drywake
             float easternToe=Max(Abs(x-27)-6,Abs(z-182)-22);
             h*=Ease(0,18,easternToe);
             h *= Ease(66,127,edge);
+            float water = Channel(x,z,out float shore);
+            if (shore>0)
+            {
+                float riffle = .074f*Sin(.42f*x+.13f*z)+.041f*Sin(.39f*z-.22f*x);
+                float bed = WaterLevel+(.5f-water)*(.85f+.18f*Sin(.093f*z+.054f*x)+riffle);
+                // Keep the steel causeway approach below its deck.
+                float pier = (1-Ease(2,9,Abs(z-485)))*(1-Ease(64,75,Abs(x+248)));
+                bed = Min(bed,Lerp(1,.12f,pier));
+                h = Lerp(h,Max(WaterLevel-MaxDepth,bed),shore);
+            }
             return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
         }
 

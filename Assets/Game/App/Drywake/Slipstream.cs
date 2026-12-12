@@ -9,16 +9,19 @@ namespace Game.App.Drywake
         readonly Material shards;
         readonly TreadMarks tracks;
         readonly TurbineTrail burners;
+        readonly Floodline flood;
+        readonly float[] wetUntil = new float[160];
         uint revision;
         uint state = 413;
         float Next() => ((state = unchecked(1664525*state+1013904223))>>8)*(1f/16777216f);
         float ambient, stepDistance;
         int lastTick;
 
-        internal Slipstream(Material dust,Transform pack = null)
+        internal Slipstream(Material dust,Transform pack = null,Material surface = null)
         {
             tracks = new TreadMarks(dust);
             burners = new TurbineTrail(dust,pack);
+            flood = new Floodline(dust,surface);
             motes = Clouds("Drift",dust,false);
             shards = new Material(dust);
             shards.SetFloat("_Print",4);
@@ -79,6 +82,12 @@ namespace Game.App.Drywake
                 var wind = world.Wind(ground.Point+Vector3.up*.55f,seconds);
                 if (wind.sqrMagnitude < 6) continue;
                 var v = Vector3.ProjectOnPlane(wind,ground.Normal);
+                if (Sand.Rushes(q.x,q.z)>.17f)
+                {
+                    Puff(ground.Point+Vector3.up*(.6f+Next()*.7f),v*.43f+Vector3.up*Next(),
+                        .033f+Next()*.037f,.58f,new Color32(242,231,149,202));
+                    continue;
+                }
                 if (ground.Surface == GroundSurface.Sand)
                 {
                     var lee = ground.Point+Vector3.up*6+wind.normalized*6;
@@ -136,8 +145,9 @@ namespace Game.App.Drywake
             float seconds = tick*DriveSimulation.TickDelta;
             burners.Render(s,world,seconds);
             Breeze(world,body.Position,seconds,step);
-            if (step <= 0) return;
             var wind = world.Wind(body.Position+Vector3.up,seconds);
+            flood.Update(world,body.Position,seconds,wind);
+            if (step <= 0) { flood.Flush(); return; }
             if (revision != world.Revision)
             {
                 revision = world.Revision;
@@ -158,7 +168,13 @@ namespace Game.App.Drywake
                 if (stepDistance > 1.1f)
                 {
                     stepDistance = 0;
-                    Puff(body.Position+Vector3.up*.09f,wind*.24f+Vector3.up*.34f,.39f,.43f,new Color32(209,159,103,74));
+                    if (body.Position.y<.1f && Sand.Surface(body.Position.x,body.Position.z)==GroundSurface.Brine)
+                    {
+                        flood.Ripple(body.Position,.91f);
+                        Puff(new Vector3(body.Position.x,Sand.WaterLevel+.07f,body.Position.z),
+                            wind*.12f+Vector3.up*1.2f,.41f,.34f,new Color32(181,239,247,135));
+                    }
+                    else Puff(body.Position+Vector3.up*.09f,wind*.24f+Vector3.up*.34f,.39f,.43f,new Color32(209,159,103,74));
                 }
             }
             if (s.Flying)
@@ -182,6 +198,7 @@ namespace Game.App.Drywake
                 int slot = ride.Design*16;
                 foreach (var c in ride.Motion.Contacts)
                 {
+                    flood.Roll(slot,c);
                     tracks.Roll(tick,slot++,c,ride.Body);
                     if (!c.Grounded || c.Load <= 0) continue;
                     float speed = c.Velocity.magnitude;
@@ -189,8 +206,26 @@ namespace Game.App.Drywake
                     bool rock = c.Surface == GroundSurface.Rock;
                     bool steel = c.Surface == GroundSurface.Metal;
                     bool sand = c.Surface == GroundSurface.Sand;
+                    bool grass = !steel && !rock && flood.Bend(c.Point,c.Velocity,c.Width,step);
+                    if (grass)
+                    {
+                        for (int j=0;j<5;j++)
+                            Puff(c.Point+Vector3.up*.72f,gust*.33f+Vector3.up*(2+Next()*3)-c.Velocity*.09f,
+                                .043f+Next()*.065f,.4f+Next()*.42f,j<3 ? new Color32(242,221,115,232) :
+                                new Color32(102,169,114,230));
+                    }
+                    if (water)
+                    {
+                        wetUntil[slot-1]=seconds+1.18f;
+                        Spray(c,gust,step,speed);
+                        continue;
+                    }
+                    if (wetUntil[slot-1]>seconds && Next()<(wetUntil[slot-1]-seconds)*step*22)
+                        Puff(c.Point+Vector3.up*.24f,c.Velocity*.13f+Vector3.up*1.6f,.056f,.31f,
+                            new Color32(179,223,239,187));
+                    if (grass || !rock && !steel && Sand.Rushes(c.Point.x,c.Point.z)>.29f) continue;
                     float slip = Mathf.Clamp01(c.Slip*.19f);
-                    float grains = sand ? 1.23f : steel ? .08f : rock ? .38f : water ? 1.3f : .76f;
+                    float grains = sand ? 1.23f : steel ? .08f : rock ? .38f : .76f;
                     float amount = grains*(speed+slip*15)*Mathf.Clamp(c.Load,.45f,1.7f);
                     if (c.Hover) amount = amount*.82f+(steel ? 0 : 8);
                     if (distance>50*50) amount *= .26f;
@@ -206,22 +241,20 @@ namespace Game.App.Drywake
                         var tangent = Vector3.ProjectOnPlane(c.Velocity,c.Normal);
                         var p = c.Point-tangent*(step*fraction)+side*(c.Width*(Next()-.5f));
                         p += c.Normal*(.055f+.15f*Next());
-                        float sweep = (Next()-.5f)*(water ? 8 : 2+slip*4+2*rush);
-                        float kick = Mathf.Min(6,.14f*c.Impact+Next()*(water ? 4 : 1.5f+rush));
+                        float sweep = (Next()-.5f)*(2+slip*4+2*rush);
+                        float kick = Mathf.Min(6,.14f*c.Impact+Next()*(1.5f+rush));
                         var velocity = gust*(.24f+.37f*Next())+c.Normal*kick-tangent*(.04f+.13f*Next())+side*sweep;
-                        Color32 pigment = water ? new Color32(176,216,239,108) :
-                            c.Surface == GroundSurface.Salt ? new Color32(221,204,175,64) :
+                        Color32 pigment = c.Surface == GroundSurface.Salt ? new Color32(221,204,175,64) :
                             new Color32(228,158,96,(byte)(42+39*Next()+48*slip));
                         if (!steel)
                             Puff(p,velocity,(c.Hover ? 1.5f : .86f)+Next()*1.42f+rush*.6f,
-                                water ? .67f : .81f+Next()*.79f,pigment);
-                        if (c.Powered || water || c.Impact > 4)
+                                .81f+Next()*.79f,pigment);
+                        if (c.Powered || c.Impact > 4)
                         {
-                            int chips = water || steel ? 1 : 2+(int)(Next()*(3+rush));
+                            int chips = steel ? 1 : 2+(int)(Next()*(3+rush));
                             for (int j=0;j<chips;j++)
                                 Puff(p,velocity+c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*3,
                                     .038f+Next()*.077f,.32f+.24f*Next(),
-                                    water ? new Color32(195,233,255,211) :
                                     c.Surface == GroundSurface.Salt ? new Color32(231,207,164,231) :
                                     (j&1)==0 ? new Color32(139,79,49,245) : new Color32(238,157,65,236));
                         }
@@ -229,12 +262,35 @@ namespace Game.App.Drywake
                 }
             }
             tracks.Flush(world);
+            flood.Flush();
+        }
+
+        void Spray(WheelContact c,Vector3 wind,float dt,float speed)
+        {
+            var travel = Vector3.ProjectOnPlane(c.Velocity,Vector3.up);
+            var side=Vector3.Cross(Vector3.up,travel.normalized);
+            float force= Mathf.Clamp01((speed+.57f*c.Slip+c.Impact)*.049f);
+            float rate=(c.Hover ? 14 : 0)+force*109*Mathf.Clamp(c.Load,.4f,1.65f);
+            int count=Mathf.Min(12,(int)(dt*rate+Next()))+(c.Impact>4 ? 7 : 0);
+            for (int j=0;j<count;j++)
+            {
+                float sign=Next()<.5f ? 1 : -1;
+                var p=c.Point-travel*(dt*Next())+side*(sign*c.Width*.34f);
+                p.y=Sand.WaterLevel+.08f;
+                var jet=side*sign*(1+force*(1+Next()*4))+wind*.089f-travel*.11f;
+                Puff(p,jet+Vector3.up*(1.3f+4.9f*force*Next()),.044f+.089f*Next(),.52f,
+                    new Color32(201,243,255,231));
+                if ((j&1)==0)
+                    Puff(p,jet*.7f+Vector3.up*(.5f+force*1.4f),.39f+force*.74f,.45f,
+                        new Color32(164,225,237,127));
+            }
         }
 
         public void Dispose()
         {
             burners.Dispose();
             tracks.Dispose();
+            flood.Dispose();
             if (motes) UnityEngine.Object.Destroy(motes.gameObject);
             if (grit) UnityEngine.Object.Destroy(grit.gameObject);
             if (shards) UnityEngine.Object.Destroy(shards);

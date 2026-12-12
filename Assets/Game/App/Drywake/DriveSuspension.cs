@@ -316,8 +316,17 @@ namespace Game.App.Drywake
             {
                 Vector3 offset = i == 0 ? Vector3.zero : i <= 2 ?
                     ahead * (c.Radius * reach * (i == 1 ? 1 : -1)) : side * (c.Width * (i == 3 ? .33f : -.33f));
-                if (!world.Sample(hub + offset + Vector3.up * lift, lift + c.Radius + c.Mount.Droop, out var h)
+                // A pad can push off the water above an intact bed. Check the
+                // extra depth first, then enforce the ordinary stroke below.
+                // A mined-out patch without a bed never supplies phantom lift.
+                float reachDown = lift + c.Radius + c.Mount.Droop + (c.Hover ? Sand.MaxDepth : 0);
+                if (!world.Sample(hub + offset + Vector3.up * lift, reachDown, out var h)
                     || h.Normal.y < .31f) continue;
+                if (c.Hover && h.Surface == GroundSurface.Brine && h.Point.y <= Sand.WaterLevel)
+                {
+                    h.Point.y = Sand.WaterLevel;
+                    h.Normal = Vector3.up;
+                }
                 float compression = h.Point.y - hub.y + c.Radius - (i == 1 || i == 2 ? arc : 0f);
                 if (i==0 && !c.Hover && h.Surface==GroundSurface.Metal &&
                     StairTread(world,ref h,hub,heading,c,out float stroke))
