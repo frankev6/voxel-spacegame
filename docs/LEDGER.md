@@ -1350,6 +1350,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ## Log
 
+### 2026-12-12 — WLD-001 · Midnight Run and daylight inks
+
+- `07f20a0b` · Frank liked Midnight Run and asked for a subtler dither, full resolution and an outlined alternative. [Blender modes](../ArtSource/Wasteland/treatments/study.py) `moon` and `noir` retain the palette at native resolution. Both reduce the ordered dither amplitude from 0.082 to 0.020.
+- `enamel` mixes contour ink and physical wear. `rally`, `lagoon` and `flare` compare brighter print palettes. Checked all twelve 2048 × 1200 renders and reran draft close-ups for all eleven modes. Art direction remains open. No Unity changes.
+
 ### 2026-12-12 — WLD-001 · The Belfry playground specification
 
 - `d89df43a` · [SPEC-94](specs/SPEC-94-wasteland.md) and [ADR-0127](decisions/ADR-0127-drywake-playground.md). Frank, “this level should be pretty much a playground and i can get off and get on another vehicle, they should all be around the hideout ( a bigger playground hideout).” Count the retained Spar, Mantle and driveable Breakwater among ten physical choices. This count and map dimensions are lead interpretations.
