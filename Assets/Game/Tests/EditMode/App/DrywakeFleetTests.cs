@@ -46,6 +46,47 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void Approach_EveryPitchHasAClearWalkUpAndCanBoardWithInteract()
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim = valley.Sim;
+            foreach (var ride in valley.Rides)
+            {
+                sim.ReturnHome();
+                var driver = ride.Parts.Find(GarageDesigns.Driver);
+                var socket = GarageDesigns.Seat(driver);
+                bool truck = ride.Design == GarageDesigns.Breakwater;
+                // Start on the driver's aisle at each home pitch. The hauler's
+                // aisle runs along the open deck from aft of the cab.
+                var aisle = truck ? Vector3.back : Vector3.right;
+                var approach = socket + aisle * 3.1f;
+                approach.y = (truck ? 4.25f : 0f) + .65f;
+                var top = ride.Body.Transform(approach);
+                Assert.That(valley.Floor(top, 1.25f, out var floor, out var deck), Is.True, ride.Name);
+                Assert.That(deck, Is.SameAs(truck ? ride : null), ride.Name);
+                sim.Diver.Position = floor.Point + Vector3.up * .02f;
+                Assert.That(valley.Free(sim.Diver.Position), Is.True, ride.Name);
+                Vector3 start = sim.Diver.Position;
+                float yaw = ride.Body.Yaw + (truck ? 0 : -90);
+                for (int i = 0; i < 10; ++i)
+                    valley.Step(new DriveInput { Throttle = 1, Yaw = yaw });
+                Assert.That(sim.DiverGrounded, Is.True, ride.Name);
+                Assert.That(Vector3.Dot(start - sim.Diver.Position, ride.Body.Rotation * aisle),
+                    Is.GreaterThan(.25f), ride.Name);
+                Vector3 eye = sim.Diver.Position + Vector3.up * 1.56f;
+                var aim = new Ray(eye, ride.Body.Transform(socket) + Vector3.up * .41f - eye);
+                Assert.That(sim.FindSeat(aim, out var chosen, out var seat), Is.True, ride.Name);
+                Assert.That(chosen, Is.SameAs(ride), ride.Name);
+                Assert.That(seat, Is.SameAs(driver), ride.Name);
+                valley.Step(new DriveInput { Interact = true, Aim = aim, Yaw = yaw });
+                Assert.That(sim.Active, Is.SameAs(ride), ride.Name);
+                Assert.That(sim.Driver, Is.True, ride.Name);
+                valley.Step(new DriveInput { Interact = true });
+                Assert.That(sim.OnFoot, Is.True, ride.Name);
+            }
+        }
+
+        [Test]
         public void Keel_StraightRun_LandsOnItsWheelsAndClearsTheBore()
         {
             using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
