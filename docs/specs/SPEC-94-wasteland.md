@@ -46,7 +46,8 @@ No runtime or benchmarking work.
 ## 10. Open questions
 | # | Question | Default | Decider |
 |---|---|---|---|
-| 1 | Which direction should go to a driving and boarding prototype? | [Keel](../design/wasteland/index.html#rigs) first, then Spar or Mantle, pending review | Owner |
+| 1 | Which structural kit should shape the whole world? | [Foundry](../design/wasteland/r2/index.html#kits) for legible cuts. Trestle and Moult are alternatives. All three vehicle families remain. | Owner |
+| 2 | Which palette should define the valley? | [Oxide](../design/wasteland/r2/index.html#paint). Compare Fjord and Bruise at the same camera. | Owner |
 
 ## 11. References
 [Original idea](../design/ideas/wasteland-buggies.md) · [Spaceship look book](../design/lookbook/index.html) · [Design guide](../design/DESIGN-GUIDE.md)

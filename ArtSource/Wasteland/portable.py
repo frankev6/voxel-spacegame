@@ -27,6 +27,7 @@ if __name__ == '__main__':
     page = (book / 'index.html').read_text()
     page = page.replace('<link rel="stylesheet" href="book.css">', '<style>'+css+'</style>')
     page = page.replace('<a href="../lookbook/index.html">ship study’s</a>', 'ship study’s')
+    page = re.sub(r'<a href="r2/index.html#kits".*?</a>', '', page)
     page = re.sub(r' src="img/([\w-]+).jpg"',r' data-initial="\1"',page)
     scripts = ['const images='+json.dumps(images)+';',
                'document.querySelectorAll("[data-initial]").forEach(i=>i.src=images[i.dataset.initial]);']
