@@ -32,7 +32,20 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 - **Ship lines follow Starsector's depth without copying it.** Approved 2D silhouettes come before any 3D build. Form follows function. Use asymmetry with a reason, and refit variants. Human hulls are blocky, alien hulls smooth. Factions come from the existing lore in `Import/Legacy/content/Factions` and the DESIGN-GUIDE faction section.
 - **Look-book ships are concepts, not final designs**, and the 2D ship lines are not approved yet.
 
-## 2. Where things stand (2026-11-10)
+## 2. Where things stand (2026-12-11)
+
+- **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
+  - **FLT-017, 3D flight for every ship, on by default** (ADR-0123 amendment 1). One world switch, `Flight3DMode`. AI climbs and dives toward its target's height. Co-op stays planar. Cruise is refused while the mode is on, so by default nobody can cruise. Release builds can't turn it off (ADR-0123 open question 2, Owner).
+  - **WPN-019, the charge beam:** the Convergence Lance (`wpn_charge_lance` on `weapon_charge_lance`), 20× the damage. It was merged without its audio clip, so the main beam fires silently. SPEC-21 Q71 / ledger Q503 is open.
+  - **DEV-034, the district map** (ADR-0125, Daniel). M opens it, and the galaxy map moved to comma. It has 17 districts. Teleport works in the playground only. Only the Hollow, Tollhouse Nine and the Rock are built; the other 14 are plain markers with placeholder text.
+  - **DEV-033:** the Quartermaster's refit bay opens the fleet-ship editor, and `give blocks=N` gives N of every block.
+  - **EXT-015/016:** the board at the Table is a panel with one job, the Lantern, which becomes a planning board of six leads.
+- **Performance (TST-011), local only, not merged:** `task/TST-011-integrated-game-speed` holds:
+  - Astra's verified work;
+  - the lead's source-only batch, none of it compiled or tested: split camera/shadow draws, VSync paced to the 60 Hz sim, sun-swept shadow culling, ray early reject, and double-buffered meshing;
+  - the register checked against code, in [VERIFIED-2026-11-10](performance/VERIFIED-2026-11-10.md).
+  - `tools/playtest/BENCHMARK_HOLD` blocks benchmark runs until Frank allows them. Astra's uncommitted TST-011 prep files stay uncommitted in the main checkout.
+- **Future idea (not scheduled):** [wasteland buggies](design/ideas/wasteland-buggies.md).
 
 - **Latest: the extraction loop (SPEC-93, ADR-0124), built overnight 2026-11-10 on Frank's word** ("proceed with building it onto the game, write the systems first ... be autonomous and test on your own as well"). Local commits only, on `task/EXT-008-den`, merged to local `main`:
   - the systems (EXT-002–006, 008): the magnet tow, the cargo rule and stowing, the station core on tethers with district blackouts, transponders, watchers, suspicion and Wanted, the alarm director, the den's socket and power;
@@ -73,13 +86,14 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 
-1. Extraction: fly each job's route out of Tollhouse Nine (EXT-007 acceptance asks for four of six), then co-op replication (EXT-012); Frank answers SPEC-93 §10 questions 6–11.
-2. (Superseded by the extraction pivot, 2026-11-10) Exploration slice phase 2: "?" contacts and the loud ping. Phases 3–7 follow in order ([exploration-slice.md](design/exploration/exploration-slice.md)), each proven by a playground scenario before the next.
-3. Fix the save-load error above.
-4. Still waiting on Frank:
+1. Performance: once Frank allows runs, compile the TST-011 branch, run its focused EditMode tests and check it by eye in the Hollow, then merge it. Ranked follow-ups are in [VERIFIED-2026-11-10](performance/VERIFIED-2026-11-10.md) §4.
+2. Extraction: fly each job's route out of Tollhouse Nine (EXT-007 acceptance asks for four of six), then co-op replication (EXT-012); Frank answers SPEC-93 §10 questions 6–11.
+3. (Superseded by the extraction pivot, 2026-11-10) Exploration slice phase 2: "?" contacts and the loud ping. Phases 3–7 follow in order ([exploration-slice.md](design/exploration/exploration-slice.md)), each proven by a playground scenario before the next.
+4. Fix the save-load error above.
+5. Still waiting on Frank (also SPEC-21 Q71, ADR-0123 Q2):
    - art approval of the magnet block, the UI sounds and the baked plating and debris textures (`docs/design/asset-manifest.csv` status `review`);
    - whether small debris chunks drop scrap.
-5. Not done yet:
+6. Not done yet:
    - navigation strobes (per-grid hull anchors);
    - GRAVID, LAMPREY and CRINOID;
    - per-faction team colours in the pooled path.
