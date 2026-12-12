@@ -11,7 +11,7 @@ namespace Game.App.Drywake
     {
         readonly string folder;
         int shot, frame;
-        readonly bool sprint, turn;
+        readonly bool sprint, turn, flow;
         float arc;
         float longest,peak;
         uint revision;
@@ -20,16 +20,18 @@ namespace Game.App.Drywake
         float yaw;
         internal PlaygroundTour(string path,bool recordSprint=false,bool recordTurn=false,
             bool recordCircuit=false,bool recordFinds=false,bool recordFreight=false,bool recordBowl=false,
-            bool recordGorge=false)
+            bool recordGorge=false,bool recordFlow=false)
         {
             folder=path;
             sprint=recordSprint;
             turn=recordTurn;
+            flow=recordFlow;
             circuit=recordGorge ? new GorgeCircuit() : recordBowl ? new BowlCircuit() :
                 recordFreight ? new FreightCircuit() : recordCircuit ? new BrineCircuit() : null;
             finds=recordFinds;
             Directory.CreateDirectory(path);
             Application.runInBackground=true;
+            if (flow) return;
             File.WriteAllText(Path.Combine(folder,"seats.tsv"),"ride\tgrid\tseat\ttick\tmetres\tspeed\n");
         }
 
@@ -126,9 +128,75 @@ namespace Game.App.Drywake
             frame++;
         }
 
+        int packLights, bikeLights;
+        bool lit, crossed, rushes;
+
+        // Three cuts at 30 fps. Only stage the initial poses. The ordinary chase
+        // lens and the same two gameplay ticks as the other films do the rest.
+        void Flow(Valley world,DayCycle sky,ref float look,ref float pitch)
+        {
+            const int bikeStart=90, fordStart=180, end=420;
+            if (frame>=end)
+            {
+                if (++flush<4) return;
+                bool ok=packLights==1 && bikeLights==2 && rushes && crossed && ride.Body.Position.z>510;
+                File.WriteAllText(Path.Combine(folder,"result.txt"),
+                    $"{(ok?"PASS":"FAIL")} {end} frames  pack {packLights}  Vandal {bikeLights}  rushes {rushes}  brine {crossed}  finish {ride.Body.Position}");
+                Application.Quit(ok ? 0 : 1);
+                return;
+            }
+            var sim=world.Sim;
+            bool foot=frame<bikeStart, ford=frame>=fordStart;
+            string log=Path.Combine(folder,"flow.tsv");
+            if (frame==0)
+            {
+                File.WriteAllText(log,"frame\ttick\tsubject\tposition\tspeed\tthrottle\tjump\tboost\tfiring\trushes\tbrine\n");
+                sky.SetTime(.197f);
+                sim.Diver.Position=new Vector3(160,world.Dunes.Height(160,41)+.03f,41);
+            }
+            if (frame==bikeStart || frame==fordStart)
+            {
+                sim.ReturnHome();
+                sky.SetTime(ford ? 0 : .197f);
+                ride=sim.Rides[ford ? GarageDesigns.Undertow : GarageDesigns.Vandal];
+                // The first bank is roughly 100 m ahead, beyond the old 55 m cutoff.
+                var mark=ford ? new Vector3(-60,0,332) : new Vector3(-175,0,260);
+                mark.y=world.Dunes.Height(mark.x,mark.z)+.06f;
+                ride.Place(new Pose(mark,Quaternion.Euler(0,ford ? 0 : 90,0)));
+                var seat=ride.Parts.Find(GarageDesigns.Driver);
+                if (!sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),ride,seat),ride,seat))
+                    throw new InvalidOperationException("Cannot stage "+ride.Name);
+            }
+            look=foot || ford ? 0 : -39;
+            pitch=foot ? 4 : ford ? -2 : 0;
+            var input=new DriveInput
+            {
+                Throttle=1, JumpEdge=frame==12, Jump=frame>=12 && frame<39,
+                Boost=frame>=105 && frame<120 || frame>=137 && frame<164,
+                AirControl=Vector3.right
+            };
+            world.Step(input);
+            input.Consume();
+            world.Step(input);
+            if (!foot && (sim.Active!=ride || !sim.Driver)) throw new InvalidOperationException("Lost "+ride.Name);
+            var body=foot ? sim.Diver : ride.Body;
+            var p=body.Position;
+            float grass=Sand.Rushes(p.x,p.z), water=Sand.Brine(p.x,p.z);
+            rushes|=ford && grass>.2f;
+            crossed|=ford && water>.5f && body.Velocity.z>20;
+            bool firing=foot ? sim.Flying : ride.Motion.Boosting;
+            if (firing && !lit) { if (foot) packLights++; else if (!ford) bikeLights++; }
+            lit=firing;
+            File.AppendAllText(log,$"{frame}\t{sim.Tick}\t{sim.Active?.Name??"Diver"}\t{p}\t{body.Velocity.magnitude:F2}\t"+
+                $"{input.Throttle}\t{input.Jump}\t{input.Boost}\t{firing}\t{grass:F2}\t{water:F2}\n");
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"flow{frame:D4}.png"));
+            ++frame;
+        }
+
         internal void Advance(Valley world,DayCycle sky,ref float look,ref float pitch)
         {
             var s=world.Sim;
+            if (flow) { Flow(world,sky,ref look,ref pitch); return; }
             if (circuit!=null) { Circuit(world,ref look,ref pitch); return; }
             if (finds) { FindShots(world,sky,ref look,ref pitch); return; }
             if (turn) { look=pitch=0; ReverseTurn(world,sky); return; }
