@@ -13,7 +13,6 @@ namespace Game.Tests.PlayMode.App
     {
         Keyboard keyboard;
         Scene yard;
-        float oldFrameDuration;
         InputSettings.EditorInputBehaviorInPlayMode oldRouting;
         InputSettings.BackgroundBehavior oldFocus;
 
@@ -21,8 +20,6 @@ namespace Game.Tests.PlayMode.App
         public IEnumerator FirstSceneOpensOnFootAndRespondsToThePlayerBindings()
         {
             // The batch runner has no focused Game window. Route this test keyboard through the normal action map.
-            oldFrameDuration=Time.captureDeltaTime;
-            Time.captureDeltaTime=DriveSimulation.TickDelta;
             oldRouting=InputSystem.settings.editorInputBehaviorInPlayMode;
             oldFocus=InputSystem.settings.backgroundBehavior;
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -43,7 +40,9 @@ namespace Game.Tests.PlayMode.App
             Vector3 start = sim.Diver.Position;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.V));
             uint tick=sim.Tick;
-            for (int i=0;i<300 && sim.Tick-tick<15;i++) yield return null;
+            // The headless editor can present thousands of frames in a tenth of a second.
+            double deadline = Time.realtimeSinceStartupAsDouble+4;
+            while (sim.Tick-tick<15 && Time.realtimeSinceStartupAsDouble<deadline) yield return null;
             Assert.That(sim.Tick-tick,Is.GreaterThanOrEqualTo(15),"game clock stalled");
             Assert.That(keyboard.wKey.isPressed, "keyboard did not receive queued input");
             Assert.That(player.FirstPerson, "V did not change the view");
@@ -63,7 +62,6 @@ namespace Game.Tests.PlayMode.App
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
-            Time.captureDeltaTime=oldFrameDuration;
             InputSystem.settings.editorInputBehaviorInPlayMode=oldRouting;
             InputSystem.settings.backgroundBehavior=oldFocus;
             if (keyboard!=null) InputSystem.RemoveDevice(keyboard);
