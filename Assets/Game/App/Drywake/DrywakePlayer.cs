@@ -66,7 +66,7 @@ namespace Game.App.Drywake
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
-            effects = new Slipstream(Dust,view.Pack,Ochre);
+            effects = new Slipstream(Dust,view.Pack,Ochre,eye.transform);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
             preview=WorkshopStudy.Begin(args);
@@ -175,7 +175,6 @@ namespace Game.App.Drywake
                 study.Advance(valley,sky);
                 pitch=yaw=0;
                 Present(1f/30f);
-                study.Lens(eye);
                 return;
             }
             if (proof!=null)
@@ -270,6 +269,8 @@ namespace Game.App.Drywake
         {
             float blend=Capturing ? 1 : (float)tickFraction;
             view.Present(first,building,yaw,pitch,dt,blend);
+            // Camera-facing effects need the same lens that draws this frame.
+            study?.Lens(eye);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced,keys.Down("tab"));
             if (motor) motor.Follow(valley,controls.Throttle,false);

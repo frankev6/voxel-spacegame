@@ -10,9 +10,9 @@ namespace Game.App.Drywake
     internal sealed class TurbineTrail : System.IDisposable
     {
         const int Ports = 20, Spokes = 12;
-        // Up to 12 bands, 3 idle rings, 18 filament edges, 2 crossed flares
-        // and 14 crossed embers per outlet. Stay within the 16-bit mesh.
-        const int Quads = Ports*(Spokes*15+18+2+28);
+        // Three idle rings, two hot rings, one distortion skirt and two
+        // layers of gas, plus the full pool of crossed sparks. UInt16 mesh.
+        const int Slices=12, Sparks=48, Quads=Ports*(Spokes*5+Slices*3+Sparks*2);
         const float PackScale = .552f;
         struct Ember
         {
@@ -20,18 +20,15 @@ namespace Game.App.Drywake
             internal float Born, Life, Width, Span, Glow;
         }
 
-        readonly Ember[] embers = new Ember[Ports*14];
-        readonly Vector3[] path = new Vector3[7];
-        readonly float[] widths = new float[7];
-        readonly Color32[] pigment = new Color32[7];
+        readonly Ember[] embers = new Ember[Ports*Sparks];
         int cursor, steps;
         uint lastTick;
-        readonly Transform pack;
+        readonly Transform pack, eye;
         readonly GameObject root;
         readonly Mesh mesh;
         readonly Material surface;
         readonly List<Vector3> points = new List<Vector3>(Quads*4);
-        readonly List<Vector2> heat = new List<Vector2>(Quads*4);
+        readonly List<Vector4> heat = new List<Vector4>(Quads*4);
         readonly List<Color32> tones = new List<Color32>(Quads*4);
         readonly List<int> faces = new List<int>(Quads*6);
         readonly Vector2[] circle = new Vector2[Spokes+1];
@@ -76,9 +73,10 @@ namespace Game.App.Drywake
             }
         }
 
-        internal TurbineTrail(Material dust,Transform jets)
+        internal TurbineTrail(Material dust,Transform jets,Transform lens)
         {
             pack = jets;
+            eye = lens;
             for (int i = 0; i <= Spokes; ++i)
                 circle[i] = new Vector2(Cos(i*2*PI/Spokes),Sin(i*2*PI/Spokes));
             root = new GameObject("Turbine trails");
@@ -182,91 +180,59 @@ namespace Game.App.Drywake
             y*=widthScale;
             var air = wind-velocity;
             float speed = Clamp01(velocity.magnitude/68f);
-            float beat = .65f*Sin(seconds*33+phase)+.35f*Sin(seconds*56-phase);
-            float length = pressure*scale*(1.51f+.93f*speed+.10f*beat);
+            float beat = .68f*Sin(seconds*23+phase)+.32f*Sin(seconds*39-phase);
+            float length = pressure*scale*(1.63f+.96f*speed+.075f*beat);
             var bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(air,axis)*.022f,.8f)*(scale*pressure);
             var flow = axis*length;
-            // Compressions brighten and expand into successive, weaker shock cells.
-            // The luminous throat stays fixed. Cross-flow bends the downstream end.
-            for (int i = 0; i <= 6; ++i)
+            var view=(eye.position-p).normalized;
+            var across=Vector3.Cross(view,axis);
+            if (across.sqrMagnitude<.0001f) across=right;
+            across=across.normalized;
+            float radius=widthScale*scale;
+
+            // A blue lip stays attached even looking straight into the outlet.
+            var blue=new Color32(16,84,253,246);
+            var core=new Color32(83,150,255,255);
+            for (int i=0;i<Spokes;i++)
             {
-                float t = i/6f;
-                path[i] = p+flow*t+bend*(t*t);
-            }
-            widths[0]=.128f; widths[1]=.053f; widths[2]=.116f+.011f*beat;
-            widths[3]=.039f; widths[4]=.079f-.009f*beat; widths[5]=.028f; widths[6]=0;
-            pigment[0]=white; pigment[1]=white; pigment[2]=aqua;
-            pigment[3]=new Color32(197,250,255,239);
-            // A white/cyan core punches through the orange mantle. The last
-            // compressed cell glows red as it breaks up in the slipstream.
-            var red = new Color32(211,30,6,0);
-            pigment[4]=new Color32(65,178,255,177);
-            pigment[5]=new Color32(255,93,12,233);
-            pigment[6]=red;
-            var lip = new Color32(255,126,20,202);
-            var mantle = new Color32(255,74,8,126);
-            var tail = new Color32(230,38,5,89);
-            var haze = new Color32(0,0,0,52);
-            // Alpha-blended, double-sided mesh. Refract the background before
-            // painting the hot centre, so the heat never erases the flame.
-            for (int i = 0; i < Spokes; ++i)
-            {
-                Vector3 a = x*circle[i].x+y*circle[i].y;
-                Vector3 b = x*circle[i+1].x+y*circle[i+1].y;
-                Band(p,path[2],a,b,.18f,.25f,haze,haze,true);
-                Band(path[2],path[6]+flow*.23f+bend*.35f,a,b,.25f,.33f,haze,default,true);
-            }
-            // Roll the outer edge around the shock cells. Adjacent faces
-            // share their corners so there are no gaps as the plume turns.
-            float swirl=phase-seconds*13;
-            for (int i = 0; i < Spokes; ++i)
-            {
-                Vector3 a = x*circle[i].x+y*circle[i].y;
-                Vector3 b = x*circle[i+1].x+y*circle[i+1].y;
-                float wa=Sin(swirl+i*(6*PI/Spokes)), wb=Sin(swirl+(i+1)*(6*PI/Spokes));
-                var a2=path[2]+a*(.17f+.018f*wa);
-                var b2=path[2]+b*(.17f+.018f*wb);
-                var a4=path[4]+a*(.126f-.025f*wa);
-                var b4=path[4]+b*(.126f-.025f*wb);
-                Quad(p+a*.155f,p+b*.155f,b2,a2,lip,mantle,false);
-                Quad(a2,b2,b4,a4,mantle,tail,false);
-                Quad(a4,b4,path[6]+b*.032f+flow*(wb*.083f),
-                    path[6]+a*.032f+flow*(wa*.083f),tail,red,false);
-            }
-            var flash = path[1]+flow*(.074f+.043f*beat);
-            Band(p,flash,x,-x,.197f,0,amber,red);
-            Band(p,flash,y,-y,.197f,0,amber,red);
-            for (int i = 0; i < Spokes; ++i)
-            {
-                Vector3 a = x*circle[i].x+y*circle[i].y;
-                Vector3 b = x*circle[i+1].x+y*circle[i+1].y;
-                Band(p,p,a,b,0,.15f,white,aqua);
-                for (int j = 0; j < 6; ++j)
-                    Band(path[j],path[j+1],a,b,widths[j],widths[j+1],pigment[j],pigment[j+1]);
+                var a=x*circle[i].x+y*circle[i].y;
+                var b=x*circle[i+1].x+y*circle[i+1].y;
+                Band(p,p,a,b,0,.137f,core,blue);
+                Band(p,p,a,b,.137f,.211f,blue,new Color32(26,119,255,0));
             }
 
-            // Thin helical edges rotate around the nozzle's own frame, including
-            // during a barrel roll. Stagger the ends to break the circular outline.
-            for (int strand = 0; strand < 3; ++strand)
+            // Carry two independent streams along the bent centreline. The
+            // outer layer boils outwards, the hotter ribbon is narrower and
+            // moves faster. Offset in depth so a grazing view has real volume.
+            for (int layer=1;layer<=3;layer++)
             {
-                float angle = phase+strand*2*PI/3-seconds*16;
-                var radial = x*Cos(angle)+y*Sin(angle);
-                var start = p+radial*.131f;
-                var offset = Vector3.Cross(axis,radial)*.018f;
-                var tint = new Color32(255,156,53,170);
-                for (int j = 1; j <= 6; ++j)
+                float width=layer==1 ? 1.18f : layer==2 ? 1 : .72f;
+                float phaseShift=phase+layer*3.7f;
+                Vector3 a=p-across*(radius*.218f*width);
+                Vector3 b=p+across*(radius*.218f*width);
+                for (int j=1;j<=Slices;j++)
                 {
-                    angle += .73f;
-                    radial = x*Cos(angle)+y*Sin(angle);
-                    var end = path[j]+radial*(.143f+.043f*Sin(angle)-.009f*j);
-                    var edge = Vector3.Cross(axis,radial)*(.003f*(6-j));
-                    var next = new Color32(255,(byte)(136-17*j),19,(byte)(30*(6-j)));
-                    Quad(start+offset,start-offset,end-edge,end+edge,tint,next,false);
-                    start = end;
-                    offset = edge;
-                    tint = next;
+                    float t=j/(float)Slices;
+                    float spread=.218f+t*(.58f+.10f*speed);
+                    var centre=p+flow*t+bend*(t*t);
+                    centre+=across*(radius*t*.069f*Sin(t*14-seconds*14+phaseShift));
+                    if (layer==3) centre+=view*(radius*.085f*t);
+                    var side=across*(radius*spread*width);
+                    int k=points.Count;
+                    points.Add(a); points.Add(b); points.Add(centre+side); points.Add(centre-side);
+                    var tint=new Color32(255,255,255,(byte)(255*pressure));
+                    for (int n=0;n<4;n++) tones.Add(tint);
+                    float v=(j-1)/(float)Slices;
+                    heat.Add(new Vector4(layer,v,-1,phaseShift));
+                    heat.Add(new Vector4(layer,v,1,phaseShift));
+                    heat.Add(new Vector4(layer,t,1,phaseShift));
+                    heat.Add(new Vector4(layer,t,-1,phaseShift));
+                    Indices(k);
+                    a=centre-side;
+                    b=centre+side;
                 }
             }
+
             // Cutting power stops new sparks immediately. Existing sparks
             // drift on independently while the gas column contracts.
             if (!firing) return;
@@ -276,32 +242,27 @@ namespace Game.App.Drywake
                 float age = i*DriveSimulation.TickDelta;
                 var origin = p-velocity*age;
                 Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase);
-                bool pair = scale == PackScale ? Sin((seconds-age)*107f+phase)>.05f : speed>.51f;
-                if (pair) Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+PI);
+                Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+2.42f);
+                if (Sin((seconds-age)*107f+phase)>.08f)
+                    Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+4.83f);
             }
         }
 
         void Emit(Vector3 p,Vector3 axis,Vector3 x,Vector3 y,Vector3 velocity,Vector3 air,
             float scale,float born,float phase)
         {
-            // Hot flecks shear from the pack at different speeds. Short,
-            // wide coals and fine streaks share the nozzle's launch frame.
-            bool pilot = scale == PackScale;
-            float scatter = pilot ? Sin(phase*1.81f+born*187f) : 0;
-            float angle = born*144f+phase+scatter;
-            var side = x*Cos(angle)+y*Sin(angle);
-            float pulse = Sin(born*52f+phase);
-            float flow = pilot ? 16f+2.6f*pulse+1.9f*scatter : (16f+5f*pulse)*scale;
-            var jet = axis*flow+side*(2.9f+1.7f*Sin(angle*1.47f));
-            // Store the launch frame in world space. Old sparks keep going when
-            // the driver cuts thrust, turns, or loses the engine.
+            // Emit in the moving nozzle frame and let coals peel away
+            // from the edge. Existing flecks keep their launch direction.
+            float scatter=Sin(phase*1.81f+born*187f);
+            float angle=born*144f+phase+scatter;
+            var side=x*Cos(angle)+y*Sin(angle);
+            float pulse=Sin(born*52f+phase);
+            var jet=axis*((14f+3.6f*pulse+1.8f*scatter)*scale)+side*(4.3f+2.6f*Sin(angle*1.47f));
             embers[cursor] = new Ember {
-                Origin = p+side*.121f, Velocity = velocity+jet, Ejection = jet,
-                Drag = (air-jet)*(pilot ? 3.7f : 5f)+Vector3.down*11f, Side = side, Born = born,
-                Glow = opacity,
-                Life = pilot ? .18f+.023f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
-                Width = pilot ? .058f+.014f*pulse-.012f*scatter : .014f+.006f*pulse,
-                Span = pilot ? .009f+.006f*scatter : .009f
+                Origin=p+side*.105f, Velocity=velocity+jet, Ejection=jet,
+                Drag=(air-jet)*2.15f+Vector3.down*8f, Side=side, Born=born,
+                Glow=opacity, Life=.194f+.046f*Cos(angle*.76f),
+                Width=.018f+.006f*pulse-.004f*scatter, Span=.006f+.003f*scatter
             };
             cursor = (cursor+1)%embers.Length;
         }
@@ -318,29 +279,33 @@ namespace Game.App.Drywake
                 var streak = (e.Ejection+e.Drag*t)*e.Span;
                 var tail = head-streak;
                 var across = Vector3.Cross(streak.normalized,e.Side);
-                float width = e.Width*fade;
-                var glow = new Color32(255,(byte)(66+108*fade),35,(byte)(245*fade*e.Glow));
+                float width = e.Width*(.42f+.58f*fade);
+                float shine=SmoothStep(0,1,Clamp01(t*23))*SmoothStep(0,1,Clamp01(fade*2.2f));
+                var glow = new Color32(255,(byte)(77+119*fade),37,(byte)(255*shine*e.Glow));
                 var ash = new Color32(255,61,9,0);
                 Band(head,tail,e.Side,-e.Side,width,0,glow,ash);
                 Band(head,tail,across,-across,width,0,glow,ash);
             }
         }
 
-        void Band(Vector3 from,Vector3 to,Vector3 a,Vector3 b,float r,float s,Color32 start,Color32 end,
-            bool distort = false)
+        void Band(Vector3 from,Vector3 to,Vector3 a,Vector3 b,float r,float s,Color32 start,Color32 end)
         {
-            Quad(from+a*r,from+b*r,to+b*s,to+a*s,start,end,distort);
+            Quad(from+a*r,from+b*r,to+b*s,to+a*s,start,end);
         }
 
-        void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color32 start,Color32 end,bool distort)
+        void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color32 start,Color32 end)
         {
             int k = points.Count;
             points.Add(a); points.Add(b); points.Add(c); points.Add(d);
             start.a=(byte)(start.a*opacity);
             end.a=(byte)(end.a*opacity);
             tones.Add(start); tones.Add(start); tones.Add(end); tones.Add(end);
-            var uv = distort ? Vector2.right : Vector2.zero;
-            heat.Add(uv); heat.Add(uv); heat.Add(uv); heat.Add(uv);
+            heat.Add(default); heat.Add(default); heat.Add(default); heat.Add(default);
+            Indices(k);
+        }
+
+        void Indices(int k)
+        {
             faces.Add(k); faces.Add(k+1); faces.Add(k+2);
             faces.Add(k); faces.Add(k+2); faces.Add(k+3);
         }

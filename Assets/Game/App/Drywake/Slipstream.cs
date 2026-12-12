@@ -17,10 +17,10 @@ namespace Game.App.Drywake
         float ambient, stepDistance;
         int lastTick;
 
-        internal Slipstream(Material dust,Transform pack = null,Material surface = null)
+        internal Slipstream(Material dust,Transform pack,Material surface,Transform eye)
         {
             tracks = new TreadMarks(dust);
-            burners = new TurbineTrail(dust,pack);
+            burners = new TurbineTrail(dust,pack,eye);
             flood = new Floodline(dust,surface);
             motes = Clouds("Drift",dust,false);
             shards = new Material(dust);

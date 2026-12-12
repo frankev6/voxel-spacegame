@@ -26,14 +26,15 @@ Shader "Drywake/Spindrift"
             CBUFFER_END
             float4 _Almanac;
             float3 _Daystar, _FloodWind;
-            struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 world:TEXCOORD1; };
-            Varying Vert(float3 p:POSITION, float4 c:COLOR, float2 uv:TEXCOORD0)
+            struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 world:TEXCOORD1; float2 plume:TEXCOORD2; };
+            Varying Vert(float3 p:POSITION, float4 c:COLOR, float4 uv:TEXCOORD0)
             {
                 Varying o;
                 o.p = TransformObjectToHClip(p);
                 o.world = TransformObjectToWorld(p);
                 o.c = c;
-                o.uv = uv;
+                o.uv = uv.xy;
+                o.plume = uv.zw;
                 return o;
             }
             float eyeDistance(uint2 pixel)
@@ -89,6 +90,40 @@ Shader "Drywake/Spindrift"
                     span*=1.66;
                 }
                 return sky;
+            }
+            // Flow coordinates are attached to each nozzle. Large eddies roll
+            // out into smaller curls as the gas expands and cools.
+            half4 Flame(Varying i)
+            {
+                float t=i.uv.y, side=i.plume.x, phase=i.plume.y;
+                bool inner=i.uv.x>2.5;
+                float clock=_Almanac.z;
+                float2 q=float2(side*1.92+phase,t*6.4-clock*(inner?8.7:6.2));
+                float2 curl=float2(saltNoise(q*.86+float2(0,clock*1.8)),
+                    saltNoise(q*.94+float2(13.,-clock*.93)))-.5;
+                q+=curl*1.37;
+                float billow=saltNoise(q);
+                float flake=saltNoise(q*2.55+curl*.85+float2(clock*.78,0));
+                float fine=saltNoise(q*5.95+flake*1.4);
+                float grain=(billow-.5)*.61+(flake-.5)*.28+(fine-.5)*.11;
+                float swirl=smoothstep(0.,.36,t);
+                float r=abs(side+curl.x*swirl*.31);
+                float reach=.61-.16*t+grain*(.29+swirl*.68);
+                float tail=t-grain*.53*swirl;
+                float edge=reach-r-.53*smoothstep(.62,1.03,tail);
+                float fuel=smoothstep(-.17,.165,edge);
+                float fade=(1.-smoothstep(.76,1.,t))*(1.-smoothstep(.67,.985,tail));
+                float halo=(1.-smoothstep(.22,1.,r))*.28;
+                float density=saturate(fuel*(inner?.94:.82)+halo)*fade;
+                // Keep blue at the exit. White sheets split into gold,
+                // orange and finally red tongues with cooler outer edges.
+                float cooling=t+(inner?-.055:.035)+r*.13-grain*.29*swirl;
+                float3 gas=lerp(float3(.015,.19,1.61),float3(.11,.76,1.95),smoothstep(.01,.19,cooling));
+                gas=lerp(gas,float3(1.86,1.48,.85),smoothstep(.175,.345,cooling));
+                gas=lerp(gas,float3(1.98,.56,.028),smoothstep(.31,.495,cooling));
+                gas=lerp(gas,float3(1.83,.143,.005),smoothstep(.46,.69,cooling));
+                gas=lerp(gas,float3(1.18,.018,.002),smoothstep(.64,.87,cooling));
+                return half4(gas*(.84+.55*grain+.21*fuel),density*i.c.a);
             }
             half4 Frag(Varying i):SV_Target
             {
@@ -170,7 +205,8 @@ Shader "Drywake/Spindrift"
                 }
                 if (_Print>2.5)
                 {
-                    // A bright enamel-independent core and a refracting outer jet.
+                    if (i.uv.x>1.5) return Flame(i);
+                    // The outlet and sparks share the particle material.
                     float3 glow=i.c.rgb*i.c.rgb*2.46;
                     if (i.uv.x>.5)
                     {
@@ -180,6 +216,7 @@ Shader "Drywake/Spindrift"
                         float2 wave=i.p.yx*.165+float2(11.,24.)*_Almanac.z;
                         float2 warp=sin(wave+sin(wave.yx*.57))*3.;
                         glow=SampleSceneColor(uv+warp/_ScaledScreenParams.xy);
+                        i.c.a*=.31*(1.-smoothstep(.26,1.,abs(i.plume.x)))*(1.-smoothstep(.34,1.,i.uv.y));
                     }
                     return half4(glow,i.c.a);
                 }
