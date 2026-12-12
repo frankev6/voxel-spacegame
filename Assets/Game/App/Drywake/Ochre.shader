@@ -79,6 +79,63 @@ Shader "Drywake/Ochre"
                 float cone=exp2(-(lateral*lateral+2.*vertical*vertical)/(width*width));
                 return cone*_RoadBeam.w*smoothstep(0.,1.25,forward)*(1.-smoothstep(10.,46.,forward));
             }
+            // Packed sand is continuous over tile boundaries. The visible
+            // strata run downwind, with finer crosswind ripples on loose sand.
+            float duneNoise(float2 uv)
+            {
+                float2 id=floor(uv),f=frac(uv);
+                f=f*f*(3.-2.*f);
+                return lerp(lerp(hash(float3(id,5)),hash(float3(id+float2(1,0),5)),f.x),
+                    lerp(hash(float3(id+float2(0,1),5)),hash(float3(id+1.,5)),f.x),f.y);
+            }
+
+            // Components are the mineral tint, ripple slope, dark chips and glints.
+            float4 duneRelief(float2 xz,float compact,float3 view,float3 light,float d)
+            {
+                float2 wind=float2(dot(xz,float2(.944,.33)),dot(xz,float2(-.33,.944)));
+                float footprint=max(.0002,max(length(ddx(xz)),length(ddy(xz))));
+                float sway=duneNoise(wind*float2(.18,.37));
+                float run=wind.x+.53*sway+.14*duneNoise(wind*float2(.57,1.11));
+                float2 bed=float2(wind.x*.68,wind.y*3.4+1.5*sway);
+                float dust=duneNoise(bed)*.68+duneNoise(bed*2.17)*.32;
+                float iron=smoothstep(.33,.73,dust);
+                float circulation=duneNoise(wind*float2(.072,.136));
+                float patch=smoothstep(.18,.79,sway*.72+circulation*.28);
+                // Asymmetric crests. Fade the tight harmonics before the base wave.
+                float phase=run*13.7+2.82*circulation;
+                float waveWidth=fwidth(phase);
+                float loose=(.36+.64*patch)*(1.-.74*compact);
+                float coarse=(1.-smoothstep(.41,2.25,waveWidth))*loose;
+                float fine=1.-smoothstep(.27,1.03,waveWidth);
+                float face=cos(phase)+.48*cos(2.*phase+.85)*fine;
+                float ripple=(sin(phase)+.24*sin(2.*phase+.85)*fine)*coarse;
+                float mineral=(.5-iron)*.30*(1.-smoothstep(.065,.35,footprint));
+                mineral+=(circulation-.5)*.24+ripple*.13;
+                float4 field=float4(mineral,face*coarse,0,0);
+                if (d>47. || footprint>.11) return field;
+                float speckle=.7*duneNoise(wind*23.8)+.3*duneNoise(wind*float2(9.,34.));
+                field.x+=(speckle-.5)*.35*(1.-smoothstep(.012,.052,footprint));
+                // Small embedded stones occur in pockets in the darker deposits.
+                // Only the reflection changes with angle. No animated white noise.
+                float2 cell=wind*6.8;
+                float2 id=floor(cell);
+                float seed=hash(float3(id,19.));
+                float2 jitter=float2(hash(float3(id,72.)),hash(float3(id,87.)))-.5;
+                float2 delta=frac(cell)-.5-jitter*.54;
+                float2 chip=float2(delta.x+delta.y*jitter.x,delta.y*1.31);
+                float edge=max(abs(chip.x),abs(chip.y))+.21*min(abs(chip.x),abs(chip.y));
+                float size=.043+.117*seed*seed;
+                float aa=clamp(footprint*3.4,.014,.29);
+                float visible=(1.-smoothstep(.026,.094,footprint))*(1.-smoothstep(24.,47.,d));
+                float inclusion=visible*(1.-smoothstep(size-aa,size+aa,edge))*saturate(size/aa);
+                float deposit=smoothstep(.67,.76,seed+.29*iron);
+                field.z=inclusion*deposit*(.62+.25*step(0.,delta.x));
+                float3 halfDir=normalize(view+light);
+                float angle=dot(jitter,halfDir.xz)+.43*halfDir.y;
+                float flash=1.-smoothstep(.015,.083,abs(angle-.32));
+                field.w=flash*inclusion*smoothstep(.65,.89,seed);
+                return field;
+            }
             float3 _Underbody, _Bonnet;
             float3 _Hauler;
             int _TyresDown;
@@ -94,23 +151,28 @@ Shader "Drywake/Ochre"
                 float3 q = i.local;
                 float grain = (hash(floor(q*115.))-.5)*(1.-smoothstep(.008,.038,length(fwidth(q))));
                 float detail = 1.-smoothstep(10.,60.,d);
-                float wet=0.;
+                float wet=0.,dry=0.;
+                float4 dunes=0.;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
                 float sedimentInk=0., ledge=0.;
                 if (kind == 5)
                 {
                     // The triangle vertices carry hardness, salt and water weights. The same
                     // field at the tyre patch supplies the corresponding physical surface.
                     float hard=paint.r, salt=paint.g;
-                    float wind = q.x*.9+q.z*.3 + 1.14*noise(q*.23) + .4*noise(q*.63);
-                    float ripple = (sin(wind*19.)*.015+sin(wind*9.)*.011)*(1.-smoothstep(.035,.15,fwidth(wind)));
+                    dunes=duneRelief(i.pos.xz,hard,v,sun.direction,d);
                     float grit = noise(q*1.25)-.5;
                     float ridge = sin(q.z*.21+q.x*.8+noise(q*.37)*6.);
                     float drift = noise(q*.016);
                     wet = smoothstep(.12,.95,paint.b+.28*grit);
-                    paint = lerp(float3(.995,.838,.594),float3(.849,.53,.312),hard*.75+drift*.22);
+                    dry=(1.-wet)*(1.-salt);
+                    paint = lerp(float3(.995,.812,.545),float3(.849,.53,.312),hard*.75+drift*.22);
                     float scuff=noise(q*float3(3.9,1.,9.1))-.5;
-                    paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(ripple+.171*scuff+.169*grain)*detail;
-                    n = normalize(n+float3((ripple+grit*.12)*detail,0,ripple*detail));
+                    paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(.112*scuff+.06*grain)*detail;
+                    float lee=dot(n.xz,float2(.944,.33));
+                    paint*=1.-smoothstep(.02,.55,lee)*float3(.09,.18,.235)*dry;
+                    float relief=dry*(.122*dunes.y+.071*grit*detail);
+                    n = normalize(n+float3(.944*relief,0,.33*relief));
                     if (salt>.001 || wet>.001)
                     {
                         float crust = 0.;
@@ -128,11 +190,12 @@ Shader "Drywake/Ochre"
                     float axle=abs(q.x-centre);
                     float tyre=1.-smoothstep(.145,.185,abs(axle-1.44));
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
-                    float tread=1.-smoothstep(.29,.39,abs(frac(q.z*9.+.41*axle)-.5));
+                    float tread=1.-smoothstep(.19,.28,abs(frac(q.z*8.62+.41*axle)-.5));
                     tread=lerp(tread,.67,smoothstep(.024,.105,fwidth(q.z)));
                     float pressure=saturate(.75+grit*.54+scuff*.76);
-                    float groove=tyre*wash*detail*pressure*(.24+.43*tread);
-                    paint*=1.-groove*float3(.85,1.,1.14);
+                    float groove=tyre*wash*detail*pressure*(.26+.61*tread);
+                    paint=lerp(paint,paint*float3(.57,.32,.26),groove);
+                    dunes.yzw*=1.-tyre*wash*.85;
                     float3 ground = i.pos-_Underbody;
                     float3 big = i.pos-_Hauler;
                     paint *= 1.-.56*exp(-dot(ground,ground)*.26);
@@ -210,7 +273,6 @@ Shader "Drywake/Ochre"
                     }
                     paint *= .91+.13*noise(q*10)+grain*.13*detail;
                 }
-                Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
                 float shade = sun.shadowAttenuation;
                 float ndl = saturate(dot(n,sun.direction));
                 float night=_Almanac.x, dusk=_Almanac.y;
@@ -367,7 +429,19 @@ Shader "Drywake/Ochre"
                     float footprint=exp(-.41*dot(delta,delta))*step(0.,row)*step(row,11.)*
                         ((_RoadLamps>>(int)clamp(row,0.,11.))&1);
                     col+=night*float3(.094,.082,.114)*footprint;
-
+                    // Sky bounce beneath the sill, with a tighter contact
+                    // shadow from the loaded tyres applied below.
+                    float3 bounce=lerp(float3(.135,.175,.097),float3(.125,.047,.014),dusk);
+                    bounce=lerp(bounce,float3(.036,.069,.192),night);
+                    col+=bounce*cover*dry;
+                    // Retain grain in warm and blue light pools as well as
+                    // in sunlit albedo. The dark side of a ripple stays cool.
+                    col*=1.-dry*dusk*float3(.18,.28,.31)*(1.-.6*cover);
+                    col*=1.+dry*(dunes.x*float3(.86,1.12,1.23)+.055*dunes.y);
+                    float3 mineral=lerp(float3(.153,.035,.016),float3(.015,.021,.077),night);
+                    col=lerp(col,mineral,dry*dunes.z);
+                    float3 mica=lerp(float3(1.54,1.26,.77),float3(.48,.97,1.48),night);
+                    col+=dry*mica*dunes.w*(.23+.77*shade)*(.32+.68*ndl);
                 }
                 if ((kind>=5 && kind<=8) && pool<220.)
                 {
