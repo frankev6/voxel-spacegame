@@ -34,7 +34,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **This worktree only** · WLD-001 [Drywake II](design/wasteland/r2/index.html#kits) on `task/WLD-001-wasteland-buggies` from local main `6aad4a30`. Frank picked Foundry plus lighter, weaker Trestle. Keel, Spar and Mantle stay. [Round one](design/wasteland/index.html), [ledger](LEDGER.md#log), [render source](../ArtSource/Wasteland/README.md) and [proposed ADR-0126](decisions/ADR-0126-wasteland-study.md). The first playable slice is in progress. Main and the separate performance checkout stay untouched.
+- **This worktree only** · WLD-001 [Drywake III](design/wasteland/r2/index.html#routes) on `task/WLD-001-wasteland-buggies`, from local main `6aad4a30`. [SPEC-94](specs/SPEC-94-wasteland.md), [ADR-0126](decisions/ADR-0126-wasteland-study.md), [render source](../ArtSource/Wasteland/README.md). Play the Unity Mac build at `Builds/Unity/SaltRoad/Drywake.app` on Frank’s machine. This is the revision with supported rock beds. The earlier player in `Builds/Unity/Drywake.app` was running at handoff. `Builds/Drywake/` and `Builds/Drywake.app` are superseded JavaScript prototypes. Flag any Unity blocker to Frank immediately. Keep all playable development in Unity.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
@@ -87,7 +87,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 3. Next
 
-**On WLD-001** · Frank approved starting the first drive in parallel with a third round of content studies, per the ledger. Implementation belongs to drive (GPT-6.3 Astra). Keep scripts out of the Editor while it runs tests or builds. Do not merge or push.
+**On WLD-001** · Ready for Frank’s driving feedback. Use `tools/build-drywake.sh` and `tools/verify-drywake.py` in the background, with the paths in SPEC-94. Keep C# edits out of Editor runs. Vehicle and garage fitting is local. Truck, pack and team authority, large-scale fracture, persistence and the specialist vehicles remain open. Leave the performance checkout and main alone. No merge or push.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 

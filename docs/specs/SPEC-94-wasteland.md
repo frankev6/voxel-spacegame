@@ -18,10 +18,31 @@ A separate offline HTML look book and procedural Blender scenes. Frank authorise
 Frank, 2026-12-12, “THIS is STEP 1 after the branching.” Explore as a person who can leave any moving vehicle, build with a friend and steal working parts. See [ADR-0126](../decisions/ADR-0126-wasteland-study.md) for the proposed direction and limits.
 
 ## 4. Data model
-The illustrations and interactive examples use illustrative values only. Prototype values stay local to the experiment.
+A cell on the Keel and the garage measures 25 cm. Foundry uses 2.72 kg per cell and 68 HP per intact fitting. Trestle uses 1.02 kg per cell and 26 HP per fitting. Both use the same integer coordinates. Cliff cells measure 50 cm. Sand stores heights on a metre lattice with quarter-metre edits. Values stay local to the experiment.
 
 ## 5. Systems
-Show the same journey through traversal, boarding, extraction, damage and a shared refit.
+Show the same journey through traversal, boarding, extraction, damage and a shared refit. The first Unity build is solo. A 60 Hz driver samples four wheel positions. Game.Voxel builds private Unity Physics compounds and derives mass from the occupied cells. Rebuild changed sandstone surfaces, discard their stale collider blobs and rebuild those colliders on demand. Prune detached outcrops at generation. For cuts, test support in the edited volume plus a three-cell margin. Connections beyond this window count as supported.
+
+### Play the local build
+
+Hold W from the garage to pass the arch, launch off the dune and enter the mountain. The Breakwater starts on the left. Match its speed, eject, then jet onto the rear roof. F retrieves a lift pad there. Bring it back to the garage for extra lift while boosting. G cannot bank a carried pad.
+
+| Input | Driving | Walking |
+|---|---|---|
+| WASD and mouse | Drive and look | Walk and look |
+| Space / Shift | Slide / boost | Jetpack / run |
+| F | Eject with momentum | Board or recover a pad |
+| V / H | View / HUD | View / HUD |
+| X | Cut rock or sand | Cut outside build mode |
+| B, 1 or 2, mouse buttons | | Enter build view, pick Foundry or Trestle, place or pull |
+| R / G | Turn around / garage repair | Return to the car / garage repair |
+| Esc | Pause | Pause |
+
+The garage and Keel accept single structural cells and allow intact structural pieces to be pulled. Functional fittings are fixed. Repairs reset the Keel. Loss of a structural part changes mass and collision. This slice has no save, network play or truck disassembly. Specialist builds, the full hideout and co-op jobs are guide proposals.
+
+### Reproduce
+
+Run `tools/build-drywake.sh` in the background on macOS with this checkout closed in the Editor. It generates a disposable scene in `Assets/DrywakeBake`, parks the ship Resources prefab outside Resources just for the batch build and restores it in a finally block. The player uses a separate bundle ID. Check the reported output path if an existing app is running. Run `python3 tools/verify-drywake.py --app Builds/Unity/Drywake.app` in the background with that output path. It captures eight views, including a fixed camera before and after excavation. The drive uses scripted inputs. Run `tools/test.sh editmode Drywake` for the focused tests. Keep C# unchanged during all Editor operations.
 
 ## 6. Public API
 None.
@@ -33,7 +54,7 @@ Show solo play, lost vehicles, missed jumps, seat limits and the cost of a heavy
 No benchmark gate. The dedicated scene lives under Game.App.Drywake. It consumes SPEC-10 masks and SPEC-12 collision and mass functions without changing those APIs. See ADR-0126.
 
 ## 9. Tasks
-### WLD-001 — Wasteland buggies visual proposal
+### WLD-001 — Wasteland visual study and Unity first drive
 - **Milestone:** A0
 - **Tier:** frontier
 - **Depends on:** —

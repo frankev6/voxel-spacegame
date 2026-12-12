@@ -18,7 +18,7 @@
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
 | M4 | 14 | 14 | 0 | 0 | 91 | 1 | 120 | 7 |
-| A0 | 4 | 2 | 0 | 0 | 11 | 0 | 17 | 0 |
+| A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
@@ -630,7 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
-| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6), drive (gpt-6.3-astra) | 2026-12-12 | ec322bde | Browser sketch frozen. Signed-in compile succeeded. Native Unity first drive and Volume III underway. |
+| WLD-001 | Wasteland visual study and Unity first drive | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | review | codex (gpt-6) | 2026-12-12 | 6d6133e8 | Native Unity first drive, 39 scoped tests pass. Volume III at 35f143c9. Awaiting driving feedback on the branch. |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |
@@ -1335,6 +1335,13 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-001 · Salt Road playtest and Drywake III
+
+- `6d6133e8` · Native Unity 6000.6.5f1 development player. Drive (gpt-6.3-astra) implemented suspension, movement, boarding and their tests. Game.Voxel brick masks, compound colliders and mass for a local fixed-step driver. Four springs, eject, jet, moving roof transfer, pad return, single-cell fitting, structural damage, sand excavation and breakable rock. Local controls and limits in SPEC-94. The ship simulation, multiplayer and save integration remain out of this first playtest.
+- `35f143c9` · 68 procedural plates. Foundry plus Trestle, three edit-ready specialists, two co-op site proposals, dune/jump/arch/shortcut and separate gorge. Checked all seven plans, mobile width 390, switching specialists, fitting selection, excavation and both site controls. Portable guide loaded locally with both OFL notices.
+- `tools/compile.sh` OK. 39/39 scoped EditMode tests passed, including nine new cases (spec-required: 9, extra: 0) plus existing project, assembly, mask, merger, collider and mass tests. Native player probe passed, 1.98 s max airtime, tunnel cleared, eject, refit and 291 rock cells removed. Eight captures in `Logs/wld/smoke3`. No performance passes. Drywake excludes the ship catalogue and its unverified repair_weld.wav. Release audio gate remains in place.
+- First Unity player was running. Left it untouched, diverted the new successful staged build into `Builds/Unity/SaltRoad/Drywake.app` before the wrapper could replace the open app. Verified the second app directly. No merge or push. Existing docs check issue remains DMG-020 missing from SPEC-13, referenced by ABL-006.
 
 ### 2026-12-12 — WLD-001 · Unity first drive
 
