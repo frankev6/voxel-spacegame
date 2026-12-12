@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drywake · Saltwind</title>
+<style>
+@font-face{font-family:Inter;src:url(data:font/ttf;base64,@INTER@)}
+@font-face{font-family:Jet;src:url(data:font/ttf;base64,@JET@)}
+:root{color-scheme:dark;--gold:#ffc072;--ice:#afffee;--ink:#fff4db;--dim:#cabfae;--dark:#101619e0}
+body{margin:0;background:#141413;color:var(--ink);font:13px/1.5 Inter,sans-serif;user-select:none;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;outline:none}
+#hud{pointer-events:none;position:fixed;inset:0;background:linear-gradient(#120f0a52,transparent 17%,transparent 77%,#100e0866);font:12px/1.4 Jet,monospace;text-shadow:0 1px 3px #0009}
+[hidden]{display:none!important}
+small,.title{font-size:11px;color:var(--gold);letter-spacing:.17em;text-transform:uppercase}
+#place,#mission,#readout,#tip,#message,#edit,#reticle,#keys,#compass{position:absolute}
+#place{left:3vw;top:4vh;letter-spacing:.22em}
+#place b{display:block;font:19px Inter,sans-serif;letter-spacing:.02em}
+#mission{right:3vw;top:4vh;background:var(--dark);border-left:2px solid var(--gold);padding:10px 14px;max-width:280px}
+#objective{font:14px/1.5 Inter,sans-serif;margin:4px 0 3px}
+#compass{top:5vh;left:50%;transform:translateX(-50%);width:min(290px,34vw);height:42px;text-align:center;background:linear-gradient(90deg,transparent,#0d141940,transparent)}
+#compass:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 13px);border-top:1px solid #fff6}
+#compass:after{content:"◆";font-size:9px;position:absolute;left:calc(50% - 3.5px);top:-7px}
+#pointer{position:absolute;transform:translateX(-50%);top:1px;color:var(--ice);white-space:nowrap;font-size:11px}
+#pointer:before{display:block;content:"▴";font-size:15px;line-height:1}
+#readout{left:3vw;bottom:5vh;background:linear-gradient(90deg,#101619d9,#101619a8);border-left:3px solid var(--gold);padding:11px 18px 15px;width:166px}
+#readout .line{display:flex;align-items:baseline;gap:12px}
+#speed{font:52px/1.2 Jet,monospace;letter-spacing:-.08em}
+#unit{font-size:13px}
+#state{color:var(--ice);font-size:11px;white-space:nowrap;letter-spacing:.025em}
+#meter{height:5px;background:#fff2;margin:7px 0 0;overflow:hidden}
+#charge{width:100%;height:100%;background:var(--gold);transform-origin:0 50%}
+#tip{bottom:5vh;right:3vw;background:var(--dark);padding:12px 15px;max-width:min(41vw,350px);line-height:1.8}
+#message,#edit{bottom:12vh;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;background:var(--dark);padding:7px 14px;border-top:1px solid var(--gold)}
+#edit{top:12vh;bottom:auto;font-size:12px}
+#reticle{top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px}
+#splash,#help{position:fixed;inset:0;background:#101619ad;display:grid;place-items:center}
+#help section{width:min(80vw,610px);padding:29px 34px;background:#121719f7;border-top:2px solid var(--gold);box-shadow:0 15px 60px #0005}
+h1{font-size:32px;margin:.3em 0 .65em}
+table{width:100%;border-collapse:collapse;margin-bottom:18px}
+td{border-top:1px solid #fff2;padding:7px 6px 7px 0}
+td:first-child,kbd{color:var(--ice);font:12px Jet,monospace}
+#help p{color:#dfd6c6;margin:0 0 1em}
+kbd{padding:1px 4px;border:1px solid #ffffff36;border-radius:3px;margin-right:2px}
+#splash{background:#101416;font:16px Jet,monospace;color:var(--gold);white-space:pre-wrap;padding:8vw}
+@media(max-height:630px){#help section{padding:12px 18px}#help h1{font-size:22px}td{padding:3px}}
+@media(max-width:830px){#compass{top:17vh}#tip{font-size:10px}#mission{font-size:10px}#readout{width:122px}#speed{font-size:38px}}
+@media(max-width:700px){
+ #place{top:2.4vh;left:4vw}#place small{font-size:9px}#place b{font-size:15px}
+ #mission{top:2.4vh;max-width:50vw;padding:6px 10px}#objective{font-size:12px}
+ #compass{top:16vh;width:52vw}#edit{top:23vh;font-size:10px;width:72vw}
+ #tip{max-width:44vw;font-size:10px;padding:8px 9px;line-height:1.64}
+ #tip kbd{font-size:10px;padding:1px 2px}#tip,#readout{bottom:2.5vh}
+ #readout{width:105px;padding:7px 11px}#speed{font-size:31px}#state,#unit,#vehicle{font-size:9px}
+ #message{bottom:22vh;font-size:11px;max-width:85vw;white-space:nowrap}
+ #help section{padding:14px 18px;overflow:auto;max-height:88vh}#help h1{font-size:22px}
+ #help td,#help p{font-size:11px}#help td:first-child{min-width:100px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<canvas id="land" tabindex="0" aria-label="Drive the Keel, F to leave the seat, H for controls"></canvas>
+<div id="hud" hidden>
+    <div id="place"><small>Drywake &nbsp; / &nbsp; 01</small><b id="region">Saltwind</b></div>
+    <div id="compass"><div id="pointer"></div></div>
+    <div id="mission"><small id="job">First run</small><div id="objective"></div><span id="detail"></span></div>
+    <div id="reticle" hidden>+</div>
+    <div id="message" hidden></div>
+    <div id="edit" hidden></div>
+    <div id="readout">
+        <small id="vehicle">Keel</small>
+        <div class="line"><span id="speed">0</span><span id="unit">KM/H</span></div>
+        <div id="state"></div>
+        <div id="meter"><div id="charge"></div></div>
+    </div>
+    <div id="tip"></div>
+</div>
+<div id="help" hidden><section>
+    <small>Drywake &nbsp; / &nbsp; Saltwind</small>
+    <h1>Driver's field guide</h1>
+    <table>
+        <tr><td>W A S D / ↑ ← ↓ →</td><td>Drive, brake and reverse. On foot, move relative to your view.</td></tr>
+        <tr><td>SHIFT · SPACE</td><td>Boost and handbrake. On foot, sprint and hold the jets.</td></tr>
+        <tr><td>F</td><td>Leave a moving rig, board nearby, or take a pad on the rear roof.</td></tr>
+        <tr><td>Mouse · C</td><td>Click to steer the camera, Esc to release. C changes view.</td></tr>
+        <tr><td>X</td><td>Hold to cut rock or sand. Aim with the mouse.</td></tr>
+        <tr><td>R · G</td><td>Recover the Keel or return to it. G repairs at the garage.</td></tr>
+        <tr><td>B · 1–6 · Tab</td><td>Refit on foot. Choose a shape, Tab switches kits.</td></tr>
+        <tr><td>Q · click · X · Z</td><td>Turn the part, mount it, salvage a part, or swap kits.</td></tr>
+        <tr><td>M · V · H</td><td>Mute sound, hide instruments, or pause for this guide.</td></tr>
+    </table>
+    <p>The first arch leads to a cliff jump. Follow the orange posts into the mountain, or head east for the gorge. Catch the Breakwater on the left, jet onto its rear roof and bring a lift pad home.</p>
+    <small>H to resume</small>
+</section></div>
+<div id="splash">DRYWAKE &nbsp; / &nbsp; Building Saltwind…</div>
+<script>
+'use strict';
+(function(){
+const art=@ART@;
+const encoded='@MESHES@';
+@SOURCE@
+})();
+</script>
+</body>
+</html>
