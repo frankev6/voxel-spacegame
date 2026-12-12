@@ -1,6 +1,26 @@
 # The Belfry · Native playtest
 
-Open `Builds/Unity/Summit5/Drywake.app` on the Mac. This December 12 build uses `0a1a175a` on `task/WLD-001-wasteland-buggies`. [Watch the Summit V reel](changes.mp4). The full-size workshop stills are in `Builds/Unity/Summit5/Workshop/`. The four longer films, six lighting comparisons and ride views in `Builds/Unity/ValleyReview/index.html` show Summit III (`20e05201`).
+## Summit VI · Patrols
+
+[Watch the patrol](wardens.mp4) · [Tick log](wardens.tsv) · [Play it yourself](../../../../README.md#call-a-patrol)
+
+The Apple Silicon player at `Builds/Unity/Summit6/Drywake.app` uses `59b65247`, Unity 6000.6.5f1. Rebuild from the repository with [the guarded workflow](../../../08-tools.md). The app and `Builds/Unity/Summit6/Review/index.html` are generated locally. The page pairs the patrol with a continuous seat swap, the tour, the six approved references and the new native captures.
+
+| Start | Watch for | Recorded result |
+|---|---|---|
+| 0.0 s · Ballast | Three travelling pulses. Head-on, the bursts are easier to see at impact than in flight. | Two wardens down, one return hit |
+| 5.8 s · Kite | Immediate cyan pulses from the rotating roof fitting | Two down, two return hits |
+| 11.6 s · Splinter | A single tap starts the closing ring. The sweep follows the second warden as the bike moves. | Two down, two return hits |
+
+The silent movie contains three staged starts with scripted camera input at the western stairs. It uses the normal simulation, chase view, lighting, HUD and renderer. All 522 images and 177 samples matched the [offline check](../../../../tools/playtest/check-wardens.py), including six defeats, five vehicle strikes and 35 emissions. The separate PlayMode test used virtual keyboard and mouse devices on a staged Kite. It checked a quick click, held fire, release, mouse aim and T recall. This is distinct from a human drive.
+
+The same player passed the uncut exchange from the deck to Keel and Needle, the separate jump and bore check (1.70 s airborne), 190 cut cells, ten workshop views, ten seat approaches and four regional samples. All twelve stills in the exchange proof were present. The workshop staged damage and recovered the rotated fitting. The local comparison page also contains the two 180-frame transitions.
+
+**Open visual review.** Comparing the six native frames to the originals, the chase arch opens onto more sky and the canyon has less haze. The front of Keel and the Diver are darker at night. Ground lighting and the orange pack plume differ from the reference. The new exhaust follows Frank’s later feedback. Keep the art and fresh-player reviews open.
+
+## Summit V and earlier
+
+The previous Mac checkpoint is `Builds/Unity/Summit5/Drywake.app`. This December 12 build uses `0a1a175a` on `task/WLD-001-wasteland-buggies`. [Watch the Summit V reel](changes.mp4). The full-size workshop stills are in `Builds/Unity/Summit5/Workshop/`. The four longer films, six lighting comparisons and ride views in `Builds/Unity/ValleyReview/index.html` show Summit III (`20e05201`).
 
 [Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
 
@@ -19,19 +39,19 @@ Open `Builds/Unity/Summit5/Drywake.app` on the Mac. This December 12 build uses 
 
 ## What the measurements mean
 
-The [baseline](baseline.tsv) uses the drive code from `f07c51d4`. The [current measurements](handling.tsv) use the same 150 trials, 15 per design, at 60 simulation ticks per second. **Lock** is one second of acceleration followed by 1.5 seconds at full steering and throttle on level hardpack. **ReverseQuick** uses one second backing up, half a second of full steering, then 1.5 seconds of backing straight. Heading change is the angle swept in that time. It depends on speed as well as steering.
+The [baseline](baseline.tsv) uses the drive code from `f07c51d4`. The [Summit VI measurements](handling.tsv) use the same 150 trials, 15 per design, at 60 simulation ticks per second. **Lock** is one second of acceleration followed by 1.5 seconds at full steering and throttle on level hardpack. **ReverseQuick** uses one second backing up, half a second of full steering, then 1.5 seconds of backing straight. Heading change is the angle swept in that time. It depends on speed as well as steering.
 
 | Trial | Before | Current |
 |---|---:|---:|
-| Splinter, full lock | 18.8° | 78.1° |
+| Splinter, full lock | 18.8° | 88.2° |
 | Vandal, full lock | 39.2° | 85.1° |
 | Needle, full lock | 59.0° | 96.9° |
 | Keel, full lock | 87.4° | 95.1° |
 | Vandal, two seconds of deliberate airborne roll | 584.7° | 161.1° |
-| Splinter, final heading change with W alone in the bowl | +38.4° | −7.7° |
+| Splinter, final heading change with W alone in the bowl | +38.4° | −5.4° |
 | Vehicles still on a flank after three seconds | 4 | 0 |
 
-The wind bowl starts on a bank. Splinter tipped past horizontal on the earlier run. All ten stayed upright in the current six-second throttle-only run. Some drift downslope remains. Under throttle alone, Splinter slid 15.84 m down the bank over 115.74 m of forward travel. On the Road trial its final offset was 4.34 m over 154.22 m, with the suspension still moving at the end of the run. The side trial drops a vehicle from just above a flat surface onto its left flank. All ten settled upright. On uneven terrain an overbalanced vehicle can settle on its roof. A driver still has to right it.
+The wind bowl starts on a bank. Splinter tipped past horizontal on the earlier run. All ten stayed upright in the current six-second throttle-only run. Some drift downslope remains. Under throttle alone, Splinter slid 11.32 m down the bank over 113.15 m of forward travel. On the Road trial its final offset was 3.56 m over 152.50 m, with the suspension still moving at the end of the run. The side trial drops a vehicle from just above a flat surface onto its left flank. All ten settled upright. On uneven terrain an overbalanced vehicle can settle on its roof. A driver still has to right it.
 
 The bike contact change is visible in the same six-second Road trial. Compared with [Handling](handling-preview.tsv), Needle ended 0.23 m off line instead of 6.50 m and Vandal ended 0.057 m off instead of 3.83 m under throttle alone. Full lock on the bank has a cost. Needle’s peak slip angle rose from 36.1° to 50.2° and its exit speed fell from 5.74 to 3.63 m/s. It stayed upright.
 

@@ -8,7 +8,7 @@
 *{box-sizing:border-box} body{background:#0e1016;color:#fceaca;font:16px/1.55 Inter;margin:0 auto;padding:0 4vw 5rem;max-width:1800px}a{color:#8de6ec;text-underline-offset:4px}nav,header,.bar,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:20px 0;border-bottom:1px solid #49484c}nav a{text-decoration:none}nav span{margin-right:auto;color:#fec697}header{padding:30px 0 22px}h1,h2{margin:0;font:clamp(24px,3.4vw,58px)/1.12 Mich;letter-spacing:-.05em}h2{font-size:clamp(23px,2vw,35px);padding-top:48px;border-top:1px solid #49484c;margin-top:52px}nav,button,figcaption,.fine,.chip{font:12px/1.6 Jet;letter-spacing:.06em;text-transform:uppercase}[hidden]{display:none!important}p{color:#c6c2bd;max-width:84ch}.fine{color:#ff7346}.bar{margin:18px 0 12px}button{cursor:pointer;border:1px solid #434650;border-radius:2px;padding:8px 13px;background:transparent;color:inherit}button:hover,button[aria-pressed=true]{background:#ff5834;color:#120f0f;border-color:#ff5834}button:focus-visible,a:focus-visible{outline:3px solid #7febf3}figure{margin:0;min-width:0}img,video{display:block;width:100%;height:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid figure,.grid video{background:#161a23}figcaption{padding:10px 12px;color:#d4cbbd}.pair img{aspect-ratio:2048/1200;object-fit:contain}.pair{position:relative}.detail figure{overflow:hidden}.detail img{width:150%;max-width:none;height:auto;aspect-ratio:2048/397;object-fit:cover;object-position:50% 100%;margin-left:-17%}.wipe{display:block}.wipe figure:first-child{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0);z-index:1}.wipe figcaption{display:none}.wipe:after{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#fff3cc;content:'';pointer-events:none;z-index:2}.wipe input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3}.wipe:focus-within{outline:2px solid #7febf3}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.chip{color:#a9bec7}.first{grid-template-columns:2fr 1fr}#controls{display:grid;gap:1rem;align-content:center;padding-left:24px}#controls p{margin:0}strong{color:#ffe9ba}section{scroll-margin-top:12px}
 @media(max-width:850px){.first,.tri,.grid:not(.wipe){grid-template-columns:1fr}#controls{padding:10px 0}.switch{gap:5px}button{padding:7px 10px}}
 </style>
-<nav><span>DRYWAKE &nbsp; / &nbsp; WLD–001</span><a href="#drive">Ride swap</a><a hidden href="#freight">Breakwater</a><a hidden href="#bowl">Bowl</a><a hidden href="#route">Crossing</a><a hidden href="#gorge">Gorge</a><a hidden href="#finds">Wrecks</a><a href="#ink">Light tests</a><a hidden id="sandLink" href="#sand">Sand detail</a><a href="#terrain">Routes</a></nav>
+<nav><span>DRYWAKE &nbsp; / &nbsp; PLAYER REVIEW</span><a hidden href="#wardens">Wardens</a><a href="#drive">Ride swap</a><a hidden href="#freight">Breakwater</a><a hidden href="#bowl">Bowl</a><a hidden href="#route">Crossing</a><a hidden href="#gorge">Gorge</a><a hidden href="#finds">Wrecks</a><a href="#ink">Light tests</a><a hidden id="sandLink" href="#sand">Sand detail</a><a href="#terrain">Routes</a></nav>
 <header><h1>THE BELFRY</h1><div class="fine">Native Mac player &nbsp; / &nbsp; Unity 6.6</div></header>
 <section class="grid first" id="drive">
 <figure><video controls playsinline preload="metadata" poster="start.png" src="frame.mp4"></video><figcaption>01 / Uncut &nbsp; Diver → Keel → dismount → Needle</figcaption></figure>
@@ -16,6 +16,17 @@
 <p>Walk down from the service deck. Aim at a seat and press <strong>F</strong>. Step out at speed and hold <strong>Space</strong> to burn the pack. The old ride keeps rolling.</p>
 <p><strong>WASD</strong> move &nbsp; <strong>Left Shift</strong> sprint or boost<br><strong>V</strong> change view &nbsp; <strong>B</strong> workshop<br><strong>X</strong> cut &nbsp; <strong>G</strong> recovery &nbsp; <strong>N</strong> change light</p>
 <p class="chip">Scripted inputs · 30 fps capture · Silent</p></div>
+</section>
+<section id="wardens" hidden>
+<h2>Call a patrol</h2>
+<div class="grid"><figure><video id="patrol" playsinline controls preload="metadata" poster="wardens0390.png" src="wardens.mp4"></video>
+<figcaption class="bar"><span>Three staged starts · 30 fps · Silent</span><a href="wardens.tsv">Tick log</a><a href="wardens-result.txt">Result</a></figcaption></figure>
+<div><div class="fine">Three fittings &nbsp; / &nbsp; One driver</div>
+<p>Choose a ride to jump to its test. Each run starts at the western stairs and uses scripted driver inputs. Watch the red warning line before the hit.</p>
+<button data-start="0">Ballast · Burst</button>
+<button data-start="5.8">Kite · Pulse</button>
+<button data-start="11.6">Splinter · Lance</button>
+<p>In the player, face open ground and tap <strong>T</strong>. Aim with the mouse and left click. On Splinter follow the closing ring through the turn. Tap <strong>T</strong> again to recall survivors.</p></div></div>
 </section>
 <section id="freight" hidden>
 <h2>Back onto Breakwater</h2>
@@ -67,7 +78,7 @@
 <div id="air"><div class="fine">From a standing start</div>
 <p>The sprint bike starts west of the tunnel. Watch the rear tyre clear the last step. The engine keeps pulling as the suspension extends. Space steadies the bike on the descent.</p>
 <p><strong>Left Shift</strong> &nbsp; Thrust in the air<br><strong>W / S</strong> &nbsp; Nose down / up<br><strong>A / D</strong> &nbsp; Roll<br><strong>Q / E</strong> &nbsp; Yaw<br><strong>Space</strong> &nbsp; Slow rotation</p>
-<p>If you were holding W or steering at takeoff, release and tap the key again to pitch or roll. In Summit V, <strong>G then 3</strong> repairs your edited vehicle beside you. <strong>G then 1</strong> rights the vehicle and keeps its damage.</p></div></div></section>
+<p>If you were holding W or steering at takeoff, release and tap the key again to pitch or roll. <strong>G then 3</strong> repairs your edited vehicle beside you. <strong>G then 1</strong> rights the vehicle and keeps its damage.</p></div></div></section>
 <section id="ink"><h2>Ink &amp; Iron</h2>
 <p>The live Unity valley is on the right. The left shows the selected reference. Choose a lens and time. Use the wipe to compare silhouettes and shadows. Ground detail zooms in on the sand, boots and tread marks.</p>
 <div class="bar"><div class="switch" id="phase"><button data-id="enamel">Day</button><button data-id="sundown">Dusk</button><button data-id="midnight">Night</button></div>
@@ -90,6 +101,9 @@
 <div id="rides" class="grid tri"></div></section>
 <script>
 const $=id=>document.getElementById(id)
+for (const button of document.querySelectorAll("#wardens button")) {
+ button.onclick=()=>{const video=$("patrol");video.currentTime=Number(button.dataset.start);video.play()}
+}
 const stages=[]
 if(!$("route").hidden){
  const video=$("circuit")

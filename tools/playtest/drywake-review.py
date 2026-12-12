@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 for item in ('stills','cycle','proof','out'):
     parser.add_argument(item,type=pathlib.Path)
 parser.add_argument('--tour',type=pathlib.Path)
+parser.add_argument('--wardens',type=pathlib.Path)
 parser.add_argument('--before',type=pathlib.Path,help='Six matching captures before ambient occlusion')
 parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures before the sand pass')
 parser.add_argument('--gravel',type=pathlib.Path,help='Six matching captures before the gravel and shadow pass')
@@ -65,6 +66,21 @@ for directory,stem in [(args.proof,'frame'),(args.cycle,'park'),(args.cycle,'dri
 for name in ('ticks.txt','result.txt'):
     shutil.copyfile(args.proof/name,out/name)
 html=pathlib.Path(__file__).with_name('drywake-review.html').read_text()
+if args.wardens:
+    source=args.wardens.resolve()
+    subprocess.run(['python3',root/'tools/playtest/check-wardens.py',source],check=True,timeout=45)
+    # Require the movie to be at least as recent as the checked frames.
+    export=source/'wardens.mp4'
+    if not export.exists() or any(p.stat().st_mtime>export.stat().st_mtime for p in source.glob('wardens*.png')):
+        if export.exists():
+            raise ValueError('Stale wardens.mp4. Preserve the older movie elsewhere and rerun.')
+        subprocess.run(['swift',root/'tools/drywake-film.swift',source,'wardens'],check=True,timeout=155)
+    for name in ('wardens.tsv','wardens.mp4','wardens0390.png'):
+        shutil.copyfile(source/name,out/name)
+    shutil.copyfile(source/'result.txt',out/'wardens-result.txt')
+    html=html.replace('id="wardens" hidden','id="wardens"').replace('hidden href="#wardens"','href="#wardens"')
+else:
+    html=html[:html.index('<section id="wardens"')]+html[html.index('<section id="freight"'):]
 if args.sand:
     html=html.replace('hidden id="sandLink"','id="sandLink"')
 if any(ref for ref,label in references):

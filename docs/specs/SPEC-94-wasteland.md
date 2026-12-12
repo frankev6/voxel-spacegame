@@ -29,7 +29,7 @@ On the way back, a bad landing tears off a guard. Leave the damaged car where it
 | A native Unity Mac player and Drywake as the normal Editor Play path | Browser runtime work, platform ports and launch packaging |
 | One continuous, varied basin with a large walkable and driveable hideout. Free route choice from spawn. | A campaign map, separate level loads, faction territory or procedural world scale for its own sake |
 | The Diver, first and third person, pack flight, physical boarding, moving ejection, riding and landing | Additional playable suits, online sessions, matchmaking and remote prediction tuning |
-| All ten retained machines physically available, with distinct handling, working seats and visible damage | Unlocks, rarity, purchasing, heists, AI pursuit, a job board, extraction, loot or combat balance |
+| All ten retained machines physically available, with distinct handling, working seats and visible damage | Unlocks, rarity, purchasing, heists, campaign pursuit outside a called patrol, a job board, extraction, loot or combat balance |
 | Edit, break, test, leave, return and repair during one session. Unlimited workshop parts. | Crafting, permanent inventory, cross-session saves, a complete blueprint editor and campaign progression |
 | Remove ship-only code and content. Keep the shared DOTS simulation and replication path usable. | A wholesale engine rewrite or a multiplayer milestone disguised as cleanup |
 
@@ -283,7 +283,7 @@ Display speed, useful contact or boost feedback, pack reserve, a nearby interact
 
 ### 5.6 Optional patrols and vehicle fittings
 
-The original expedition meshes occupy slots 19–21 in the workshop. Ballast carries Tempest, a three-bolt burst with visible travel. Kite carries Echo, a short, immediate cyan pulse on its roof. Splinter carries the Rift fork. Its Convergence Lance preserves Daniel’s [charge sequence](SPEC-21-weapons.md#46d-charge-beam-delivery-chargebeam-wpn-019) from d16085cc. Six spokes rotate and close for 90 ticks. The burn lasts 180 ticks. Tracking during the committed sequence is limited to 30° per second. A cycle takes 480 ticks. Release keeps the commitment. Losing the mount or driver ends it. Cooldown belongs to that installed fitting. Gameplay time comes from the existing clock.
+The three original expedition meshes have type IDs 19–21 and appear at the end of the workshop list. Ballast carries Tempest, a three-bolt burst with visible travel. Kite carries Echo, a short, immediate cyan pulse on its roof. Splinter carries the Rift fork. Its Convergence Lance preserves Daniel’s [charge sequence](SPEC-21-weapons.md#46d-charge-beam-delivery-chargebeam-wpn-019) from d16085cc. Six spokes rotate and close for 90 ticks. The burn lasts 180 ticks. Tracking during the committed sequence is limited to 30° per second. A cycle takes 480 ticks. Release keeps the commitment. Losing the mount or driver ends it. Cooldown belongs to that installed fitting. Gameplay time comes from the existing clock.
 
 Select a fitted mount with the wheel while driving. Aim through the active lens and use left click. T calls up to three hovering wardens in clear space ahead or recalls the surviving patrol. They mark a point before returning a pulse. Terrain and other vehicles intercept shots. Return hits use live voxel damage. Leaving the seat disengages the patrol. Drones use a simplified hit volume and health pool. Warden defeats give no loot. The yard stays quiet unless the player explicitly calls a patrol. Multiplayer, autonomous raiding and progression remain future work.
 

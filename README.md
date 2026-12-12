@@ -33,6 +33,8 @@ In the workshop, scroll through the parts or use 1–9 for the first nine. The p
 
 ## Call a patrol
 
+[Watch the three vehicles in the Unity player](docs/design/wasteland/playground/wardens.mp4) · [Check the recorded results](docs/design/wasteland/playground/README.md)
+
 For the fastest way to try Daniel’s Convergence Lance, take **Splinter**, the three-wheeler by the right gate. Drive into the open, look over the road and tap **T**. Aim with the mouse. Tap **left click** once and sweep across the wardens as the ring closes. Six lines converge for 1.5 seconds, then the beam follows your aim for three seconds. A quick flick can leave it behind. Watch for a red line, then move off the marked spot before the return pulse.
 
 | Ride | Fitting | How it feels |
