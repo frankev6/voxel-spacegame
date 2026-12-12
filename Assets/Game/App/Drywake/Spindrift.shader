@@ -156,8 +156,8 @@ Shader "Drywake/Spindrift"
             // smooth run the symmetric derivative cancels the centre error.
             float tangentSlope(float z,float minusZ,float plusZ)
             {
-                float a=1.-z/max(.001,minusZ);
-                float b=z/max(.001,plusZ)-1.;
+                float a=z/max(.001,minusZ)-1.;
+                float b=1.-z/max(.001,plusZ);
                 float closeSlope=abs(a)<abs(b) ? a : b;
                 return abs(a-b)<.0024 ? .5*(a+b) : closeSlope;
             }
