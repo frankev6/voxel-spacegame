@@ -103,20 +103,26 @@ Shader "Drywake/Spindrift"
                     float2 fetch=float2(dot(q,float2(.944,.33)),dot(q,float2(-.33,.944)));
                     float reach=saltNoise(fetch*float2(.24,.18)-float2(.16*t,0));
                     float shear=saltNoise(fetch*float2(1.13,.74)-float2(.43*t,0)+reach*1.6);
-                    float swell=sin(fetch.x*2.16-t*2.74+5.*reach+.82*shear);
-                    float phase=fetch.x*12.8+1.45*swell+4.2*shear+6.2*reach-t*5.;
+                    // Break each long crest into independently lit stretches.
+                    // Filter the small folds before they collapse to one pixel.
+                    float footprint=max(length(ddx(fetch)),length(ddy(fetch)));
+                    float swell=sin(fetch.x*2.16-t*2.74+5.*reach+2.3*shear);
+                    float2 foldUV=fetch*float2(2.56,1.09)-float2(.95*t,.08*t)+float2(shear,reach);
+                    float fold=(saltNoise(foldUV)-.5)*(1.-smoothstep(.084,.29,footprint));
+                    float phase=fetch.x*11.8+1.45*swell+5.2*shear+6.2*reach-t*5.+4.4*fold;
                     float resolved=1.-smoothstep(.45,2.5,fwidth(phase));
                     float curl=sin(phase)*resolved*(.33+.86*reach);
                     float crossWave=fetch.y*8.7+fetch.x*4.3-t*3.1+1.2*swell+8.*shear;
-                    float chop=cos(crossWave)*(1.-smoothstep(.45,2.5,fwidth(crossWave)));
-                    float foamSeed=saltNoise(fetch*float2(4.2,2.8)+shear*2.4-float2(t*.67,0.));
+                    float chop=(.43*cos(crossWave)+1.52*fold)*(1.-smoothstep(.45,2.5,fwidth(crossWave)));
+                    float grainsUV=saltNoise(fetch*float2(5.8,1.86)+shear*2.4-float2(t*1.6,0.));
+                    float foamSeed=lerp(grainsUV,.5,smoothstep(.046,.19,footprint));
                     float3 white=lerp(float3(.89,1.,.985),float3(.12,.66,.98),night);
                     if (_Print>5.5)
                     {
                         float across=i.c.r>.5 ? (length(i.uv*2.-1.)-.77)*3.4 : i.uv.x*2.-1.;
                         across+=.17*curl+.08*chop;
                         float beads=saltNoise(fetch*float2(10.,8.)+2.*shear-float2(t*.45,0.));
-                        float grains=lerp(beads,.5,smoothstep(.025,.091,max(length(ddx(fetch)),length(ddy(fetch)))));
+                        float grains=lerp(beads,.5,smoothstep(.025,.091,footprint));
                         float lather=smoothstep(.30,.75,.64*foamSeed+.36*grains+.12*curl);
                         float rim=1.-smoothstep(.07,.33,abs(across-.29));
                         float foam=(1.-smoothstep(.23,.92,abs(across)))*(.25+.47*foamSeed+.14*chop);
@@ -137,9 +143,9 @@ Shader "Drywake/Spindrift"
                     float3 blue=lerp(float3(.012,.116,.145),float3(.069,.047,.132),dusk);
                     blue=lerp(blue,float3(.003,.022,.102),night);
                     blue*=.68+.68*reach;
-                    float facet=smoothstep(.56,.81,.61*curl+.26*chop+.29*foamSeed)*resolved;
+                    float facet=smoothstep(.34,.81,curl)*smoothstep(.41,.88,foamSeed+.23*chop)*resolved;
                     float3 color=lerp(blue,reflected,saturate(.11+.59*fresnel+.08*swell+.22*curl+.21*(shear-.45)));
-                    color+=white*(.33*facet+gleam*1.58);
+                    color+=white*(.29*facet+gleam*1.58);
                     color=lerp(color,white,.57*bank*lace);
                     color=lerp(color,sky,.48*smoothstep(50.,220.,distanceToEye));
                     float blend=.18+.45*smoothstep(.005,.34,depth)+.24*fresnel+.31*gleam;
