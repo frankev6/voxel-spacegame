@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | Unity playground running on the WLD branch. Integration and native art comparison in progress. |
+| **Status** | Current game under [ADR-0129](../decisions/ADR-0129-drywake-main.md). Integration and native art comparison in progress. |
 | **Area code** | WLD |
 | **Module(s)** | Game.App, Game.Simulation, Game.Voxel, Game.Presentation, Game.Input and their existing content, Editor and test paths |
 | **Depends on specs** | SPEC-02 fixed tick, SPEC-04 block data, SPEC-10–13 voxel structures, rendering, physics and destruction. Preserve SPEC-90 replication boundaries. |
-| **Milestone** | A0, owner-directed WLD branch experiment |
+| **Milestone** | M4, playable ground sandbox |
 
 **Start here after a handoff.** [ADR-0127](../decisions/ADR-0127-drywake-playground.md) records Frank’s change of priority. This replaces the eight-build roadmap proposed in chat. The [initial idea](../design/ideas/wasteland-buggies.md) explains the longer-term game. The [field guide](../design/wasteland/r2/index.html#routes) supplies design references. The [ledger](../LEDGER.md) records what actually works.
 
@@ -482,6 +482,33 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Files:** Drywake workshop, repair, recovery, HUD, tests and playtest evidence
 - **Acceptance criteria:** Preserve added fittings, orientation, selected paint and seating. Repair lost blocks even after other edits. Reject blocked recovery without partial changes. Resetting the playground or reopening starts from factory designs.
 - **Tests:** Edited and damaged rigs, replacement parts, removal, clearance, seat ownership, reset and native build.
+
+### WLD-016 — Fit vehicle turrets and challenge the wardens
+- **Milestone:** M4
+- **Tier:** frontier — integration
+- **Depends on:** `WLD-011`, `WLD-015`
+- **Do:** Bring back the Tempest, Echo and Rift designs. Carry Daniel’s Convergence Lance charge, commitment and sweeping burn into the playground. Add an optional encounter with moving, hostile machines.
+- **Files:** Ground application, tools, tests and current documentation as appropriate
+- **Acceptance criteria:** Show actual driver input, aim, enemy response, cover, charge, hits, defeat and reset. Fittings use ordinary workshop, damage and recovery rules. Keep the yard safe.
+- **Tests:** Documentation checks and applicable native player evidence per [the QA guide](../05-testing.md).
+
+### WLD-017 — Make Drywake the contributor and QA baseline
+- **Milestone:** M4
+- **Tier:** frontier — integration
+- **Depends on:** `WLD-011`, `WLD-015`
+- **Do:** Replace ship instructions with the active game, decision, verification, evidence and handoff workflow.
+- **Files:** Ground application, tools, tests and current documentation as appropriate
+- **Acceptance criteria:** Walk the entry points from a clean checkout, check links and commands, document the difference between automation, staging and human acceptance.
+- **Tests:** Documentation checks and applicable native player evidence per [the QA guide](../05-testing.md).
+
+### WLD-018 — Promote Drywake to main
+- **Milestone:** M4
+- **Tier:** frontier — integration
+- **Depends on:** `WLD-011`, `WLD-015`
+- **Do:** Publish the reviewed ground game and its docs on main, retaining ancestry.
+- **Files:** Ground application, tools, tests and current documentation as appropriate
+- **Acceptance criteria:** Check both tips and LFS, run the native proof and tests, check the remote tip after a normal push.
+- **Tests:** Documentation checks and applicable native player evidence per [the QA guide](../05-testing.md).
 
 ## 10. Open questions
 

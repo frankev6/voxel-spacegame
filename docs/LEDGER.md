@@ -8,6 +8,8 @@
 - **Owner** is `name (model)`, e.g. `alex (claude-opus-5-5)` or `frank (human)`. Any task is `done` at its Definition of Done; systems get an in-depth review per milestone, logged as `system-review: name (model)` ([04-workflow §8](04-workflow.md), ADR-0019).
 - `tools/check-docs.py` fails if a spec task has no row, a status is invalid, or a `done` row has no commit hash.
 
+**Active game — Drywake.** Start with [the handoff](HANDOFF.md). Select WLD work in [SPEC-94](specs/SPEC-94-wasteland.md). Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
+
 ## Summary
 
 <!-- summary:begin -->
@@ -17,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 16 | 0 | 0 | 103 | 1 | 134 | 7 |
+| M4 | 14 | 19 | 0 | 0 | 103 | 1 | 137 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -628,6 +630,9 @@
 | WLD-013 | Preview the selected workshop fitting | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | e0afbb85 | All 23 preview models through four turns, vehicle trim, hub sign, socket orientation and real mouse and keyboard checks passed. See the native Summit V views. |
 | WLD-014 | Park a stopped ride on a slope | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-009 | yes | done | drive (gpt-6.3-astra) | 2026-12-12 | cbb3cab4 | All ten rides held a stopped exit on 15°. Keel held at 49.9° and slid at 50° and 51°. Reboard, impact, carrier, excavation and moving exit checks passed. |
 | WLD-015 | Repair the current build for this session | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009 | yes | done | codex (gpt-6) | 2026-12-12 | 265646d9 | Edited build survives damage and G then 3, including custom sockets, rotation, paint and intentional pulls. Native fit, loss and repair passed with the final clearance checks at 0a1a175a. |
+| WLD-016 | Fit vehicle turrets and challenge the wardens | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
+| WLD-017 | Make Drywake the contributor and QA baseline | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
+| WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1352,6 +1357,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-016 to WLD-018 · main succession
+
+- Frank requested “make sure the guns daniel added to the game are usable too” and “rework the docs so we QA this way even if another worker is implementing.”
+- Release instruction “once docs are improved, make the work in this branch main, and push remote, this takes over the old spaceship game entirely, its much much better!” See [ADR-0129](decisions/ADR-0129-drywake-main.md). Preserve both ancestors and verify the published SHA.
 
 ### 2026-12-12 — WLD-010, WLD-012 to WLD-015 · Summit V · workshop, parking and exhaust
 
