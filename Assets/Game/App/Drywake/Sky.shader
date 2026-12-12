@@ -59,34 +59,48 @@ Shader "Drywake/Sirocco"
                 float2 uv=wind/max(.095,dir.y);
                 uv=uv*float2(.9,1.12)-float2(_Time.y*.004,0.);
                 float veil=weather(uv*.55);
-                float filaments=weather(uv+veil*1.7)+weather(uv*3.4+veil)*.46+weather(uv*12.3)*.19;
+                float filaments=weather(uv+veil*1.7)+weather(uv*3.4+veil)*.46;
                 float cirrus=weather(uv*float2(1.2,7.1)+3.3*veil);
-                filaments+=weather(uv*31.+veil)*.12+.078*cirrus;
-                float cover=smoothstep(1.006,1.036,filaments)*smoothstep(.26,.58,veil)*smoothstep(.035,.17,dir.y);
-                cover*=(1.-.95*night)*(1.-.89*dusk);
-                // Low sun catches the underside of high cirrus long after the shadow
-                // line has crossed the road. Retain clear intervals around the disc.
+                // Retire detail below a pixel without thinning the cloud bank as it recedes.
+                float span=max(length(ddx(uv)),length(ddy(uv)));
+                filaments+=.19*lerp(weather(uv*12.3),.5,smoothstep(.34,.93,12.3*span));
+                filaments+=.12*lerp(weather(uv*31.+veil),.5,smoothstep(.34,.93,31.*span))+.078*cirrus;
+                // Wind shears the upper layer into long curls with torn, sunlit edges.
                 float3 cloud=float3(4.7*wind.x-_Time.y*.016,20.8*dir.y,6.8*wind.y);
                 float swell=wisp(cloud*.83);
-                float strand=.68*swell+.32*wisp(cloud*2.43+1.29*swell);
-                strand=smoothstep(.45,.81,strand)*smoothstep(.025,.144,dir.y);
-                color+=dusk*float3(.18,.022,.011)*strand*(1.-night);
-                color+=night*float3(.009,.008,.029)*strand;
+                float curl=wisp(cloud*2.43+1.29*swell);
+                float rake=wisp(cloud*float3(4.7,8.1,4.3)+1.75*curl);
+                float3 tip=cloud*float3(12.4,16.6,9.)+1.63*rake;
+                float fray=lerp(wisp(tip),.5,smoothstep(.35,.97,max(length(ddx(tip)),length(ddy(tip)))));
+                float layer=.43*swell+.29*curl+.18*rake+.10*fray;
+                filaments+=.28*(rake-.5)+.18*(fray-.5)+.14*(curl-.5);
+                float aa=clamp(.5*fwidth(filaments),.014,.15);
+                float cover=smoothstep(1.-aa,1.+aa,filaments)*smoothstep(.23,.55,veil)*smoothstep(.035,.17,dir.y);
+                cover*=(1.-.95*night)*(1.-dusk);
+                // The lower bank falls into shade first. Thin strands still pick up
+                // apricot light against the violet sky.
+                float fade=smoothstep(.025,.144,dir.y);
+                float strand=smoothstep(.43,.76,layer+.06*(filaments-.9))*fade;
+                float3 coral=lerp(float3(.19,.014,.006),float3(.4,.065,.022),rake);
+                color+=dusk*coral*strand*(1.-night);
+                color+=night*float3(.009,.008,.029)*smoothstep(.45,.81,.68*swell+.32*curl)*fade;
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;
                 float sparkle=seed(floor(chart));
                 float footprint=clamp(length(fwidth(chart))*.28,.014,.22);
                 float star=1.-smoothstep(.092-footprint,.295+footprint,length(frac(chart)-.5));
                 color+=step(.966,sparkle)*star*night*smoothstep(.01,.12,dir.y)*float3(1.63,1.91,2.96);
-                color=lerp(color,lerp(lerp(float3(.913,.83,.686),float3(.952,.132,.047),dusk),float3(.11,.171,.362),night),cover*.88);
+                float3 cream=lerp(float3(.811,.733,.659),float3(.974,.89,.71),smoothstep(.32,.66,layer));
+                color=lerp(color,lerp(lerp(cream,float3(.952,.132,.047),dusk),float3(.11,.171,.362),night),cover*.9);
                 float3 disc=lerp(float3(1.,.76,.448),float3(.093,.202,.349),night);
                 float radius=lerp(.060+.02*dusk,.032,night);
                 float edge=cos(radius);
                 color+=disc*(.027*pow(s,6.)+.235*pow(s,114.))*float3(1.,1.-.59*dusk,1.-.56*dusk);
                 color+=night*float3(.04,.913,.799)*pow(s,357.);
                 float3 solar=lerp(float3(.921,.938,.637),float3(1.,.703,.336),dusk);
-                color=lerp(color,lerp(solar,float3(1.,.961,.728),night),smoothstep(edge-.00004,edge,s));
+                float discMask=smoothstep(edge-.00004,edge,s);
+                color=lerp(color,lerp(solar,float3(1.,.961,.728),night),discMask);
                 float dots=sin(dot(i.p.xy,float2(.69,.27)))+cos(dot(i.p.xy,float2(-.27,.69)));
-                color*=1.-(.069+.189*dusk)*smoothstep(1.11,1.61,dots);
+                color*=1.-(.069+.189*dusk)*smoothstep(1.11,1.61,dots)*(1.-.9*discMask*(1.-night));
                 uint2 xy=(uint2)i.p.xy;
                 uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
                 float dither=(rank/15.-.5)*.020;
