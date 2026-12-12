@@ -12,11 +12,12 @@ namespace Game.Tests.EditMode.App
         internal sealed class Road : IGroundWorld
         {
             internal bool Step, Gap;
+            internal GroundSurface Material = GroundSurface.Hardpack;
             public bool Sample(Vector3 origin, float range, out GroundHit hit)
             {
                 float y = Step && origin.x < -.6f && origin.z > 1.25f && origin.z < 2.3f ? .2f : 0f;
                 hit = new GroundHit { Point = new Vector3(origin.x, y, origin.z), Normal = Vector3.up,
-                    Clearance = origin.y - y, Surface = GroundSurface.Hardpack };
+                    Clearance = origin.y - y, Surface = Material };
                 return !Gap && hit.Clearance >= 0 && hit.Clearance <= range;
             }
         }
@@ -121,18 +122,41 @@ namespace Game.Tests.EditMode.App
             Assert.That(ride.Motion.Speed, Is.GreaterThan(7f), ride.Name);
         }
 
-        [Test]
-        public void Steering_KeelCarriesMomentumFromReverseThroughTheSlideIntoForwardDrive()
+        [TestCase(GarageDesigns.Keel, 1f, 30, false)]
+        [TestCase(GarageDesigns.Spar, -1f, 30, false)]
+        [TestCase(GarageDesigns.Kite, 1f, 30, false)]
+        [TestCase(GarageDesigns.Spar, .7f, 60, true)]
+        public void Steering_ReleasingReverseLockRecoversBeforeTheSlide(int design, float steer, int ticks, bool salt)
+        {
+            using var ride = Create(design);
+            var road = new Road { Material = salt ? GroundSurface.Salt : GroundSurface.Hardpack };
+            Advance(ride, road, 60, -1);
+            Advance(ride, road, ticks, -1, steer);
+            Assert.That(ride.Body.Yaw * Mathf.Sign(steer), Is.LessThan(-20f));
+            float residual = 0;
+            for (int tick = 0; tick < 90; tick++)
+            {
+                float before = ride.Body.Yaw;
+                Advance(ride, road, 1, -1);
+                residual += Mathf.Abs(Mathf.DeltaAngle(before, ride.Body.Yaw));
+            }
+            Assert.That(residual, Is.LessThan(25f), ride.Name);
+            Assert.That(ride.Motion.Speed, Is.LessThan(-8f), ride.Name);
+        }
+
+        [TestCase(60, 48)]
+        [TestCase(90, 90)]
+        public void Steering_KeelCarriesMomentumFromReverseThroughTheSlideIntoForwardDrive(int approach, int lockTicks)
         {
             using var ride = Create(GarageDesigns.Keel);
             var road = new Road();
-            Advance(ride, road, 90, -1);
+            Advance(ride, road, approach, -1);
             Assert.That(ride.Motion.Speed, Is.LessThan(-8f));
             float arc = 0;
-            for (int tick = 0; tick < 165; tick++)
+            for (int tick = 0; tick < lockTicks + 90; tick++)
             {
                 float before = ride.Body.Yaw;
-                Advance(ride, road, 1, tick < 90 ? -1 : 1, tick < 90 ? 1 : 0);
+                Advance(ride, road, 1, tick < lockTicks ? -1 : 1, tick < lockTicks ? 1 : 0);
                 arc += Mathf.DeltaAngle(before, ride.Body.Yaw);
                 Assert.That(ride.Body.Velocity.magnitude, Is.GreaterThan(4f));
             }

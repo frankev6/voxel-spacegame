@@ -156,6 +156,14 @@ namespace Game.App.Drywake
             slide = Bike || design == GarageDesigns.Undertow ? 0 :
                 Mathf.Clamp01((sideways - Mathf.Abs(Speed) * .36f) * .45f) *
                 Mathf.Clamp01(2f * Mathf.Max(Mathf.Abs(Steer), spinRate));
+            // Releasing lock while backing out should restore grip immediately.
+            // Keep the slide once momentum is already carrying the car broadside.
+            if (Speed < 0 && !input.Brake)
+            {
+                float lockInput = Mathf.InverseLerp(.78f, .97f, Mathf.Abs(input.Steer));
+                float broadside = Mathf.InverseLerp(1.1f, 1.6f, sideways / Mathf.Max(.1f, -Speed));
+                slide *= Mathf.Max(lockInput, broadside);
+            }
             Slip = Impact = 0;
             Grounded = false;
             float rise = 0;
