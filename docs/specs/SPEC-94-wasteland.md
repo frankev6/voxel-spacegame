@@ -536,6 +536,15 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** Frank can follow each place from a real landmark to the reveal and back, see the Diver or a vehicle for scale, and tell what works today from what needs new simulation. Preview the actual layout in low resolution and check the presentation offline.
 - **Tests:** Inspect renders, follow all routes in the proposal, check links and docs. No Unity gameplay change.
 
+### WLD-021 — Bring all three inland sea expeditions into the valley
+- **Milestone:** M4
+- **Tier:** frontier — integrated traversal and presentation
+- **Depends on:** `WLD-020`, `WLD-018`
+- **Do:** Integrate [the three proposals](../design/wasteland/crossings/index.html) into the continuous solo playground. Give each a physical clue, a reveal, a route back and local sound. Frank requested implementation and promotion to main after the preview.
+- **Files:** Drywake runtime, EditMode tests, player proof and field notes.
+- **Acceptance criteria:** At the western gorge board the travelling neighbourhood, walk or park on the moving deck, follow rooftop clues to the matching berth and return. A miss leaves a way back. At Floodline drive the spiral past four landings, follow the leak, cut through to the skiff orchard and open the reverse exit. In the north follow the wind posts, hear a missing voice, cut the crust and reach the shelf to see the answering pair. Intact crust or an absent listener must not trigger a breach. Preserve vehicle switching, repair and terrain damage.
+- **Tests:** Check supporting surfaces, motion, cuts and repeat visits at fixed step. Compile, exercise routes in a packaged native player, inspect footage or stills and document staged positions, shortcuts and remaining human checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.

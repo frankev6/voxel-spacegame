@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 16 | 0 | 1 | 107 | 1 | 139 | 7 |
+| M4 | 14 | 17 | 0 | 1 | 107 | 1 | 140 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -637,6 +637,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 2e18f371 | Summit VI promotion to main, with both prior histories retained. See main succession. |
 | WLD-019 | Open Drywake on Windows | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | df7e5bbf | Windows build and archive verified. [First PC drive](WINDOWS.md) awaits a Windows machine. |
 | WLD-020 | Three explorable places · concept study | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | done | codex (gpt-6) | 2026-12-12 | be9f40ca | Visual proposals for three traversable experiences. |
+| WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Integrated traversal, sound and player proof. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1361,6 +1362,10 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-021 · Three journeys
+
+Claimed by codex (gpt-6). Crossing, harbour and fossil geometry proceed in parallel under one Editor schedule.
 
 ### 2026-12-12 — WLD-020 · The inland sea
 
