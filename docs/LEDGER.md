@@ -621,9 +621,9 @@
 | WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | dad79fc8 | First yard, approach, walk, ride and effects. Day and night art follows in 010. |
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | done | codex (gpt-6) | 2026-12-12 | 6997b312 | Physical refit, disconnected mass, expiry, overlap and revision checks. Native cut removed 175 cells. |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 81e890c3 | Ten real seat authorities and supports passed. Eject for a coasting deck. Full native jump and bore cleared. |
-| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 | bcc4971f | Sand ferry, quarry and bore lockers, custom enamel, water and reeds, baked hardware and east arch. Checking native lighting and routes. |
+| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 | 89ef13da | Rebuilt the eastern arch, graded brine banks, added reeds and wakes, three dig sites and a climbable cistern. Testing both gorge exits and matching the approved light. |
 | WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | done | codex (gpt-6) | 2026-12-12 | 77e5f1d2 | Ship and campaign imports retired in dependency groups. Play scene, keyboard, native drive, renderer, physics, replica and static checks pass. |
-| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | in-progress | codex (gpt-6) | 2026-12-12 | 3492c91a | Continuous scripted 2,110.6 m drive and 6,270.1 m rim lap passed in Unity. Calibrating the hauler and partition crossing. |
+| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | in-progress | codex (gpt-6) | 2026-12-12 | 224033c9 | Verified the heavier bike pair, three continuous drives, moving support and real workshop input. Extending the lower bridge miss to a full escape. |
 | DMG-020 | Core floor: ships wreck below 20% of their core's capacity; the core ladder | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 |  | done | lead (claude-opus-5-5) | 2026-10-18 | — | ORPHAN: not in any spec `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
@@ -1349,6 +1349,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-010 and WLD-012 · Playable valley and workshop
+
+- The 89ef13da Mac build passed the content audit. 15 focused carrier, drive and support cases, 9 PlayMode and a further 18 workshop, route, damage and crossing checks passed. A previous bank test missed the crust cell by 16 mm after grading. 718759f5 uses a 0.70 m cut, keeps the border test and propagates collapsed stone through dependent works.
+- 2d711685 keeps tyres on line across shallow shoulders. 69bd9e64 feeds tyre reaction into a moving deck and releases it when the carrier leaves. 93ebc99c verifies mouse and keyboard controls in the opening scene. 224033c9 checks the driver opening and the full footprint at placement. A reverse-order refit case is under test.
+- First native images of the new gate, bore and Floodline are under Logs/wld/ink30 and finds30. The scarf needed a shorter pinned attachment. The gorge survey exposed obstacles across the graded escape road after both restored vehicles moved off. Checking the whole climb before release.
 
 ### 2026-12-12 — WLD-010 and WLD-012 · Beyond the Handling preview
 
