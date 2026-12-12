@@ -110,6 +110,21 @@ def workwear(key):
             for x in (-.053,.053):
                 rod((x,-.173,0),(x,-.186,0),.012,iron,6)
             box((s*.019,-.171,-.052),(.047,.009,.01),nick,0,(0,-.31,0))
+    elif key == 'scarf':
+        # Fold the two existing tails back on themselves. A crease along
+        # their edges keeps the silhouette legible as they turn into the wind.
+        for layer in range(2):
+            a = V((-.16,0,1.45))
+            for j in range(10):
+                b = V((-.334-j*.063, .113+j*.106,
+                       1.524+sin(j*1.03+layer)*.027-j*(.046+layer*.026)))
+                down = V((.009, .006, -.084 if layer == 0 else -.052))
+                seam = V((-.006, .008, .014))
+                for front, back, color in ((a,b,crew.red),(b,a,crew.red)):
+                    mesh([front,back,back+down,front+down],[(0,1,2,3)],color)
+                beam(a+down,b+down,.011,'752128',.013)
+                beam(a+seam,b+seam,.009,'d64627',.012)
+                a = b
     elif key == 'pack':
         for s in (-1,1):
             for x in (.068,.432):
