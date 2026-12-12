@@ -94,7 +94,10 @@ namespace Game.App.Drywake
             float track = 1.3f*Sin(z*.061f)+2*Sin(z*.019f)+.15f*Sin(z*.16f);
             h = Lerp(h,track,(1-Ease(12,41,Abs(x)))*(1-Ease(170,213,z))*Ease(0,32,z));
             float ramp = Max(0,z-86);
-            h += Min(10,.0054f*ramp*ramp)*(1-Ease(129,141,z))*(1-Ease(3.4f,9.4f,Abs(x)));
+            h += Min(10,.0054f*ramp*ramp)*(1-Ease(129,141,z))*(1-Ease(6,10.5f,Abs(x)));
+            // A falling catch slope lines up with a normal-throttle launch. A shallow or
+            // diagonal attempt can still hit the trough or miss off either shoulder.
+            h += 9*Ease(142,157,z)*(1-Ease(160,215,z))*(1-Ease(10,20,Abs(x)));
             h *= Ease(66,127,edge);
             return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
         }

@@ -18,7 +18,7 @@ namespace Game.App.Drywake
             Mesa(beds,-23,70,9,14,35);
             Mesa(beds,38,221,18,19,46);
             Mesa(beds,-34,219,16,21,53);
-            Mesa(beds,-30,292,16,18,44);
+            Mesa(beds,-43,292,16,18,44);
             Mesa(beds,38,301,23,25,71);
             Mesa(beds,-103,150,16,24,52);
             Mesa(beds,-107,331,22,17,47);
@@ -76,6 +76,7 @@ namespace Game.App.Drywake
                 for (int z = -2*halfDepth-32; z <= 2*halfDepth+32; z++)
                 {
                     float bend = lateral + 1.4f*Sin(z*.15f);
+                    if (halfDepth > 20 && bend<0) bend *= 1-.28f*Ease(-6,51,z);
                     float edge = Abs(z*Cell) - halfDepth - lip;
                     if (edge > ledge+1.5f) continue;
                     float cap = top + 4*Sin(.27f*bend) + .37f*Abs(bend) + 2*Cos(z*.16f) + 6*Noise(x>>3,z>>3) + Noise(x,z);

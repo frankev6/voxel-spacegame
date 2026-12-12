@@ -6,6 +6,7 @@ namespace Game.App.Drywake
     internal sealed class Slipstream : System.IDisposable
     {
         readonly ParticleSystem motes, grit;
+        readonly TreadMarks tracks;
         uint revision;
         uint state = 413;
         float Next() => ((state = unchecked(1664525*state+1013904223))>>8)*(1f/16777216f);
@@ -14,6 +15,7 @@ namespace Game.App.Drywake
 
         internal Slipstream(Material dust)
         {
+            tracks = new TreadMarks(dust);
             motes = Clouds("Drift",dust,false);
             grit = Clouds("Salt and gravel",dust,true);
         }
@@ -55,7 +57,7 @@ namespace Game.App.Drywake
 
         void Breeze(Badlands world,Vector3 p,float seconds,float dt)
         {
-            world.Animate(seconds);
+            world.Animate(p,seconds);
             ambient += dt*94;
             while (ambient >= 1)
             {
@@ -134,8 +136,10 @@ namespace Game.App.Drywake
                 float distance = (ride.Body.Position-body.Position).sqrMagnitude;
                 if (distance > 135*135) continue;
                 var gust = world.Wind(ride.Body.Position+Vector3.up,seconds);
+                int slot = ride.Design*16;
                 foreach (var c in ride.Motion.Contacts)
                 {
+                    tracks.Roll(tick,slot++,c,ride.Body);
                     if (!c.Grounded || c.Load <= 0) continue;
                     float speed = c.Velocity.magnitude;
                     bool water = c.Surface == GroundSurface.Brine;
@@ -166,10 +170,12 @@ namespace Game.App.Drywake
                     }
                 }
             }
+            tracks.Flush(world);
         }
 
         public void Dispose()
         {
+            tracks.Dispose();
             if (motes) UnityEngine.Object.Destroy(motes.gameObject);
             if (grit) UnityEngine.Object.Destroy(grit.gameObject);
         }

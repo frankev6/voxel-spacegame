@@ -184,16 +184,38 @@ Shader "Drywake/Ochre"
                 float shade = sun.shadowAttenuation;
                 float ndl = saturate(dot(n,sun.direction));
                 float night=_Almanac.x, dusk=_Almanac.y;
-                float3 sky=lerp(float3(.094,.069,.134),float3(.369,.476,.641),n.y*.5+.5);
+                float3 sky=lerp(float3(.062,.036,.106),float3(.302,.389,.569),n.y*.5+.5);
                 float3 key=lerp(float3(1.28,1.04,.78),float3(1.56,.467,.204),dusk);
                 float3 pigment=pow(max(0.,paint),2.2);
+                // Fine directional wear, with the same hard breaks under moonlight.
+                if (kind<5 && kind!=1)
+                {
+                    float chips=noise(q*31.)+.16*grain;
+                    float seam=noise(q*float3(54.,173.,42.));
+                    pigment*=.71+.35*seam+.17*chips;
+                    pigment*=1.-.61*smoothstep(.77,.89,chips);
+                }
                 float3 day=pigment*(sky+key*ndl*shade);
                 if (kind<5)
-                    day+=pigment*(float3(.37,.28,.23)+float3(.29,.45,.74)*saturate(dot(n,v)));
+                {
+                    float enamel=kind==2 ? .9 : .45;
+                    day+=pigment*(float3(.18,.138,.128)+float3(.164,.275,.496)*saturate(dot(n,v)))*enamel;
+                    day*=.62+.38*smoothstep(.04,.67,shade*ndl+.43*saturate(n.y));
+                    day+=float3(.009,.005,.025)*(1.-ndl*shade);
+                }
                 float3 moon=lerp(float3(.084,.114,.257),float3(.274,.487,.883),ndl*shade);
-                float3 nightColor=pigment*moon+float3(.009,.013,.067);
+                float3 nightColor=pigment*moon+float3(.003,.004,.025);
                 if (kind<5)
-                    nightColor+=pigment*(float3(.65,.432,.345)+float3(.36,.29,.19)*saturate(dot(n,v)));
+                {
+                    float red=smoothstep(.04,.37,pigment.r-pigment.b);
+                    float top=smoothstep(-.47,.82,n.y);
+                    float warm=smoothstep(.15,.86,dot(n,normalize(float3(-.8,.32,.5))));
+                    float skyFill=saturate(.19+.54*top+.21*warm);
+                    nightColor*=.39+.58*skyFill;
+                    nightColor+=pigment*(float3(.62,.187,.129)*(.12+.61*warm+.61*red)+
+                        float3(.15,.27,.42)*skyFill);
+                    nightColor+=float3(.003,.002,.017)*(1.-top);
+                }
                 if (kind==5 || kind==6)
                 {
                     float albedo=dot(paint,float3(.43,.47,.1));
@@ -217,7 +239,8 @@ Shader "Drywake/Ochre"
                 {
                     float glint = pow(saturate(dot(n,normalize(v+sun.direction))),38.);
                     if (kind >= 7) glint*=.47;
-                    col+=rim*lerp(float3(.067,.073,.105),float3(.063,.263,.519),night);
+                    col+=rim*lerp(float3(.035,.043,.068),float3(.044,.386,.704),night)*
+                        smoothstep(-.42,.93,n.y+dot(n,sun.direction)*.5);
                     col+=glint*shade*lerp(float3(1.,.85,.71),float3(.17,.57,1.),night)*.54;
                     if (kind == 3) col += float3(.12,.21,.28)*(rim+.18);
                     if (kind == 1) col += pigment*3.;
@@ -232,7 +255,13 @@ Shader "Drywake/Ochre"
                 float pool=dot(i.pos.xz-_Underbody.xz,i.pos.xz-_Underbody.xz);
                 col+=pigment*(float3(1.2,.78,.39)*headlights(i.pos)*(.14+1.5*max(cavern,night))+
                     float3(.37,.159,.064)*warmth*workshop+
-                    float3(.194,.129,.078)*night*exp(-.051*pool));
+                    float3(.153,.076,.046)*night*exp(-.051*pool));
+                if (kind!=1 && kind<5)
+                {
+                    // A narrow navy lip at grazing angles complements the screen contours.
+                    float lip=1.-smoothstep(.014,.102,saturate(dot(n,v)));
+                    col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
+                }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.933,.172,.069),dusk);
                 horizon=lerp(horizon,float3(.075,.146,.354),night);
                 col=lerp(col,horizon,saturate(haze));
@@ -242,6 +271,11 @@ Shader "Drywake/Ochre"
                 float shadow=1.-smoothstep(.035,.34,dot(col,float3(.28,.59,.13)));
                 col*=1.-.145*shadow*smoothstep(1.14,1.7,dots);
                 col+=(hash(float3(pixel,.334))-.5)*.019*min(1.,4.*col);
+                if (kind!=1)
+                {
+                    col=pow(max(0.,col),1.124);
+                    col=lerp(col,col*float3(1.,.93,.88),dusk*.38);
+                }
                 if (_Swatch>=4.5)
                 {
                     float3 tool=_Swatch<5.5 ? float3(.026,.917,.57) : float3(1.,.034,.13);

@@ -1,11 +1,15 @@
 Shader "Drywake/Spindrift"
 {
-    Properties { _Print ("Contour pass", Float) = 0 }
+    Properties
+    {
+        _Print ("Contour pass", Float) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZMode ("Depth test", Float) = 4
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
         Blend SrcAlpha OneMinusSrcAlpha
-        ZWrite Off Cull Off
+        ZWrite Off Cull Off ZTest [_ZMode]
         Pass
         {
             HLSLPROGRAM
@@ -23,7 +27,7 @@ Shader "Drywake/Spindrift"
             Varying Vert(float3 p:POSITION, float4 c:COLOR, float2 uv:TEXCOORD0)
             {
                 Varying o;
-                o.p = _Print > .5 && _Print < 1.5 ? float4(p.xy,UNITY_NEAR_CLIP_VALUE,1) : TransformObjectToHClip(p);
+                o.p = _Print > .5 && _Print < 1.5 ? float4(p.xy,.5,1) : TransformObjectToHClip(p);
                 o.c = c;
                 o.uv = uv;
                 return o;
@@ -49,14 +53,18 @@ Shader "Drywake/Spindrift"
                 float3 n1=normalize(float3(d-l,d-b,spacing));
                 float3 n2=normalize(float3(r-d,t-d,spacing));
                 float joint=smoothstep(.085,.49,1.-dot(n1,n2));
-                float scale=clamp(_ScaledScreenParams.y/650.,1.35,3.1);
+                float scale=clamp(_ScaledScreenParams.y/480.,1.8,3.25);
                 float across=max(max(eyeDistance(uv+dx*scale),eyeDistance(uv-dx*scale)),
                     max(eyeDistance(uv+dy*scale),eyeDistance(uv-dy*scale)));
                 float outer=smoothstep(.066,.18,(across-d)/max(.12,d));
-                float ink=max(max(.69*weight,.55*joint),.99*outer)*(1.-smoothstep(26.,196.,d));
+                float ink=max(max(.94*weight,.77*joint),.99*outer)*(1.-smoothstep(26.,196.,d));
                 float3 color=SampleSceneColor(uv);
-                ink*=1.-smoothstep(.76,1.18,dot(color,float3(.28,.62,.1)));
-                return half4(lerp(float3(.008,.006,.021),float3(.002,.001,.014),_Almanac.x),ink);
+                float3 jointX=abs(SampleSceneColor(uv+dx)-SampleSceneColor(uv-dx));
+                float3 jointY=abs(SampleSceneColor(uv+dy)-SampleSceneColor(uv-dy));
+                float liner=smoothstep(.17,.48,max(length(jointX),length(jointY)));
+                ink=max(ink,liner*.6*(1.-smoothstep(51.,293.,d)));
+                ink*=1.-smoothstep(.86,1.32,dot(color,float3(.28,.62,.1)));
+                return half4(lerp(float3(.005,.002,.019),float3(.001,.0006,.011),_Almanac.x),ink);
             }
             half4 Frag(Varying i):SV_Target
             {
@@ -71,7 +79,8 @@ Shader "Drywake/Spindrift"
                     return half4(tint,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
-                return half4(tint,a*a*i.c.a*(.92+.17*feather));
+                float fade=saturate((eyeDistance(i.p.xy/_ScaledScreenParams.xy)-rcp(i.p.w))/.43);
+                return half4(tint,a*a*fade*i.c.a*(.92+.17*feather));
             }
             ENDHLSL
         }

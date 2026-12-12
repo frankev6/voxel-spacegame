@@ -30,12 +30,13 @@ namespace Game.App.Drywake
             paper = new GameObject("Contour ink");
             paper.transform.SetParent(eye.transform,false);
             triangle = new Mesh {
-                vertices = new[] { new Vector3(-1,-1,0),new Vector3(3,-1,0),new Vector3(-1,3,0) },
+                vertices = new[] { new Vector3(-1,-1,1),new Vector3(3,-1,1),new Vector3(-1,3,1) },
                 triangles = new[] { 0,1,2 },
                 bounds = new Bounds(Vector3.forward,Vector3.one*4)
             };
-            ink = new Material(dust) { renderQueue = (int)RenderQueue.GeometryLast+1 };
+            ink = new Material(dust) { renderQueue = (int)RenderQueue.Transparent-120 };
             ink.SetFloat("_Print",1);
+            ink.SetFloat("_ZMode",(float)CompareFunction.Always);
             paper.AddComponent<MeshFilter>().sharedMesh = triangle;
             var renderer = paper.AddComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -81,8 +82,8 @@ namespace Game.App.Drywake
             float dawn = weights.y, night = weights.x;
             Vector3 set = Vector3.Lerp(new Vector3(-.77f,.78f,.45f),new Vector3(-.74f,.175f,-.65f),dawn);
             set = Vector3.Lerp(set,new Vector3(.42f,.66f,-.61f),night).normalized;
-            var disc = Vector3.Lerp(new Vector3(-.165f,.153f,-1),new Vector3(-.113f,.106f,-1),dawn);
-            disc = Vector3.Lerp(disc,new Vector3(.087f,.175f,-1),night).normalized;
+            var disc = Vector3.Lerp(new Vector3(.165f,.153f,-1),new Vector3(.113f,.106f,-1),dawn);
+            disc = Vector3.Lerp(disc,new Vector3(-.087f,.175f,-1),night).normalized;
             sun.transform.rotation = Quaternion.LookRotation(-set);
             Shader.SetGlobalVector("_Almanac",new Vector4(weights.x,weights.y,tick/60f,0));
             Shader.SetGlobalVector("_Daystar",disc);
