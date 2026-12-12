@@ -14,6 +14,7 @@ parser.add_argument('--tour',type=pathlib.Path)
 parser.add_argument('--before',type=pathlib.Path,help='Six matching captures before ambient occlusion')
 parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures before the sand pass')
 parser.add_argument('--sprint',type=pathlib.Path)
+parser.add_argument('--turn',type=pathlib.Path)
 args = parser.parse_args()
 out = args.out.resolve()
 (out / 'approved').mkdir(parents=True,exist_ok=True)
@@ -62,20 +63,23 @@ if args.before or args.sand:
 for ref,label in ((args.before,'before'),(args.sand,'sand')):
     if ref:
         html=html.replace(f'data-id="{label}" hidden',f'data-id="{label}"')
-if args.sprint:
-    frames=sorted(args.sprint.glob("sprint*.png"))
-    if [f.stem for f in frames]!=[f'sprint{i:04d}' for i in range(300)]:
-        raise ValueError("Incomplete stair run")
-    if not (args.sprint/"result.txt").read_text().startswith("PASS "):
-        raise ValueError("Stair run failed")
-    if not (args.sprint/"sprint.mp4").is_file():
-        subprocess.run(["swift",root/"tools/drywake-film.swift",args.sprint,"sprint"],check=True,timeout=155)
-    shutil.copyfile(args.sprint/"result.txt",out/"sprint-result.txt")
-    for name in ("sprint.mp4","run.tsv","sprint0166.png"):
-        shutil.copyfile(args.sprint/name,out/name)
-    html=html.replace('id="sprint" hidden','id="sprint"')
-else:
-    html=html[:html.index('<section id="sprint"')]+html[html.index('<section id="ink"'):]
+for source, name, count, poster, log, after in (
+        (args.turn, 'turn', 210, 'turn0084.png', 'turn.tsv', 'sprint'),
+        (args.sprint, 'sprint', 300, 'sprint0166.png', 'run.tsv', 'ink')):
+    if not source:
+        html=html[:html.index(f'<section id="{name}"')]+html[html.index(f'<section id="{after}"'):]
+        continue
+    frames=sorted(source.glob(name+'*.png'))
+    if [f.stem for f in frames]!=[f'{name}{i:04d}' for i in range(count)]:
+        raise ValueError('Incomplete '+name+' run')
+    if not (source/'result.txt').read_text().startswith('PASS '):
+        raise ValueError(name+' run failed')
+    if not (source/(name+'.mp4')).is_file():
+        subprocess.run(['swift',root/'tools/drywake-film.swift',source,name],check=True,timeout=155)
+    shutil.copyfile(source/'result.txt',out/(name+'-result.txt'))
+    for file in (name+'.mp4',log,poster):
+        shutil.copyfile(source/file,out/file)
+    html=html.replace(f'id="{name}" hidden',f'id="{name}"')
 if args.tour:
     if not (args.tour/'complete.txt').is_file():raise ValueError("Tour did not finish")
     shutil.copyfile(args.tour/'seats.tsv',out/'seats.tsv')
