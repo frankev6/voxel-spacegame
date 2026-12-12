@@ -197,13 +197,14 @@ def sky(
     feed(j.outputs[0], node("OutputWorld").inputs["Surface"])
 
 
-def modeltoon(key):
+def modeltoon(key, colors=None):
     m, o, _ = newmat(key)
-    color = pal.get(key, s.theme.get(key, key)).lstrip("+")
+    colors = colors or (ink if mode == "ink" else cel)
+    color = colors.get(key, s.theme.get(key, key)).lstrip("+")
     if key.startswith("+") or key in ("dial", "beacon"):
         sh = node("Emission")
         feed(color, sh.inputs["Color"])
-        feed(1.4 if mode == "ink" else 2.75, sh.inputs["Strength"])
+        feed(2.75 if mode == "cel" else 1.4, sh.inputs["Strength"])
     else:
         sh = node("BsdfDiffuse")
         g = node("NewGeometry")
@@ -213,11 +214,13 @@ def modeltoon(key):
         if key in rocks:
             beds = noise(vmul(p, (0.24, 0.24, 2.1)), 1.5, 3)
             tip = gt(beds, 0.56)
-            color = mix(color, pal[rocks[1]], mul(tip, 0.71))
+            color = mix(color, colors[rocks[1]], mul(tip, 0.71))
             color = prod(color, 0.39, gt(0.377, beds))
         if key in (trim, iron, steel, paint, accent, crew.ivory, rubber, nick, rust):
-            scar = gt(noise(vmul(p, (1.0, 1.0, 1.95)), 24, 3), 0.682 if mode == "ink" else 0.735)
-            color = mix(color, "4b2f28" if key in (paint, accent, crew.ivory) else pal[nick], mul(scar, 0.84))
+            scar = gt(noise(vmul(p, (1.0, 1.0, 1.95)), 24, 3), 0.735 if mode == "cel" else 0.682)
+            color = mix(
+                color, "4b2f28" if key in (paint, accent, crew.ivory) else colors[nick], mul(scar, 0.84)
+            )
         if key in sand or key in rocks:
             color = prod(color, 0.78, gt(noise(p, 3, 4), 0.583))
         if key == desert.sand:
@@ -342,14 +345,13 @@ def toon(scene):
 
 
 def finish(sc, style, isfinal, path, chasing):
-    global mode, final, pal
+    global mode, final
     mode = style
     final = isfinal
-    pal = ink if mode == "ink" else cel
     sc.render.resolution_x = 2048 if final else 1024
     sc.render.resolution_y = 1200 if final else 600
     sc.render.resolution_percentage = 100
-    if chasing and final and mode != "pixels":
+    if chasing and final and mode in ("ink", "cel", "patina", "gouache"):
         sc.render.resolution_x = 1664
         sc.render.resolution_y = 975
     sc.cycles.samples = 16 if final else 4
@@ -359,6 +361,10 @@ def finish(sc, style, isfinal, path, chasing):
     sc.render.filepath = str(path)
     if mode in ("ink", "cel"):
         toon(sc)
+    elif mode in ("enamel", "rally", "lagoon", "flare"):
+        from daylight import illustrate
+
+        illustrate(sc, mode, final, chasing)
     else:
         import surfaces
 

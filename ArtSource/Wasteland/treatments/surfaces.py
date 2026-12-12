@@ -25,6 +25,7 @@ from graph import (
     add,
     amin,
     compositor,
+    contours,
     coords,
     div,
     feed,
@@ -70,10 +71,10 @@ arcade = palette("""D22363 EFE6AE 516293 191E39 535B86 7DF2F6 FC6F45 993252 2117
   FFF9DE FF2452 FF633A 00EBFB FF5E3A""")
 
 
-def physical(key):
+def physical(key, colors=gun):
     orig = s.fog
     s.fog = 0
-    s.theme[key] = gun.get(key, s.theme.get(key, key))
+    s.theme[key] = colors.get(key, s.theme.get(key, key))
     if key.startswith("+") or key in (beacon, dial):
         s.theme[key] = "+" + s.theme[key]
     m = s.material(key)
@@ -202,8 +203,8 @@ def main(sc, md, f, chasing):
         street(sc, chasing)
     if mode == "gouache":
         painted(sc)
-    if mode == "pixels":
-        retro(sc)
+    if mode in ("pixels", "moon", "noir"):
+        retro(sc, chasing)
 
 
 def brushed(key):
@@ -325,9 +326,16 @@ def arcade_mat(key):
         p = g.outputs["Position"]
         z = spl(p)[2]
         factor = 2.0 if key in rocks else 5.0 if key in sand else 73.0
-        pc = vmul(vop("FLOOR", vmul(p, factor)), 1.0 / factor)
-        t = noise(vmul(pc, (1.0, 1.0, 3.0)), factor * 0.21, 1)
-        c = prod(c, ramp(t, [(0, 0.36), (0.33, 0.69), (0.5, 1.0), (0.69, 1.63)], "CONSTANT"))
+        if mode == "pixels":
+            pc = vmul(vop("FLOOR", vmul(p, factor)), 1.0 / factor)
+            t = noise(vmul(pc, (1.0, 1.0, 3.0)), factor * 0.21, 1)
+            c = prod(c, ramp(t, [(0, 0.36), (0.33, 0.69), (0.5, 1.0), (0.69, 1.63)], "CONSTANT"))
+        else:
+            t = noise(vmul(p, (1.0, 1.0, 4.5)), factor * 0.24, 4)
+            c = prod(c, ramp(t, [(0.24, 0.43), (0.396, 0.75), (0.57, 0.98), (0.68, 1.32)]))
+            if key in (steel, iron, paint, accent, trim):
+                flake = remap(add(mul(g.outputs["Pointiness"], 0.18), noise(p, 23, 3)), 0.736, 0.789)
+                c = mix(c, "aab5bd", mul(0.58, flake))
         feed(c, sh.inputs["Base Color"])
         feed(0.54 if key in sand + rocks else 0.42, sh.inputs["Roughness"])
         if key in (iron, steel, glass, paint, accent):
@@ -342,7 +350,7 @@ def arcade_mat(key):
     return m
 
 
-def retro(scene):
+def retro(scene, chasing):
     sky(
         scene,
         "4e498f",
@@ -368,13 +376,20 @@ def retro(scene):
     practical((1.35, -0.41, 0.52), "36c3ff", 33, 0.27)
     practical((6.29, 7, 2.6), "ff6344", 175, 0.22)
     practical((-2.28, 13.78, 3.0), "ff6344", 176, 0.31)
-    scene.cycles.samples = 8 if final else 5
+    legacy = mode == "pixels"
+    scene.cycles.samples = (8 if legacy else 18) if final else 5
     scene.cycles.max_bounces = 2
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0
     scene.view_layers[0].use_pass_z = True
-    model(scene, arcade_mat, False)
+    if chasing and not legacy:
+        area((-2.1, 1.1, 9.6), (-6.7, 6.0, 3.0), 1115, 4.51, "29eaff")
+        area((-2.4, 4.8, 2.3), (-7, 5, 2.05), 232, 4.15, "ff6e4d")
+        area((1.8, 8.55, 10.21), (0, 3, 4), 637, 4.01, "60ecff")
+    scene.view_layers[0].use_pass_normal = mode == "noir"
+    scene.view_layers[0].use_pass_emit = mode == "noir"
+    model(scene, arcade_mat, not legacy)
     r = compositor(scene)
     depth = r["Depth"]
     c = r["Image"]
@@ -382,12 +397,15 @@ def retro(scene):
     c = mix(c, "4769a9", mul(f, 1.17))
     c = glow(c, 0.45, 0.14, 0.86)
     c = glow(c, 0.16, 0.38, 1.55)
-    # Ordered dither in a camera-aligned array. Resolve in 512x300 hard samples, four inks per family.
-    block = 4 if final else 2
-    pix = node("@Pixelate")
-    feed(c, pix.inputs["Color"])
-    feed(block, pix.inputs["Size"])
-    c = pix.outputs[0]
+    # The first study used a 512x300 colour buffer. The new night
+    # treatments keep both geometry and shading at full film resolution.
+    block = 1
+    if legacy:
+        block = 4 if final else 2
+        pix = node("@Pixelate")
+        feed(c, pix.inputs["Color"])
+        feed(block, pix.inputs["Size"])
+        c = pix.outputs[0]
     x, y, _ = spl(coords(c))
     x = op("FLOOR", div(x, block))
     y = op("FLOOR", div(y, block))
@@ -398,18 +416,30 @@ def retro(scene):
         return add(mul(2, mag(sub(a, b))), b)
 
     bayer = add(mul(4, dither(x, y)), dither(op("FLOOR", mul(x, 0.5)), op("FLOOR", mul(y, 0.5))))
-    jitter = mul(sub(div(bayer, 15), 0.5), 0.082)
+    jitter = mul(sub(div(bayer, 15), 0.5), 0.082 if legacy else 0.02)
     red, green, blue = spl(c)
-    hot = gt(red, mul(1.41, blue))
-    frost = gt(green, mul(0.76, blue))
-    violet = gt(red, mul(0.52, blue))
+    if legacy:
+        hot = gt(red, mul(1.41, blue))
+        frost = gt(green, mul(0.76, blue))
+        violet = gt(red, mul(0.52, blue))
+    else:
+        denom = add(blue, 0.0005)
+        hot = remap(div(red, denom), 1.18, 1.58)
+        frost = remap(div(green, denom), 0.715, 0.82)
+        violet = remap(div(red, denom), 0.458, 0.62)
     brightness = add(power(amin(lum(c), 1.0), 0.42), jitter)
 
     def index(inx, codes):
         colors = codes.split()
-        return ramp(
-            inx, list(zip([0.0, 0.116, 0.181, 0.259, 0.34, 0.43, 0.55, 0.71, 0.853], colors)), "CONSTANT"
-        )
+        stops = list(zip([0.0, 0.116, 0.181, 0.259, 0.34, 0.43, 0.55, 0.71, 0.853], colors))
+        if legacy:
+            return ramp(inx, stops, "CONSTANT")
+        # Reserve a narrow transition at each step. A one-pixel change no longer
+        # makes a smooth shadow jump all the way to its next palette colour.
+        softened = [stops[0]]
+        for (_, prior), (level, colour) in zip(stops, stops[1:]):
+            softened.extend([(level - 0.026, prior), (level + 0.026, colour)])
+        return ramp(inx, softened)
 
     cool = index(brightness, "0b0a22 161536 22214e 2f336d 425698 4b80bd 7caedc b2dff6 fefcdd")
     rose = index(brightness, "0b0a22 1b1134 352148 5d3465 904878 cd6681 f6978a ffd398 fffdd8")
@@ -420,4 +450,6 @@ def retro(scene):
     mint = index(brightness, "0b0a22 141333 1f2e55 20557b 238899 29b4bb 61ebdc b8fff2 ffffe1")
     result = mix(mix(mix(cool, rose, violet), mint, frost), orange, hot)
     result = mix(result, "fffae4", gt(lum(c), 1.45))
+    if mode == "noir":
+        result = mix(result, "06051d", contours(r, final))
     out(result)

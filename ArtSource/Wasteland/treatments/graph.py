@@ -224,3 +224,22 @@ def coords(img, space="Pixel"):
     c = node("@ImageCoordinates")
     feed(img, c.inputs["Image"])
     return c.outputs[space]
+
+
+def contours(passes, final):
+    """Print thick silhouettes outside the forms and finer marks on material folds."""
+    depth = amin(passes["Depth"], 80)
+    # Remove single flecks of airborne grit from the depth mask before
+    # expanding the outline. They stay luminous in the underlying image.
+    radius = 2 if final else 1
+    # Wide pen only touches solid masses. The narrow pen still follows
+    # cables, scarf tips and flying material without boxing in each spark.
+    solid = dilate(depth, 3 * radius)
+    near = dilate(solid, -5 * radius)
+    profile = remap(sub(depth, near), 0.69, 2.85)
+    fine = amax(mul(remap(edge(passes["Normal"]), 0.63, 2.84), 0.58), mul(remap(edge(depth), 0.3, 1.29), 0.79))
+    ink = mul(amax(profile, fine), sub(1.0, mul(remap(near, 14, 47), 0.88)))
+    # Let lights and the jet plume burn through, including their penumbra.
+    emit = remap(lum(passes["Emission"]), 0.3, 1.1)
+    radiance = blur(dilate(emit, radius), radius * 2)
+    return mul(blur(ink, 1.25 if final else 1), inv(mul(radiance, 0.93)))

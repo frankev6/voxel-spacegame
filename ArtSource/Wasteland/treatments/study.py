@@ -2,6 +2,9 @@
 
 blender -b --factory-startup --python-exit-code 1 -P ArtSource/Wasteland/treatments/study.py -- ink
 Repeat with --chase for the second camera. Add --draft for previews.
+For the second round use moon (Midnight Run), noir (outlined Midnight Run),
+enamel (ink on worn steel), or rally, lagoon and flare (daylight inks).
+The original pixel-art study remains available as pixels.
 """
 
 from pathlib import Path
@@ -13,7 +16,22 @@ sys.path.insert(0, str(folder))
 sys.path.insert(0, str(folder.parent / "r2"))
 start = time.time()
 cli = ArgumentParser(description=__doc__)
-cli.add_argument("mode", choices=["ink", "cel", "patina", "gouache", "pixels"])
+cli.add_argument(
+    "mode",
+    choices=[
+        "ink",
+        "cel",
+        "patina",
+        "gouache",
+        "pixels",
+        "moon",
+        "noir",
+        "enamel",
+        "rally",
+        "lagoon",
+        "flare",
+    ],
+)
 cli.add_argument("--chase", action="store_true")
 cli.add_argument("--draft", action="store_true")
 cli.add_argument("--output", type=Path, default=folder.parents[2] / "Logs/wld/treatments")
