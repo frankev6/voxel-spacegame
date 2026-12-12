@@ -55,7 +55,9 @@ namespace Game.App.Drywake
             // Let the feathered foot of the plume meet the road instead of its
             // dense centre. Ballistic grains remain centred on their own paths.
             if (!ballistic) renderer.pivot = Vector3.up*.29f;
-            motes.Play();
+            // Emit by hand and age on drive ticks so dust stays with a paused tyre.
+            motes.Play(false);
+            motes.Pause(false);
             return motes;
         }
 
@@ -144,6 +146,11 @@ namespace Game.App.Drywake
             var body = s.OnFoot ? s.Diver : s.Active.Body;
             float seconds = tick*DriveSimulation.TickDelta;
             burners.Render(s,world,seconds);
+            if (step > 0)
+            {
+                motes.Simulate(step,false,false,false);
+                grit.Simulate(step,false,false,false);
+            }
             Breeze(world,body.Position,seconds,step);
             var wind = world.Wind(body.Position+Vector3.up,seconds);
             flood.Update(world,body.Position,seconds,wind);
@@ -232,12 +239,17 @@ namespace Game.App.Drywake
                     if (speed<.3f && !c.Hover && c.Impact < 4) continue;
                     float rush = Mathf.Clamp01(speed / 32f);
                     int count = Mathf.Min(7,Mathf.FloorToInt(amount*step*(1.36f+rush)+Next()))+(c.Impact > 4 ? 4 : 0);
-                    for (int i = 0; i < count; ++i)
+                    // A loaded tyre flings grains even while coasting. Keep this
+                    // independent of the broad dust rate so the road stays visible.
+                    int spray = sand && !c.Hover && speed>2 && distance<38*38
+                        ? Mathf.Min(5,(int)(step*Mathf.Min(52,speed*5.5f)*Mathf.Clamp(c.Load,.5f,1.45f)+Next())) : 0;
+                    int bursts = Mathf.Max(count,spray);
+                    for (int i = 0; i < bursts; ++i)
                     {
                         var side = ride.Body.Rotation*Vector3.right;
                         // Scatter along the patch's swept distance. A second,
                         // lighter plume drifts outwards while gravel arcs back.
-                        float fraction = (i+Next())/count;
+                        float fraction = (i+Next())/bursts;
                         var tangent = Vector3.ProjectOnPlane(c.Velocity,c.Normal);
                         var p = c.Point-tangent*(step*fraction)+side*(c.Width*(Next()-.5f));
                         p += c.Normal*(.055f+.15f*Next());
@@ -246,10 +258,10 @@ namespace Game.App.Drywake
                         var velocity = gust*(.24f+.37f*Next())+c.Normal*kick-tangent*(.04f+.13f*Next())+side*sweep;
                         Color32 pigment = c.Surface == GroundSurface.Salt ? new Color32(221,204,175,64) :
                             new Color32(228,158,96,(byte)(42+39*Next()+48*slip));
-                        if (!steel)
+                        if (i<count && !steel)
                             Puff(p,velocity,(c.Hover ? 1.5f : .86f)+Next()*1.42f+rush*.6f,
                                 .81f+Next()*.79f,pigment);
-                        if (c.Powered || c.Impact > 4)
+                        if (i<spray || c.Powered || c.Impact > 4)
                         {
                             int chips = steel ? 1 : 2+(int)(Next()*(3+rush));
                             for (int j=0;j<chips;j++)

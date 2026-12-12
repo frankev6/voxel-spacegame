@@ -12,6 +12,7 @@ namespace Game.App.Drywake
         // 12 sectors x 11 bands, three six-segment filaments and a crossed flash.
         // The remaining 28 quads per port cover the entire live ember pool.
         const int Ports = 20, Spokes = 12;
+        const float PackScale = .552f;
         struct Ember
         {
             internal Vector3 Origin, Velocity, Ejection, Drag, Side;
@@ -68,7 +69,7 @@ namespace Game.App.Drywake
             {
                 var wind = world.Wind(pack.position,seconds);
                 for (int side = -1; side <= 1; side += 2)
-                    Nozzle(Outlet(side),-pack.up,pack.right,wind,body.Velocity,.552f,true,seconds);
+                    Nozzle(Outlet(side),-pack.up,pack.right,wind,body.Velocity,PackScale,true,seconds);
             }
             // Give the pilot priority even if a workshop build fills every slot.
             if (sim.Active != null) Vehicle(sim.Active,world,seconds);
@@ -203,7 +204,7 @@ namespace Game.App.Drywake
                 float age = i*DriveSimulation.TickDelta;
                 var origin = p-velocity*age;
                 Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase);
-                if (speed > .51f) Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+PI);
+                if (scale == PackScale || speed > .51f) Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+PI);
             }
         }
 
@@ -213,13 +214,17 @@ namespace Game.App.Drywake
             float angle = born*144f+phase;
             var side = x*Cos(angle)+y*Sin(angle);
             float pulse = Sin(born*52f+phase);
-            var jet = axis*((16f+5f*pulse)*scale)+side*(2.9f+1.7f*Sin(angle*1.47f));
+            // The pack sheds a narrow, longer-lived shower below the blue flame.
+            bool pilot = scale == PackScale;
+            float flow = pilot ? 14f+4f*pulse : (16f+5f*pulse)*scale;
+            var jet = axis*flow+side*(2.9f+1.7f*Sin(angle*1.47f));
             // Store the launch frame in world space. Old sparks keep going when
             // the driver cuts thrust, turns, or loses the engine.
             embers[cursor] = new Ember {
                 Origin = p+side*.121f, Velocity = velocity+jet, Ejection = jet,
                 Drag = (air-jet)*5f+Vector3.down*11f, Side = side, Born = born,
-                Life = .089f+.022f*Cos(angle*.76f), Width = .014f+.006f*pulse
+                Life = pilot ? .16f+.045f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
+                Width = pilot ? .039f+.012f*pulse : .014f+.006f*pulse
             };
             cursor = (cursor+1)%embers.Length;
         }
