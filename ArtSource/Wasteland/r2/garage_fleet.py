@@ -203,7 +203,7 @@ def plans():
 
 
 def bake(write_mesh):
-    """Export individual units. FleetView keeps each trim item on its owner."""
+    """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
     import kits
     from studio import (accent, at, beacon, box, brass, cable, dial, hose,
