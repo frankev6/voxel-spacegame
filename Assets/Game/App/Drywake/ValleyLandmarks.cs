@@ -89,11 +89,11 @@ namespace Game.App.Drywake
                     float a = bend/16;
                     float roof = 5 + 12*Sqrt(Max(0,1-a*a)) + Sin(z*.31f) + Noise(x>>1,z>>2)*2;
                     if (Abs(bend) > 15.6f + Noise(x>>2,z>>2)*1.3f) roof = -14;
+                    float branch=Abs(z*.5f-11-.24f*lateral);
                     // Correlated strata make the front and the inside of the vault step back by different amounts.
                     if (halfDepth > 20)
                     {
                         // A side cut opens east to the sky, then dives back under the cap.
-                        float branch = Abs(z*.5f-11-.24f*lateral);
                         if (lateral > 4 && branch < 6) roof = Max(roof,11-branch*.37f);
                         if ((lateral-27)*(lateral-27)+branch*branch < 26) continue;
                         float crossing = Abs(z*.5f);
@@ -111,6 +111,20 @@ namespace Game.App.Drywake
                         float shelf = ledge*(.52f*Sin(layer*1.47f+.058f*x)+Noise(x>>3,layer)*.78f);
                         if (edge > shelf + Noise(x,layer)*.84f) continue;
                         if (lo < 0 && Abs(bend) < 18+Noise(layer,x>>3)*2 && layer < 6 && Abs(bend)<15+Sin(layer*1.34f)) continue;
+                        // Softer bands in the eastern tunnel wall weather
+                        // back from the harder capping stone. Carve only into
+                        // existing stone so the road and skylight stay clear.
+                        if (halfDepth>20 && lateral>14 && branch>=6 && branch<8.5f && layer>=0 && layer<5)
+                        {
+                            float lipWidth=6.67f+.63f*Sin(layer*2.4f+lateral*.34f)+Noise(x>>2,layer);
+                            for (int y=4*layer;y<4*layer+4;y++)
+                            {
+                                float notch=y%4==2 ? .58f : -.13f;
+                                if (branch>lipWidth+notch+.32f*Noise(x,y))
+                                    beds.Add(x+2*centre,z+2*z0,Max(lo,y),Min(hi,y+1));
+                            }
+                            continue;
+                        }
                         beds.Add(x+2*centre,z+2*z0,Max(lo,4*layer),Min(hi,4*layer+4));
                     }
                 }

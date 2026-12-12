@@ -174,7 +174,7 @@ Shader "Drywake/Ochre"
                 float wet=0.,dry=0.,imprint=0.,printLip=0.;
                 float4 dunes=0.;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
-                float sedimentInk=0., ledge=0.;
+                float sedimentInk=0., ledge=0., beddingLight=0., duneFace=0.;
                 if (kind == 5)
                 {
                     // The triangle vertices carry hardness, salt and water weights. The same
@@ -191,6 +191,10 @@ Shader "Drywake/Ochre"
                     paint *= .84+.24*noise(q*.082)+.08*grit+.025*ridge+(.112*scuff+.06*grain)*detail;
                     float lee=dot(n.xz,float2(.944,.33));
                     paint*=1.-smoothstep(.02,.55,lee)*float3(.09,.18,.235)*dry;
+                    // The distant rim needs a windward face and a lee even
+                    // when the ripple pattern has fallen below one pixel.
+                    float slope=smoothstep(.025,.42,length(n.xz));
+                    duneFace=dry*slope*(.72*lee+.42*n.z+.55*(drift-.5));
                     float relief=dry*(.122*dunes.y+.071*grit*detail);
                     n = normalize(n+float3(.944*relief,0,.33*relief));
                     if (salt>.001 || wet>.001)
@@ -272,6 +276,11 @@ Shader "Drywake/Ochre"
                     paint=lerp(paint,float3(.939,.687,.414)*(.8+.25*grit),shelf*(.14+.26*band));
                     paint += vein*float3(.12,.091,.054);
                     paint *= .75+.25*smoothstep(.15,.51,grit+band*.3);
+                    // Mineral deposits follow the bed around corners. Keep
+                    // their broad steps legible in the blue of a tunnel.
+                    float oxide=smoothstep(.13,.74,band+.33*(grit-.5));
+                    float split=1.-smoothstep(.014,.057+min(.18,fwidth(fissure)),fissure);
+                    beddingLight=detail*(.21*(oxide-.52)+.13*vein-.42*split+.26*ledge);
                     n = normalize(n+.14*(grit-.5)+.12*grain*detail);
                 }
                 else if (kind == 7 || kind == 8)
@@ -567,6 +576,11 @@ Shader "Drywake/Ochre"
                 mist=lerp(mist,float3(.114,.243,.555),night);
                 col=lerp(col,mist,.26*basin);
                 col=lerp(col,horizon,saturate(haze));
+                if (kind==5)
+                {
+                    float face=duneFace*smoothstep(17.,110.,d)*(1.-.52*haze);
+                    col*=1.-face*float3(.27,.37,.43);
+                }
                 // Sky glimpsed at grazing angles above the hot, dry pan. The
                 // broad patches move downwind and vanish when the sun drops.
                 if (kind==5 && i.color.g>.52 && d>64. && v.y<.075)
@@ -585,6 +599,7 @@ Shader "Drywake/Ochre"
                     float air=smoothstep(17.,58.,d)*(.11+.21*low)*(1.-.86*night);
                     float3 clay=lerp(float3(.54,.251,.101),float3(.365,.059,.05),dusk);
                     col=lerp(col,clay,air);
+                    col*=1.+beddingLight*(.63+.51*night);
                     float lineFade=1.-smoothstep(34.,122.,d);
                     col=lerp(col,lineColor,sedimentInk*lineFade*(.48+.25*night));
                 }
