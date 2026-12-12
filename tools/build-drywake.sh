@@ -21,6 +21,12 @@ log="$OUT_DIR/build-drywake.log"
   }
 test -f Builds/Unity/Stage/Drywake.app/Contents/Info.plist
 test -s Logs/wld/packed-assets.txt
+# Unity may report a successful build with a missing Metal variant.
+if grep -q 'Shader error in ' "$log"; then
+  grep 'Shader error in ' "$log" | head -25
+  echo "Shader compilation failed. Keeping the previous player. See $log"
+  exit 1
+fi
 if grep -q 'Assets/Game/Audio/Sfx/repair_weld.wav' "$log"; then
   echo "Unexpected ship audio in Drywake. See $log"; exit 1
 fi

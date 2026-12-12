@@ -198,10 +198,10 @@ Shader "Drywake/Ochre"
                         chalk += grain*.107*detail+.065*grit+.1*crust;
                         paint=lerp(paint,chalk,saturate(salt+.15*grit));
                         // Damp clay and an irregular rind of evaporated salts.
-                        float line=1.-smoothstep(.03,.13,abs(wet-.31));
+                        float tidemark=1.-smoothstep(.03,.13,abs(wet-.31));
                         float3 clay=lerp(float3(.46,.29,.18),float3(.23,.44,.41),drift);
                         paint=lerp(paint,clay+.14*grit+.11*crust,smoothstep(.02,.57,wet));
-                        paint+=float3(.47,.44,.35)*line*(.18+.75*crust);
+                        paint+=float3(.47,.44,.35)*tidemark*(.18+.75*crust);
                     }
                     // Impressions of the broad grader across the eastern haul-road shoulder.
                     // The driven tyres lay their own temporary tracks over this older pass.
@@ -456,7 +456,7 @@ Shader "Drywake/Ochre"
                     col*=1.-cover*(.49*dusk+.44*night)*(.4+.6*wash);
                     // Warm spill along the freight road fades at the foot of each lamp.
                     float row=round((i.pos.z-12.)*.25);
-                    float2 lampPos=float2(154.+20.*fmod(row,2.),12.+4.*row);
+                    float2 lampPos=float2(154.+22.*fmod(row,2.),12.+4.*row);
                     float2 delta=i.pos.xz-lampPos;
                     float footprint=exp(-.41*dot(delta,delta))*step(0.,row)*step(row,11.)*
                         ((_RoadLamps>>(int)clamp(row,0.,11.))&1);
