@@ -49,7 +49,8 @@ namespace Game.App.Drywake
         internal float Boost => hasBell ? bellCharge : jetCharge;
         internal float JetCharge => jetCharge;
         internal bool Mixed => hasBell && hasJet;
-        bool boostHeld;
+        bool boostHeld, hadDriver;
+        int parkedSupports;
         Vector2 carried;
         float sideTime, rollAssist;
         int controlledAxes;
@@ -119,6 +120,8 @@ namespace Game.App.Drywake
                 boostHeld = false;
             }
             controlledAxes = 0;
+            hadDriver = false;
+            parkedSupports = 0;
             Grounded = Boosting = false;
             carried = Vector2.zero;
             sideTime = rollAssist = 0;
@@ -164,6 +167,12 @@ namespace Game.App.Drywake
                 float broadside = Mathf.InverseLerp(1.1f, 1.6f, sideways / Mathf.Max(.1f, -Speed));
                 slide *= Mathf.Max(lockInput, broadside);
             }
+            // Arm only at a stopped handoff. A coasting rig slowing at the
+            // crest of a hill was already released and must roll back freely.
+            bool hold = !piloted && (hadDriver
+                ? Grounded && body.Velocity.sqrMagnitude < .75f * .75f && body.AngularVelocity.sqrMagnitude < .35f * .35f
+                : parkedSupports > 0 && body.Velocity == Vector3.zero && body.AngularVelocity == Vector3.zero);
+            hadDriver = piloted;
             Slip = Impact = 0;
             Grounded = false;
             float rise = 0;
@@ -179,6 +188,15 @@ namespace Game.App.Drywake
             if (Grounded && AirTime > .1f) LastJump = AirTime;
             AirTime = Grounded ? 0f : AirTime + Dt;
             BoostThrust(input, body, ref velocity);
+            // Use this tick's loaded patches, including after a cut wakes a
+            // sleeping ride. A collision impulse above zero releases the brake.
+            parkedSupports = hold && !Boosting ? ParkingSupport() : 0;
+            if (parkedSupports > 0)
+            {
+                Speed = Slip = 0;
+                body.Velocity = body.AngularVelocity = Vector3.zero;
+                return;
+            }
             Vector3 drag = -body.Velocity * ((Grounded ? .0025f : .00052f) * body.Velocity.magnitude);
             velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
             if (Grounded && Contacts.Count > 1)
@@ -215,6 +233,31 @@ namespace Game.App.Drywake
             forward = body.Rotation * Vector3.forward;
             body.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             Speed = Vector3.Dot(body.Velocity, forward);
+        }
+
+        int ParkingSupport()
+        {
+            int loaded = 0;
+            var normal = Vector3.zero;
+            bool front = false, back = false, left = false, right = false;
+            foreach (var c in Contacts)
+            {
+                if (!c.Grounded) continue;
+                if (c.OnVehicle || parkedSupports > 0 && c.Travel < c.PreviousTravel - .05f) return 0;
+                var arm = c.Mount.Hub - axleCentre;
+                front |= arm.z > 0;
+                back |= arm.z < 0;
+                left |= arm.x < 0;
+                right |= arm.x > 0;
+                normal += c.Normal;
+                loaded++;
+            }
+            // Both axles must be supported. A bike balances on its two
+            // centreline tyres. A wider ride also needs both sides.
+            if (!front || !back || !Bike && (!left || !right || loaded < 3)) return 0;
+            if (loaded < parkedSupports) return 0;
+            const float limit = .642788f; // cos(50 degrees), rounded up to exclude the boundary
+            return normal.normalized.y > limit ? loaded : 0;
         }
 
         float SteeringAngle()
