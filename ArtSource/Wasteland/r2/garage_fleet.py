@@ -92,14 +92,22 @@ def trail_bike(late):
         put(10, -1, -3, 4, c='trim')
         put(3, -1, -6, 5)
         for x in (-3, 1):
-            put(18, x, 0, 2, c='trim')
+            put(3, x, 0, 2, 2, 'trim')
             put(11, x, 1, 4, 1, 'mark')
+            put(18, x, 4, 3, c='coat')
+            put(11, x, 4, 5, 1, 'trim')
     else:
         put(11, -1, -4, 5, 1, 'mark')
         put(0, -1, -2, 3)
         put(0, 0, -2, 3)
         put(9, -1, -2, 4, c='trim')
         put(9, 0, -2, 4, c='trim')
+        # Twin rails hang a short brake lamp over the rear tyre.
+        for x in (-2, 1):
+            put(13, x, 1, 1, c='trim')
+            put(9, x, 1, 5)
+            put(9, x, 2, 5)
+        put(10, -1, 2, 5, c='trim')
     return plan
 
 
@@ -116,6 +124,7 @@ def undertow():
         put(3, -3 if x < 0 else 1, -11, 5)
         put(7, -3 if x < 0 else 0, -2, 5)
         put(8, -4 if x < 0 else 2, 5, 7)
+        put(11, -6 if x < 0 else 4, 5, 7, 1, 'mark')
         put(3, -5 if x < 0 else 3, -3, 5, 2)
     put(5, -2, 1, 5)
     return plan
@@ -143,9 +152,33 @@ def breakwater():
                 put(3, rail, y + 6, 17, c='trim')
             for z in range(10, 14, 2):
                 put(12, rail, y + 5, z, c='trim')
+        # Expose diagonal bracing between cast stakes. The centre aisle
+        # remains open all the way from the freight bed to the cab seats.
         for y in range(3, 39, 6):
-            for z in range(17, 25, 2):
-                put(12, rail, y, z, c='mark' if z == 23 else 'trim')
+            for z in (17, 19, 21, 23):
+                if z in (19, 21) and (y // 6) % 2:
+                    put(3, rail, y, z, 2, 'coat')
+                    put(10, rail, y + 4, z, c='trim')
+                    put(10, rail, y + 4, z + 1, c='trim')
+                else:
+                    put(12, rail, y, z, c='mark' if z == 23 else 'trim')
+        # Running gear is visible between the side lockers. Pair each axle
+        # with a hanging service case and a replaceable longitudinal beam.
+        storage = -8 if x < 0 else 4
+        for y in range(-38, 42, 4):
+            put(22, storage, y, 13, c='trim' if y % 12 != 2 else 'coat')
+        for y in range(-38, 40, 6):
+            put(12, -8 if x < 0 else 6, y, 11, c='trim')
+        # Shoulder towers carry the heat exchangers just aft of the cab.
+        for z in (17, 20, 23):
+            put(22, -10 if x < 0 else 6, -22, z, c='trim' if z != 20 else 'coat')
+        for z in (17, 20, 23):
+            put(4, rail, -24, z, c='trim')
+        for y in (-37, -33, -29):
+            put(3, -8 if x < 0 else 6, y, 17, 2)
+        for y in (-37, -30):
+            for z in (19, 22):
+                put(4, -8 if x < 0 else 7, y, z, c='trim')
         for y in (-40, -26):
             for z in range(17, 25, 4):
                 put(13, rail, y, z)
