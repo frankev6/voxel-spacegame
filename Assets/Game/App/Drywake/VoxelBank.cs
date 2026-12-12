@@ -164,7 +164,8 @@ namespace Game.App.Drywake
         readonly HashSet<int3> stable = new HashSet<int3>();
         readonly HashSet<int3> seen = new HashSet<int3>();
         readonly Queue<int3> fringe = new Queue<int3>();
-        internal int Collapse(List<int3> seeds, Func<int3,bool> anchored,Action<Vector3,Vector3> detached,ref int pieces)
+        internal int Collapse(List<int3> seeds, Func<int3,bool> anchored,Action<Vector3,Vector3> detached,
+            ref int pieces,Action<int3> onRemoved=null)
         {
             stable.Clear();
             int count = 0;
@@ -219,13 +220,18 @@ namespace Game.App.Drywake
                             --pieces;
                         }
                     }
-                    foreach (int3 p in seen) if (Solid(p)) Remove(p);
+                    // Notify even for cells already transferred to a falling proxy.
+                    foreach (int3 p in seen)
+                    {
+                        if (Solid(p)) Remove(p);
+                        onRemoved?.Invoke(p);
+                    }
                 }
             }
             return count;
         }
 
-        internal int Excavate(Vector3 point,float radius,List<int3> seeds)
+        internal int Excavate(Vector3 point,float radius,List<int3> seeds,Action<int3> onRemoved=null)
         {
             int removed = 0;
             int3 low = CellOf(point-Vector3.one*radius), high = CellOf(point+Vector3.one*radius);
@@ -236,6 +242,7 @@ namespace Game.App.Drywake
                 var p = new int3(x,y,z);
                 if (y*Cell <= Sand.Bedrock || math.distancesq((float3)Centre(p),(float3)point) > radius*radius || !Solid(p)) continue;
                 Remove(p);
+                onRemoved?.Invoke(p);
                 ++removed;
                 foreach (var d in Faces) seeds.Add(p+d);
             }

@@ -69,7 +69,9 @@ namespace Game.Tests.EditMode.App
             Vector3 border = drill+new Vector3(.75f,2,0);
             Assert.That(world.Sample(border,4,out var before));
             Assert.That(before.Surface,Is.EqualTo((GroundSurface)surface));
-            Assert.That(world.Cut(drill,.64f),Is.GreaterThan(0));
+            // On the graded ford bank the centre of the first voxel below
+            // the drill is .656 m away. Leave the .75 m border untouched.
+            Assert.That(world.Cut(drill,.70f),Is.GreaterThan(0));
             Assert.That(sand.Converted(border.x,border.z));
             Assert.That(world.Sample(border,4,out var after));
             Assert.That(after.Surface,Is.EqualTo(before.Surface));
@@ -89,6 +91,36 @@ namespace Game.Tests.EditMode.App
             Assert.That(world.Cut(new Vector3(.25f,3.75f,.25f),.31f),Is.EqualTo(83));
             Assert.That(world.Solid(end),Is.False);
             Assert.That(world.Sample(end+Vector3.up,3,out _),Is.False);
+        }
+
+        [Test]
+        public void StoneSpan_CollapseRechecksRemoteMetalAndKeepsTheIndependentPier()
+        {
+            using var world = new Badlands();
+            // Long stone ledge with a separate pier half a metre past its end.
+            world.Column(-2,0,0,8);
+            for (int x=-2;x<=22;x++)
+            for (int z=0;z<3;z++) world.Column(x,z,8,9);
+            world.Column(24,0,0,9);
+            int chunks=0;
+            world.Detached=(point,size)=>chunks++;
+            Vector3 Slab(int x) => new Vector3(x*.25f+.125f,4.625f,.125f);
+            for (int x=2;x<=12;x++) Assert.That(world.Edit(Slab(x),0));
+            for (int x=40;x<=51;x++) Assert.That(world.Edit(Slab(x),9));
+            Assert.That(world.Sample(Slab(10)+Vector3.up,1,out var original));
+            Assert.That(original.Surface,Is.EqualTo(GroundSurface.Metal));
+
+            // The first plinth leaves with the span. The second can still
+            // carry a load because one end reaches the independent pier.
+            Assert.That(world.Cut(new Vector3(-.75f,3.75f,.25f),.31f),Is.EqualTo(1+25*3+11));
+            Assert.That(chunks,Is.Positive);
+            Assert.That(world.Sample(Slab(10)+Vector3.up,2,out _),Is.False);
+            Assert.That(world.Sample(Slab(41)+Vector3.up,1,out var kept));
+            Assert.That(kept.Surface,Is.EqualTo(GroundSurface.Metal));
+            Assert.That(kept.Point.y,Is.EqualTo(4.75f));
+            Assert.That(world.Edit(new Vector3(12.25f,3.75f,.25f),-1));
+            Assert.That(world.Solid(Slab(41)),Is.False);
+            Assert.That(world.Sample(Slab(49)+Vector3.up,1,out _),Is.False);
         }
     }
 }

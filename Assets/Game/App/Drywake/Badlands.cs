@@ -124,14 +124,25 @@ namespace Game.App.Drywake
                 p.y*works.Cell <= dunes.Cap(below.x,below.z,out _)+.001f);
         }
 
+        // A metal cell loses a footing if the centre one step below it was in
+        // the removed stone. Check both layers, including posts sunk into rock.
+        // A whole span can fall far from the incision. Only recheck support
+        // after every part of the span has left the grid.
+        void LostFooting(int3 stoneCell)
+        {
+            for (int x=0;x<2;x++)
+            for (int z=0;z<2;z++)
+            for (int y=1;y<=2;y++)
+            {
+                var above=2*stoneCell+new int3(x,y,z);
+                if (works.Solid(above)) footings.Add(above);
+            }
+        }
+
         int Resolve(Vector3 point,int removed)
         {
             int pieces = 12;
-            int count = stone.Collapse(seeds,Anchored,Detached,ref pieces);
-            foreach (int3 p in seeds)
-                for (int x = 0; x < 2; ++x)
-                for (int z = 0; z < 2; ++z)
-                    footings.Add(2*p+new int3(x,0,z));
+            int count = stone.Collapse(seeds,Anchored,Detached,ref pieces,LostFooting);
             count += works.Collapse(footings,Footed,Detached,ref pieces);
             LastCut = point;
             LastRemoval = removed+count;
@@ -147,7 +158,7 @@ namespace Game.App.Drywake
             seeds.Clear();
             footings.Clear();
             dunes?.Expose(point,radius);
-            int count = stone.Excavate(point,radius,seeds);
+            int count = stone.Excavate(point,radius,seeds,LostFooting);
             count += works.Excavate(point,radius,footings);
             if (count > 0) count += Resolve(point,count);
             else stone.Flush();
@@ -171,6 +182,7 @@ namespace Game.App.Drywake
                     if (!grid.Solid(cell)) return false;
                 }
                 grid.Remove(cell);
+                if (grid==stone) LostFooting(cell);
                 var adjacent = grid == stone ? seeds : footings;
                 foreach (var d in VoxelBank.Faces) adjacent.Add(cell+d);
             }
