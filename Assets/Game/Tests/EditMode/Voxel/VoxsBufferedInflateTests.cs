@@ -75,8 +75,9 @@ namespace Game.Tests.EditMode.Voxel
             solid = 0;
             foreach (var cell in grid.Source.Cells) if (!cell.IsAir) solid++;
             Assert.Greater(solid, 0);
-            var bytes = VoxsCodec.Encode(grid.Source, VoxsBlockNames.FromCatalog(catalog), VoxsEncodeOptions.ForSaveChunk);
-            Assert.Greater(bytes.Length, 8192, "The reference must cross an inflater buffer boundary.");
+            var bytes = VoxsCodec.Encode(grid.Source, VoxsBlockNames.FromCatalog(catalog), VoxsEncodeOptions.ForAsset);
+            Assert.AreEqual(1, bytes[6] & 1, "The paired readers must take the compressed input path.");
+            Assert.Greater(bytes.Length - 8, 8192, "The reference must cross an inflater buffer boundary.");
             return bytes;
         }
 
