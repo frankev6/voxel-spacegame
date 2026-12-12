@@ -1,5 +1,6 @@
 Shader "Drywake/Spindrift"
 {
+    Properties { _Print ("Contour pass", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
@@ -8,23 +9,69 @@ Shader "Drywake/Spindrift"
         Pass
         {
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            float _Print;
+            CBUFFER_END
+            float4 _Almanac;
             struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; };
             Varying Vert(float3 p:POSITION, float4 c:COLOR, float2 uv:TEXCOORD0)
             {
                 Varying o;
-                o.p = TransformObjectToHClip(p);
+                o.p = _Print > .5 && _Print < 1.5 ? float4(p.xy,UNITY_NEAR_CLIP_VALUE,1) : TransformObjectToHClip(p);
                 o.c = c;
                 o.uv = uv;
                 return o;
             }
+            float eyeDistance(float2 uv)
+            {
+                return LinearEyeDepth(SampleSceneDepth(uv),_ZBufferParams);
+            }
+            // The second difference rejects a steady gradient on receding roads.
+            // Depth breaks receive the wider line, folds only the central stroke.
+            half4 contour(float2 xy)
+            {
+                float2 pixel=rcp(_ScaledScreenParams.xy);
+                float2 uv=xy*pixel;
+                float d=eyeDistance(uv);
+                float2 dx=float2(pixel.x,0.), dy=float2(0.,pixel.y);
+                float l=eyeDistance(uv-dx), r=eyeDistance(uv+dx), b=eyeDistance(uv-dy), t=eyeDistance(uv+dy);
+                float crease=max(abs(l+r-2.*d),abs(b+t-2.*d))/max(.12,d);
+                float weight=smoothstep(.003,.011,crease);
+                // Compare screen-space normals inferred independently on each side of
+                // the surface. No duplicated normal target or extra geometry submission.
+                float spacing=2.*d*pixel.y/UNITY_MATRIX_P._m11;
+                float3 n1=normalize(float3(d-l,d-b,spacing));
+                float3 n2=normalize(float3(r-d,t-d,spacing));
+                float joint=smoothstep(.085,.49,1.-dot(n1,n2));
+                float scale=clamp(_ScaledScreenParams.y/650.,1.35,3.1);
+                float across=max(max(eyeDistance(uv+dx*scale),eyeDistance(uv-dx*scale)),
+                    max(eyeDistance(uv+dy*scale),eyeDistance(uv-dy*scale)));
+                float outer=smoothstep(.066,.18,(across-d)/max(.12,d));
+                float ink=max(max(.69*weight,.55*joint),.99*outer)*(1.-smoothstep(26.,196.,d));
+                float3 color=SampleSceneColor(uv);
+                ink*=1.-smoothstep(.76,1.18,dot(color,float3(.28,.62,.1)));
+                return half4(lerp(float3(.008,.006,.021),float3(.002,.001,.014),_Almanac.x),ink);
+            }
             half4 Frag(Varying i):SV_Target
             {
-                float2 v = i.uv*2.-1.;
-                float a = saturate(1.-dot(v,v));
-                return half4(i.c.rgb,a*a*i.c.a);
+                if (_Print>.5 && _Print<1.5) return contour(i.p.xy);
+                float2 v=i.uv*2.-1.;
+                float a=saturate(1.-dot(v,v));
+                float3 tint=lerp(i.c.rgb,i.c.rgb*float3(.27,.48,.97),_Almanac.x*.82);
+                if (_Print>1.5)
+                {
+                    float chevron=frac(i.uv.y*6.+abs(v.x)*.29);
+                    float tread=lerp(.39,1.,smoothstep(.19,.31,chevron));
+                    return half4(tint,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
+                }
+                float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
+                return half4(tint,a*a*i.c.a*(.92+.17*feather));
             }
             ENDHLSL
         }

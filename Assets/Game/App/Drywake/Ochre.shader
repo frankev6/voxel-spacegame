@@ -64,6 +64,20 @@ Shader "Drywake/Ochre"
                 }
                 return 1.-smoothstep(.008,.065,nearest.y-nearest.x);
             }
+            float4 _Almanac;
+            float4 _RoadBeam, _RoadAim;
+            float headlights(float3 p)
+            {
+                float3 a=_RoadAim.xyz;
+                float3 u=cross(float3(0,1,0),a);
+                float3 q=p-_RoadBeam.xyz;
+                float forward=dot(q,a);
+                float width=max(.12,.23*forward+.35);
+                float lateral=abs(dot(q,u))-_RoadAim.w;
+                float vertical=dot(q,cross(a,u))+.105*forward;
+                float cone=exp2(-(lateral*lateral+2.*vertical*vertical)/(width*width));
+                return cone*_RoadBeam.w*smoothstep(0.,1.25,forward)*(1.-smoothstep(10.,46.,forward));
+            }
             float3 _Underbody;
             float3 _Hauler;
             half4 Frag(Varying i) : SV_Target
@@ -89,7 +103,7 @@ Shader "Drywake/Ochre"
                     float ridge = sin(q.z*.21+q.x*.8+noise(q*.37)*6.);
                     float drift = noise(q*.016);
                     wet = smoothstep(.12,.95,paint.b+.28*grit);
-                    paint = lerp(float3(.92,.619,.316),float3(.736,.465,.272),hard*.75+drift*.22);
+                    paint = lerp(float3(1.,.731,.438),float3(.83,.426,.225),hard*.75+drift*.22);
                     paint *= .83+.24*noise(q*.082)+.07*grit+.04*ridge+(ripple+.13*grain)*detail;
                     n = normalize(n+float3((ripple+grit*.12)*detail,0,ripple*detail));
                     if (salt>.001 || wet>.001)
@@ -107,10 +121,7 @@ Shader "Drywake/Ochre"
                     float3 big = i.pos-_Hauler;
                     paint *= 1.-.56*exp(-dot(ground,ground)*.26);
                     paint *= 1.-.50*exp(-dot(big,big)*.04);
-                    float lane=abs(abs(q.x)-1.25);
-                    float tyre=1.-smoothstep(.18,.32,lane);
-                    float tread=.09+.07*step(0.,sin(q.z*29.+q.x*14.));
-                    paint *= 1.-tyre*tread*smoothstep(15.,25.,q.z)*(1.-smoothstep(140.,205.,q.z));
+
                 }
                 else if (kind == 6)
                 {
@@ -162,8 +173,8 @@ Shader "Drywake/Ochre"
                 {
                     if (kind == 2)
                     {
-                        paint = _Swatch < .5 ? float3(.78,.258,.115) :
-                            _Swatch < 1.5 ? float3(.32,.305,.28) : float3(.96,.74,.35);
+                        paint = _Swatch < .5 ? float3(1.,.251,.098) :
+                            _Swatch < 1.5 ? float3(.298,.576,.643) : float3(1.,.941,.737);
                         float bare = smoothstep(.74,.9,noise(q*17)+grain*.34);
                         paint = lerp(paint,float3(.57,.49,.36),bare);
                     }
@@ -172,31 +183,85 @@ Shader "Drywake/Ochre"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
                 float shade = sun.shadowAttenuation;
                 float ndl = saturate(dot(n,sun.direction));
-                float3 sky = lerp(float3(.087,.061,.056),float3(.38,.43,.56),n.y*.5+.5);
-                float3 col = paint*paint*(sky + float3(1.22,1.,.79)*ndl*shade);
+                float night=_Almanac.x, dusk=_Almanac.y;
+                float3 sky=lerp(float3(.094,.069,.134),float3(.369,.476,.641),n.y*.5+.5);
+                float3 key=lerp(float3(1.28,1.04,.78),float3(1.56,.467,.204),dusk);
+                float3 pigment=pow(max(0.,paint),2.2);
+                float3 day=pigment*(sky+key*ndl*shade);
+                if (kind<5)
+                    day+=pigment*(float3(.37,.28,.23)+float3(.29,.45,.74)*saturate(dot(n,v)));
+                float3 moon=lerp(float3(.084,.114,.257),float3(.274,.487,.883),ndl*shade);
+                float3 nightColor=pigment*moon+float3(.009,.013,.067);
+                if (kind<5)
+                    nightColor+=pigment*(float3(.65,.432,.345)+float3(.36,.29,.19)*saturate(dot(n,v)));
+                if (kind==5 || kind==6)
+                {
+                    float albedo=dot(paint,float3(.43,.47,.1));
+                    nightColor=albedo*albedo*lerp(float3(.052,.066,.187),
+                        float3(.183,.312,.62),ndl*shade)+float3(.009,.012,.044);
+                    uint2 xy=(uint2)i.clip.xy;
+                    uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
+                    float dither=(rank/15.-.5)*.020;
+                    nightColor=round(max(0.,sqrt(nightColor)+dither)*23.)/23.;
+                    nightColor*=nightColor;
+                }
+                float3 col=lerp(day,nightColor,night);
                 float rim = pow(1.-saturate(dot(n,v)),4.);
                 if (wet>.001)
                 {
                     float glaze=pow(saturate(dot(n,normalize(v+sun.direction))),155.);
-                    col=lerp(col,float3(.74,.822,.894),wet*(.04+.49*rim));
+                    col=lerp(col,lerp(float3(.74,.822,.894),float3(.114,.264,.61),night),wet*(.04+.49*rim));
                     col+=glaze*wet*shade*2.;
                 }
                 if (kind < 5 || kind == 7 || kind == 8)
                 {
                     float glint = pow(saturate(dot(n,normalize(v+sun.direction))),38.);
                     if (kind >= 7) glint*=.47;
-                    col += rim*.066 + glint*shade*float3(1.,.85,.71)*.51;
+                    col+=rim*lerp(float3(.067,.073,.105),float3(.063,.263,.519),night);
+                    col+=glint*shade*lerp(float3(1.,.85,.71),float3(.17,.57,1.),night)*.54;
                     if (kind == 3) col += float3(.12,.21,.28)*(rim+.18);
-                    if (kind == 1) col += paint*paint*3.;
+                    if (kind == 1) col += pigment*3.;
                 }
-                float haze = 1.-exp2(-.00026*max(0.,d-14.)*pow(d,.35));
-                float cavern = smoothstep(207.,230.,i.pos.z)*(1.-smoothstep(280.,310.,i.pos.z))*(1.-smoothstep(11.,18.,abs(i.pos.x+4.)))*(1.-smoothstep(10.,20.,i.pos.y));
-                float headlamps = saturate(1.-length(i.pos-_Underbody)/17.);
-                col *= 1.-.71*cavern;
-                col += paint*paint*headlamps*cavern*float3(.64,.76,.9);
-                col = lerp(col,float3(.819,.606,.436),saturate(haze));
+                float haze=1.-exp2(-.00027*max(0.,d-14.)*pow(d,.35)-.44*smoothstep(15.,150.,d));
+                float cavern=smoothstep(206.,231.,i.pos.z)*(1.-smoothstep(282.,311.,i.pos.z))*
+                    (1.-smoothstep(12.,20.,abs(i.pos.x)))*(1.-smoothstep(10.,20.,i.pos.y));
+                float workshop=(1.-smoothstep(19.,27.,abs(i.pos.x)))*
+                    (1.-smoothstep(21.,28.,abs(i.pos.z+7.)))*(1.-smoothstep(8.,12.,i.pos.y));
+                col*=1.-(.65-.36*night)*cavern;
+                float warmth=night*.85+.28;
+                float pool=dot(i.pos.xz-_Underbody.xz,i.pos.xz-_Underbody.xz);
+                col+=pigment*(float3(1.2,.78,.39)*headlights(i.pos)*(.14+1.5*max(cavern,night))+
+                    float3(.37,.159,.064)*warmth*workshop+
+                    float3(.194,.129,.078)*night*exp(-.051*pool));
+                float3 horizon=lerp(float3(.99,.523,.249),float3(.933,.172,.069),dusk);
+                horizon=lerp(horizon,float3(.075,.146,.354),night);
+                col=lerp(col,horizon,saturate(haze));
+                // Subtle screen-space printed stipple, locked to physical pixels.
+                float2 pixel=i.clip.xy;
+                float dots=sin(dot(pixel,float2(.595,.245)))+cos(dot(pixel,float2(.595,-.245)));
+                float shadow=1.-smoothstep(.035,.34,dot(col,float3(.28,.59,.13)));
+                col*=1.-.145*shadow*smoothstep(1.14,1.7,dots);
+                col+=(hash(float3(pixel,.334))-.5)*.019*min(1.,4.*col);
+                if (_Swatch>=4.5)
+                {
+                    float3 tool=_Swatch<5.5 ? float3(.026,.917,.57) : float3(1.,.034,.13);
+                    col=lerp(col,tool,.61+.19*rim);
+                }
                 return half4(col,1);
             }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            float4 Vert(float3 p:POSITION):SV_POSITION { return TransformObjectToHClip(p); }
+            half Frag(float4 p:SV_POSITION):SV_Target { return p.z; }
             ENDHLSL
         }
         Pass
