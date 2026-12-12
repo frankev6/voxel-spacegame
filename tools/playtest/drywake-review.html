@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drywake • The Belfry / Native player review</title>
+<style>
+@font-face{font-family:Inter;src:url("Inter.ttf")}@font-face{font-family:Jet;src:url("Mono.ttf")}@font-face{font-family:Mich;src:url("Michroma.ttf")}
+*{box-sizing:border-box} body{background:#0e1016;color:#fceaca;font:16px/1.55 Inter;margin:0 auto;padding:0 4vw 5rem;max-width:1800px}a{color:#8de6ec;text-underline-offset:4px}nav,header,.bar,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:20px 0;border-bottom:1px solid #49484c}nav a{text-decoration:none}nav span{margin-right:auto;color:#fec697}header{padding:30px 0 22px}h1,h2{margin:0;font:clamp(24px,3.4vw,58px)/1.12 Mich;letter-spacing:-.05em}h2{font-size:clamp(23px,2vw,35px);padding-top:48px;border-top:1px solid #49484c;margin-top:52px}nav,button,figcaption,.fine,.chip{font:12px/1.6 Jet;letter-spacing:.06em;text-transform:uppercase}[hidden]{display:none!important}p{color:#c6c2bd;max-width:84ch}.fine{color:#ff7346}.bar{margin:18px 0 12px}button{cursor:pointer;border:1px solid #434650;border-radius:2px;padding:8px 13px;background:transparent;color:inherit}button:hover,button[aria-pressed=true]{background:#ff5834;color:#120f0f;border-color:#ff5834}button:focus-visible,a:focus-visible{outline:3px solid #7febf3}figure{margin:0;min-width:0}img,video{display:block;width:100%;height:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid figure,.grid video{background:#161a23}figcaption{padding:10px 12px;color:#d4cbbd}.pair img{aspect-ratio:2048/1200;object-fit:contain}.pair{position:relative}.detail figure{overflow:hidden}.detail img{width:150%;max-width:none;height:auto;aspect-ratio:2048/397;object-fit:cover;object-position:50% 100%;margin-left:-17%}.wipe{display:block}.wipe figure:first-child{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0);z-index:1}.wipe figcaption{display:none}.wipe:after{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#fff3cc;content:'';pointer-events:none;z-index:2}.wipe input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3}.wipe:focus-within{outline:2px solid #7febf3}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.chip{color:#a9bec7}.first{grid-template-columns:2fr 1fr}#controls{display:grid;gap:1rem;align-content:center;padding-left:24px}#controls p{margin:0}strong{color:#ffe9ba}section{scroll-margin-top:12px}
+@media(max-width:850px){.first,.tri,.grid:not(.wipe){grid-template-columns:1fr}#controls{padding:10px 0}.switch{gap:5px}button{padding:7px 10px}}
+</style>
+<nav><span>DRYWAKE &nbsp; / &nbsp; WLD–001</span><a href="#drive">Ride swap</a><a href="#ink">Light tests</a><a hidden id="sandLink" href="#sand">Sand detail</a><a href="#terrain">Routes</a></nav>
+<header><h1>THE BELFRY</h1><div class="fine">Native Mac player &nbsp; / &nbsp; Unity 6.6</div></header>
+<section class="grid first" id="drive">
+<figure><video controls playsinline preload="metadata" poster="start.png" src="frame.mp4"></video><figcaption>01 / Uncut &nbsp; Diver → Keel → dismount → Needle</figcaption></figure>
+<div id="controls"><div class="fine">One driver &nbsp; / &nbsp; Ten machines</div>
+<p>Walk down from the service deck. Aim at a seat and press <strong>F</strong>. Step out at speed and hold <strong>Space</strong> to burn the pack. The old ride keeps rolling.</p>
+<p><strong>WASD</strong> move &nbsp; <strong>Shift</strong> sprint or boost<br><strong>V</strong> change view &nbsp; <strong>B</strong> workshop<br><strong>X</strong> cut &nbsp; <strong>G</strong> recovery &nbsp; <strong>N</strong> change light</p>
+<p class="chip">Scripted inputs · 30 fps capture · Silent</p></div>
+</section>
+<section id="sprint" hidden>
+<h2>Vandal &nbsp; / &nbsp; Over the bore</h2>
+<div class="grid first" style="margin-top:22px">
+<figure><video controls playsinline preload="metadata" poster="sprint0166.png" src="sprint.mp4"></video><figcaption>Climb, airborne thrust, landing &nbsp; / &nbsp; <a href="run.tsv">Run log</a></figcaption></figure>
+<div id="air"><div class="fine">From a standing start</div>
+<p>The sprint bike starts west of the tunnel. Watch the rear tyre clear the last step. The engine keeps pulling as the suspension extends. Space steadies the bike on the descent.</p>
+<p><strong>Shift</strong> &nbsp; Thrust in the air<br><strong>W / S</strong> &nbsp; Nose down / up<br><strong>A / D</strong> &nbsp; Roll<br><strong>Q / E</strong> &nbsp; Yaw<br><strong>Space</strong> &nbsp; Slow rotation</p>
+<p>Release the accelerator after takeoff before pressing W to dip the nose. Use <strong>G then 3</strong> to restore the stock machine beside you. To keep your edits, use <strong>G then 1</strong> to right it instead.</p></div></div></section>
+<section id="ink"><h2>Ink &amp; Iron</h2>
+<p>The live Unity valley is on the right. The left shows the selected reference. Choose a lens and time. Use the wipe to compare silhouettes and shadows. Ground detail zooms in on the sand, boots and tread marks.</p>
+<div class="bar"><div class="switch" id="phase"><button data-id="enamel">Day</button><button data-id="sundown">Dusk</button><button data-id="midnight">Night</button></div>
+<div class="switch" id="angle"><button data-id="">Parked</button><button data-id="-chase">Chase</button></div>
+<div class="switch" id="source" hidden><button data-id="approved">Approved</button><button data-id="before" hidden>Before AO</button><button data-id="sand" hidden>Before sand</button></div>
+<button id="ground" aria-pressed="false">Ground detail</button><button id="mode" aria-pressed="false">Wipe</button></div>
+<div class="grid pair" id="pair" style="--cut:50%">
+<figure><a id="refLink"><img id="ref" alt="Approved reference"></a><figcaption id="refTitle">Approved &nbsp; / &nbsp; Blender</figcaption></figure>
+<figure><a id="realLink"><img id="real" alt="Player capture"></a><figcaption>Playable &nbsp; / &nbsp; Unity</figcaption></figure>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="Reference shown on the left" hidden>
+</div>
+<p id="context" hidden>Before AO shows the previous Unity build with heavier outlines. The new build also moves a rock shoulder clear of the moon and lifts the tyre dust.</p>
+<p class="chip">2048 × 1200 &nbsp; / &nbsp; Click either image in the paired view to inspect it at native resolution.</p>
+<div class="grid"><figure><video controls playsinline loop muted preload="metadata" poster="midnight.png" src="park.mp4"></video><figcaption>02 / A full accelerated cycle, parked</figcaption></figure>
+<figure><video controls playsinline loop muted preload="metadata" poster="arch.png" src="drive.mp4"></video><figcaption>03 / Moving camera, same light cycle</figcaption></figure></div>
+<p>Both angles use the game’s camera rendering, materials and moving lights. The comparison places the vehicles and Diver for the shot. One full day and night takes ten minutes in normal play. The truck scene is a lighting check.</p>
+</section>
+<section id="terrain"><h2>From the driver’s seat</h2><p>The separate jump test starts at the workshop. The two landing views share one simulation tick. The rock cut shows the same wall before and after excavation.</p><div id="shots" class="grid"></div></section>
+<section id="tour" hidden><h2>Ten ways out</h2><p>Each trial starts the Diver beside a different bay. The pilot walks up, aims, gets in, drives and leaves the seat. The four terrain views start at separate test locations. <a href="seats.tsv">Seat log</a></p>
+<div id="rides" class="grid tri"></div></section>
+<script>
+const $=id=>document.getElementById(id)
+const choice={phase:"enamel",angle:"",source:"approved"}
+function paint(){
+ for(const id of Object.keys(choice)) for(const item of $(id).children)
+  item.setAttribute("aria-pressed",item.dataset.id===choice[id])
+ const file=choice.phase+choice.angle+".png"
+ const before=choice.source==="before",sand=choice.source==="sand"
+ $("context").hidden=!before
+ $("refTitle").textContent=sand?"Before sand  /  Unity":before?"Before AO  /  Unity":"Approved  /  Blender"
+ $("ref").alt=sand?"Before sand revision":before?"Before ambient occlusion":"Approved reference"
+ $("realLink").href=$("real").src=file
+ $("refLink").href=$("ref").src=choice.source+"/"+file
+}
+for(const id of Object.keys(choice)) for(const button of $(id).children)
+ button.onclick=()=>{choice[id]=button.dataset.id;paint()}
+$("ground").onclick=()=>{const on=$("pair").classList.toggle("detail");$("ground").setAttribute("aria-pressed",on)}
+$("mode").onclick=()=>{const on=$("pair").classList.toggle("wipe");$("slide").hidden=!on;$("mode").setAttribute("aria-pressed",on)}
+$("slide").oninput=()=>{$("pair").style.setProperty("--cut",$("slide").value+"%")}
+function inspectSand(){
+ if($("sandLink").hidden) return
+ choice.source="sand"
+ choice.angle=""
+ choice.phase="midnight"
+ paint()
+ if(!$("pair").classList.contains("detail")) $("ground").click()
+ if(!$("pair").classList.contains("wipe")) $("mode").click()
+ $("ink").scrollIntoView()
+}
+$("sandLink").onclick=e=>{e.preventDefault();inspectSand()}
+paint()
+if(location.hash==="#sand")inspectSand()
+for(const [file,title] of [["landing","Landing approach • Chase"],["driver","Landing approach • Cockpit"],["arch","Arch approach"],["tunnel","Bore exit"],["keel","Keel • Leaving the hall"],["eject","Moving exit"],["flight","Over the shelf"],["basalt-before","Before excavation"],["basalt-after","After excavation"],["needle","Needle • Apron"],["yard","The Belfry • Service deck"]]){
+ let f=document.createElement("figure")
+ f.innerHTML='<a href="'+file+'.png"><img loading="lazy" alt="'+title+'" src="'+file+'.png"></a><figcaption>'+title+'</figcaption>'
+ $("shots").appendChild(f)
+}
+if(!$("tour").hidden)for(const [file,title] of [
+["Keel","Keel • Mixed ground"],["Spar","Spar • Open frame"],["Mantle","Mantle • Rock crawler"],["Ballast","Ballast • Soft sand"],["Kite","Kite • Jump bells"],["Splinter","Splinter • Trike"],["Needle","Needle • Trail bike"],["Vandal","Vandal • Sprint bike"],["Undertow","Undertow • Lift pads"],["Breakwater","Breakwater • Hauler"],["brine","Brine slipway"],["rim","The Cut"],["salt","Salt pan"],["bowl","Wind bowl"]]){
+ const f=document.createElement("figure")
+ f.innerHTML='<a href="tour-'+file+'.png"><img loading="lazy" alt="'+title+'" src="tour-'+file+'.png"></a><figcaption>'+title+'</figcaption>'
+ $("rides").appendChild(f)
+}
+</script>
+</html>

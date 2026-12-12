@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Bundle native player proofs and the approved Blender plates into a local comparison page."""
+import argparse
+import pathlib
+import shutil
+import struct
+import subprocess
+
+root = pathlib.Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser(description=__doc__)
+for item in ('stills','cycle','proof','out'):
+    parser.add_argument(item,type=pathlib.Path)
+parser.add_argument('--tour',type=pathlib.Path)
+parser.add_argument('--before',type=pathlib.Path,help='Six matching captures before ambient occlusion')
+parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures before the sand pass')
+parser.add_argument('--sprint',type=pathlib.Path)
+args = parser.parse_args()
+out = args.out.resolve()
+(out / 'approved').mkdir(parents=True,exist_ok=True)
+approved = root / 'docs/design/wasteland/approved'
+fonts = root / 'Assets/Game/UI/Theme/Fonts'
+for name,dest in [('Michroma','Michroma'),('JetBrainsMono','Mono'),('Inter','Inter')]:
+    shutil.copyfile(fonts / name / ('FNT_'+name+'-Regular.ttf'),out / (dest+'.ttf'))
+    for license_file in (fonts / name).glob('*OFL*'):
+        if license_file.suffix != '.meta':
+            shutil.copyfile(license_file,out / (name+'-'+license_file.name))
+if int((args.stills/'ink.txt').read_text())<48 or int((args.cycle/'ink.txt').read_text())<360:
+    raise ValueError("Missing contour frames")
+pairs=[(approved,out/'approved'),(args.stills,out)]
+for ref,label in ((args.before,'before'),(args.sand,'sand')):
+    if ref:
+        (out/label).mkdir(exist_ok=True)
+        pairs.append((ref,out/label))
+for mode in ('enamel','sundown','midnight'):
+    for suffix in ('','-chase'):
+        file=mode+suffix+'.png'
+        for src,dst in pairs:
+            with (src/file).open('rb') as f:
+                if struct.unpack('>II',f.read(24)[16:]) != (2048,1200):
+                    raise ValueError(f'{src/file} is the wrong size')
+            shutil.copyfile(src/file,dst/file)
+for name in ('start','yard','keel','eject','needle','arch','flight','landing','driver','tunnel','basalt-before','basalt-after'):
+    shutil.copyfile(args.proof/(name+'.png'),out/(name+'.png'))
+if not (args.proof/'result.txt').read_text().startswith('PASS '):
+    raise ValueError('Unsuccessful drive')
+for directory,stem in [(args.proof,'frame'),(args.cycle,'park'),(args.cycle,'drive')]:
+    images=sorted(directory.glob(stem+'*.png'))
+    indices=[int(p.stem[len(stem):]) for p in images]
+    if not indices or indices != list(range(indices[0],indices[-1]+1)) or (stem!='frame' and len(indices)!=180):
+        raise ValueError('Missing frames in '+stem)
+    video=directory/(stem+'.mp4')
+    if not video.is_file():
+        subprocess.run(['swift',root/'tools/drywake-film.swift',directory,stem],check=True,timeout=155)
+    shutil.copyfile(video,out/video.name)
+for name in ('ticks.txt','result.txt'):
+    shutil.copyfile(args.proof/name,out/name)
+html=pathlib.Path(__file__).with_name('drywake-review.html').read_text()
+if args.sand:
+    html=html.replace('hidden id="sandLink"','id="sandLink"')
+if args.before or args.sand:
+    html=html.replace('id="source" hidden','id="source"')
+for ref,label in ((args.before,'before'),(args.sand,'sand')):
+    if ref:
+        html=html.replace(f'data-id="{label}" hidden',f'data-id="{label}"')
+if args.sprint:
+    frames=sorted(args.sprint.glob("sprint*.png"))
+    if [f.stem for f in frames]!=[f'sprint{i:04d}' for i in range(300)]:
+        raise ValueError("Incomplete stair run")
+    if not (args.sprint/"result.txt").read_text().startswith("PASS "):
+        raise ValueError("Stair run failed")
+    if not (args.sprint/"sprint.mp4").is_file():
+        subprocess.run(["swift",root/"tools/drywake-film.swift",args.sprint,"sprint"],check=True,timeout=155)
+    shutil.copyfile(args.sprint/"result.txt",out/"sprint-result.txt")
+    for name in ("sprint.mp4","run.tsv","sprint0166.png"):
+        shutil.copyfile(args.sprint/name,out/name)
+    html=html.replace('id="sprint" hidden','id="sprint"')
+else:
+    html=html[:html.index('<section id="sprint"')]+html[html.index('<section id="ink"'):]
+if args.tour:
+    if not (args.tour/'complete.txt').is_file():raise ValueError("Tour did not finish")
+    shutil.copyfile(args.tour/'seats.tsv',out/'seats.tsv')
+    for name in ('Keel','Spar','Mantle','Ballast','Kite','Splinter','Needle','Vandal','Undertow','Breakwater','rim','salt','brine','bowl'):
+        shutil.copyfile(args.tour/(name+'.png'),out/('tour-'+name+'.png'))
+    html=html.replace('id="tour" hidden','id="tour"')
+(out/'index.html').write_text(html)
+print(out/'index.html')

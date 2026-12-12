@@ -5,6 +5,16 @@ Open the WLD checkout in Unity and press Play, or run the Mac app made by `tools
 * `tools/playtest/rc.sh` recompiles in the open Editor. `tools/playtest/g.sh editor_status` sends a built-in command. `tools/playtest/shot.sh yard` saves the Game view under Logs/playtest.
 * `python3 tools/verify-drywake.py --output Logs/wld/drive` exercises a continuous walk to Keel, exit and transfer to Needle. The separate regression resets Keel onto the jump approach and checks the bore and rock cut.
 * Add `--film` with a fresh output path to record an uncut transfer. On macOS run `swift tools/drywake-film.swift Logs/wld/drive frame` to encode the captured PNGs.
-* Launch the player executable with `-drywakeStudy "$PWD/Logs/wld/lighting" -screen-fullscreen 0 -screen-width 2048 -screen-height 1200` for the six comparison views. Adding `-drywakeFilm` instead records a continuous cycle for the parked and moving cameras. Encode the two sequences with the same Swift tool using prefixes `park` and `drive`.
+* Launch the player executable with `-drywakeStudy "$PWD/Logs/wld/stills" -screen-fullscreen 0 -screen-width 2048 -screen-height 1200` for the six comparison views. Use a different folder such as `Logs/wld/cycle` and add `-drywakeFilm` to record a continuous cycle for the parked and moving cameras. Encode the two sequences with the same Swift tool using prefixes `park` and `drive`.
 
 The ship commands and old co-op scenarios required the retired ship composition. The shared ECS, transport and replica fixtures still run through `tools/test.sh`. See [SPEC-94](../../docs/specs/SPEC-94-wasteland.md) for manual checks.
+
+## Checking a release
+
+`python3 tools/playtest/drywake-audit.py` compares the current tracked assets and packed build report to the last pre-cut tree. It flags stale references to removed Unity assets. It requires the original Git history.
+
+Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise walking up to and driving each machine from its own seat, followed by four independent regional samples. The TSV file records the driver seat, body identity, tick, movement and speed. The tour deliberately stages the approaches. The seat-change film takes the Diver from the starting deck to a second machine in one shot.
+
+Add `-drywakeSprint` to `-drywakeTour` with a fresh output directory for a separate Vandal start, sprint up the tunnel wall, boosted flight and landing. The player saves 300 frames and a driving log.
+
+Make a local side-by-side review with `python3 tools/playtest/drywake-review.py Logs/wld/stills Logs/wld/cycle Logs/wld/drive Logs/wld/review --tour Logs/wld/tour --sprint Logs/wld/sprint`. Supply the actual directories from the six-plate run, accelerated cycle, filmed verification, tour and sprint. Optionally pass `--before Logs/wld/before` to include all six native plates from before the ambient occlusion pass. Add `--sand Logs/wld/sand` for a second six-frame baseline from before the sand update. The Ground detail button compares the near tyre and boots at higher magnification. The script checks image size and frame sequencing, encodes video on macOS and includes the OFL font licences.
