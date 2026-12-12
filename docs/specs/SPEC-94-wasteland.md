@@ -123,7 +123,7 @@ Judge the result as a representative piece of the final world. Record where a fr
 - **Upper works.** Stairs, a hoist, a roof runway, recessed cable galleries, a broken span and a route down into the gorge. Climb to scout a landing, drop into a seat or use the roof as a takeoff. Use lighting, wear, tyre paths and exposed structure to guide movement.
 - **Practice at home.** A one-wheel step, uneven sleepers, a compression dip, a slalom under the deck, a small jump and a sacrificial wall belong to the industrial yard. Leave no abstract test cubes or floating race gates in the normal view.
 - **Change it.** The inhabited floor, walls, supports, ramps and decks are voxel structures. Cut a new door, steal a slab for a wheel guard, extend a ramp, undermine a platform, drive through the result. Keep these changes when leaving and returning during the session. Decorative cables, lights and decals lose their attachment when their supporting cells disappear.
-- **Recover without friction.** Offer separate actions to right the current body, recover a particular vehicle to a free pitch, restore that vehicle, or reset the whole playground. Recovery preserves damage and edits. Restoration rebuilds only the selected design. Label the destructive full reset distinctly. Provide a safe fallback for a collapsed spawn deck or every pitch being occupied.
+- **Recover without friction.** Offer separate actions to right the current body, recover a particular vehicle to a free pitch, restore that vehicle, or reset the whole playground. Recovery preserves damage and edits. Restoration rebuilds only the selected vehicle from its current session plan. Label the destructive full reset distinctly. Provide a safe fallback for a collapsed spawn deck or every pitch being occupied.
 
 ## 4. Data model
 
@@ -193,13 +193,14 @@ The Keel should be quick to understand and rewarding to correct. Give the driver
 - Keep thrust available in flight with Shift. The jet follows the vehicle and spends the same reserve through a jump. Plain tyres give no airborne drive. The pilot can pitch, roll and yaw and arrest a spin before touchdown. Carrying W over a lip must preserve the takeoff angle until the driver releases it. Make a deliberate flip possible and a mistimed landing costly. Let the chase view keep the landing in sight.
 - Link both brakes on a bike. A hard stop after a small turn should finish pointing down the road. Keep rear breakaway available on four wheels.
 - Ride both sides of the bore and the stepped arch road from the floor to the deck with Vandal, Needle and Keel. The steel steps remain individual breakable cells. Respect missing treads, sharp drops and full-height impacts.
-- Restore the active or last design next to the pilot with G then 3. Check room for the original body before rebuilding. Keep the same driver seated if possible. Preserve nearby builds, cuts and all other vehicles.
+- Restore the active or last design next to the pilot with G then 3. Check room for the complete edited body before rebuilding. Keep the same seat and role. Preserve nearby builds, cuts and all other vehicles.
 
 **Handling review, December 12.** Repeat the same 60 Hz inputs on the stock designs before and after changes. Keep deliberate rollovers, broken suspension and poor landings possible.
 
 - Size the pitch and roll response for small landing corrections. A held ground turn or brake crossing a crest must not command a flip. A fresh direction works immediately after the brief takeoff grace. Release to slow a rotation and use Space for a stronger catch. Preserve velocity, including with airborne thrust.
 - In chase view follow the direction of travel when backing up. A brief rebound should leave the view stable. Look through the turn while the car pivots underneath, keep manual look and cockpit separate and check a fast S to W turnaround with and without reduced motion.
 - Compare maximum steering at the same approach speed and through a full-throttle turn, especially Splinter, Vandal and Needle. The trike needs useful steering beyond walking speed. Check for unwanted rotation and wheel lift with W alone on hardpack, the off-centre sleeper, the jump approach and a bank in the wind bowl. Repeat with lateral slip. Steering should remain predictable over broken ground without concealing damage or removing deliberate slides.
+- On dismount at a stop, engage the parking brake while the vehicle stands on supported static ground below 50°. Release on boarding, loss of support or impact. Keep an ejected vehicle rolling. A steep slope at or above 50° still lets an unattended machine slide.
 - With a driver aboard, give a slow, supported vehicle balanced on a flank time to settle. If it hangs there, gradually tip it to the tyres or roof. Leave free flight, moving crashes, empty rigs and a settled roof alone. No repair, translation or change to fitted blocks. Keep R available.
 
 **Wheel model.** Derive contact positions, radius, rest length, travel, steering, drive, braking and tread from the fitted modules. Prefer a swept footprint over a single ray at sharp edges. A spring reacts to compression and relative hub speed along its axis. Clamp extension forces so tyres cannot pull the ground. Compute slip relative to the contacted surface, including moving supports. Limit the combined tyre force by normal load and surface grip. Use the contact lever arm for weight transfer. Never multiply the complete rig by a single grip factor when a single tyre is lost.
@@ -221,7 +222,8 @@ The Keel should be quick to understand and rewarding to correct. Give the driver
 
 **Foundry and Trestle share a grid.** Retain the current comparison values as a starting point. Foundry weighs 2.72 kg per occupied cell with 68 HP per intact fitting. Trestle weighs 1.02 kg per cell with 26 HP per fitting. A 3 × 2 × 1 swap therefore trades 16.32 kg for 6.12 kg. Vary the footprint and orientation. A builder can protect a wheel with ordinary plates or extend a walkway with those same parts. No mandatory left-door or bumper parts.
 
-- B on foot opens first-person construction. Offer immediate add, pull, rotate, repair and an occupied-volume preview. Show invalid overlap, missing support, blocked access or wheel travel before committing. Structural blocks and the ride-critical fittings are replaceable in the bay. Pulling a cast or frame cell from the hall selects its matching piece for the next fit. Use free stock. This is a way to change how a machine feels within a minute.
+- B on foot opens first-person construction. Offer immediate add, pull, rotate and repair. Show the actual selected model at the snapped orientation and footprint, including device details. Show invalid overlap, missing support, blocked access or wheel travel before committing. Structural blocks and the ride-critical fittings are replaceable in the bay. Pulling a cast or frame cell from the hall selects its matching piece for the next fit. Use free stock. This is a way to change how a machine feels within a minute.
+- Keep the intended build per vehicle in memory for this run. Record successful fits and pulls. A crash can detach a section without changing the plan. A new installation in a damaged socket replaces the old one. E patches one damaged fitting in place. G then 3 repairs the current or most recently driven rig, restoring lost fittings and paint. A blocked repair changes nothing. The confirmed playground reset or a fresh launch returns to factory designs.
 - Check seat clearance in either build order, including when a stock saddle goes back in after a guard is added. Trestle can span a sight line outside the suit. Recheck all occupied cells at commit. A moving support under the tyres contributes the velocity of the contact point and receives the opposite impulse.
 - Apply damage near the actual point of contact using relative speed, effective mass, direction and material. A glancing scrape, a flat landing and a nose-first impact have different outcomes. The same repeatable impact should discriminate between exposed Trestle and a protective cast plate. Keep light bumps playable.
 - Losing a steered wheel changes steering, a torn jet changes thrust, a broken seat releases its rider and a detached load lightens its parent. Separate an unsupported assembly into a body with inherited point and angular velocity where the shared engine supports it. Small chips can be cosmetic. Keep meaningful chunks physical and avoid permanent debris buildup.
@@ -272,7 +274,7 @@ Keep useful muscle memory from the first drive. Actions go through input binding
 | F, V | Use aimed seat, change view | Exit or eject, change view |
 | B, number keys, pointer | Build, choose part, place or remove. Show the rotation binding. | Leave the seat for build mode |
 | X | Excavate with an aimed tool outside construction | Keep the existing playground cut shortcut while evaluating terrain |
-| R, G | Recover or return using explicit actions | Right the rig or open recovery choices. G then 3 restores the design here, also available on foot |
+| R, G | Recover or return using explicit actions | Right the rig or open recovery choices. G then 3 repairs the edited build here, also available on foot |
 | C | Walk close to a breached locker for a new colour | Cycle the unlocked primary enamels on this ride, including its factory finish |
 | Hold Tab | Camera-relative bearing and range to home and the last ride | Camera-relative bearing and range to home |
 | H, N, Esc | Toggle HUD, advance lighting, pause solo or release pointer | Same |
@@ -453,6 +455,33 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Files:** Player verification, playtest fixtures, branch handoff and ledger
 - **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly. Show the six matched Unity views and the continuous lighting transition under §11. Keep WLD-010 and visual acceptance open while visible differences remain.
 - **Tests:** DrywakePlaygroundTests, fixed-input replay at varied render rates, the §11 manual drive and focused branch regression checks. No multiplayer or benchmark gate.
+
+### WLD-013 — Preview the selected workshop fitting
+- **Milestone:** M4
+- **Tier:** frontier — build feedback
+- **Depends on:** `WLD-008`
+- **Do:** Show the real part in the first-person preview, including socket snaps and orientation.
+- **Files:** Drywake workshop presentation and tests
+- **Acceptance criteria:** Correct mesh, turn, size and validity for cast, frame, running gear, seats and jets. Changing selection or leaving the workshop leaves no old preview.
+- **Tests:** Preview fixtures and native player images.
+
+### WLD-014 — Park a stopped ride on a slope
+- **Milestone:** M4
+- **Tier:** frontier — vehicle contact
+- **Depends on:** `WLD-009`
+- **Do:** Hold a supported vehicle on static ground below 50 degrees after a stopped dismount.
+- **Files:** Drywake suspension, driving and tests
+- **Acceptance criteria:** Prevent downhill creep, allow gravity at 50 degrees and above and preserve momentum on a fast exit. Release on boarding, impact or lost support.
+- **Tests:** Stopped and fast exits, steep ground, boarding and missing support.
+
+### WLD-015 — Repair the current build for this session
+- **Milestone:** M4
+- **Tier:** frontier — repair and occupancy
+- **Depends on:** `WLD-008`, `WLD-009`
+- **Do:** Remember accepted construction and deliberate removals per vehicle. Keep the plan separate from impact damage. Restore the edited shape and devices safely during the current session.
+- **Files:** Drywake workshop, repair, recovery, HUD, tests and playtest evidence
+- **Acceptance criteria:** Preserve added fittings, orientation, selected paint and seating. Repair lost blocks even after other edits. Reject blocked recovery without partial changes. Resetting the playground or reopening starts from factory designs.
+- **Tests:** Edited and damaged rigs, replacement parts, removal, clearance, seat ownership, reset and native build.
 
 ## 10. Open questions
 

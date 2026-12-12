@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 16 | 0 | 0 | 100 | 1 | 131 | 7 |
+| M4 | 14 | 19 | 0 | 0 | 100 | 1 | 134 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -625,6 +625,9 @@
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 | ac380db1 | Summit IV eases grass and its shadows over 168–96 m. The pack and every intact nozzle grow and cool with red-orange edges. Chase lighting and terrain silhouettes still differ from Blender. |
 | WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | done | codex (gpt-6) | 2026-12-12 | 77e5f1d2 | Ship and campaign imports retired in dependency groups. Play scene, keyboard, native drive, renderer, physics, replica and static checks pass. |
 | WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | in-progress | codex (gpt-6) | 2026-12-12 | 83263a60 | Summit IV passed 291 EditMode and 9 PlayMode checks, the Mac player proof and both brine approaches. Sprint and crossing logs match Summit III. Human playtest and broader visual acceptance remain open. |
+| WLD-013 | Preview the selected workshop fitting | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  | Show actual selected mesh and pose. |
+| WLD-014 | Park a stopped ride on a slope | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-009 | yes | in-progress | drive (gpt-6.3-astra) | 2026-12-12 |  | Brake only a stopped, supported ride under 50 degrees. |
+| WLD-015 | Repair the current build for this session | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Session repair remembers fitted parts and intentional pulls. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1349,6 +1352,10 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-013 to WLD-015 · Workshop follow-up
+
+- Frank asked for an accurate placement ghost, parked vehicles below 50 degrees after stopping and repairs that retain custom builds until the session ends. World owns the preview, drive owns parking, and the lead owns repairs and integration. Keep Summit IV available for comparison.
 
 ### 2026-12-12 — WLD-010 and WLD-012 · Summit IV · grass and exhaust in motion
 
