@@ -11,7 +11,7 @@ namespace Game.App.Drywake
         float follow, arm, bump, recoil;
         MotorPool previous;
         bool tucked;
-        float shoulder=1.24f;
+        float shoulder=1.24f, clearTime;
         uint impactTick;
         internal Transform Pack => suit.Pack;
         internal bool Reduced;
@@ -113,7 +113,19 @@ namespace Game.App.Drywake
                 eye=pivot+back*arm;
                 // In a true pinch use the helmet view until the arm is
                 // clear again. Leave the player's V preference untouched.
-                tucked=foot && arm<(tucked?1.42f:1.06f);
+                if (foot)
+                {
+                    // Clear both the shoulder path and the direct sightline.
+                    // A single thin ray can pass through a Trestle gap and
+                    // leave the lens lodged behind the departing front guard.
+                    Vector3 offset=look*Vector3.right*.185f;
+                    bool pinched=arm<(tucked?1.52f:1.06f) ||
+                        Blocked(pilot,eye) || Blocked(pilot+offset,eye+offset) ||
+                        Blocked(pilot-offset,eye-offset) ||
+                        Blocked(pilot-Vector3.up*.31f,eye-Vector3.up*.16f);
+                    clearTime=pinched ? 0 : Mathf.Min(.16f,clearTime+dt);
+                    tucked=pinched || tucked && clearTime<.15f;
+                }
                 if (tucked) eye=pilot;
                 else look*=Quaternion.Euler((foot?6:9)*Mathf.Min(1,arm/2),0,0);
             }
@@ -123,6 +135,12 @@ namespace Game.App.Drywake
             camera.transform.SetPositionAndRotation(eye-Vector3.up*(tucked?0:bump),look);
             lamps.transform.SetPositionAndRotation(pilot+rotation*Vector3.forward*(foot?.36f:1.7f),
                 foot?look:rotation*Quaternion.Euler(7,0,0));
+        }
+
+        bool Blocked(Vector3 pilot,Vector3 lens)
+        {
+            Vector3 ray=lens-pilot;
+            return valley.Trace(pilot,ray.normalized,ray.magnitude,out _);
         }
 
         float ShoulderRoom(Vector3 pivot,Vector3 right,Vector3 back,float range,float side,out float offset)
