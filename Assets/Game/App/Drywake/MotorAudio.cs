@@ -6,16 +6,24 @@ namespace Game.App.Drywake
     [RequireComponent(typeof(AudioSource))]
     internal sealed class MotorAudio : MonoBehaviour
     {
-        volatile float rpm, wind, level, jet, scrub, room;
+        volatile float rpm, wind, level, jet, scrub, room, spray;
         readonly float[] echo=new float[3863];
         int cursor;
         uint last;
         volatile int knock;
         int heard;
         float phase, filtered, target, low, burst, sampleLength, spool, whistle, air, rush;
-        uint sequence = 617u;
+        float splash, wake, churn, swell, washGain;
+        uint sequence = 617u, waterSequence = 3701u;
 
-        void Awake() => sampleLength = 1f / Mathf.Max(8000,AudioSettings.outputSampleRate);
+        void Awake()
+        {
+            int hz=Mathf.Max(8000,AudioSettings.outputSampleRate);
+            sampleLength=1f/hz;
+            // A fixed acoustic bandwidth contains less white noise as the
+            // sample rate rises. Match the wash level at different rates.
+            washGain=Mathf.Sqrt(hz/48000f);
+        }
 
         internal void Follow(Valley valley,float throttle,bool quiet)
         {
@@ -31,12 +39,23 @@ namespace Game.App.Drywake
             float pressure=Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,68,speed));
             wind=quiet ? 0 : Mathf.Clamp(.003f*gust.magnitude+.23f*pressure,.007f,.26f);
             room=!quiet && valley.Trace(body.Position+Vector3.up*1.8f,Vector3.up,14,out _,rig,true) ? .34f : 0;
-            float road=0;
+            float road=0, water=0;
             if (rig!=null)
                 foreach (var tire in rig.Motion.Contacts)
                     if (tire.Grounded)
-                        road=Mathf.Max(road,(tire.Surface==GroundSurface.Brine?.18f:tire.Surface==GroundSurface.Sand?.12f:.071f)*
+                    {
+                        if (tire.Surface==GroundSurface.Brine)
+                        {
+                            // Each axle enters separately. A skimming pad makes
+                            // less wash than a tyre ploughing through the bed.
+                            float flow=tire.Velocity.magnitude+.57f*tire.Slip+tire.Impact;
+                            water+=(tire.Hover?.72f:1)*Mathf.Clamp01(tire.Load)*Mathf.Clamp01(.049f*flow);
+                            continue;
+                        }
+                        road=Mathf.Max(road,(tire.Surface==GroundSurface.Sand?.12f:.071f)*
                             Mathf.Clamp01(speed/20)+Mathf.Clamp01(Mathf.Abs(tire.Slip)*.15f)*.09f);
+                    }
+            spray=quiet ? 0 : Mathf.Clamp01(water*.32f);
             scrub=quiet ? 0 : road;
             if (!quiet && sim.Impact>5 && sim.Tick>last+11) { knock++; last=sim.Tick; }
         }
@@ -65,6 +84,19 @@ namespace Game.App.Drywake
                 rush+=(wind-rush)*dt*7f;
                 sample+=spool*(.38f*Mathf.Sin(whistle*6.28318f)+.67f*air)+rush*(air-low)*.83f;
                 sample+=scrub*(noise*.39f+low)+room*echo[cursor];
+                // A short spray on entry followed by lower, uneven wash. As
+                // the last axle clears the bank the foam dies more slowly.
+                float wet=spray;
+                if (wet>0 || wake>.0001f || splash>.0001f)
+                {
+                    splash+=(wet-splash)*dt*55f;
+                    wake+=(wet-wake)*dt*(wet>wake ? 11f : 6f);
+                    float hiss=((waterSequence=unchecked(waterSequence*1664525+1013904223))>>8)*(2f/16777216f)-1;
+                    churn+=(hiss-churn)*dt*2100f;
+                    swell+=(churn-swell)*dt*74f;
+                    float foam=splash*.043f+Mathf.Max(0,splash-wake)*.22f;
+                    sample+=hiss*foam+washGain*churn*wake*(.30f+Mathf.Min(.28f,washGain*Mathf.Abs(swell)*9f));
+                }
                 echo[cursor]=sample;
                 cursor=(cursor+1)%echo.Length;
                 burst *= 1-19*dt;

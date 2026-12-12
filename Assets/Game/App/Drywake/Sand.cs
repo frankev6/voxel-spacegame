@@ -86,8 +86,11 @@ namespace Game.App.Drywake
             return Max(Max(rim,hall),Max(road*(1-Ease(286,352,z)),quarry));
         }
 
+        // Root beds retain a little moisture on the dry side of the channel.
+        // The packed mask stays well below the .5 crossing for physical water.
         internal static Color32 Coating(float x,float z) =>
-            new Color32((byte)(255*Pack(x,z)),(byte)(255*Salt(x,z)),(byte)(255*Brine(x,z)),5);
+            new Color32((byte)(255*Pack(x,z)),(byte)(255*Salt(x,z)),
+                (byte)(255*Max(Brine(x,z),.18f*Rushes(x,z))),5);
 
         internal static GroundSurface Surface(float x,float z) =>
             Brine(x,z) > .5f ? GroundSurface.Brine : Salt(x,z) > .5f ? GroundSurface.Salt :
