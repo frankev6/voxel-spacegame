@@ -1,6 +1,6 @@
 # The Belfry · Native playtest
 
-Open `Builds/Unity/Summit4/Drywake.app` on the Mac. This December 12 build uses `ac380db1` on `task/WLD-001-wasteland-buggies`. [Watch the new effects in Unity](flow.mp4) or open `Builds/Unity/Summit4/comparison.mp4` locally for Summit III and IV side by side at half speed. The longer films, six lighting comparisons and ride views in `Builds/Unity/ValleyReview/index.html` show Summit III (`20e05201`).
+Open `Builds/Unity/Summit5/Drywake.app` on the Mac. This December 12 build uses `0a1a175a` on `task/WLD-001-wasteland-buggies`. [Watch the Summit V reel](changes.mp4). The full-size workshop stills are in `Builds/Unity/Summit5/Workshop/`. The four longer films, six lighting comparisons and ride views in `Builds/Unity/ValleyReview/index.html` show Summit III (`20e05201`).
 
 [Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
 
@@ -12,7 +12,7 @@ Open `Builds/Unity/Summit4/Drywake.app` on the Mac. This December 12 build uses 
 
 1. Take Splinter from the east gate. Accelerate across the bank with hands off the steering, then turn hard. Compare the same corner on Needle and Vandal.
 2. Back up in Keel with S. Try a short steering input, then let go of steering while still reversing. For a full turnaround hold S and D longer. As the car swings through, change to W, steer briefly the other way and straighten out. The chase camera looks down the road while the bonnet swings through the shot.
-3. Take Vandal to the steel steps at the tunnel. Carry steering across the lip. Release and press it again to roll. Trim with a tap, hold Space to slow rotation, then use Left Shift in the air. Try a hard landing and wait on a flank before using R. G then 3 restores the stock ride nearby, discarding edits on that ride.
+3. Take Vandal to the steel steps at the tunnel. Carry steering across the lip. Release and press it again to roll. Trim with a tap, hold Space to slow rotation, then use Left Shift in the air. Try a hard landing and wait on a flank before using R. G then 3 restores your build nearby, including missing fittings. A deliberate pull stays removed.
 4. Take the low bridge in the western gorge too slowly. Restore on the floor, climb the long shelf below the gallery and turn back onto the high bridge at the crest.
 5. Follow the rails of the broken ferry in the wind bowl. Cut the cyan locker with X and move in on foot. Back in a driver’s seat, C changes the finish of that machine. There are two more colours in the quarry and under the tunnel skylight. The sorting pulse at the crawler can be jumped. A full playground reset clears discoveries and paint.
 6. Compare the brine crossing on tyres and on Undertow. Wheels reach the shallow bed. Pads skim the surface while the bed can support them. Wakes fade while pressed reeds keep the line of a previous run. Walk the cistern stair to view the crossing from 24 m above the water.
@@ -40,6 +40,15 @@ In the intermediate TurnTest build, a short reverse correction swung Keel 159.6�
 The [run summaries](results.txt) use the full simulation. The turn log samples every third frame and the sprint log every sixth, so peaks and final values can fall between samples.
 
 ## Final fixes
+
+**Summit V** · The [30-second reel](changes.mp4) starts behind the Diver, cuts to Vandal from the side and follows a boosted launch up the steps. Flame now starts blue at the outlet, blooms through white and gold and breaks into irregular orange and red tips. Small sparks keep travelling after cutoff. At 9 seconds the reel switches to ten held first-person views from the Mac player. At 22 seconds it resumes motion on the wetland approach. Starts and viewpoints are staged.
+
+- **Workshop.** Check the tread and hub on the snapped wheel, the red blocked cast key and both jet orientations. The matching fitted, broken and repaired shots start at 17.1, 18.6 and 20 seconds. The player fits that exact preview, applies simulated impact damage and runs the G then 3 recovery. The camera follows the repaired Keel. The jet returns at 90° with full health and a fresh ID, along with the missing wheel. Preview shows the device mesh. Suspension links, gauges and controls attach on installation.
+- **Parking.** Stop completely before F. In the fixtures, all ten vehicles held a 15° incline. Keel held 49.9° and rolled at 50° and 51°. The parking brake engages below 0.75 m/s and 0.35 rad/s on supported static ground. On the western steps the test driver exits, waits for the vehicle to sleep and then either boards again or digs away the support. Both release the brake. A rolling exit still coasts.
+- **Repair.** A fit, pull or patch selects the vehicle for recovery. E patches the aimed fitting. G then 3 rebuilds the session design, checking the entire planned shape before changing parts. The latest fit replaces any missing part occupying the same cells. Damage alone never updates the plan. Try adding a frame joint at the right window, losing it, repairing, pulling it and repairing again. Only the first repair should bring it back.
+- **Checks.** Native player exchange, takeoff, bore, cut, all ten workshop views, Vandal sprint, short effects drive, six lighting views and the full north and south crossing passed. Unity reported 310 EditMode and 9 PlayMode tests passed. Compared to Summit IV all recorded vehicle samples matched. Eight walking samples at the vehicle swap moved by up to 7 cm. The grass section matched throughout, including the previous worst flash at frame 2259. The full manual playtest and broader visual comparison remain open.
+
+**Earlier builds** · `Builds/Unity/Summit4/comparison.mp4` pairs the Summit III and IV captures at half speed.
 
 Summit IV brings the far bank into view gradually. In the [14-second drive](flow.mp4), check the pack from the start, Vandal from 3 seconds and the grass from 6 seconds. The three starts, lighting and camera angles are staged. Movement uses scripted inputs and normal vehicle and pack physics. The [input log](flow.tsv) records each frame at two simulation ticks per frame. The flame grows over 105 ms and cools over 165 ms at normal frame rates. Tapping again picks up the remaining glow. Heat distorts the background around a red and orange margin. The visual fade leaves thrust timing and fuel use unchanged.
 

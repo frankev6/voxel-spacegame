@@ -25,9 +25,11 @@ Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry th
 
 In chase view, hold **S** to back up and let the camera swing round. Steer hard, then change to **W** and straighten out as you come around. If the vehicle you’re driving comes to rest on its side, it gently tips toward the ground or onto its roof.
 
-A passenger seat gives you a ride without steering. **G then 3** restores the stock design in the field. On foot it brings your last ride to a free space beside you. In the driver’s seat it keeps you aboard. Use **G then 1** to right the existing machine with its current parts and damage.
+A passenger seat gives you a ride without steering. Stop and step out on solid ground below 50° to park. A rolling exit keeps the vehicle moving. The brake releases when you drive again, a collision knocks the vehicle or the ground gives way.
 
-In the workshop, scroll through the parts or use 1–9 for the first nine. **Q** rotates, left click fits, right click pulls and **E** repairs a damaged part on a stopped vehicle. Refit missing parts. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
+**G then 3** repairs the vehicle you last drove or worked on. It restores lost parts from your build, including your additions and their rotation. Parts you pulled stay off. On foot it brings the vehicle to a clear space nearby. In a seat you keep the same position and role. Use **G then 1** to right the vehicle with its current damage. A confirmed playground reset or reopening the game clears your builds.
+
+In the workshop, scroll through the parts or use 1–9 for the first nine. The preview shows the selected fitting in green when it fits and red when blocked. **Q** rotates. The angle display follows a snapped socket. Left click fits, right click pulls and **E** patches a damaged part on a stopped vehicle. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
 
 ## Beyond the workshop
 
@@ -35,7 +37,7 @@ Take the east road to the wind bowl. A broken sand ferry lies on the inside bank
 
 Look for two more lockers near the Hanging Yard and in the side passage off the bore. At the crawler, jump the expanding ring or take cover behind the wreck. The slipway leads out to the Floodline. Try the shallow crossing on tyres and on Undertow’s lift pads. Follow the causeway into the breached cistern and take the inside stair to a lookout 24 metres above the water.
 
-For the longest climb, take the western gorge road. The lower bridge has a missing span. If you land on the floor, **G then 3** puts the stock ride back under you. Follow the rising shelf under the service gallery and turn back at the crest to reach the high bridge.
+For the longest climb, take the western gorge road. The lower bridge has a missing span. If you land on the floor, **G then 3** repairs your ride on the spot. Follow the rising shelf under the service gallery and turn back at the crest to reach the high bridge.
 
 ## Run locally
 

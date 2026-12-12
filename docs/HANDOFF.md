@@ -1,6 +1,6 @@
 # Handoff: start here if you're continuing the work
 
-**Drywake checkout · December 12.** Launch `Builds/Unity/Summit4/Drywake.app` for the latest verified playground. Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
+**Drywake checkout · December 12.** Launch `Builds/Unity/Summit5/Drywake.app` for the latest verified playground. Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
 
 **Active correction (2026-11-06):** Frank rejected closing the performance goal on subsystem benchmarks. TST-011 resumes actual average FPS and end-to-end game loading optimization; the previous round's measured gains remain valid, but the requested integrated outcome is not complete.
 
@@ -35,7 +35,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **WLD branch only** · Summit IV (`ac380db1`) passed the build audit, 291 EditMode and 9 PlayMode tests. See `Builds/Unity/Summit4/flow.mp4` for pack ignition, Vandal and the grass, and `comparison.mp4` in the same folder for a half-speed comparison with Summit III. The Diver starts above ten rides with a single controlled seat. The camera now clears the wind bowl crest and the gravel and shadows respond to tyre and chassis height. The three lockers unlock enamel for the session. Try the western climb after a missed landing, walk up the cistern and board a moving hauler. The four longer films and six comparisons in `Builds/Unity/ValleyReview/index.html` still show Summit III. The [run record](design/wasteland/playground/README.md) separates the staged starts, fixed inputs and actual owner feedback.
+- **WLD branch only** · Summit V (`0a1a175a`) passed the build audit, the native proof, 310 EditMode and 9 PlayMode tests. Watch [the 30-second reel](design/wasteland/playground/changes.mp4). The ten full-size workshop shots are beside the app in `Workshop/`. The Diver starts above ten rides with a single controlled seat. G then 3 now restores the last driven or edited build, including fittings lost in crashes. A stopped, supported dismount parks below 50°. The three lockers unlock enamel for the session. `Builds/Unity/ValleyReview/index.html` still shows Summit III. See the [run record](design/wasteland/playground/README.md) for the staged views and actual drive checks.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
