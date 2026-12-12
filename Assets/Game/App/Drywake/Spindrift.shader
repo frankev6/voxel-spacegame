@@ -57,7 +57,7 @@ Shader "Drywake/Spindrift"
                     float3 stone=i.c.rgb*i.c.rgb*lerp(.79,1.46,step(.12,chip.y));
                     stone=lerp(stone,float3(.031,.008,.028),rim*.95);
                     stone*=lerp(float3(1.,1.,1.),float3(.31,.51,1.1),_Almanac.x);
-                    float contact=saturate((eyeDistance((uint2)i.p.xy)-rcp(i.p.w))*16.);
+                    float contact=saturate((eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams))*16.);
                     return half4(stone,i.c.a*opacity*contact);
                 }
                 if (_Print>2.5)
@@ -82,7 +82,7 @@ Shader "Drywake/Spindrift"
                     return half4(pow(max(0.,tint),2.2)*.42,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
-                float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-rcp(i.p.w));
+                float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams));
                 return half4(tint,a*a*fade*i.c.a*(.92+.17*feather));
             }
             ENDHLSL
@@ -135,6 +135,49 @@ Shader "Drywake/Spindrift"
                 return any(pigment>0.) ? pigment : SampleSceneColor(uv);
             }
 
+            // All vectors are in eye metres, with screen Y and a positive depth
+            // axis. Use resolved opaque samples so glass, moving suspension and
+            // newly exposed stone occlude their neighbours in the same frame.
+            float occluder(int2 p,int2 offset,float3 eyeRay,float3 normal,float d,float pixel)
+            {
+                float z=distanceAt(p+offset);
+                float3 v=(z-d)*eyeRay;
+                v.xy+=float2(offset)*(z*pixel);
+                float d2=dot(v,v);
+                // Bias against the half-precision depth step. Reject samples
+                // behind the tangent and far across a silhouette.
+                float rise=(dot(v,normal)-max(.003,d*.00068))*rsqrt(.00003+d2);
+                float falloff=1.-smoothstep(.045,.81,d2);
+                return saturate((rise-.095)*1.13)*falloff;
+            }
+
+            float cavity(int2 p,float d,float l,float r,float b,float t)
+            {
+                if (d>=56.) return 0.;
+                float pixel=2./(_ScaledScreenParams.y*abs(UNITY_MATRIX_P._m11));
+                float3 ray=float3((p+.5-_ScaledScreenParams.xy*.5)*pixel,1.);
+                // Take the shallower derivative at a discontinuity. Project the
+                // receiver's tangent as well as the samples for steep roads.
+                float2 slope=float2(abs(r-d)<abs(d-l) ? r-d : d-l,
+                                    abs(t-d)<abs(d-b) ? t-d : d-b);
+                float3 normal=normalize(float3(slope,-d*pixel-dot(slope,ray.xy)));
+                float sum=0.;
+                // Two fixed rings, rotated relative to one another. No random
+                // per-frame rotation or history trails on a flying wheel.
+                float2 radius=clamp(float2(.086,.31)/max(.0001,d*pixel),float2(1.5,3.),float2(14.,44.));
+                [unroll] for (int i=0;i<4;i++)
+                {
+                    float2 dir=i==0 ? float2(1,0) : i==1 ? float2(.707,.707) :
+                        i==2 ? float2(0,1) : float2(-.707,.707);
+                    int2 a=(int2)round(dir*radius.x);
+                    int2 c=(int2)round((dir*.924+float2(-dir.y,dir.x)*.383)*radius.y);
+                    sum+=occluder(p, a,ray,normal,d,pixel)+occluder(p,-a,ray,normal,d,pixel);
+                    sum+=occluder(p, c,ray,normal,d,pixel)+occluder(p,-c,ray,normal,d,pixel);
+                }
+                float range=smoothstep(.24,.88,d)*(1.-smoothstep(23.,56.,d));
+                return range*min(.61,sum*.117);
+            }
+
             half4 Outline(float4 position : SV_POSITION) : SV_Target
             {
                 int2 p=int2(position.xy);
@@ -161,7 +204,7 @@ Shader "Drywake/Spindrift"
 
                 // Ink goes OUTSIDE a nearby solid form. Reject single specks by
                 // requiring the neighbour behind the stroke to be foreground too.
-                int radius=clamp((int)round(_ScaledScreenParams.y/lerp(422.,315.,_Almanac.x)),2,6);
+                int radius=clamp((int)round(_ScaledScreenParams.y/575.),1,5);
                 int inner=radius+2;
                 int corner=max(1,(int)round(.71*radius));
                 float foreground=min(
@@ -178,7 +221,9 @@ Shader "Drywake/Spindrift"
                 float profile=smoothstep(.49,1.77,delta);
                 float solid=1.-smoothstep(15.,54.,foreground);
                 float thread=1.-smoothstep(41.,167.,nearSide);
-                float ink=max(profile*solid,fold*thread);
+                // Trim the dense outer strokes while preserving single-pixel
+                // joints. Light level changes strength, never the pixel radius.
+                float ink=max(profile*solid*lerp(.84,.90,_Almanac.x),fold*thread);
                 float2 uv=position.xy/_ScaledScreenParams.xy;
                 float3 paper=paperAt(uv);
                 // A narrower printed line between two neighbouring pigments also
@@ -196,7 +241,9 @@ Shader "Drywake/Spindrift"
                 ink=max(ink,creaseInk*pigmentReach);
                 float glow=smoothstep(.92,1.65,dot(paper,float3(.38,.49,.13)));
                 float3 navy=lerp(float3(.009,.004,.024),float3(.001,.0007,.009),_Almanac.x);
-                return half4(navy,ink*(1.-glow*.97));
+                float ao=cavity(p,d,l,r,b,t);
+                float coverage=1.-(1.-ink)*(1.-ao);
+                return half4(navy,coverage*(1.-glow*.97));
             }
             ENDHLSL
         }

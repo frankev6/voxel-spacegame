@@ -47,7 +47,11 @@ namespace Game.App.Drywake
             var size = motes.sizeOverLifetime;
             size.enabled = !ballistic;
             size.size = new ParticleSystem.MinMaxCurve(1f,AnimationCurve.Linear(0,.36f,1,1.6f));
-            motes.GetComponent<ParticleSystemRenderer>().sharedMaterial = dust;
+            var renderer = motes.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = dust;
+            // Let the feathered foot of the plume meet the road instead of its
+            // dense centre. Ballistic grains remain centred on their own paths.
+            if (!ballistic) renderer.pivot = Vector3.up*.29f;
             motes.Play();
             return motes;
         }

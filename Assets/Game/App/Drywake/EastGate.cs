@@ -17,7 +17,7 @@ namespace Game.App.Drywake
                 float apex=13.3f+.8f*Cos(side*.22f)+1.2f*Sin(side*.134f)+Noise(i>>2,j>>2)*1.7f;
                 // Two fractured shoulders rise above the span. The higher seam
                 // stays outside the freight road and leaves the east ascent open.
-                float spur=Exp(-Pow((side+23)*.151f,2))+Exp(-Pow((side-19)*.233f,2));
+                float spur=Exp(-Pow((side+32)*.158f,2))+Exp(-Pow((side-19)*.233f,2));
                 apex+=spur*(9+1.6f*Sin(side*1.49f)+3*Noise(i>>1,j>>1));
                 float vault=9.35f+.85f*Cos(side*.12f)+Noise(i>>1,j>>2)*.68f;
                 if (Abs(bend)>11) vault-=Pow(Abs(bend)-11,1.56f);
