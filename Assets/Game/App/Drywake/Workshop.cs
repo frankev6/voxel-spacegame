@@ -17,15 +17,23 @@ namespace Game.App.Drywake
         {
             Fitting result=null;
             float best=2.8f;
-            foreach (var p in original)
+            // A broken custom fitting can snap back into its own socket. A
+            // deliberately pulled factory device is still available to refit.
+            Search(repairPlan);
+            Search(original);
+            return result?.Fresh();
+
+            void Search(List<Fitting> plan)
             {
-                if (p.Type!=type || At(p.Min)!=null) continue;
-                float distance=Vector3.Distance(hit,p.Center);
-                if (distance>=best) continue;
-                result=new Fitting(type,p.Min,p.Size){ Turn=p.Turn, Paint=p.Paint };
-                best=distance;
+                foreach (var p in plan)
+                {
+                    if (p.Type!=type || At(p.Min)!=null) continue;
+                    float distance=Vector3.Distance(hit,p.Center);
+                    if (distance>=best) continue;
+                    result=p;
+                    best=distance;
+                }
             }
-            return result;
         }
 
         // Reserve the seated Diver's torso and helmet, including the forward
@@ -59,47 +67,102 @@ namespace Game.App.Drywake
             return false;
         }
 
+        string Conflict(Fitting part,Fitting p,bool factory,out bool touching)
+        {
+            touching=Touching(p,part,out bool overlap);
+            if (overlap) return "Occupied";
+            // Check both orders. An old saddle can conflict with a new guard.
+            if ((GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part) ||
+                GarageDesigns.IsSeat(part.Type) && BlocksSeat(part,p)) &&
+                !(factory && FactoryFit(p))) return "Seat blocked";
+            if (!GarageDesigns.IsWheel(p.Type) && !GarageDesigns.IsWheel(part.Type)) return "";
+            var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
+            var other=wheel==p?part:p;
+            var above=wheel.Min+new int3(0,wheel.Size.y,0);
+            if (!part.Structural && factory && FactoryFit(p)) return "";
+            if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
+                math.all(other.Min+other.Size>above)) return "Wheel travel";
+            return "";
+        }
+
         internal string Check(Fitting part)
         {
-            if (Parts.Count>=original.Count+160 || math.any(math.abs(part.Min)>64)) return "Build limit";
+            if (math.any(math.abs(part.Min)>64)) return "Build limit";
             bool factory=FactoryFit(part);
             bool attached=false;
             foreach (var p in Parts)
             {
-                if (Touching(p,part,out bool overlap)) attached=true;
-                if (overlap) return "Occupied";
-                // A player can build in either order. A stock saddle can
-                // still conflict with a hand-built rail added while it was out.
-                if ((GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part) ||
-                    GarageDesigns.IsSeat(part.Type) && BlocksSeat(part,p)) &&
-                    !(factory && FactoryFit(p))) return "Seat blocked";
-                if (!GarageDesigns.IsWheel(p.Type) && !GarageDesigns.IsWheel(part.Type)) continue;
-                var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
-                var other=wheel==p?part:p;
-                var above=wheel.Min+new int3(0,wheel.Size.y,0);
-                if (!part.Structural && factory && FactoryFit(p)) continue;
-                if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
-                    math.all(other.Min+other.Size>above)) return "Wheel travel";
+                string issue=Conflict(part,p,factory,out bool touching);
+                if (issue!="") return issue;
+                attached|=touching;
             }
-            return attached ? "" : "Needs support";
+            if (!attached) return "Needs support";
+            // Damage cannot be used to grow an unbounded repair plan. A new
+            // part that replaces a broken one still fits at the limit.
+            bool replacing=false;
+            if (repairPlan.Count>Parts.Count)
+            {
+                foreach (var p in repairPlan)
+                {
+                    string issue=Conflict(part,p,factory,out _);
+                    if (issue=="Occupied") replacing=true;
+                    // A rail beside a missing wheel or seat must not silently
+                    // erase that device from the next repair.
+                    else if (issue!="") return issue;
+                }
+            }
+            return !replacing && repairPlan.Count>=original.Count+160 ? "Build limit" : "";
         }
 
+        // Only a committed workshop operation rewrites the session plan.
+        // Impact loss below changes the live grid alone.
         internal bool Change(uint revision,Fitting remove,Fitting add,Valley world)
         {
             if (Revision!=revision) return false;
+            bool prune;
             if (add!=null)
             {
                 if (Check(add)!="") return false;
+                // The player may have built into a damaged socket. The new
+                // choice takes precedence over the missing part at repair.
+                prune=repairPlan.Count>Parts.Count && repairPlan.RemoveAll(p=>
+                {
+                    Touching(add,p,out bool overlap);
+                    return overlap;
+                })>0;
+                repairPlan.Add(add.Fresh());
                 Add(add);
             }
             else
             {
                 if (Parts.Count<2 || !Parts.Contains(remove)) return false;
+                repairPlan.RemoveAll(p=>math.all(p.Min==remove.Min));
                 Remove(remove);
                 Split(world);
+                prune=true;
             }
+            if (prune && repairPlan.Count>Parts.Count) PruneUnsupported();
             Refit();
             return true;
+        }
+
+        // An edit can remove a whole branch. Trace from the surviving ride
+        // through the intended build, including any intact sockets lost in a
+        // previous crash. Keep their order stable for deterministic repairs.
+        void PruneUnsupported()
+        {
+            var reachable=new HashSet<Fitting>();
+            var queue=new List<Fitting>();
+            foreach (var p in repairPlan)
+                if (At(p.Min)!=null) { reachable.Add(p); queue.Add(p); }
+            for (int i=0;i<queue.Count && reachable.Count<repairPlan.Count;i++)
+                foreach (var p in repairPlan)
+                    if (!reachable.Contains(p) && Touching(queue[i],p,out _))
+                    {
+                        reachable.Add(p);
+                        queue.Add(p);
+                    }
+            repairPlan.RemoveAll(p=>!reachable.Contains(p));
         }
 
         void Split(Valley world)
@@ -153,8 +216,18 @@ namespace Game.App.Drywake
             hit.Health-=Mathf.RoundToInt(amount);
             if (hit.Health>0) return false;
             world?.Detach(this,new List<Fitting>{hit},models);
-            return Change(Revision,hit,null,world);
+            Remove(hit);
+            Split(world);
+            Refit();
+            return true;
         }
+    }
+
+    internal sealed partial class DriveSimulation
+    {
+        // Walking up and working on a rig is enough to select it for recovery,
+        // even when the driver seat has been destroyed.
+        internal void WorkedOn(MotorPool ride) => Last=ride;
     }
 
     internal struct Placement
@@ -224,7 +297,7 @@ namespace Game.App.Drywake
                     string issue=type!=0 && type!=9 ? "Use a single cast or frame cell" :
                         Occupied(dest,null) || Rocks.Solid(dest) ? "Blocked" : "";
                     return new Placement { Point=point, Free=dest, Size=Vector3.one*c, Turn=Quaternion.identity,
-                        Next=new Fitting(type,b,new int3(1)), Found=true, Revision=Rocks.Revision, Issue=issue };
+                        Next=new Fitting(type,b,new int3(1)){ Turn=turn }, Found=true, Revision=Rocks.Revision, Issue=issue };
                 }
                 previous=point;
             }
@@ -275,13 +348,19 @@ namespace Game.App.Drywake
             }
             else if (ride.Body.Velocity.sqrMagnitude>1)
                 ok=false;
-            else if (action==2 && ride.Revision==at.Revision)
+            else if (action==2)
             {
+                if (ride.Revision!=at.Revision || !ride.Parts.Contains(at.Prior))
+                {
+                    Sim.Say("Edit refused");
+                    return null;
+                }
                 at.Prior.Health=at.Prior.Strength;
                 ride.Revision++;
                 ok=true;
             }
             else ok=ride.Change(at.Revision,at.Prior,action<0?null:at.Next,this);
+            if (ok && ride!=null) Sim.WorkedOn(ride);
             Sim.Say(!ok ? "Edit refused" : ride==null ? "Surface updated" :
                 ride.Name+"    /    "+Mathf.RoundToInt(ride.Shape.Mass)+" kg");
             return ok ? stock : null;

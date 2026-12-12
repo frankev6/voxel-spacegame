@@ -34,7 +34,7 @@ namespace Game.Tests.EditMode.App
             var parts=new List<Fitting>();
             for (int i=11; i<=18; ++i) parts.Add(new Fitting(0,new int3(i,4,0),new int3(1)));
             using var rig=new MotorPool(0,parts);
-            Assert.IsTrue(rig.Change(rig.Revision,rig.Parts[4],null,null));
+            Assert.IsTrue(rig.Strike(rig.Body.Transform(rig.Parts[4].Center),80,null));
             Assert.AreEqual(4,rig.Parts.Count);
             Assert.IsNull(rig.At(new int3(16,4,0)));
             rig.Place(Belfry.Pitch(1));

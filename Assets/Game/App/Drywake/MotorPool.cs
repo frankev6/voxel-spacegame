@@ -22,10 +22,11 @@ namespace Game.App.Drywake
         readonly GarageView view;
         readonly Dictionary<Fitting,Transform> models = new Dictionary<Fitting,Transform>();
         readonly ModelLibrary art;
-        readonly List<Fitting> original;
+        readonly List<Fitting> original, repairPlan;
         internal IReadOnlyList<Fitting> FactoryParts => original;
-        internal int OriginalRadius { get; private set; }
-        internal void PreviewOriginal(VoxelShape shape) => shape.Refit(original);
+        internal IReadOnlyList<Fitting> RepairParts => repairPlan;
+        internal int RepairRadius => Extent(repairPlan);
+        internal void PreviewRepair(VoxelShape shape) => shape.Refit(repairPlan);
         internal int Radius, Quiet, HitDelay;
         internal uint Revision, LastInput;
         uint nextId;
@@ -42,13 +43,15 @@ namespace Game.App.Drywake
             Motion = new DriveSuspension(design);
             art = library;
             original = plan;
+            // This instance owns the edits for one playground session. Neither
+            // live damage nor restoring a rig mutates the library's templates.
+            repairPlan = new List<Fitting>(plan);
             if (art != null)
             {
                 Root = new GameObject(Name).transform;
                 view = new GarageView(design,Root,art);
             }
             Restore();
-            OriginalRadius=Radius;
             Place(Belfry.Pitch(design));
         }
 
@@ -66,8 +69,7 @@ namespace Game.App.Drywake
         internal void Restore()
         {
             while (Parts.Count > 0) Remove(Parts[Parts.Count-1]);
-            foreach (var part in original)
-                Add(new Fitting(part.Type,part.Min,part.Size) { Paint = part.Paint, Turn = part.Turn });
+            foreach (var part in repairPlan) Add(part.Fresh());
             Refit();
         }
 
@@ -94,11 +96,17 @@ namespace Game.App.Drywake
             models.Remove(part);
         }
 
+        static int Extent(List<Fitting> parts)
+        {
+            int radius=0;
+            foreach (var part in parts)
+                radius = Mathf.Max(radius,Mathf.CeilToInt(part.Center.magnitude + .125f*math.length((float3)part.Size)));
+            return radius;
+        }
+
         void Refit()
         {
-            Radius = 0;
-            foreach (var part in Parts)
-                Radius = Mathf.Max(Radius,Mathf.CeilToInt(part.Center.magnitude + .125f*math.length((float3)part.Size)));
+            Radius=Extent(Parts);
             var previous = Shape.Centre;
             Shape.Refit(Parts);
             // A tyre's full swept fitting box is for construction. Do not ram curbs with it.

@@ -25,6 +25,9 @@ namespace Game.App.Drywake
             Health = Strength;
         }
 
+        // Only construction data crosses from a plan to a live machine.
+        internal Fitting Fresh() => new Fitting(Type,Min,Size) { Turn=Turn, Paint=Paint };
+
         internal static Fitting Read(BinaryReader file)
         {
             int type = file.ReadInt32(), x = file.ReadInt32(), y = file.ReadInt32(), z = file.ReadInt32();

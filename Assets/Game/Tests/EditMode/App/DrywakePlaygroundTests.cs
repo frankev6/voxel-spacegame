@@ -77,12 +77,12 @@ namespace Game.Tests.EditMode.App
             var pose=new Pose(new Vector3(.125f,100.03f,.375f),Quaternion.identity);
             bike.Place(pose);
             var jet=bike.Parts.Find(p=>p.Type==GarageDesigns.Sprint && p.Center.x>0);
-            Assert.That(bike.Change(bike.Revision,jet,null,valley));
+            Assert.That(bike.Strike(bike.Body.Transform(jet.Center),jet.Strength,valley));
             valley.Step(default);
             var seat=bike.Parts.Find(GarageDesigns.Driver);
             Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),bike,seat),bike,seat));
             using var stock=new VoxelShape();
-            bike.PreviewOriginal(stock);
+            bike.PreviewRepair(stock);
             Assert.That(valley.SafePitch(bike,pose,false,out _,stock),"Stock bike fits before the post");
             valley.Rocks.Column(1,-4,200,203);
             Assert.That(valley.SafePitch(bike,pose,false,out _),"Damaged bike still fits beside the post");
@@ -166,7 +166,7 @@ namespace Game.Tests.EditMode.App
             var driver=bike.Parts.Find(GarageDesigns.Driver);
             Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),bike,driver),bike,driver));
             var engine=bike.Parts.Find(p=>GarageDesigns.IsJet(p.Type));
-            Assert.That(bike.Change(bike.Revision,engine,null,valley));
+            Assert.That(bike.Strike(bike.Body.Transform(engine.Center),engine.Strength,valley));
             uint other=valley.Rides[0].Revision;
             valley.Step(new DriveInput { Recovery=3 });
             Assert.That(sim.Active,Is.SameAs(bike));

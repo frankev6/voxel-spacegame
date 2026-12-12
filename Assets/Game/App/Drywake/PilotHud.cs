@@ -73,12 +73,12 @@ namespace Game.App.Drywake
                     "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
                     "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nResets all edits, damage, finds and paint.\n\nENTER   Reset everything     ESC   Cancel" :
-                    recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Repair":"X   Excavate")+"\n"+controls+
+                    recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Repair build here    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Patch part":"X   Excavate")+"\n"+controls+
                     "\nG   Recovery     H   Hide HUD     Hold Tab   Bearings\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
-            rig.text=build?"WORKSHOP    /    "+turn*90+"°":s.OnFoot?"DIVER   /   PACK":ride.Name.ToUpperInvariant();
+            rig.text=build?"WORKSHOP    /    "+(at.Next?.Turn??turn)*90+"°":s.OnFoot?"DIVER   /   PACK":ride.Name.ToUpperInvariant();
             reading.text=build ? Labels[block] : s.OnFoot ? Mathf.RoundToInt(s.Fuel*100)+"%" :
                 Mathf.RoundToInt(ride.Body.Velocity.magnitude*3.6f)+" km/h";
             string reserve="";
@@ -90,7 +90,7 @@ namespace Game.App.Drywake
             fuel.text=build ? (at.Issue=="" ? "Ready" : at.Issue) : s.OnFoot ?
                 (s.Flying?"Thrust":s.OnDeck?"On deck":s.DiverGrounded?"On foot":"Airborne") :
                 (!s.Driver?"Passenger":(ride.Motion.Grounded?"Drive":"Airborne")+reserve);
-            string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Repair" :
+            string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Patch     G   Recovery" :
                 s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
                     (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
                 s.Driver && ride.Motion.AirTime>.18f ? "W/S · Pitch    A/D · Roll    Q/E · Yaw    Space · Slow spin"+

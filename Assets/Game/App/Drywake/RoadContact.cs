@@ -109,17 +109,16 @@ namespace Game.App.Drywake
             var heading=restore && OnFoot ? Diver.Yaw : ride.Body.Yaw;
             Pose desired = home ? Belfry.Pitch(ride.Design) :
                 new Pose(basePoint,Quaternion.Euler(0,heading,0));
-            // Plan with the complete restored bounds. An exposed saddle could fit
-            // in a much smaller gap than the original vehicle.
-            using var stock=restore ? new VoxelShape() : null;
-            if (restore) ride.PreviewOriginal(stock);
-            if (!world.SafePitch(ride,desired,home,out var free,stock)) { Say("Recovery area blocked"); return; }
+            // A sheared side pod might no longer fit. Test the whole build
+            // before touching any live part, charge or seat.
+            using var rebuilt=restore ? new VoxelShape() : null;
+            if (restore) ride.PreviewRepair(rebuilt);
+            if (!world.SafePitch(ride,desired,home,out var free,rebuilt)) { Say("Recovery area blocked"); return; }
             if (restore)
             {
-                var driver=Driver;
+                var socket=Seat;
                 ride.Restore();
-                if (!OnFoot) Seat=ride.Parts.Find(part=>GarageDesigns.IsSeat(part.Type) && GarageDesigns.Driver(part)==driver)
-                    ?? ride.Parts.Find(GarageDesigns.Driver);
+                if (!OnFoot) Seat=ride.At(socket.Min);
                 ride.HitDelay=0;
             }
             ride.Place(free,keepCharge:!restore);
@@ -129,11 +128,11 @@ namespace Game.App.Drywake
 
     internal sealed partial class Valley
     {
-        internal bool SafePitch(MotorPool ride,Pose pose,bool home,out Pose free,VoxelShape stock=null)
+        internal bool SafePitch(MotorPool ride,Pose pose,bool home,out Pose free,VoxelShape rebuilt=null)
         {
             free = pose;
-            var shape=stock ?? ride.Shape;
-            int radius=stock!=null ? ride.OriginalRadius : ride.Radius;
+            var shape=rebuilt ?? ride.Shape;
+            int radius=rebuilt!=null ? ride.RepairRadius : ride.Radius;
             for (int i=0;i<17;i++)
             {
                 var probe = pose.position + pose.rotation*Quaternion.Euler(0,(i-1)*45,0)*Vector3.forward*
@@ -144,16 +143,18 @@ namespace Game.App.Drywake
                 // Sample both ends of each tyre. The complete flat fitting box must
                 // clear the high side of an incline before the suspension settles.
                 float lift=p.y;
-                foreach (var part in stock!=null ? ride.FactoryParts : ride.Parts)
+                foreach (var part in rebuilt!=null ? ride.RepairParts : ride.Parts)
                 {
-                    if (!GarageDesigns.IsWheel(part.Type) && part.Type!=GarageDesigns.Pad) continue;
+                    if (!GarageDesigns.IsWheel(part.Type) && part.Type!=GarageDesigns.Pad && part.Min.y>=0) continue;
+                    float half=GarageDesigns.Size(part.Type).z*.125f;
+                    float low=Mathf.Min(0,part.Min.y*VoxelShape.Cell);
                     for (int end=-1;end<=1;end+=2)
                     {
-                        Vector3 local=part.Center+GarageDesigns.Orientation(part)*Vector3.forward*(end*part.Size.z*.125f);
+                        Vector3 local=part.Center+GarageDesigns.Orientation(part)*Vector3.forward*(end*half);
                         local.y=0;
                         var tyre=p+pose.rotation*local;
                         if (Rocks.Sample(tyre+Vector3.up*2,3,out var ground))
-                            lift=Mathf.Max(lift,ground.Point.y+.07f);
+                            lift=Mathf.Max(lift,ground.Point.y+.07f-low);
                     }
                 }
                 p.y=lift;
