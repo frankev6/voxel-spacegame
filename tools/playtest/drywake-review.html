@@ -30,7 +30,7 @@
 </section>
 <section id="gorge" hidden>
 <h2>Miss the span</h2>
-<p>Needle starts on the broken lower bridge. Watch the landing and the climb back out. The rider uses <strong>G then 3</strong> once on the gorge floor. That is the snap back onto two wheels. The starting position is staged. The rest uses the same steering and restore controls as a normal ride.</p>
+<p>Needle starts on the broken lower bridge. Watch the landing and the climb back out. The rider uses <strong>G then 3</strong> once on the gorge floor. That is the snap back onto two wheels. The starting position is staged. A script varies steering and throttle continuously during the drive.</p>
 <figure><video playsinline controls preload="metadata" poster="gorge-poster.png" src="gorge.mp4"></video>
 <figcaption class="bar"><span>From the deck to the gorge floor and back up</span><a href="gorge.tsv">Fixed tick log</a><a href="gorge-result.txt">Result</a></figcaption></figure>
 </section>
@@ -40,7 +40,7 @@
 <figure><video id="circuit" playsinline controls preload="metadata" poster="route-poster.png" src="route.mp4"></video>
 <figcaption class="bar"><span id="stage"></span><a href="route.tsv">Fixed tick log</a><a href="route-result.txt">Result</a></figcaption></figure>
 <div id="chapters" class="switch"></div>
-<p class="chip">Continuous scripted input from spawn · No recovery · Choose a stretch to jump to it</p>
+<p class="chip">Analogue inputs from a script · No recovery · Choose a stretch to jump to it</p>
 </section>
 <section id="finds" hidden>
 <h2>Off the road</h2>
@@ -72,7 +72,7 @@
 <p>The live Unity valley is on the right. The left shows the selected reference. Choose a lens and time. Use the wipe to compare silhouettes and shadows. Ground detail zooms in on the sand, boots and tread marks.</p>
 <div class="bar"><div class="switch" id="phase"><button data-id="enamel">Day</button><button data-id="sundown">Dusk</button><button data-id="midnight">Night</button></div>
 <div class="switch" id="angle"><button data-id="">Parked</button><button data-id="-chase">Chase</button></div>
-<div class="switch" id="source" hidden><button data-id="approved">Approved</button><button data-id="before" hidden>Before AO</button><button data-id="sand" hidden>Before sand</button></div>
+<div class="switch" id="source" hidden><button data-id="approved">Approved</button><button data-id="before" hidden>Before AO</button><button data-id="sand" hidden>Before sand</button><button data-id="gravel" hidden>Before gravel</button></div>
 <button id="ground" aria-pressed="false">Ground detail</button><button id="mode" aria-pressed="false">Wipe</button></div>
 <div class="grid pair" id="pair" style="--cut:50%">
 <figure><a id="refLink"><img id="ref" alt="Approved reference"></a><figcaption id="refTitle">Approved &nbsp; / &nbsp; Blender</figcaption></figure>
@@ -128,10 +128,15 @@ function paint(){
  for(const id of Object.keys(choice)) for(const item of $(id).children)
   item.setAttribute("aria-pressed",item.dataset.id===choice[id])
  const file=choice.phase+choice.angle+".png"
- const before=choice.source==="before",sand=choice.source==="sand"
- $("context").hidden=!before
- $("refTitle").textContent=sand?"Before sand  /  Unity":before?"Before AO  /  Unity":"Approved  /  Blender"
- $("ref").alt=sand?"Before sand revision":before?"Before ambient occlusion":"Approved reference"
+ const captions={
+  approved:["Approved  /  Blender","Approved reference"],
+  before:["Before AO  /  Unity","Before ambient occlusion"],
+  sand:["Before sand  /  Unity","Before sand revision"],
+  gravel:["Before gravel  /  Unity","Before the extra chips and tighter light pools"]
+ }
+ $("context").hidden=choice.source!=="before"
+ $("refTitle").textContent=captions[choice.source][0]
+ $("ref").alt=captions[choice.source][1]
  $("realLink").href=$("real").src=file
  $("refLink").href=$("ref").src=choice.source+"/"+file
 }

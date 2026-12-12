@@ -15,6 +15,7 @@ for item in ('stills','cycle','proof','out'):
 parser.add_argument('--tour',type=pathlib.Path)
 parser.add_argument('--before',type=pathlib.Path,help='Six matching captures before ambient occlusion')
 parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures before the sand pass')
+parser.add_argument('--gravel',type=pathlib.Path,help='Six matching captures before the gravel and shadow pass')
 parser.add_argument('--sprint',type=pathlib.Path)
 parser.add_argument('--turn',type=pathlib.Path)
 parser.add_argument('--route',type=pathlib.Path)
@@ -35,7 +36,8 @@ for name,dest in [('Michroma','Michroma'),('JetBrainsMono','Mono'),('Inter','Int
 if int((args.stills/'ink.txt').read_text())<48 or int((args.cycle/'ink.txt').read_text())<360:
     raise ValueError("Missing contour frames")
 pairs=[(approved,out/'approved'),(args.stills,out)]
-for ref,label in ((args.before,'before'),(args.sand,'sand')):
+references=((args.before,'before'),(args.sand,'sand'),(args.gravel,'gravel'))
+for ref,label in references:
     if ref:
         (out/label).mkdir(exist_ok=True)
         pairs.append((ref,out/label))
@@ -65,9 +67,9 @@ for name in ('ticks.txt','result.txt'):
 html=pathlib.Path(__file__).with_name('drywake-review.html').read_text()
 if args.sand:
     html=html.replace('hidden id="sandLink"','id="sandLink"')
-if args.before or args.sand:
+if any(ref for ref,label in references):
     html=html.replace('id="source" hidden','id="source"')
-for ref,label in ((args.before,'before'),(args.sand,'sand')):
+for ref,label in references:
     if ref:
         html=html.replace(f'data-id="{label}" hidden',f'data-id="{label}"')
 for source, name, count, poster, log, after in (
