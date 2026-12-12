@@ -1,0 +1,7 @@
+PASS Keel  reverse 10.5 m/s  turn 178.6 deg  exit 16.3 m/s
+PASS Vandal  peak 72.4 m/s  airborne 2.33 s  end (243.59, 7.81, 264.66)
+PASS exchange=True crossed=True air=1.699999 cut=190
+10 approaches, 10 seats, 4 regional samples
+a68885ec 7447 files, 2649 C# sources, 19 assemblies
+current 2102 files, 874 C# sources, 14 assemblies
+Checked 2827 removed GUIDs and 2478 packed paths

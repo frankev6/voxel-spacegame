@@ -1,5 +1,6 @@
 # Handoff: start here if you're continuing the work
 
+**Drywake checkout · December 12.** Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
 
 **Active correction (2026-11-06):** Frank rejected closing the performance goal on subsystem benchmarks. TST-011 resumes actual average FPS and end-to-end game loading optimization; the previous round's measured gains remain valid, but the requested integrated outcome is not complete.
 
@@ -34,7 +35,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **WLD branch only** · Frank accepted Salt Road as a rough Unity drive. The next slice is the [Belfry playground](specs/SPEC-94-wasteland.md), per [ADR-0127](decisions/ADR-0127-drywake-playground.md). Start on foot, choose among ten parked vehicles, feel the suspension and speed, break things and explore by sight. No heist or live co-op work in this slice. [Guide](design/wasteland/r2/index.html#routes) · last first-drive player at `Builds/Unity/SaltRoad/Drywake.app`.
+- **WLD branch only** · The verified preview is `Builds/Unity/Handling/Drywake.app` (15076b95). Launch that copy or press Play in the ground checkout. The Diver starts above ten parked rides. One occupied driver seat owns input. No fleet, heist or online session. `Builds/Unity/Review/index.html` compares six native captures with the Blender references, the previous ink and the previous sand. It includes the reverse turn and sprint. See the [spec](specs/SPEC-94-wasteland.md) and [run record](design/wasteland/playground/README.md).
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
@@ -87,7 +88,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 3. Next
 
-**On the WLD branch** · [SPEC-94 §9](specs/SPEC-94-wasteland.md#9-tasks) and the [ledger](LEDGER.md) govern future implementation. Lead takes WLD-002, GPT-6.3 Astra A takes 003 and GPT-6.3 Astra B takes 004. First playable checkpoint is the Keel to Needle swap. Remove ship-only dependencies in stages, preserving ECS voxel and replica paths. Unity only. Flag blockers immediately. Lead runs Editor work in the background with all C# edits frozen. Integrate only into `task/WLD-001-wasteland-buggies`. Leave main and other worktrees untouched. No push.
+**On the WLD branch** · WLD-010 and WLD-012 remain open. Check the visual differences, repeat [the continuous drive](specs/SPEC-94-wasteland.md#11-references-and-final-playtest) during normal play and record fresh-player observations. Frank’s two valley passes follow the visual match. Keep the controlled ride singular, retain the shared ECS voxel and network contracts, and keep this branch separate from main. Flag genuine Unity blockers immediately.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 
