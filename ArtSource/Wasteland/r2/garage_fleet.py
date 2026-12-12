@@ -253,7 +253,7 @@ def bake(write_mesh):
     import expedition
     import kits
     from studio import (accent, at, beacon, box, brass, cable, dial, hose, rust,
-                        iron, nick, paint, ring, rod, rubber, soot, spring,
+                        iron, mesh, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
 
     for part in (15, 16, 17, 18, 22, 23, 24):
@@ -338,6 +338,38 @@ def bake(write_mesh):
         rod((0, y, .99), (0, y + .045, .99), .055, accent)
     cable((0, -.831, .25), (0, .738, .243), .179, .018, brass)
     write_mesh('hoop')
+    # The Keel's laminated screen follows the slope of the paired hoop uprights.
+    # A tapered glint, brass seam and inset bead read through the low sun.
+    with at(rot=(-.565, 0, 0)):
+        box((0, 0, 0), (1.556, .041, .946), iron, .014)
+        box((0, -.018, 0), (1.473, .019, .891), '102755', .009)
+        for side in (-1, 1):
+            box((side * .771, -.02, 0), (.102, .116, 1.057), trim, .017)
+            box((side * .737, -.082, 0), (.014, .009, .976), accent)
+            for z in (-.409, .409):
+                rod((side*.772, -.076, z), (side*.772, -.091, z), .023, brass, 6)
+        for z in (-.438, .438):
+            box((0, -.035, z), (1.466, .028, .034), rubber, .005)
+        mesh([(-.043, -.029, -.356), (.023, -.029, -.356), (.054, -.029, .337)],
+             [(0, 1, 2)], '78d6e8')
+        mesh([(.057, -.029, -.354), (.079, -.029, -.354), (.087, -.029, -.08)],
+             [(0, 1, 2)], '407b9d')
+    write_mesh('screen')
+
+    # Folded lips wrap around the outside of each raised front guard.
+    # Keep the compression space above the tyre empty all the way to the stop.
+    box((0, -.386, -.195), (.529, .028, .192), paint, .011)
+    box((0, -.397, -.273), (.521, .03, .049), iron, .009)
+    box((0, -.403, -.174), (.398, .021, .063), trim, .006)
+    for side in (-1, 1):
+        x = side * .261
+        box((x, 0, -.169), (.032, .758, .131), paint, .009)
+        box((x, -.256, -.247), (.034, .222, .083), iron, .009)
+        rod((x, -.353, -.269), (x, .346, -.188), .021, steel)
+        for y in (-.286, .286):
+            rod((x, y, -.175), (x + side*.028, y, -.175), .024, brass, 6)
+        box((side * .173, -.421, -.169), (.028, .016, .076), accent)
+    write_mesh('guardLip')
     for n in range(7):
         box((0, (n - 3) * .127, 0), (.443, .139, .052),
             trim if n % 3 else paint, .011, (.38, 0, 0))
