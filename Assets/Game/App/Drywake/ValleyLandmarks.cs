@@ -34,7 +34,19 @@ namespace Game.App.Drywake
                 Mesa(beds,x-92,z,18,23,58+21*Noise(i,5));
                 Mesa(beds,x+91,z+7,16,27,53+29*Noise(i,1));
             }
+            for (int i = 0; i < 9; ++i)
+            {
+                float x = -650+150*i;
+                Mesa(beds,x,-695+43*Noise(i,7),22+i%6,20,58+55*Noise(i,15));
+                if (i%3 != 0) Mesa(beds,686+60*Noise(i,2),x,20,25,71+63*Noise(i,17));
+            }
+            Mesa(beds,348,261,23,48,57);
+            Mesa(beds,377,314,19,24,79);
+            Mesa(beds,341,-89,21,24,69);
+            Mesa(beds,149,562,28,16,58);
+            Mesa(beds,-641,679,28,19,77);
             beds.Bake(this);
+            Basin.Works(works);
             // A level deck across the cut above the tunnel, with separate approach roads.
             works.Box(-48,26,254,48,26.5f,266);
             for (int side = -1; side <= 1; side += 2)
@@ -80,6 +92,7 @@ namespace Game.App.Drywake
                         float crossing = Abs(z*.5f);
                         cap = Lerp(26,cap,Ease(7,12,crossing));
                     }
+                    if (halfDepth < 20 && Abs(z*Cell) < 4.5f) cap = Min(cap,29.5f);
                     int hi = CeilToInt(cap*2);
                     int lo = FloorToInt(roof*2);
                     for (int layer = lo >> 2; layer <= hi >> 2; ++layer)
@@ -111,6 +124,8 @@ namespace Game.App.Drywake
                     if (edge > 1 - .026f*k + .22f*Noise(k,(int)x0)) continue;
                     int lo = FloorToInt(2*(ground + k*height/10));
                     int hi = FloorToInt(2*(ground + Min(crown,(k+1)*height/10)));
+                    if (z >= 122 && z < 138 && x >= -60 && x < 62) hi = Min(hi,59);
+                    if (z >= 138 && z < 175 && x >= 46 && x < 62) hi = Min(hi,FloorToInt(59-.25f*(z-138)));
                     beds.Add(x,z,lo,hi);
                 }
             }

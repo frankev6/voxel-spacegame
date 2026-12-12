@@ -150,7 +150,7 @@ namespace Game.App.Drywake
         readonly HashSet<int3> stable = new HashSet<int3>();
         readonly HashSet<int3> seen = new HashSet<int3>();
         readonly Queue<int3> fringe = new Queue<int3>();
-        internal int Collapse(List<int3> seeds, Func<int3,bool> anchored)
+        internal int Collapse(List<int3> seeds, Func<int3,bool> anchored,Action<Vector3,Vector3> detached,ref int pieces)
         {
             stable.Clear();
             int count = 0;
@@ -176,7 +176,36 @@ namespace Game.App.Drywake
                 else
                 {
                     count += seen.Count;
-                    foreach (int3 p in seen) Remove(p);
+                    if (pieces > 0 && detached != null && seen.Count > 8)
+                    {
+                        // Every proxy covers one disjoint group, within a two-metre bin.
+                        // Seed the bins at the severed faces so even a large span sheds
+                        // its closest pieces first. Never emit a cell twice.
+                        int size = scale*2;
+                        foreach (int3 p in seen)
+                        {
+                            if (pieces == 0) break;
+                            if (!Solid(p)) continue;
+                            var low = p & ~(size-1);
+                            int3 first = p, last = p;
+                            int weight = 0;
+                            for (int z = 0; z < size; ++z)
+                            for (int y = 0; y < size; ++y)
+                            for (int x = 0; x < size; ++x)
+                            {
+                                int3 q = low+new int3(x,y,z);
+                                if (!seen.Contains(q)) continue;
+                                first = math.min(first,q);
+                                last = math.max(last,q);
+                                weight++;
+                                Remove(q);
+                            }
+                            if (weight <= 8) continue;
+                            detached((Centre(first)+Centre(last))*.5f,(float3)(last-first+1)*Cell);
+                            --pieces;
+                        }
+                    }
+                    foreach (int3 p in seen) if (Solid(p)) Remove(p);
                 }
             }
             return count;
@@ -292,6 +321,11 @@ namespace Game.App.Drywake
         Color32 Paint(int3 p,byte tint)
         {
             if (scale == 4) return Belfry.Paint(tint);
+            if (p.x < -730 && p.z < -207)
+            {
+                float shale = .77f+.28f*Badlands.Noise(p.y/6,11)+.16f*Badlands.Noise(p.z,p.x);
+                return new Color32((byte)(128*shale),(byte)(103*shale),(byte)(108*shale),6);
+            }
             float band = .86f + .14f*Badlands.Noise(p.x+p.z,p.y)+.21f*Badlands.Noise(p.y/4,13);
             return new Color32((byte)(198*band),(byte)(112*band),(byte)(76*band),6);
         }

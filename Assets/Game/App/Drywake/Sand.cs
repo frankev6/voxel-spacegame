@@ -78,9 +78,10 @@ namespace Game.App.Drywake
             float radius = Sqrt((x-479)*(x-479)+(z-95)*(z-95));
             float bank = 12+19*Ease(42,136,radius)-14*(1-Ease(13,46,Abs(z-95)))*(1-Ease(390,488,x));
             h = Lerp(h,bank,1-Ease(127,226,radius));
-            float gorge = Abs(x+542+39*Sin(.011f*z));
+            float gorge = Abs(x-Basin.Gorge(z));
             float relief = -34+31*Ease(31,87,gorge)+48*Ease(105,139,gorge);
             h = Lerp(h,relief+2*swell,(1-Ease(165,276,gorge))*(1-Ease(178,363,Abs(z+352))));
+            h = Basin.Shelf(x,z,h);
             // Graded shoulders of the outside lap, then a steep slip face at the boundary.
             h = Lerp(h,6+5*swell,1-Ease(15,107,Abs(edge-790)));
             h = Lerp(h,1.4f*Sin(.011f*z)-1.4f,Salt(x,z));

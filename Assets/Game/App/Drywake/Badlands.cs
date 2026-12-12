@@ -20,6 +20,9 @@ namespace Game.App.Drywake
         Sand dunes;
         readonly List<int3> seeds = new List<int3>();
         readonly List<int3> footings = new List<int3>();
+        internal Action<Vector3,Vector3> Detached;
+        internal Vector3 LastCut { get; private set; }
+        internal int LastRemoval { get; private set; }
         internal uint Revision { get; private set; }
 
         internal Badlands(Transform parent = null,Material surface = null,Sand sand = null)
@@ -36,8 +39,16 @@ namespace Game.App.Drywake
         internal bool Solid(Vector3 p) => stone.Solid(p) || works.Solid(p) ||
             (dunes != null && !dunes.Converted(p.x,p.z) && p.y < dunes.Cap(p.x,p.z,out _));
 
-        internal float CellSize(Vector3 p) => works.Solid(p) ? works.Cell : stone.Solid(p) ? stone.Cell :
-            Abs(p.x)<72 && Abs(p.z)<56 ? works.Cell : stone.Cell;
+        internal float CellSize(Vector3 p)
+        {
+            if (works.Solid(p)) return works.Cell;
+            if (stone.Solid(p)) return stone.Cell;
+            if (Abs(p.x)<72 && Abs(p.z)<56 && p.y >= -.5f) return works.Cell;
+            int3 candidate = works.CellOf(p);
+            foreach (var d in VoxelBank.Faces)
+                if (works.Solid(candidate+d)) return works.Cell;
+            return stone.Cell;
+        }
 
         public bool Sample(Vector3 origin,float range,out GroundHit hit)
         {
@@ -76,7 +87,7 @@ namespace Game.App.Drywake
             hit = new GroundHit {
                 Point = new Vector3(origin.x,h,origin.z), Normal = n,
                 Clearance = Max(0,origin.y-h), Surface = kind, Velocity = Vector3.zero,
-                Support = id, Revision = Revision
+                Support = 0x574C440000000000UL | id, Revision = Revision
             };
             return true;
         }
@@ -104,14 +115,17 @@ namespace Game.App.Drywake
                 p.y*works.Cell <= dunes.Cap(below.x,below.z,out _)+.001f);
         }
 
-        int Resolve()
+        int Resolve(Vector3 point,int removed)
         {
-            int count = stone.Collapse(seeds,Anchored);
+            int pieces = 12;
+            int count = stone.Collapse(seeds,Anchored,Detached,ref pieces);
             foreach (int3 p in seeds)
                 for (int x = 0; x < 2; ++x)
                 for (int z = 0; z < 2; ++z)
                     footings.Add(2*p+new int3(x,0,z));
-            count += works.Collapse(footings,Footed);
+            count += works.Collapse(footings,Footed,Detached,ref pieces);
+            LastCut = point;
+            LastRemoval = removed+count;
             stone.Flush();
             works.Flush();
             Revision++;
@@ -126,7 +140,7 @@ namespace Game.App.Drywake
             dunes?.Expose(point,radius);
             int count = stone.Excavate(point,radius,seeds);
             count += works.Excavate(point,radius,footings);
-            if (count > 0) count += Resolve();
+            if (count > 0) count += Resolve(point,count);
             else stone.Flush();
             return count;
         }
@@ -160,7 +174,7 @@ namespace Game.App.Drywake
                 if (!attached) return false;
                 grid.Column(cell.x,cell.z,cell.y,cell.y+1,type < 9 ? (byte)1 : (byte)2);
             }
-            Resolve();
+            Resolve(centre,type < 0 ? 1 : 0);
             return true;
         }
 
