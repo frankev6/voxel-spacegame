@@ -429,7 +429,9 @@ namespace Game.App.Drywake
         void Stabilise(DriveBody body, quaternion principal, ref PhysicsVelocity velocity, bool braking, bool piloted)
         {
             var up = body.Rotation * Vector3.up;
-            if (up.y < .5f) return;
+            // A narrow bike's tyre bites as soon as its suspension axis
+            // passes the patch cutoff. Let rider balance catch it there.
+            if (up.y < .5f && !Bike) return;
             bool trike = design == GarageDesigns.Splinter;
             bool hover = design == GarageDesigns.Undertow;
             int count = 0;
@@ -442,9 +444,9 @@ namespace Game.App.Drywake
             }
             // Resist unrequested yaw from an uneven landing or bank. Leave
             // room for natural steering and release the assist in a slide.
-            if (piloted && !braking)
+            if (piloted && !braking && up.y >= .5f)
             {
-                float contact = Mathf.Clamp01((float)count / stockSupports);
+                float contact = Mathf.Clamp01((float)count / Mathf.Max(1, stockSupports));
                 float free = Mathf.Clamp01(Mathf.Abs(Steer) * 2);
                 var yawAxis = math.rotate(math.inverse(principal), up);
                 float yaw = math.dot(yawAxis, velocity.Angular);
