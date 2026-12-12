@@ -150,7 +150,8 @@ namespace Game.App.Drywake
             var sim=valley.Sim;
             if (preview!=null)
             {
-                first=building=true;
+                first=true;
+                building=preview.Building;
                 preview.Stage(valley,ref block,ref turn,ref yaw,ref pitch);
                 var placement=Present(1f/30f);
                 preview.Record(placement,ghost.Model);
