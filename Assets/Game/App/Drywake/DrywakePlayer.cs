@@ -61,7 +61,7 @@ namespace Game.App.Drywake
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
-            effects = new Slipstream(Dust);
+            effects = new Slipstream(Dust,view.Pack);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             if (study!=null) hud.Toggle();
             keys = new PlaygroundActions();
@@ -82,7 +82,7 @@ namespace Game.App.Drywake
 
         void OnApplicationFocus(bool focus)
         {
-            if (valley == null || proof != null || study != null) return;
+            if (Application.isBatchMode || valley == null || proof != null || study != null) return;
             if (!focus) paused = true;
             Lock(focus && !paused);
         }
@@ -110,8 +110,21 @@ namespace Game.App.Drywake
             if (!paused) { confirm=recovery=false; Lock(true); }
         }
 
+        int waitFrames;
+        bool CaptureReady()
+        {
+            if (study==null && proof==null) return true;
+            bool stills=study!=null && !study.Movie;
+            int width=stills?2048:1280, height=stills?1200:720;
+            if (Screen.width==width && Screen.height==height && !Screen.fullScreen) return true;
+            if (waitFrames++%60==0) Screen.SetResolution(width,height,FullScreenMode.Windowed);
+            if (waitFrames>480) Application.Quit(3);
+            return false;
+        }
+
         void Update()
         {
+            if (!CaptureReady()) return;
             var sim=valley.Sim;
             if (study!=null)
             {

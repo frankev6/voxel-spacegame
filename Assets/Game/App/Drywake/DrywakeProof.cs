@@ -11,7 +11,7 @@ namespace Game.App.Drywake
         readonly string folder;
         readonly bool film;
         int frame, state, seconds;
-        bool exchange, crossed;
+        bool exchange, crossed, secondLens;
         float air;
         internal bool Hide => frame>2;
         internal bool Hidden;
@@ -32,8 +32,16 @@ namespace Game.App.Drywake
         {
             var s=valley.Sim;
             frame++;
+            if (secondLens)
+            {
+                secondLens=false;
+                first=true;
+                Snap("driver");
+                return;
+            }
             if (film && state<4) Snap("frame"+frame.ToString("D4"));
             if (frame==2) Snap("start");
+            if (frame==6) Snap("yard");
             if (frame<10) return;
             for (int j=0;j<(film?2:4);j++)
             {
@@ -84,7 +92,7 @@ namespace Game.App.Drywake
                 if (state==3 && seconds>=122)
                 {
                     // Independent regression from the original approach. Transfer above has no teleport or reset.
-                    s.Exit(true);
+                    s.Exit(false);
                     var keel=s.Rides[0];
                     keel.Place(Belfry.Pitch(0));
                     s.Diver.Position=new Vector3(2.3f,.04f,0);
@@ -99,18 +107,24 @@ namespace Game.App.Drywake
                     air=Mathf.Max(air,s.Rides[0].Motion.AirTime);
                     if (z>=34 && !Have("arch")) Snap("arch");
                     if (z>=139 && !Have("flight")) Snap("flight");
-                    first=z>151 && z<195;
-                    if (z>=155 && !Have("driver")) Snap("driver");
-                    if (z>=245 && !Have("tunnel")) Snap("tunnel");
+                    if (z>=173 && !Have("landing"))
+                    {
+                        Snap("landing");
+                        secondLens=true;
+                        return;
+                    }
+                    if (z>209) first=false;
+                    if (z>=263 && !Have("tunnel")) Snap("tunnel");
                     if (z>307 || seconds>1250)
                     {
                         crossed=z>307;
-                        s.Exit(true);
+                        s.Exit(false);
                         s.Diver.Position=new Vector3(-20,1.3f,46);
                         s.Diver.Save();
                         first=true; yaw=pitch=0;
                         state++; seconds=0;
                         Snap("basalt-before");
+                        return;
                     }
                 }
                 if (state==5 && seconds==8)

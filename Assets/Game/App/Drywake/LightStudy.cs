@@ -10,6 +10,7 @@ namespace Game.App.Drywake
     {
         readonly string folder;
         readonly bool movie;
+        internal bool Movie => movie;
         int frame;
         bool chase;
         Vector3 mark;

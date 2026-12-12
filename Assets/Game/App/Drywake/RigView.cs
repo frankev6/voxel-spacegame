@@ -11,6 +11,7 @@ namespace Game.App.Drywake
         float follow, arm, bump, recoil;
         MotorPool previous;
         uint impactTick;
+        internal Transform Pack => suit.Pack;
         internal bool Reduced;
 
         internal RigView(Valley world, ModelLibrary art, Camera eye)

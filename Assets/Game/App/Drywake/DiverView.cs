@@ -9,6 +9,7 @@ namespace Game.App.Drywake
         readonly Limb[] limbs = new Limb[2];
         readonly Valley world;
         readonly ModelLibrary art;
+        internal Transform Pack => pack;
         float bend, lean, walk;
         Transform Piece(string name,Transform parent) => art.Show(name,parent,Vector3.zero);
 

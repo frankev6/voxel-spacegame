@@ -20,7 +20,7 @@ result.unlink(missing_ok=True)
 (out / 'ticks.txt').unlink(missing_ok=True)
 if args.film and next(out.glob('frame*.png'), None):
     parser.error('Use a fresh film directory to keep earlier frames intact.')
-plates = ['start', 'keel', 'arch', 'flight', 'driver', 'tunnel', 'eject', 'needle', 'basalt-before', 'basalt-after']
+plates = ['start', 'yard', 'keel', 'arch', 'flight', 'landing', 'driver', 'tunnel', 'eject', 'needle', 'basalt-before', 'basalt-after']
 for plate in plates:
     (out / (plate + '.png')).unlink(missing_ok=True)
 with (out / 'stdout').open('w') as stdout:

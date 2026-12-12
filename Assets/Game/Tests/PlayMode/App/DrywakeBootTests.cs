@@ -13,6 +13,7 @@ namespace Game.Tests.PlayMode.App
     {
         Keyboard keyboard;
         Scene yard;
+        float oldFrameDuration;
         InputSettings.EditorInputBehaviorInPlayMode oldRouting;
         InputSettings.BackgroundBehavior oldFocus;
 
@@ -20,6 +21,8 @@ namespace Game.Tests.PlayMode.App
         public IEnumerator FirstSceneOpensOnFootAndRespondsToThePlayerBindings()
         {
             // The batch runner has no focused Game window. Route this test keyboard through the normal action map.
+            oldFrameDuration=Time.captureDeltaTime;
+            Time.captureDeltaTime=DriveSimulation.TickDelta;
             oldRouting=InputSystem.settings.editorInputBehaviorInPlayMode;
             oldFocus=InputSystem.settings.backgroundBehavior;
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -60,6 +63,7 @@ namespace Game.Tests.PlayMode.App
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            Time.captureDeltaTime=oldFrameDuration;
             InputSystem.settings.editorInputBehaviorInPlayMode=oldRouting;
             InputSystem.settings.backgroundBehavior=oldFocus;
             if (keyboard!=null) InputSystem.RemoveDevice(keyboard);
