@@ -47,8 +47,8 @@ namespace Game.Tests.PlayMode.Voxel
             QualitySettings.renderPipeline = pipeline;
             oldAmbientMode = RenderSettings.ambientMode; oldAmbient = RenderSettings.ambientLight; oldReflection = RenderSettings.reflectionIntensity;
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.black; RenderSettings.reflectionIntensity = 0;
-            brickMaterial = Own(new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/_Placeholder/Materials/BrickPlaceholder.mat")));
-            propMaterial = Own(new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/_Placeholder/Materials/PropPlaceholder.mat")));
+            brickMaterial = Own(new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Content/Config/BrickPool.mat")) { shader = Shader.Find("Game/Voxel/BrickLit") });
+            propMaterial = Own(new Material(brickMaterial) { shader = Shader.Find("Game/Voxel/PropInstanced") });
             var palette = Own(new Texture2D(256, 1, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Point });
             for (int i = 0; i < 256; i++) palette.SetPixel(i, 0, i == 2 ? Color.red : i == 3 ? Color.green : i == 4 ? Color.blue : Color.white);
             palette.Apply();

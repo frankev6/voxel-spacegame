@@ -15,13 +15,19 @@ import time
 
 FATAL = re.compile(rb'(?im)^[ \t]*(?:(?:unhandled )?[\w.]*exception:|fatal error\b|'
                    rb'crash!!!|assertion failed\b|shader error in |.*?\berror CS\d{4}:)')
+# These exact messages are asserted with LogAssert.Expect in EditMode.
+# The NUnit process and fresh XML still have to pass, including those assertions.
+EXPECTED = re.compile(rb'(?:ArgumentException: bad slot|InvalidOperationException: (?:boom|'
+                      rb'capture failure for the test|context capture failure: '
+                      rb'(?:session preparation|session metadata|slot thumbnail|session thumbnails)))')
 POLL = 0.25
 
 
 class Watch:
     """Follow new log bytes through truncation and rotation, or track directory changes."""
 
-    def __init__(self, path):
+    def __init__(self, path, edit_tests=False):
+        self.edit_tests = edit_tests
         self.path = path
         self.version = None
         self.offset = 0
@@ -56,6 +62,8 @@ class Watch:
                 start = self.offset - min(self.offset, 256)
                 if not initial:
                     for match in FATAL.finditer(data):
+                        if self.edit_tests and EXPECTED.fullmatch(data[match.start():].split(b'\n', 1)[0].strip()):
+                            continue
                         if start + match.end() > self.offset:
                             raise ValueError(f'{self.path}: {match[0][:160].decode(errors="replace")}')
                 self.offset = stream.tell()
@@ -115,7 +123,9 @@ def main():
         start = progress = time.monotonic()
         proc = None
         try:
-            watches = [Watch(path) for path in [args.log, *args.watch]]
+            edit = Path(command[0]).name == 'test.sh' and command[1:2] == ['editmode']
+            watches = [Watch(path, edit and path.name == 'test-editmode.log')
+                       for path in [args.log, *args.watch]]
             proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=output,
                                     stderr=subprocess.STDOUT, start_new_session=True)
             while True:
