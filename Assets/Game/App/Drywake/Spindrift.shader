@@ -46,24 +46,22 @@ Shader "Drywake/Spindrift"
                 float2 dx=float2(pixel.x,0.), dy=float2(0.,pixel.y);
                 float l=eyeDistance(uv-dx), r=eyeDistance(uv+dx), b=eyeDistance(uv-dy), t=eyeDistance(uv+dy);
                 float crease=max(abs(l+r-2.*d),abs(b+t-2.*d))/max(.12,d);
-                float weight=smoothstep(.003,.011,crease);
+                float weight=smoothstep(.005,.024,crease);
                 // Compare screen-space normals inferred independently on each side of
                 // the surface. No duplicated normal target or extra geometry submission.
                 float spacing=2.*d*pixel.y/UNITY_MATRIX_P._m11;
                 float3 n1=normalize(float3(d-l,d-b,spacing));
                 float3 n2=normalize(float3(r-d,t-d,spacing));
-                float joint=smoothstep(.085,.49,1.-dot(n1,n2));
-                float scale=clamp(_ScaledScreenParams.y/480.,1.8,3.25);
+                float joint=smoothstep(.115,.61,1.-dot(n1,n2));
+                float scale=clamp(_ScaledScreenParams.y/435.,1.5,3.6);
                 float across=max(max(eyeDistance(uv+dx*scale),eyeDistance(uv-dx*scale)),
                     max(eyeDistance(uv+dy*scale),eyeDistance(uv-dy*scale)));
                 float outer=smoothstep(.066,.18,(across-d)/max(.12,d));
-                float ink=max(max(.94*weight,.77*joint),.99*outer)*(1.-smoothstep(26.,196.,d));
+                float ink=max(max(.53*weight,.43*joint),.97*outer)*(1.-smoothstep(16.,149.,d));
                 float3 color=SampleSceneColor(uv);
-                float3 jointX=abs(SampleSceneColor(uv+dx)-SampleSceneColor(uv-dx));
-                float3 jointY=abs(SampleSceneColor(uv+dy)-SampleSceneColor(uv-dy));
-                float liner=smoothstep(.17,.48,max(length(jointX),length(jointY)));
-                ink=max(ink,liner*.6*(1.-smoothstep(51.,293.,d)));
-                ink*=1.-smoothstep(.86,1.32,dot(color,float3(.28,.62,.1)));
+                // Only use the opaque copy for emissive rejection. All edges come
+                // from native-resolution depth, even with opaque downsampling.
+                ink*=1.-smoothstep(.89,1.3,dot(color,float3(.28,.62,.1)));
                 return half4(lerp(float3(.005,.002,.019),float3(.001,.0006,.011),_Almanac.x),ink);
             }
             half4 Frag(Varying i):SV_Target
@@ -76,7 +74,7 @@ Shader "Drywake/Spindrift"
                 {
                     float chevron=frac(i.uv.y*6.+abs(v.x)*.29);
                     float tread=lerp(.39,1.,smoothstep(.19,.31,chevron));
-                    return half4(tint,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
+                    return half4(pow(max(0.,tint),2.2)*.42,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
                 float fade=saturate((eyeDistance(i.p.xy/_ScaledScreenParams.xy)-rcp(i.p.w))/.43);

@@ -78,7 +78,7 @@ Shader "Drywake/Ochre"
                 float cone=exp2(-(lateral*lateral+2.*vertical*vertical)/(width*width));
                 return cone*_RoadBeam.w*smoothstep(0.,1.25,forward)*(1.-smoothstep(10.,46.,forward));
             }
-            float3 _Underbody;
+            float3 _Underbody, _Bonnet;
             float3 _Hauler;
             half4 Frag(Varying i) : SV_Target
             {
@@ -117,6 +117,16 @@ Shader "Drywake/Ochre"
                         float capillary=sin(dot(q.xz,float2(11.,4.)) + grit*7.-_Time.y*2.);
                         n=normalize(lerp(n,float3(.018*capillary,1.,.018*grit),wet));
                     }
+                    // Impressions of the broad grader across the eastern haul-road shoulder.
+                    // The driven tyres lay their own temporary tracks over this older pass.
+                    float centre=154.57-.11*(q.z-72.)-.31*sin(.21*(q.z-70.));
+                    float axle=abs(q.x-centre);
+                    float tyre=1.-smoothstep(.145,.185,abs(axle-1.44));
+                    float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
+                    float tread=1.-smoothstep(.29,.39,abs(frac(q.z*9.+.41*axle)-.5));
+                    float pressure=saturate(.83+grit*.68);
+                    float groove=tyre*wash*detail*pressure*(.16+.52*tread);
+                    paint*=1.-groove*float3(.85,1.,1.14);
                     float3 ground = i.pos-_Underbody;
                     float3 big = i.pos-_Hauler;
                     paint *= 1.-.56*exp(-dot(ground,ground)*.26);
@@ -130,9 +140,9 @@ Shader "Drywake/Ochre"
                     float band = noise(float3(lamina*6.,.3,.7));
                     float vein = 1.-smoothstep(.02,.15,abs(frac(lamina*.46)-.22));
                     paint *= (.69 + .26*band+.26*noise(q*.64)+.18*grit + .17*grain*detail);
-                    float fissure = abs(noise(q*float3(.9,.34,.94)+grit*.044)-.43);
+                    float fissure = abs(noise(q*float3(1.12,.63,.94)+grit*.11)-.43);
                     float striation = frac(lamina*9.);
-                    paint *= (1.-.57*(1.-smoothstep(.0,.018,fissure))*detail);
+                    paint *= (1.-.39*(1.-smoothstep(.0,.022,fissure))*(.55+.45*detail));
                     paint *= 1.-.24*smoothstep(.74,.99,striation)*detail;
                     float mineral=noise(float3(q.x*.07,lamina*.64,q.z*.07));
                     paint=lerp(paint,paint*float3(.77,.86,1.27),smoothstep(.38,.81,mineral));
@@ -185,7 +195,8 @@ Shader "Drywake/Ochre"
                 float ndl = saturate(dot(n,sun.direction));
                 float night=_Almanac.x, dusk=_Almanac.y;
                 float3 sky=lerp(float3(.062,.036,.106),float3(.302,.389,.569),n.y*.5+.5);
-                float3 key=lerp(float3(1.28,1.04,.78),float3(1.56,.467,.204),dusk);
+                float3 key=lerp(float3(1.22,1.04,.82),float3(1.74,.562,.245),dusk);
+                sky=lerp(sky,sky*float3(1.3,.73,1.12),dusk);
                 float3 pigment=pow(max(0.,paint),2.2);
                 // Fine directional wear, with the same hard breaks under moonlight.
                 if (kind<5 && kind!=1)
@@ -196,12 +207,20 @@ Shader "Drywake/Ochre"
                     pigment*=1.-.61*smoothstep(.77,.89,chips);
                 }
                 float3 day=pigment*(sky+key*ndl*shade);
+                if (kind==6)
+                {
+                    float clay=smoothstep(-.22,.7,n.y+.32*shade);
+                    day+=pigment*float3(.52,.323,.22)*clay*(1.-.61*dusk);
+                    day=lerp(day,day*float3(1.35,.69,.656)+float3(.022,.004,.014),dusk);
+                }
                 if (kind<5)
                 {
                     float enamel=kind==2 ? .9 : .45;
                     day+=pigment*(float3(.18,.138,.128)+float3(.164,.275,.496)*saturate(dot(n,v)))*enamel;
                     day*=.62+.38*smoothstep(.04,.67,shade*ndl+.43*saturate(n.y));
                     day+=float3(.009,.005,.025)*(1.-ndl*shade);
+                    float sunset=saturate(dot(n,normalize(float3(.44,.39,.81))));
+                    day+=pigment*float3(.99,.72,.46)*dusk*(.24+.76*sunset);
                 }
                 float3 moon=lerp(float3(.084,.114,.257),float3(.274,.487,.883),ndl*shade);
                 float3 nightColor=pigment*moon+float3(.003,.004,.025);
@@ -211,16 +230,19 @@ Shader "Drywake/Ochre"
                     float top=smoothstep(-.47,.82,n.y);
                     float warm=smoothstep(.15,.86,dot(n,normalize(float3(-.8,.32,.5))));
                     float skyFill=saturate(.19+.54*top+.21*warm);
-                    nightColor*=.39+.58*skyFill;
-                    nightColor+=pigment*(float3(.62,.187,.129)*(.12+.61*warm+.61*red)+
-                        float3(.15,.27,.42)*skyFill);
+                    nightColor*=.36+.5*skyFill;
+                    nightColor+=pigment*(float3(.76,.294,.181)*(.095+.92*warm+.48*red)+
+                        float3(.096,.247,.39)*skyFill);
                     nightColor+=float3(.003,.002,.017)*(1.-top);
+                    float amber=saturate(dot(n,normalize(float3(.82,.17,.52))));
+                    nightColor+=pigment*float3(.893,.21,.087)*amber;
+                    nightColor+=float3(.002,.047,.076)*pow(saturate(dot(n,normalize(float3(-.7,.52,-.48)))),5.);
                 }
                 if (kind==5 || kind==6)
                 {
                     float albedo=dot(paint,float3(.43,.47,.1));
-                    nightColor=albedo*albedo*lerp(float3(.052,.066,.187),
-                        float3(.183,.312,.62),ndl*shade)+float3(.009,.012,.044);
+                    nightColor=albedo*albedo*lerp(float3(.042,.043,.194),
+                        float3(.113,.282,.684),ndl*shade)+float3(.016,.014,.064);
                     uint2 xy=(uint2)i.clip.xy;
                     uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
                     float dither=(rank/15.-.5)*.020;
@@ -245,7 +267,7 @@ Shader "Drywake/Ochre"
                     if (kind == 3) col += float3(.12,.21,.28)*(rim+.18);
                     if (kind == 1) col += pigment*3.;
                 }
-                float haze=1.-exp2(-.00027*max(0.,d-14.)*pow(d,.35)-.44*smoothstep(15.,150.,d));
+                float haze=1.-exp2(-.00018*max(0.,d-14.)*pow(d,.35)-.33*smoothstep(15.,150.,d));
                 float cavern=smoothstep(206.,231.,i.pos.z)*(1.-smoothstep(282.,311.,i.pos.z))*
                     (1.-smoothstep(12.,20.,abs(i.pos.x)))*(1.-smoothstep(10.,20.,i.pos.y));
                 float workshop=(1.-smoothstep(19.,27.,abs(i.pos.x)))*
@@ -255,19 +277,33 @@ Shader "Drywake/Ochre"
                 float pool=dot(i.pos.xz-_Underbody.xz,i.pos.xz-_Underbody.xz);
                 col+=pigment*(float3(1.2,.78,.39)*headlights(i.pos)*(.14+1.5*max(cavern,night))+
                     float3(.37,.159,.064)*warmth*workshop+
-                    float3(.153,.076,.046)*night*exp(-.051*pool));
+                    float3(.097,.048,.033)*night*exp(-.051*pool));
+                if (kind==5)
+                {
+                    // Local bounced light remains tied to the live body. Retain contact
+                    // shadow beneath it, particularly across the transition at sunset.
+                    float nearby=exp(-.036*pool);
+                    float wash=smoothstep(.11,.53,ndl*shade);
+                    float reflected=nearby*(.17+.83*wash);
+                    float3 apricot=float3(.841,.247,.061)*pigment;
+                    float3 frost=float3(.019,.137,.263);
+                    col+=reflected*(apricot*dusk+frost*night);
+                    float3 spill=i.pos-_Underbody-3.34*_Bonnet;
+                    float scatter=exp(-.46*dot(spill,spill));
+                    col+=night*float3(.362,.019,.028)*scatter;
+                }
                 if (kind!=1 && kind<5)
                 {
                     // A narrow navy lip at grazing angles complements the screen contours.
                     float lip=1.-smoothstep(.014,.102,saturate(dot(n,v)));
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
-                float3 horizon=lerp(float3(.99,.523,.249),float3(.933,.172,.069),dusk);
-                horizon=lerp(horizon,float3(.075,.146,.354),night);
+                float3 horizon=lerp(float3(.99,.523,.249),float3(.929,.157,.095),dusk);
+                horizon=lerp(horizon,float3(.088,.128,.381),night);
                 col=lerp(col,horizon,saturate(haze));
                 // Subtle screen-space printed stipple, locked to physical pixels.
                 float2 pixel=i.clip.xy;
-                float dots=sin(dot(pixel,float2(.595,.245)))+cos(dot(pixel,float2(.595,-.245)));
+                float dots=sin(dot(pixel,float2(.69,.27)))+cos(dot(pixel,float2(-.27,.69)));
                 float shadow=1.-smoothstep(.035,.34,dot(col,float3(.28,.59,.13)));
                 col*=1.-.145*shadow*smoothstep(1.14,1.7,dots);
                 col+=(hash(float3(pixel,.334))-.5)*.019*min(1.,4.*col);

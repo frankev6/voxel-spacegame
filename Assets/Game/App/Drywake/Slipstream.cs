@@ -88,6 +88,8 @@ namespace Game.App.Drywake
         internal void Render(DriveSimulation s,int tick,Badlands world)
         {
             GarageView.RoadLights(s.Active);
+            var nose = s.Active ?? s.Rides[0];
+            Shader.SetGlobalVector("_Bonnet",nose.Body.Rotation*Vector3.forward);
             float step = Mathf.Clamp((tick-lastTick)*DriveSimulation.TickDelta,0,.075f);
             lastTick = tick;
             var body = s.OnFoot ? s.Diver : s.Active.Body;
