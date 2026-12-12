@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Game.App.Drywake;
 using Game.Core;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -21,8 +22,18 @@ namespace Game.Editor.Build
         }
 
         [MenuItem("Game/Drywake/Build Mac")]
-        public static void BuildMac()
+        public static void BuildMac() => Build(BuildTarget.StandaloneOSX, "Builds/Unity/Stage/Drywake.app");
+
+        [MenuItem("Game/Drywake/Build Windows x64")]
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Unity/Windows/Drywake.exe");
+
+        static void Build(BuildTarget target, string path)
         {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
+                throw new InvalidOperationException($"Install {target} build support for this Editor in Unity Hub.");
+            // An LFS pointer imports as a TextAsset too. Decode the plans before touching player settings.
+            ModelLibrary.ReadDesigns(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/App/Drywake/Art.bytes"));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             string title = PlayerSettings.productName;
             var fullscreen = PlayerSettings.fullScreenMode;
             var platform = UnityEditor.Build.NamedBuildTarget.Standalone;
@@ -32,7 +43,7 @@ namespace Game.Editor.Build
                 PlayerSettings.productName = "Drywake";
                 PlayerSettings.SetApplicationIdentifier(platform, "com.koalastudios.drywake.playtest");
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-                BuildScene();
+                BuildScene(target, path);
             }
             finally
             {
@@ -42,13 +53,13 @@ namespace Game.Editor.Build
             }
         }
 
-        static void BuildScene()
+        static void BuildScene(BuildTarget target, string path)
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { Scene },
-                target = BuildTarget.StandaloneOSX,
-                locationPathName = Path.GetFullPath("Builds/Unity/Stage/Drywake.app"),
+                target = target,
+                locationPathName = Path.GetFullPath(path),
                 options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)
@@ -57,7 +68,7 @@ namespace Game.Editor.Build
             using (var output = File.CreateText("Logs/wld/packed-assets.txt"))
                 foreach (var group in report.packedAssets)
                     foreach (var asset in group.contents) output.WriteLine(asset.sourceAssetPath);
-            GameLog.Info(LogCategories.Editor,"Drywake Mac OK");
+            GameLog.Info(LogCategories.Editor, $"Drywake {target} OK at {path}");
         }
     }
 }

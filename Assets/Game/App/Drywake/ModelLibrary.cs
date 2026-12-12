@@ -21,7 +21,10 @@ namespace Game.App.Drywake
 
         internal static List<Fitting>[] ReadDesigns(TextAsset library, Dictionary<string, Mesh> meshes = null)
         {
-            using var input = new BinaryReader(new MemoryStream(library.bytes));
+            var bytes = library ? library.bytes : null;
+            if (bytes == null || bytes.Length < 8 || System.Text.Encoding.ASCII.GetString(bytes, 0, 8) == "version ")
+                throw new InvalidDataException("Drywake Art.bytes is missing or still a Git LFS pointer. Close Unity, run git lfs install and git lfs pull in the project folder, then reopen.");
+            using var input = new BinaryReader(new MemoryStream(bytes));
             if (input.ReadUInt32() != 0x32305744) throw new InvalidDataException("Drywake bake version mismatch.");
             int count = input.ReadInt32();
             for (int i = 0; i < count; i++)
