@@ -154,7 +154,7 @@ Shader "Drywake/Ochre"
                 float3 q = i.local;
                 float grain = (hash(floor(q*115.))-.5)*(1.-smoothstep(.008,.038,length(fwidth(q))));
                 float detail = 1.-smoothstep(10.,60.,d);
-                float wet=0.,dry=0.,imprint=0.;
+                float wet=0.,dry=0.,imprint=0.,printLip=0.;
                 float4 dunes=0.;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
                 float sedimentInk=0., ledge=0.;
@@ -191,13 +191,22 @@ Shader "Drywake/Ochre"
                     // The driven tyres lay their own temporary tracks over this older pass.
                     float centre=154.57-.11*(q.z-72.)-.31*sin(.21*(q.z-70.));
                     float axle=abs(q.x-centre);
-                    float tyre=1.-smoothstep(.145,.185,abs(axle-1.44));
+                    float lateral=axle-1.44;
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
-                    float tread=1.-smoothstep(.19,.28,abs(frac(q.z*8.62+.41*axle)-.5));
-                    tread=lerp(tread,.67,smoothstep(.024,.105,fwidth(q.z)));
-                    float pressure=saturate(.75+grit*.54+scuff*.76);
-                    float groove=tyre*wash*detail*pressure*(.26+.61*tread);
-                    paint=lerp(paint,paint*float3(.57,.32,.26),groove);
+                    // A depressed bed with angled bites. The sunny edge catches
+                    // light above each cut. Sand falls back into the shoulders.
+                    float tooth=q.z*8.62+abs(lateral)*.57+.044*scuff;
+                    float phase=frac(tooth)-.5;
+                    float blur=clamp(fwidth(tooth)*.53,.025,.32);
+                    float fade=1.-smoothstep(.21,.76,fwidth(tooth));
+                    float width=.166+.023*scuff+.022*grit;
+                    float tyre=1.-smoothstep(width-.016,width+.012,abs(lateral));
+                    float bite=1.-smoothstep(.259-blur,.259+blur,abs(phase));
+                    float ridgeLip=1.-smoothstep(.024,.056+blur,abs(phase+.284));
+                    float pressure=saturate(.89+grit*.42+scuff*.59)*tyre*wash*detail;
+                    float groove=pressure*lerp(.55,.19+.72*bite,fade);
+                    printLip=pressure*ridgeLip*fade;
+                    paint*=1.-groove*float3(.55,.69,.71);
                     imprint=groove;
                     dunes.yzw*=1.-tyre*wash*.85;
                     float3 ground = i.pos-_Underbody;
@@ -395,7 +404,7 @@ Shader "Drywake/Ochre"
                     float wash=smoothstep(.11,.53,ndl*shade);
                     float reflected=nearby*(.17+.83*wash);
                     float3 apricot=float3(1.08,.84,.406)*pigment;
-                    float3 frost=float3(.015,.223,.396);
+                    float3 frost=float3(.012,.164,.327);
                     col+=reflected*(apricot*dusk+frost*night);
                     float3 spill=i.pos-_Underbody-3.34*_Bonnet;
                     float deck=exp(-.038*dot(spill,spill));
@@ -409,10 +418,10 @@ Shader "Drywake/Ochre"
                     float scatter=exp(-.24*dot(spill,spill));
                     col*=1.-float3(.052,.187,.235)*scatter;
                     col+=dusk*float3(.136,.062,.003)*flank;
-                    col+=night*float3(.272,.019,.028)*scatter;
+                    col+=night*float3(.338,.013,.017)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
-                    col+=night*float3(.012,.162,.293)*exp(-.06*pool);
+                    col+=night*float3(.006,.117,.239)*exp(-.06*pool);
                     // Preserve cool shadows beneath the vehicle through dusk.
                     float shadePool=exp(-.171*pool);
                     col*=1.-.84*shadePool;
@@ -444,7 +453,10 @@ Shader "Drywake/Ochre"
                     col*=1.+dry*(dunes.x*float3(.86,1.12,1.23)+.055*dunes.y);
                     float3 mineral=lerp(float3(.153,.035,.016),float3(.015,.021,.077),night);
                     col=lerp(col,mineral,dry*dunes.z);
-                    col*=1.-imprint*(.61*night+.27*dusk);
+                    // Keep a cool core in the contact shadow, even inside the warm spill.
+                    col*=1.-night*cover*float3(.47,.64,.42);
+                    col*=1.-imprint*(.76*night+.36*dusk);
+                    col+=printLip*lerp(float3(.19,.086,.034),float3(.033,.062,.113),night);
                     float3 mica=lerp(float3(1.54,1.26,.77),float3(.48,.97,1.48),night);
                     col+=dry*mica*dunes.w*(.23+.77*shade)*(.32+.68*ndl);
                 }

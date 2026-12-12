@@ -77,9 +77,18 @@ Shader "Drywake/Spindrift"
                 float3 tint=lerp(i.c.rgb,i.c.rgb*float3(.27,.48,.97),_Almanac.x*.82);
                 if (_Print>1.5)
                 {
-                    float chevron=frac(i.uv.y*6.+abs(v.x)*.29);
-                    float tread=lerp(.39,1.,smoothstep(.19,.31,chevron));
-                    return half4(pow(max(0.,tint),2.2)*.42,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
+                    // Filter the tread as it recedes. Derivatives must be
+                    // measured before wrapping across the edge of each lug.
+                    float run=i.uv.y*6.+abs(v.x)*.29;
+                    float phase=frac(run)-.5;
+                    float blur=clamp(fwidth(run)*.53,.03,.32);
+                    float fade=1.-smoothstep(.21,.76,fwidth(run));
+                    float tooth=1.-smoothstep(.29-blur,.29+blur,abs(phase));
+                    float lip=1.-smoothstep(.02,.052+blur,abs(phase+.29));
+                    float tread=lerp(.76,.31+.84*tooth,fade);
+                    float3 bed=pow(max(0.,tint),2.2)*.42;
+                    bed+=float3(.16,.094,.047)*lip*fade;
+                    return half4(bed,i.c.a*tread*(1.-smoothstep(.76,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
                 float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams));
