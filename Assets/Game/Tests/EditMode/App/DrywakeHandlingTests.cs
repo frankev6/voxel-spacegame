@@ -1,0 +1,146 @@
+using Game.App.Drywake;
+using NUnit.Framework;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Game.Tests.EditMode.App
+{
+    /// <summary>SPEC-94 WLD-006. Fixed-tick tests use the same baked parts and mass as a parked rig.</summary>
+    [Category("Drywake")]
+    public sealed class DrywakeHandlingTests
+    {
+        internal sealed class Road : IGroundWorld
+        {
+            internal bool Step, Gap;
+            public bool Sample(Vector3 origin, float range, out GroundHit hit)
+            {
+                float y = Step && origin.x < -.6f && origin.z > 1.25f && origin.z < 2.3f ? .2f : 0f;
+                hit = new GroundHit { Point = new Vector3(origin.x, y, origin.z), Normal = Vector3.up,
+                    Clearance = origin.y - y, Surface = GroundSurface.Hardpack };
+                return !Gap && hit.Clearance >= 0 && hit.Clearance <= range;
+            }
+        }
+
+        internal static MotorPool Create(int design)
+        {
+            var ride = new MotorPool(design, DrywakeFittingTests.ReadDesigns()[design]);
+            ride.Place(new Pose(Vector3.zero, Quaternion.identity));
+            return ride;
+        }
+
+        internal static void Advance(MotorPool ride, Road road, int ticks, float throttle = 0, float steer = 0,
+            bool brake = false, bool boost = false)
+        {
+            var input = new DriveInput { Throttle = throttle, Steer = steer, Brake = brake, Boost = boost };
+            for (int i = 0; i < ticks; ++i) ride.Motion.Step(ride.Body, input, road);
+        }
+
+        [Test]
+        public void Tyre_OneWheelStep_CompressesOnlyTheLeadingLeftSpring()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            Advance(ride, new Road { Step = true }, 1);
+            foreach (var c in ride.Motion.Contacts)
+            {
+                Assert.That(c.Grounded, Is.True);
+                bool raised = c.Mount.Hub.x < 0 && c.Mount.Hub.z > 0;
+                Assert.That(c.Travel, Is.EqualTo(raised ? .2f : 0f).Within(.001f));
+                if (raised) Assert.That(c.Load, Is.GreaterThan(1f));
+            }
+        }
+
+        [Test]
+        public void Coasting_ReleasedControls_KeepsMomentumWithRollingResistance()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            var road = new Road();
+            Advance(ride, road, 105, 1f);
+            float peak = ride.Motion.Speed;
+            Advance(ride, road, 60);
+            Assert.That(peak, Is.GreaterThan(12f));
+            Assert.That(ride.Motion.Speed, Is.InRange(peak * .6f, peak - .1f));
+        }
+
+        [Test]
+        public void Steering_Needle_LeansIntoCornerAndRecovers()
+        {
+            using var bike = Create(GarageDesigns.Needle);
+            var road = new Road();
+            Advance(bike, road, 75, 1);
+            Advance(bike, road, 45, 1, .6f);
+            Assert.That(bike.Body.Yaw, Is.GreaterThan(3));
+            Assert.That((bike.Body.Rotation * Vector3.up).x, Is.GreaterThan(.08f));
+            Advance(bike, road, 80);
+            Assert.That((bike.Body.Rotation * Vector3.up).y, Is.GreaterThan(.97f));
+        }
+
+        [Test]
+        public void Tyres_Airborne_DoNotDriveOrSteer()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            var road = new Road { Gap = true };
+            Advance(ride, road, 30, 1f, 1f);
+            Assert.That(ride.Motion.Grounded, Is.False);
+            Assert.That(ride.Body.Velocity.z, Is.Zero);
+            Assert.That(ride.Body.AngularVelocity.sqrMagnitude, Is.Zero);
+            Assert.That(ride.Body.Velocity.y, Is.LessThan(-4f));
+        }
+
+        [Test]
+        public void Braking_HeldReverse_StopsBeforeBackingUp()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            var road = new Road();
+            Advance(ride, road, 90, 1);
+            float start = ride.Motion.Speed;
+            Advance(ride, road, 15, -1);
+            Assert.That(ride.Motion.Speed, Is.InRange(1f, start - 1f));
+            Advance(ride, road, 130, -1);
+            Assert.That(ride.Motion.Speed, Is.LessThan(-2f));
+        }
+
+        [Test]
+        public void Landing_BankedArrival_ImpactsOneSideAndSettles()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            ride.Body.Position = Vector3.up * 1.2f;
+            ride.Body.Rotation = Quaternion.Euler(0, 0, 8f);
+            var road = new Road();
+            int loaded = 0;
+            for (int i = 0; i < 60 && loaded == 0; i++)
+            {
+                Advance(ride, road, 1);
+                foreach (var c in ride.Motion.Contacts) if (c.Impact > 2) ++loaded;
+            }
+            Assert.That(loaded, Is.InRange(1, 2));
+            Advance(ride, road, 110);
+            Assert.That(ride.Motion.Grounded, Is.True);
+            Assert.That(ride.Body.Position.y, Is.EqualTo(0).Within(.06f));
+            Assert.That(ride.Body.Velocity.y, Is.EqualTo(0).Within(.1f));
+        }
+
+        [Test]
+        public void Replay_IdenticalInputs_AgreeWhileEqualHighAndLowLoadsRollDifferently()
+        {
+            using var a = Create(GarageDesigns.Keel);
+            using var b = Create(GarageDesigns.Keel);
+            using var high = Create(GarageDesigns.Keel);
+            var road = new Road();
+            foreach (var ride in new[] { a, b, high })
+            {
+                ride.Parts.Add(new Fitting(5, new int3(-2, ride == high ? 10 : 1, -2), GarageDesigns.Size(5)));
+                ride.Shape.Refit(ride.Parts);
+                ride.Motion.Refit(ride.Parts, ride.Shape);
+                Advance(ride, road, 90, 1);
+                Advance(ride, road, 35, .7f, .55f);
+            }
+            Assert.That(a.Body.Position.z, Is.GreaterThan(8f));
+            Assert.That(a.Body.Position, Is.EqualTo(b.Body.Position));
+            Assert.That(a.Body.Rotation, Is.EqualTo(b.Body.Rotation));
+            Assert.That(a.Shape.Mass, Is.EqualTo(high.Shape.Mass).Within(.01f));
+            float roll = (a.Body.Rotation * Vector3.right).y;
+            float raised = (high.Body.Rotation * Vector3.right).y;
+            Assert.That(Mathf.Abs(roll - raised), Is.GreaterThan(.0001f));
+        }
+    }
+}

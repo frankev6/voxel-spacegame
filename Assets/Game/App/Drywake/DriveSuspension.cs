@@ -1,140 +1,401 @@
+using System.Collections.Generic;
+using Game.Core;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Physics.Extensions;
 using UnityEngine;
 
 namespace Game.App.Drywake
 {
-    internal sealed partial class DriveSimulation
+    /// <summary>SPEC-94 §6. A sample at the tyre patch, relative to the supporting surface.</summary>
+    internal sealed class WheelContact
     {
-        const float HalfTrack = 1.25f;
-        const float HalfBase = 1.75f;
-        readonly float[] road = new float[4];
-        float yawRate, pitchRate, rollRate, pitch, roll, throttle;
-        bool freshRoad;
+        internal readonly SupportMount Mount;
+        internal Fitting Part => Mount.Part;
+        internal float Radius => Mount.Radius;
+        internal float Width => Mount.Width;
+        internal bool Powered => Mount.Powered;
+        internal bool Hover => Mount.Hover;
+        internal bool Grounded;
+        internal float Load, Slip, Travel, Spin, Steer, Impact, TravelRate;
+        internal float PreviousTravel, PreviousSpin, PreviousSteer;
+        internal Vector3 Point, Normal, Velocity;
+        internal GroundSurface Surface;
+        internal ulong Support;
+        internal uint Revision;
+        internal float SupportedMass;
+        internal WheelContact(SupportMount mount) { Mount = mount; }
+    }
 
-        public readonly float[] WheelTravel = new float[4]; // LF, LR, RF, RR in metres.
-        public float WheelSpin { get; private set; }
-        public bool Grounded { get; private set; }
-        public bool Boosting { get; private set; }
-        public float AirTime { get; private set; }
-        public float LastJump { get; private set; }
-        public float Steer { get; private set; }
-        public float Slip { get; private set; }
-        public float Speed { get; private set; }
+    /// <summary>SPEC-94 §5.1. One fixed-step force calculation per independent rigid body.
+    /// Body positions are grid origins, linear velocities are measured at the centre of mass.
+    /// Solve every fitting against the same incoming motion before integrating the impulses.</summary>
+    internal sealed class DriveSuspension
+    {
+        const float Dt = SimTime.FixedTimestep, Gravity = 19.1f;
+        readonly int design;
+        readonly List<SupportMount> mounts = new List<SupportMount>();
+        readonly List<Fitting> jets = new List<Fitting>();
+        readonly List<Vector3> hull = new List<Vector3>();
+        internal readonly List<WheelContact> Contacts = new List<WheelContact>();
+        VoxelShape shape;
+        float referenceMass, supportedMass, throttle, boostPulse;
+        Vector3 stockCentre, axleCentre;
+        float axleVariance;
+        int stockJets, stockSupports;
+        bool boostHeld;
+        internal float Speed, Steer, Slip, AirTime, LastJump, Impact;
+        internal float Boost = 1f;
+        internal bool Grounded, Boosting;
+        internal Vector3 ImpactPoint, ImpactNormal;
+        internal bool Jumping => boostPulse > 0;
+        bool Bike => design is GarageDesigns.Needle or GarageDesigns.Vandal;
 
-        void ResetCar(Vector3 p, float yaw)
+        internal DriveSuspension(int design) { this.design = design; }
+
+        internal void Refit(List<Fitting> parts, VoxelShape current)
         {
-            p.y = world.Height(p.x, p.z);
-            Car.Position = p;
-            Car.Velocity = Vector3.zero;
-            Car.Yaw = Mathf.DeltaAngle(0f, yaw);
-            Car.Rotation = Quaternion.Euler(0f, Car.Yaw, 0f);
-            yawRate = pitchRate = rollRate = pitch = roll = throttle = 0f;
-            Speed = Steer = AirTime = Slip = WheelSpin = LastJump = 0f;
-            Grounded = true;
-            Boosting = false;
+            shape = current;
+            GarageDesigns.ReadSupports(design, parts, mounts);
+            jets.Clear();
+            foreach (var p in parts)
+                if (p.Health > 0 && GarageDesigns.IsJet(p.Type)) jets.Add(p);
+            // Keep factory spring ratings and drive torque after a refit. Moving or
+            // removing a device must not silently move its load onto another mount.
+            if (referenceMass <= 0 && current.Mass > 0)
+            {
+                referenceMass = current.Mass;
+                stockCentre = current.Centre;
+                stockJets = Mathf.Max(1, jets.Count);
+                stockSupports = mounts.Count;
+                supportedMass = referenceMass / Mathf.Max(1, mounts.Count);
+                foreach (var m in mounts) axleCentre += m.Hub;
+                axleCentre /= Mathf.Max(1, mounts.Count);
+                foreach (var m in mounts) axleVariance += math.square(m.Hub.z - axleCentre.z);
+                axleVariance /= Mathf.Max(1, mounts.Count);
+            }
+            var old = Contacts.ToArray();
+            Contacts.Clear();
+            foreach (var m in mounts)
+            {
+                var contact = new WheelContact(m);
+                foreach (var prior in old)
+                    if (prior.Part == m.Part) { contact = prior; break; }
+                float bias = (m.Hub.z - axleCentre.z) * (stockCentre.z - axleCentre.z);
+                contact.SupportedMass = supportedMass * Mathf.Clamp(1 + bias / Mathf.Max(.1f, axleVariance), .3f, 1.7f);
+                Contacts.Add(contact);
+            }
+            BuildSkids(parts);
+        }
+
+        internal void Reset()
+        {
+            Speed = Steer = AirTime = Slip = LastJump = Impact = throttle = boostPulse = 0f;
             Boost = 1f;
-            freshRoad = true;
+            Grounded = Boosting = boostHeld = false;
+            for (int i = 0; i < Contacts.Count; ++i)
+            {
+                var c = Contacts[i];
+                Contacts[i] = new WheelContact(c.Mount) { SupportedMass = c.SupportedMass };
+            }
         }
 
-        void Drive(DriveInput input)
+        internal void Step(DriveBody body, DriveInput input, IGroundWorld world)
         {
-            var heading = Quaternion.Euler(0f, Car.Yaw, 0f);
-            var forward = heading * Vector3.forward;
-            var right = heading * Vector3.right;
-            var speed = Vector3.Dot(forward, Car.Velocity);
-            var sideways = Vector3.Dot(right, Car.Velocity);
-            var magnitude = Mathf.Abs(speed);
-            var traction = Grounded ? Mathf.Clamp01(world.Wheels * .25f) : 0f;
-            var massRatio = Mathf.Clamp(referenceMass / Mathf.Max(1f, world.Mass), .45f, 1.42f);
-            var target = Mathf.Clamp(input.Throttle, -1f, 1f);
+            if (shape == null || shape.Mass <= 0) return;
+            var mass = shape.DynamicMass;
+            quaternion rotation = body.Rotation;
+            quaternion principal = math.mul(rotation, mass.InertiaOrientation);
+            var velocity = new PhysicsVelocity
+            {
+                Linear = body.Velocity,
+                Angular = math.rotate(math.inverse(principal), body.AngularVelocity)
+            };
+            var forward = body.Rotation * Vector3.forward;
+            var centre = body.Position + body.Rotation * shape.Centre;
+            Speed = Vector3.Dot(body.Velocity, forward);
+            float command = Mathf.Clamp(input.Throttle, -1f, 1f);
+            bool braking = command * Speed < -.25f;
+            throttle = Mathf.MoveTowards(throttle, braking ? 0f : command, Dt * (braking ? 12f : 5.8f));
+            Steer = Mathf.MoveTowards(Steer, Mathf.Clamp(input.Steer, -1f, 1f), Dt *
+                (design == GarageDesigns.Breakwater ? 1.4f : Bike ? 5.8f : 4.2f));
+            float angle = SteeringAngle();
+            Slip = Impact = 0;
+            Grounded = false;
+            float rise = 0;
+            foreach (var patch in Contacts)
+            {
+                var force = Contact(patch, body, world, centre, angle, braking, input.Brake, ref rise);
+                if (!patch.Grounded) continue;
+                Grounded = true;
+                Slip = Mathf.Max(Slip, patch.Slip);
+                velocity.ApplyImpulse(mass, body.Position, rotation, force * Dt, patch.Point);
+            }
+            if (Grounded && AirTime > .1f) LastJump = AirTime;
+            AirTime = Grounded ? 0f : AirTime + Dt;
+            BoostThrust(input, body, ref velocity);
+            Vector3 drag = -body.Velocity * ((Grounded ? .0025f : .00052f) * body.Velocity.magnitude);
+            velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
+            if (Bike && Grounded && Contacts.Count > 1) Balance(body, principal, ref velocity);
+            // The tyres cannot catch an overturned rig or carry a missing corner.
+            // The remaining solid fittings still stop on the underlying layer.
+            if (!Grounded || Contacts.Count < stockSupports || (body.Rotation * Vector3.up).y < .92f || rise > 0f)
+                Skids(body, centre, world, ref velocity, ref rise);
 
-            throttle = Mathf.Lerp(throttle, target, 9f * TickDelta);
-            Steer = Mathf.Lerp(Steer, Mathf.Clamp(input.Steer, -1f, 1f), TickDelta * (input.Steer == 0f ? 9f : 6f));
-            var slide = input.Brake && magnitude > 4f;
-            var turn = Mathf.Min(magnitude * .112f, 1.58f / (1f + magnitude * .018f));
-            var targetRate = Steer * Mathf.Sign(speed) * turn * (slide ? 1.82f : 1f) * Mathf.Rad2Deg;
-            yawRate = Mathf.Lerp(yawRate, targetRate, TickDelta * (.28f + 6f * traction));
-            Car.Yaw = Mathf.DeltaAngle(0f, Car.Yaw + yawRate * TickDelta);
-
-            var braking = target * speed < -.5f;
-            var motor = braking ? 24f : throttle < 0f ? 10f : 13.7f;
-            var thrust = (braking ? target : throttle) * motor * massRatio;
-            if (input.Brake) thrust -= Mathf.Clamp(speed * 4f, -17f, 17f);
-            if (target == 0f && magnitude < 1.5f) thrust -= speed * 4f;
-            thrust *= traction;
-
-            var power = Mathf.Clamp(world.Power, 0f, 3f);
-            Boosting = input.Boost && target > 0f && Boost > .01f && power > 0f;
-            Boost = Mathf.Clamp01(Boost + TickDelta * (Boosting ? -.29f : input.Boost ? 0f : .134f));
-            var jet = Boosting ? 17f * power * massRatio : 0f;
-            var drag = speed * (.033f + .0064f * magnitude) + Mathf.Min(0f, speed + 10f) * 2f;
-            var push = thrust + jet - drag * (Grounded ? 1f : .23f);
-            // Turning changes the tyre frame first. Lateral grip then pulls velocity
-            // into the new heading over time, preserving momentum through a slide.
-            var lateral = Mathf.Clamp(sideways * (slide ? .87f : 6.8f), -32f, 32f) * traction;
-            Car.Velocity += (forward * push - right * lateral) * TickDelta;
-            Car.Position += new Vector3(Car.Velocity.x, 0f, Car.Velocity.z) * TickDelta;
-            Slip = Mathf.Abs(sideways);
-            WheelSpin = Mathf.Repeat(WheelSpin + speed * TickDelta / .746f * Mathf.Rad2Deg, 360f);
-
-            Suspend(forward, right, thrust, lateral);
-            ResolveSides(Car, Truck, 5.38f, 12.78f, 7f);
-            Grounded |= ResolveWorld(Car, false);
-            Speed = Vector3.Dot(forward, Car.Velocity);
+            body.Velocity = velocity.Linear;
+            body.AngularVelocity = math.rotate(principal, velocity.Angular);
+            float spin = body.AngularVelocity.magnitude;
+            if (spin > .00001f)
+                rotation = math.normalize(math.mul(quaternion.AxisAngle(body.AngularVelocity / spin, spin * Dt), rotation));
+            body.Rotation = rotation;
+            body.Position = centre + body.Velocity * Dt - body.Rotation * shape.Centre +
+                Vector3.up * Mathf.Min(.6f, rise * .67f);
+            forward = body.Rotation * Vector3.forward;
+            body.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            Speed = Vector3.Dot(body.Velocity, forward);
         }
 
-        void Suspend(Vector3 forward, Vector3 right, float thrust, float lateral)
+        float SteeringAngle()
         {
-            Car.Rotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, Car.Yaw, -roll * Mathf.Rad2Deg);
-            float lift = 0f, pitchMoment = 0f, rollMoment = 0f, bottom = 0f, closing = 0f;
-            for (var i = 0; i < 4; i++)
+            float low = design switch
             {
-                var x = i < 2 ? -HalfTrack : HalfTrack;
-                var z = (i & 1) == 0 ? HalfBase : -HalfBase;
-                var station = Car.Position + Car.Rotation * new Vector3(x, 0f, z);
-                var floor = world.Height(station.x, station.z);
-                var rise = freshRoad ? 0f : Mathf.Clamp((floor - road[i]) / TickDelta, -35f, 35f);
-                road[i] = floor;
-                var compression = floor - station.y;
-                WheelTravel[i] = Mathf.Clamp(compression, -.37f, .22f);
-                bottom = Mathf.Max(bottom, compression - .28f);
-                if (compression < -.31f) continue;
-
-                // Damping sees the velocity of the individual hub, including
-                // changes in road height. Springs only push and may unload.
-                var relative = Car.Velocity.y + z * pitchRate - x * rollRate - rise;
-                var force = Mathf.Clamp(Gravity + compression * 139f - relative * 13f, 0f, 222f) * .25f;
-                if (force <= 0f) continue;
-                lift += force;
-                pitchMoment += force * z;
-                rollMoment -= force * x;
-                closing = Mathf.Max(closing, -relative);
-            }
-            freshRoad = false;
-            Grounded = lift > 0f;
-            if (Grounded && AirTime > .14f)
+                GarageDesigns.Spar => 36, GarageDesigns.Needle => 35, GarageDesigns.Vandal => 23,
+                GarageDesigns.Breakwater => 39, GarageDesigns.Undertow => 37, _ => 31
+            };
+            float scale = design switch
             {
-                LastJump = AirTime;
-                if (closing > 11f) RecordImpact(closing * .63f, Vector3.up);
-            }
-            AirTime = Grounded ? 0f : AirTime + TickDelta;
-            pitchRate += (pitchMoment / 2.92f + thrust * .145f - (Grounded ? 0f : pitch * 2.8f + 1.1f)) * TickDelta;
-            rollRate += (rollMoment / 1.58f - lateral * .13f - (Grounded ? 0f : roll * 3f)) * TickDelta;
-            pitchRate = Mathf.Clamp(pitchRate, -1.65f, 1.65f) * (Grounded ? .986f : .981f);
-            rollRate = Mathf.Clamp(rollRate, -1.8f, 1.8f) * (Grounded ? .981f : .974f);
-            pitch = Mathf.Clamp(pitch + pitchRate * TickDelta, -.78f, .78f);
-            roll = Mathf.Clamp(roll + rollRate * TickDelta, -.8f, .8f);
-            Car.Rotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, Car.Yaw, -roll * Mathf.Rad2Deg);
+                GarageDesigns.Breakwater => 23f, GarageDesigns.Needle => 9.8f,
+                GarageDesigns.Spar => 11.2f, GarageDesigns.Vandal => 12.4f,
+                GarageDesigns.Kite => 9.75f, GarageDesigns.Splinter => 7.3f, _ => 13.8f
+            };
+            return Steer * low / (1f + math.square(Speed / scale));
+        }
 
-            var along = (road[0] + road[2] - road[1] - road[3]) / (4f * HalfBase);
-            var across = (road[2] + road[3] - road[0] - road[1]) / (4f * HalfTrack);
-            var grade = Vector3.ClampMagnitude(forward * along + right * across, .62f);
-            var padLift = Pads * (Boosting ? 2.8f : .54f);
-            Car.Velocity += (Vector3.up * (lift - Gravity + padLift) - grade * lift) * TickDelta;
-            Car.Position.y += Car.Velocity.y * TickDelta + bottom * .42f;
-            var belly = world.Height(Car.Position.x, Car.Position.z) - .23f;
-            if (Car.Position.y >= belly) return;
-            Car.Position.y = belly;
-            Car.Velocity.y = Mathf.Max(0f, Car.Velocity.y);
+        Vector3 Contact(WheelContact c, DriveBody body, IGroundWorld world, Vector3 centre, float angle,
+            bool brake, bool handbrake, ref float rise)
+        {
+            bool previous = c.Grounded;
+            c.PreviousTravel = c.Travel;
+            c.PreviousSpin = c.Spin;
+            c.PreviousSteer = c.Steer;
+            c.Grounded = false;
+            c.Load = c.Slip = c.Impact = 0f;
+            c.Steer = angle * c.Mount.Steering;
+            var hub = body.Position + body.Rotation * c.Mount.Hub;
+            var axis = body.Rotation * c.Mount.Axis;
+            Vector3 heading = math.rotate(quaternion.AxisAngle(axis, c.Steer * Mathf.Deg2Rad),
+                body.Rotation * c.Mount.Forward);
+            if (axis.y < .31f || !Sample(world, hub, heading, c, out var ground, out float displacement))
+            {
+                c.Travel = Mathf.MoveTowards(c.Travel, -c.Mount.Droop, 5f * Dt);
+                c.TravelRate = (c.Travel - c.PreviousTravel) / Dt;
+                return Vector3.zero;
+            }
+
+            c.Travel = Mathf.Clamp(displacement, -c.Mount.Droop, c.Mount.Bump);
+            c.TravelRate = (c.Travel - c.PreviousTravel) / Dt;
+            c.Point = ground.Point;
+            c.Normal = ground.Normal;
+            c.Surface = ground.Surface;
+            c.Support = ground.Support;
+            c.Revision = ground.Revision;
+            c.Velocity = body.Velocity + Vector3.Cross(body.AngularVelocity, c.Point - centre) - ground.Velocity;
+            float closing = -Vector3.Dot(c.Velocity, ground.Normal);
+            float spring = c.Hover ? 52 : design switch
+            {
+                GarageDesigns.Ballast => 88, GarageDesigns.Breakwater => 79,
+                GarageDesigns.Mantle => 122, GarageDesigns.Spar => 157, _ => 146
+            };
+            float damping = Mathf.Sqrt(spring) * (closing > 0 ? 1.31f : 1.59f);
+            float stop = Mathf.Max(0, displacement - c.Mount.Bump);
+            float support = Mathf.Clamp(Gravity + c.Travel * spring + closing * damping + stop * 480f,
+                0, c.Hover ? 54f : 236f);
+            if (support <= 0) return Vector3.zero;
+            c.Load = support / Gravity;
+            c.Grounded = true;
+            if (!c.Hover) rise = Mathf.Max(rise, stop - .035f);
+            if (closing > (previous ? 7f : 2f))
+            {
+                c.Impact = closing;
+                RecordImpact(closing, c.Point, c.Normal);
+            }
+            Vector3 longitudinal = Vector3.ProjectOnPlane(heading, ground.Normal).normalized;
+            Vector3 lateral = Vector3.Cross(ground.Normal, longitudinal);
+            float along = Vector3.Dot(c.Velocity, longitudinal);
+            float across = Vector3.Dot(c.Velocity, lateral);
+            var tangent = Tyre(c, along, across, brake, handbrake, support);
+            return (ground.Normal * support + longitudinal * tangent.x + lateral * tangent.y) * c.SupportedMass;
+        }
+
+        static bool Sample(IGroundWorld world, Vector3 hub, Vector3 heading, WheelContact c,
+            out GroundHit hit, out float displacement)
+        {
+            // Centre, leading/trailing arcs and tread shoulders. A step raises
+            // the tyre progressively. Empty probes never become a height plane.
+            Vector3 ahead = Vector3.ProjectOnPlane(heading, Vector3.up).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            float reach = c.Hover ? .22f : .57f;
+            float arc = c.Hover ? 0 : c.Radius * (1f - Mathf.Sqrt(1f - reach * reach));
+            float lift = Mathf.Max(.41f, c.Radius * .55f);
+            hit = default;
+            displacement = -c.Mount.Droop;
+            bool found = false;
+            for (int i = 0; i < 5; ++i)
+            {
+                Vector3 offset = i == 0 ? Vector3.zero : i <= 2 ?
+                    ahead * (c.Radius * reach * (i == 1 ? 1 : -1)) : side * (c.Width * (i == 3 ? .33f : -.33f));
+                if (!world.Sample(hub + offset + Vector3.up * lift, lift + c.Radius + c.Mount.Droop, out var h)
+                    || h.Normal.y < .31f) continue;
+                float compression = h.Point.y - hub.y + c.Radius - (i == 1 || i == 2 ? arc : 0f);
+                if (compression <= displacement) continue;
+                found = true;
+                hit = h;
+                displacement = compression;
+            }
+            return found;
+        }
+
+        Vector2 Tyre(WheelContact c, float along, float across, bool brake, bool handbrake, float support)
+        {
+            float grip = 1.13f, drag = .71f;
+            switch (c.Surface)
+            {
+                case GroundSurface.Sand:
+                    grip = c.Part.Type == GarageDesigns.Flotation ? 1.03f : .81f;
+                    drag = c.Part.Type == GarageDesigns.Flotation ? 1.14f : 3.24f;
+                    break;
+                case GroundSurface.Salt: grip = .92f; drag = .27f; break;
+                case GroundSurface.Rock: grip = 1.22f; drag = 1.07f; break;
+                case GroundSurface.Brine: grip = .74f; drag = 4.17f + Mathf.Abs(along) * .048f; break;
+                case GroundSurface.Metal: grip = 1.02f; drag = .44f; break;
+            }
+            if (c.Hover) { grip = .86f; drag = c.Surface == GroundSurface.Brine ? .86f : .36f; }
+            float motor = design switch
+            {
+                GarageDesigns.Spar => 16f, GarageDesigns.Mantle => 10f, GarageDesigns.Ballast => 8f,
+                GarageDesigns.Splinter => 25f, GarageDesigns.Needle => 27f, GarageDesigns.Vandal => 33f,
+                GarageDesigns.Undertow => 12f, GarageDesigns.Breakwater => 5.4f, _ => 14f
+            };
+            float top = design switch
+            {
+                GarageDesigns.Spar => 54f, GarageDesigns.Mantle => 24f, GarageDesigns.Ballast => 34f,
+                GarageDesigns.Splinter => 65f, GarageDesigns.Needle => 47f, GarageDesigns.Vandal => 84f,
+                GarageDesigns.Undertow => 56f, GarageDesigns.Breakwater => 27f, _ => 53f
+            };
+            bool lockRear = handbrake && c.Mount.Hub.z < 0f;
+            float drive = c.Powered ? throttle * motor * Mathf.Clamp01(1f - math.square(along / (throttle < 0 ? 12f : top))) : 0;
+            if (brake || lockRear)
+            {
+                float braking = design == GarageDesigns.Ballast ? 9.8f : design == GarageDesigns.Breakwater ? 8f : 22f;
+                drive = Mathf.Clamp(-along * 12f, -braking, braking);
+            }
+            else if (Mathf.Abs(throttle) < .01f)
+                drive -= Mathf.Clamp(along * 4f, -1.13f, 1.13f);
+            drive -= Mathf.Clamp(along * 4.8f, -drag, drag);
+            float stiffness = c.Hover ? 2.1f : 22f / (1f + Mathf.Abs(along) * .031f);
+            float scrub = Mathf.Abs(across);
+            if (lockRear) { grip *= .42f; stiffness *= .22f; }
+            float adhesion = grip * support * (1f - .22f * Mathf.Clamp01((scrub - 2f) * .15f));
+            var force = Vector2.ClampMagnitude(new Vector2(drive, -across * stiffness), adhesion);
+            float spinSlip = c.Hover ? 0f : (drive - force.x) * .24f;
+            c.Slip = Mathf.Sqrt(across * across + spinSlip * spinSlip);
+            if (!c.Hover)
+                c.Spin = Mathf.Repeat(c.Spin + (lockRear ? 0f : along + spinSlip) * Dt * Mathf.Rad2Deg / c.Radius, 360f);
+            return force;
+        }
+
+        void Balance(DriveBody body, quaternion principal, ref PhysicsVelocity velocity)
+        {
+            // Rider torque replaces only the contact-induced roll moment. At
+            // speed the rider leans into the corner. No correction in flight.
+            var forward = body.Rotation * Vector3.forward;
+            float angle = Mathf.Asin(Mathf.Clamp((body.Rotation * Vector3.right).y, -1, 1));
+            float target = -Steer * Mathf.Clamp01(Mathf.Abs(Speed) / 12f) * (design == GarageDesigns.Needle ? .54f : .44f);
+            float rate = Vector3.Dot(body.AngularVelocity, forward);
+            float desired = rate + Dt * ((target - angle) * 92f - rate * 15f);
+            var axis = math.rotate(math.inverse(principal), forward);
+            float delta = Mathf.Clamp(desired - math.dot(axis, velocity.Angular), -1.8f, 1.8f);
+            velocity.ApplyAngularImpulse(shape.DynamicMass, axis * (float3)shape.Inertia * delta);
+        }
+
+        void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
+        {
+            bool jump = design == GarageDesigns.Kite;
+            bool fire = input.Boost && Grounded && jets.Count > 0 && Contacts.Count > 0 &&
+                (jump ? !boostHeld && Boost >= .999f : input.Throttle > 0f && Boost > 0f);
+            boostHeld = input.Boost;
+            boostPulse = Mathf.Max(0, boostPulse - Dt);
+            if (fire)
+            {
+                foreach (var jet in jets)
+                {
+                    bool bell = jet.Type == GarageDesigns.Bell;
+                    if (bell != jump) continue;
+                    float impulse = bell ? 11.5f : Dt * (jet.Type == GarageDesigns.Sprint ? 24f : 17f);
+                    var axis = body.Rotation * GarageDesigns.ThrustAxis(jet);
+                    velocity.ApplyImpulse(shape.DynamicMass, body.Position, body.Rotation,
+                        axis * (impulse * referenceMass / stockJets), body.Position + body.Rotation * jet.Center);
+                }
+                if (jump) boostPulse = .22f;
+            }
+            Boosting = fire || Jumping;
+            Boost = Mathf.Clamp01(Boost + (fire ? jump ? -1f : -.37f * Dt :
+                !jump && input.Boost ? 0f : (jump ? .25f : .16f) * Dt));
+        }
+
+        void RecordImpact(float speed, Vector3 point, Vector3 normal)
+        {
+            if (speed <= Impact) return;
+            Impact = speed;
+            ImpactPoint = point;
+            ImpactNormal = normal;
+        }
+
+        void BuildSkids(List<Fitting> parts)
+        {
+            hull.Clear();
+            // Select real extrema of the surviving chassis, including its roof.
+            // Empty space between the rails is not a contact surface.
+            for (int i = 0; i < 8; ++i)
+            {
+                var direction = new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -2 : 2, (i & 4) == 0 ? -1 : 1);
+                float best = float.NegativeInfinity;
+                Vector3 corner = default;
+                foreach (var p in parts)
+                {
+                    if (p.Health <= 0 || GarageDesigns.IsWheel(p.Type)) continue;
+                    var min = p.Min;
+                    var max = p.Min + p.Size;
+                    var point = new Vector3(direction.x < 0 ? min.x : max.x, direction.y < 0 ? min.y : max.y,
+                        direction.z < 0 ? min.z : max.z) * VoxelShape.Cell;
+                    float score = Vector3.Dot(direction, point);
+                    if (score <= best) continue;
+                    best = score;
+                    corner = point;
+                }
+                if (best > float.NegativeInfinity && !hull.Contains(corner)) hull.Add(corner);
+            }
+        }
+
+        void Skids(DriveBody body, Vector3 centre, IGroundWorld world, ref PhysicsVelocity velocity, ref float rise)
+        {
+            var mass = shape.DynamicMass;
+            quaternion principal = math.mul((quaternion)body.Rotation, mass.InertiaOrientation);
+            foreach (var corner in hull)
+            {
+                Vector3 p = body.Position + body.Rotation * corner;
+                if (!world.Sample(p + Vector3.up * 1.45f, 1.45f, out var h) || h.Point.y < p.y) continue;
+                rise = Mathf.Max(rise, h.Point.y - p.y);
+                var arm = p - centre;
+                Vector3 v = (Vector3)velocity.Linear + Vector3.Cross(math.rotate(principal, velocity.Angular), arm) - h.Velocity;
+                float closing = -Vector3.Dot(v, h.Normal);
+                if (closing <= 0) continue;
+                var torque = math.rotate(math.inverse(principal), Vector3.Cross(arm, h.Normal));
+                float effectiveMass = 1f / (mass.InverseMass + math.dot(torque * torque, mass.InverseInertia));
+                var impulse = h.Normal * closing - Vector3.ClampMagnitude(Vector3.ProjectOnPlane(v, h.Normal), .4f * closing);
+                velocity.ApplyImpulse(mass, body.Position, body.Rotation, impulse * effectiveMass, p);
+                RecordImpact(closing, p, h.Normal);
+            }
         }
     }
 }

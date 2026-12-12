@@ -74,7 +74,7 @@ namespace Game.App.Drywake
         // passenger role after deleting a driver seat and through part reordering.
         internal static bool Driver(Fitting part) => Saddle(part) || part.Type == Chair && part.Center.x >= 0f;
 
-        internal static Quaternion Orientation(Fitting part) => Quaternion.Euler(0, part.Turn * 90f, 0);
+        internal static Quaternion Orientation(Fitting part) => quaternion.RotateY(part.Turn * (math.PI * .5f));
         internal static Vector3 Seat(Fitting part) => part.Center + Orientation(part) *
             (Saddle(part) ? new Vector3(0, .18f, .055f) : new Vector3(0, -.385f, .068f));
         internal static Vector3 Controls(Fitting part) => Seat(part) + Orientation(part) *
