@@ -13,7 +13,6 @@ namespace Game.App.Drywake
         const int Period = 60*600;
         const int PreviewTicks = 60*4;
         readonly Light sun;
-        readonly Mesh triangle;
         readonly Camera camera;
         readonly UniversalAdditionalCameraData cameraData;
         readonly Contours contours;
@@ -29,16 +28,10 @@ namespace Game.App.Drywake
             cameraData = eye.GetUniversalAdditionalCameraData();
             cameraData.requiresDepthTexture = true;
             cameraData.requiresColorTexture = true;
-            triangle = new Mesh {
-                vertices = new[] { new Vector3(-1,-1,1),new Vector3(3,-1,1),new Vector3(-1,3,1) },
-                triangles = new[] { 0,1,2 },
-                colors = new[] { Color.white,Color.white,Color.white },
-                uv = new[] { Vector2.zero,Vector2.right*2,Vector2.up*2 }
-            };
             ink = new Material(dust) { renderQueue = (int)RenderQueue.Transparent-120 };
             ink.SetFloat("_Print",1);
             ink.SetFloat("_ZMode",(float)CompareFunction.Always);
-            contours = new Contours(triangle,ink);
+            contours = new Contours(ink);
             RenderPipelineManager.beginCameraRendering += QueueInk;
             Render(0);
         }
@@ -54,16 +47,13 @@ namespace Game.App.Drywake
         {
             sealed class Stroke
             {
-                internal Mesh Triangle;
                 internal Material Ink;
             }
 
-            readonly Mesh triangle;
             readonly Material ink;
 
-            internal Contours(Mesh mesh,Material coating)
+            internal Contours(Material coating)
             {
-                triangle = mesh;
                 ink = coating;
                 renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
                 ConfigureInput(ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Color);
@@ -73,13 +63,13 @@ namespace Game.App.Drywake
             {
                 var targets = frameData.Get<UniversalResourceData>();
                 using var pass = graph.AddRasterRenderPass<Stroke>("Ink and Iron contours",out var data);
-                data.Triangle = triangle;
                 data.Ink = ink;
                 pass.UseTexture(targets.cameraDepthTexture);
                 pass.UseTexture(targets.cameraOpaqueTexture);
-                pass.SetRenderAttachment(targets.activeColorTexture,0,AccessFlags.Write);
+                pass.AllowPassCulling(false);
+                pass.SetRenderAttachment(targets.activeColorTexture,0,AccessFlags.ReadWrite);
                 pass.SetRenderFunc(static (Stroke stroke,RasterGraphContext context) =>
-                    context.cmd.DrawMesh(stroke.Triangle,Matrix4x4.identity,stroke.Ink,0,0));
+                    context.cmd.DrawProcedural(Matrix4x4.identity,stroke.Ink,1,MeshTopology.Triangles,3,1,null));
             }
         }
 
@@ -131,7 +121,6 @@ namespace Game.App.Drywake
         public void Dispose()
         {
             RenderPipelineManager.beginCameraRendering -= QueueInk;
-            if (triangle) UnityEngine.Object.Destroy(triangle);
             if (ink) UnityEngine.Object.Destroy(ink);
             Shader.SetGlobalVector("_Almanac",Vector4.zero);
         }

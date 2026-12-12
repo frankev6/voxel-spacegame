@@ -94,6 +94,10 @@ namespace Game.App.Drywake
                         cap = Lerp(26,cap,Ease(7,12,crossing));
                     }
                     if (halfDepth < 20 && Abs(z*Cell) < 4.5f) cap = Min(cap,29.5f);
+                    // Give the descending steel stair the same headroom through
+                    // the arch itself as on the neighbouring mesa.
+                    if (halfDepth<20 && x+2*centre>=46 && x+2*centre<62 && z>=8)
+                        cap=Min(cap,29.5f-.125f*(z-8));
                     int hi = CeilToInt(cap*2);
                     int lo = FloorToInt(roof*2);
                     for (int layer = lo >> 2; layer <= hi >> 2; ++layer)

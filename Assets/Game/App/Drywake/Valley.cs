@@ -132,6 +132,18 @@ namespace Game.App.Drywake
             if (n.y > .61f && rig.Motion.Grounded) return;
             if (n.sqrMagnitude < .01f || depth<=0) return;
             n.Normalize();
+            if (rig.Motion.Grounded && Mathf.Abs(n.y)<.2f && (body.Rotation*Vector3.up).y>.77f)
+            {
+                // A short riser may reach the skid plate between support ticks.
+                // Require clearance for the entire chassis before stepping up.
+                Vector3 clear=default;
+                float overlap=.001f;
+                if (!Rocks.Contact(body.Position+Vector3.up*.31f,body.Rotation,rig.Hull.Blob,rig.Radius,ref clear,ref overlap))
+                {
+                    body.Position+=Vector3.up*Mathf.Min(.14f,depth+.012f);
+                    return;
+                }
+            }
             Vector3 point = rig.ContactPoint(n,Rocks);
             if (rig.Motion.Grounded && point.y<body.Position.y+.33f && Mathf.Abs(n.y)<.15f &&
                 !Rocks.Solid(point+Vector3.up*.37f)) return;

@@ -44,7 +44,8 @@ namespace Game.App.Drywake
         float axleVariance;
         int stockJets, stockBells, stockSupports;
         bool hasBell;
-        bool boostHeld;
+        bool boostHeld, holdNose;
+        int controlledAxes;
         internal float Speed, Steer, Slip, AirTime, LastJump, Impact;
         internal float Boost = 1f;
         internal bool Grounded, Boosting;
@@ -104,7 +105,8 @@ namespace Game.App.Drywake
         {
             Speed = Steer = AirTime = Slip = LastJump = Impact = throttle = boostPulse = 0f;
             Boost = 1f;
-            Grounded = Boosting = boostHeld = false;
+            controlledAxes = 0;
+            Grounded = Boosting = boostHeld = holdNose = false;
             for (int i = 0; i < Contacts.Count; ++i)
             {
                 var c = Contacts[i];
@@ -149,6 +151,9 @@ namespace Game.App.Drywake
             Vector3 drag = -body.Velocity * ((Grounded ? .0025f : .00052f) * body.Velocity.magnitude);
             velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
             if (Bike && Grounded && Contacts.Count > 1) Balance(body, principal, ref velocity);
+            if (Grounded || input.AirControl.x<=0) holdNose = input.AirControl.x>0;
+            if (Grounded) controlledAxes=0;
+            else if (AirTime>.05f) Manoeuvre(input,body,principal,ref velocity);
             // The tyres cannot catch an overturned rig or carry a missing corner.
             // The remaining solid fittings still stop on the underlying layer.
             if (!Grounded || Contacts.Count < stockSupports || (body.Rotation * Vector3.up).y < .92f || rise > 0f)
@@ -160,6 +165,15 @@ namespace Game.App.Drywake
             // torque or preferred orientation, so a bad takeoff stays a bad one.
             if (!Grounded)
                 body.AngularVelocity *= Mathf.Exp(-Dt * .035f * body.Velocity.magnitude);
+            if (Bike && Grounded && (input.Brake || braking))
+            {
+                // A motorcycle has a linked service brake. The rider can still turn
+                // under braking, but a small slide no longer grows into a pivot.
+                var up=body.Rotation*Vector3.up;
+                float yaw=Vector3.Dot(body.AngularVelocity,up);
+                float wanted=Steer*Mathf.Clamp(Speed*.073f,-.85f,.85f);
+                body.AngularVelocity+=up*(wanted-yaw)*(1f-Mathf.Exp(-Dt*6.8f));
+            }
             float spin = body.AngularVelocity.magnitude;
             if (spin > .00001f)
                 rotation = math.normalize(math.mul(quaternion.AxisAngle(body.AngularVelocity / spin, spin * Dt), rotation));
@@ -272,12 +286,44 @@ namespace Game.App.Drywake
                 if (!world.Sample(hub + offset + Vector3.up * lift, lift + c.Radius + c.Mount.Droop, out var h)
                     || h.Normal.y < .31f) continue;
                 float compression = h.Point.y - hub.y + c.Radius - (i == 1 || i == 2 ? arc : 0f);
+                if (i==0 && !c.Hover && h.Surface==GroundSurface.Metal &&
+                    StairTread(world,ref h,hub,heading,c,out float stroke))
+                {
+                    hit=h;
+                    displacement=stroke;
+                    return true;
+                }
                 if (compression <= displacement) continue;
                 found = true;
                 hit = h;
                 displacement = compression;
             }
             return found;
+        }
+
+        // A tyre rolling over a succession of quarter-metre steel risers
+        // follows the effective incline. All samples are on committed voxels.
+        // A missing tread or tall obstruction immediately falls back to the arcs.
+        static bool StairTread(IGroundWorld world,ref GroundHit hit,Vector3 hub,Vector3 heading,
+            WheelContact wheel,out float stroke)
+        {
+            stroke=0;
+            Vector3 axis=Mathf.Abs(heading.x)>Mathf.Abs(heading.z) ? Vector3.right : Vector3.forward;
+            Vector3 top=hit.Point+Vector3.up*.37f;
+            if (!world.Sample(top-axis,.75f,out var a) || !world.Sample(top+axis,.75f,out var b)) return false;
+            float low=hit.Point.y-a.Point.y, high=b.Point.y-hit.Point.y;
+            if (Mathf.Abs(low)>.251f || Mathf.Abs(high)>.251f ||
+                Mathf.Abs(low+high)<.24f || low*high<0f) return false;
+            if (a.Surface!=GroundSurface.Metal && b.Surface!=GroundSurface.Metal) return false;
+            float t=Mathf.Repeat(Vector3.Dot(hub,axis),1f);
+            float grade=Mathf.Lerp(low,high,t);
+            float correction=.5f*(high*t*t-low*(1-t)*(1-t));
+            var normal=(Vector3.up-axis*grade).normalized;
+            stroke=hit.Point.y+correction-hub.y+wheel.Radius/normal.y;
+            if (stroke<=-wheel.Mount.Droop) return false;
+            hit.Point.y+=correction;
+            hit.Normal=normal;
+            return true;
         }
 
         Vector2 Tyre(WheelContact c, float along, float across, bool brake, bool handbrake, float support)
@@ -307,11 +353,12 @@ namespace Game.App.Drywake
                 GarageDesigns.Splinter => 65f, GarageDesigns.Needle => 47f, GarageDesigns.Vandal => 84f,
                 GarageDesigns.Undertow => 56f, GarageDesigns.Breakwater => 27f, _ => 53f
             };
-            bool lockRear = handbrake && c.Mount.Hub.z < 0f;
+            bool lockRear = handbrake && !Bike && c.Mount.Hub.z < 0f;
+            brake |= Bike && handbrake;
             float drive = c.Powered ? throttle * motor * Mathf.Clamp01(1f - math.square(along / (throttle < 0 ? 12f : top))) : 0;
             if (brake || lockRear)
             {
-                float braking = design == GarageDesigns.Ballast ? 9.8f : design == GarageDesigns.Breakwater ? 8f : 22f;
+                float braking = Bike ? (c.Powered ? 10f : 17f) : design == GarageDesigns.Ballast ? 9.8f : design == GarageDesigns.Breakwater ? 8f : 22f;
                 drive = Mathf.Clamp(-along * 12f, -braking, braking);
             }
             else if (Mathf.Abs(throttle) < .01f)
@@ -330,6 +377,12 @@ namespace Game.App.Drywake
                 stiffness *= 1.09f;
             }
             if (lockRear) { grip *= .42f; stiffness *= .22f; }
+            if (brake && Bike)
+            {
+                if (c.Powered) stiffness*=1.35f;
+                // Keep cornering authority at the rear as weight transfers onto the fork.
+                drive=Mathf.Clamp(drive,-support*.73f,support*.73f);
+            }
             float adhesion = grip * support * (1f - .22f * Mathf.Clamp01((scrub - 2f) * .15f));
             var force = Vector2.ClampMagnitude(new Vector2(drive, -across * stiffness), adhesion);
             float spinSlip = c.Hover ? 0f : (drive - force.x) * .24f;
@@ -356,11 +409,39 @@ namespace Game.App.Drywake
             velocity.ApplyAngularImpulse(shape.DynamicMass, axis * (float3)shape.Inertia * delta);
         }
 
+        void Manoeuvre(DriveInput input, DriveBody body, quaternion principal, ref PhysicsVelocity velocity)
+        {
+            // A held accelerator carries a launch straight through the lip. Release
+            // and press again to dip the nose. S can pull up immediately.
+            var stick=input.AirControl;
+            if (holdNose) stick.x=0;
+            stick=Vector3.ClampMagnitude(stick,1f);
+            if (controlledAxes==0 && stick.sqrMagnitude<=0f && !input.Brake) return;
+            var rates=Quaternion.Inverse(body.Rotation)*(Vector3)math.rotate(principal,velocity.Angular);
+            float authority=Bike ? 1.48f : design==GarageDesigns.Breakwater ? .22f :
+                design==GarageDesigns.Mantle || design==GarageDesigns.Ballast ? .64f : 1;
+            authority*=Mathf.Clamp(referenceMass/shape.Mass,.32f,1.22f);
+            var limit=Vector3.Scale(stick,new Vector3(3.1f,2.3f,4.1f))*authority;
+            var delta=Vector3.zero;
+            for (int i=0;i<3;i++)
+            {
+                if (input.Brake) delta[i]=-rates[i]*(1f-Mathf.Exp(-10f*Dt));
+                else if (stick[i]!=0)
+                {
+                    controlledAxes |= 1<<i;
+                    delta[i]=Mathf.MoveTowards(rates[i],limit[i],Dt*authority*9f)-rates[i];
+                }
+                else if ((controlledAxes & (1<<i))!=0) delta[i]=-rates[i]*(1f-Mathf.Exp(-4.6f*Dt));
+            }
+            float3 dv=math.rotate(math.inverse(principal),body.Rotation*delta);
+            velocity.ApplyAngularImpulse(shape.DynamicMass,dv*(float3)shape.Inertia);
+        }
+
         void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
         {
             bool jump = hasBell;
-            bool fire = input.Boost && Grounded && jets.Count > 0 && Contacts.Count > 0 &&
-                (jump ? !boostHeld && Boost >= .999f : input.Throttle > 0f && Boost > 0f);
+            bool fire = input.Boost && jets.Count > 0 && !(Bike && Grounded && input.Brake) &&
+                (jump ? !boostHeld && Boost >= .999f : (input.Throttle > 0f || !Grounded) && Boost > 0f);
             boostHeld = input.Boost;
             boostPulse = Mathf.Max(0, boostPulse - Dt);
             if (fire)
@@ -371,8 +452,12 @@ namespace Game.App.Drywake
                     if (bell != jump) continue;
                     float impulse = bell ? 11.5f : Dt * (jet.Type == GarageDesigns.Sprint ? 24f : 17f);
                     var axis = body.Rotation * GarageDesigns.ThrustAxis(jet);
+                    var mount=jet.Center;
+                    // Gimbal a stock forward pair through the vertical balance point
+                    // in flight. Off-centre, reversed or missing engines still twist the rig.
+                    if (!bell && !Grounded) mount.y=stockCentre.y;
                     velocity.ApplyImpulse(shape.DynamicMass, body.Position, body.Rotation,
-                        axis * (impulse * referenceMass / (bell ? stockBells : stockJets)), body.Position + body.Rotation * jet.Center);
+                        axis * (impulse * referenceMass / (bell ? stockBells : stockJets)), body.Position + body.Rotation * mount);
                 }
                 if (jump) boostPulse = .22f;
             }

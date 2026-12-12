@@ -31,6 +31,22 @@ namespace Game.App.Drywake
             this.art = art;
         }
 
+        internal string Model(Fitting part)
+        {
+            var p=part.Center;
+            if (design==Keel)
+            {
+                if (Mathf.Abs(p.x)==1.25f && p.y==1.875f)
+                {
+                    if (part.Type==2) return "keelGuard";
+                    if (part.Type==11) return "keelTruss";
+                }
+                if (part.Type==1 && p.y==2.375f && Mathf.Abs(p.x)==.75f) return "keelRoof";
+                if (part.Type==9 && p.y==1.875f && Mathf.Abs(p.x)==.875f) return "keelJoint";
+            }
+            return part.Type.ToString();
+        }
+
         internal void Add(Fitting part, Transform model)
         {
             var p = part.Center;
@@ -161,6 +177,8 @@ namespace Game.App.Drywake
             if (design == Keel)
             {
                 // Each embellishment belongs to an actual cell. It disappears with the plate.
+                Attach("bonnet", new Vector3(0,1.25f,1.65f), Vector3.down);
+                Attach("radiator", new Vector3(0,1.25f,-1.5f), Vector3.down);
                 Attach("intake", new Vector3(0, .875f, 2.75f), Vector3.back);
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -173,6 +191,7 @@ namespace Game.App.Drywake
                 Attach("winch", new Vector3(0, 1.093f, 2.5f), Vector3.back);
             if (design == Breakwater)
             {
+                Attach("apron", new Vector3(0,2.625f,-10.5f), Vector3.forward);
                 Attach("hatch", new Vector3(0, 5.5f, -10.5f), Vector3.forward);
                 var p = part.Center;
                 if (p.z < -10 && part.Type == 2 && Mathf.Abs(p.x) > 2f && p.y == 5.375f)

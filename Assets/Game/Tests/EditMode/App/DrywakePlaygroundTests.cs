@@ -8,6 +8,188 @@ namespace Game.Tests.EditMode.App
     [Category("Drywake")]
     public sealed class DrywakePlaygroundTests
     {
+        [TestCase(GarageDesigns.Vandal)]
+        [TestCase(GarageDesigns.Keel)]
+        public void Jets_FireInFreeFallWithoutThrottle_AndStopWhenReleased(int design)
+        {
+            using var ride=DrywakeHandlingTests.Create(design);
+            var gap=new DrywakeHandlingTests.Road {Gap=true};
+            ride.Body.Rotation=Quaternion.Euler(-28f,0,0);
+            DrywakeHandlingTests.Advance(ride,gap,30,boost:true);
+            Assert.That(ride.Motion.Boosting && !ride.Motion.Grounded);
+            Assert.That(ride.Body.Velocity.z,Is.GreaterThan(6));
+            Assert.That(ride.Body.Velocity.y,Is.GreaterThan(-7));
+            Assert.That(ride.Body.AngularVelocity.magnitude,Is.LessThan(.05f));
+            float charge=ride.Motion.Boost;
+            DrywakeHandlingTests.Advance(ride,gap,8);
+            Assert.That(ride.Motion.Boosting,Is.False);
+            Assert.That(ride.Motion.Boost,Is.GreaterThan(charge));
+        }
+
+        [Test]
+        public void AirControl_CarriesHeldThrottleThenAllowsAllAxesAndCatchesSpin()
+        {
+            using var bike=DrywakeHandlingTests.Create(GarageDesigns.Vandal);
+            var road=new DrywakeHandlingTests.Road();
+            var input=new DriveInput {Throttle=1,AirControl=Vector3.right};
+            bike.Motion.Step(bike.Body,input,road);
+            road.Gap=true;
+            for (int i=0;i<30;i++) bike.Motion.Step(bike.Body,input,road);
+            Assert.That(Mathf.Abs(bike.Body.AngularVelocity.x),Is.LessThan(.3f));
+            foreach (var axis in new[]{Vector3.left,Vector3.up,Vector3.forward})
+            {
+                for (int i=0;i<14;i++) bike.Motion.Step(bike.Body,new DriveInput {AirControl=axis},road);
+                Assert.That(Vector3.Dot(bike.Body.AngularVelocity,bike.Body.Rotation*axis),Is.GreaterThan(.8f));
+                DrywakeHandlingTests.Advance(bike,road,30,brake:true);
+                Assert.That(bike.Body.AngularVelocity.magnitude,Is.LessThan(.1f));
+            }
+            Assert.That(bike.Body.Velocity.y,Is.LessThan(-24));
+        }
+
+        [Test]
+        public void RestoreHere_RebuildsOnlyMyRide_StaysSeatedOrReturnsBesideMyBoots()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            var bike=valley.Rides[GarageDesigns.Vandal];
+            var start=new Vector3(122,0,260);
+            bike.Place(new Pose(start,Quaternion.identity));
+            valley.Step(default);
+            var driver=bike.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),bike,driver),bike,driver));
+            var engine=bike.Parts.Find(p=>GarageDesigns.IsJet(p.Type));
+            Assert.That(bike.Change(bike.Revision,engine,null,valley));
+            uint other=valley.Rides[0].Revision;
+            valley.Step(new DriveInput { Recovery=3 });
+            Assert.That(sim.Active,Is.SameAs(bike));
+            Assert.That(sim.Driver && sim.Seat!=driver && bike.Parts.Contains(sim.Seat));
+            Assert.That(bike.Parts.FindAll(p=>GarageDesigns.IsJet(p.Type)).Count,Is.EqualTo(2));
+            Assert.That((bike.Body.Position-start).magnitude,Is.LessThan(1));
+            Assert.That(sim.Exit(false));
+            var boots=sim.Diver.Position=new Vector3(-128,.03f,260);
+            valley.Step(new DriveInput {Recovery=3});
+            Assert.That(sim.OnFoot);
+            Assert.That((boots-sim.Diver.Position).magnitude,Is.LessThan(.5f));
+            Assert.That((bike.Body.Position-boots).magnitude,Is.InRange(2,15));
+            Assert.That(valley.Rides[0].Revision,Is.EqualTo(other));
+        }
+
+        [TestCase(GarageDesigns.Vandal)]
+        [TestCase(GarageDesigns.Needle)]
+        [TestCase(GarageDesigns.Keel)]
+        public void Climbs_BothBoreStairsAndBothArchRamps_ReachTheDeckWithNoLostParts(int design)
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var rig = valley.Rides[design];
+            var sim = valley.Sim;
+            var failures = new System.Collections.Generic.List<string>();
+            Climb(-170,260,90,26.5f,126,22);
+            Climb(170,260,-90,26.5f,126,34);
+            Climb(-164,65,90,30,139,19);
+            Climb(27,201,180,30,135,28);
+            Assert.That(failures,Is.Empty,string.Join(" / ",failures));
+
+            void Climb(float x,float z,float yaw,float height,float distance,float speed)
+            {
+                sim.ReturnHome();
+                rig.Restore();
+                var start = new Vector3(x,valley.Dunes.Height(x,z)+.08f,z);
+                var facing = Quaternion.Euler(0,yaw,0);
+                var direction = facing*Vector3.forward;
+                rig.Place(new Pose(start,facing));
+                rig.Body.Velocity = direction*speed;
+                var seat = rig.Parts.Find(GarageDesigns.Driver);
+                valley.Step(default);
+                var request = new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),rig,seat);
+                Assert.That(sim.TryBoard(request,rig,seat));
+                uint version=rig.Revision;
+                float peak=0;
+                for (int i=0;i<900;i++)
+                {
+                    valley.Step(new DriveInput { Throttle=1 });
+                    peak=Mathf.Max(peak,sim.Impact);
+                    if (rig.Revision!=version || sim.Active!=rig) break;
+                    if (Vector3.Dot(rig.Body.Position-start,direction)>distance &&
+                        rig.Body.Position.y>=height-.3f && (rig.Body.Rotation*Vector3.up).y>.7f) return;
+                }
+                failures.Add($"{start} to {rig.Body.Position}, hit {peak:F1} m/s, yaw {rig.Body.Yaw:F1}, damage {rig.Revision!=version}");
+            }
+        }
+
+        [TestCase(GarageDesigns.Vandal)]
+        [TestCase(GarageDesigns.Needle)]
+        public void Braking_BikeBleedsSpeedWithoutSwingingRound(int design)
+        {
+            using var rig=DrywakeHandlingTests.Create(design);
+            var road=new DrywakeHandlingTests.Road();
+            rig.Body.Velocity=new Vector3(1.3f,0,36);
+            DrywakeHandlingTests.Advance(rig,road,20,1,.7f);
+            float start=rig.Body.Yaw;
+            float swing=0;
+            for (int i=0;i<210;i++)
+            {
+                DrywakeHandlingTests.Advance(rig,road,1,brake:true);
+                swing=Mathf.Max(swing,Mathf.Abs(Mathf.DeltaAngle(start,rig.Body.Yaw)));
+            }
+            Assert.That(swing,Is.LessThan(31f),$"{rig.Name} turned {swing:F1}, speed {rig.Motion.Speed:F1}");
+            Assert.That(rig.Body.Velocity.magnitude,Is.LessThan(1.1f));
+            Assert.That((rig.Body.Rotation*Vector3.up).y,Is.GreaterThan(.92f));
+        }
+
+        [Test]
+        public void OpenTheArchFoot_KeelAndNeedleUseTheSameHoleInOppositeDirections()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            const float line=-13;
+            // A level series of cuts from the apron, at the actual tool radius and cooldown.
+            // The stock route runs to the east of this pillar.
+            var origin=new Vector3(line,1.94f,46);
+            Assert.That(valley.Trace(origin,Vector3.forward,38,out _,terrainOnly:true));
+            int cuts=0;
+            for (int side=-2;side<=2;side++)
+            {
+                var at=origin+Vector3.right*side*1.14f;
+                for (int slice=0;slice<25 && valley.Trace(at,Vector3.forward,38,out _,terrainOnly:true);slice++)
+                {
+                    valley.Step(new DriveInput {Cut=true,Aim=new Ray(at,Vector3.forward)});
+                    Assert.That(valley.RecentCut,Is.Positive);
+                    for (int k=1;k<12;k++) valley.Step(default);
+                    cuts++;
+                }
+                Assert.That(valley.Trace(at,Vector3.forward,38,out _,terrainOnly:true),Is.False);
+            }
+            Assert.That(cuts,Is.Positive);
+            Assert.That(valley.Rocks.Solid(new Vector3(line,10,65)), "lost the arch overhead");
+            Cross(GarageDesigns.Keel,1,42,85);
+            Cross(GarageDesigns.Needle,-1,89,46);
+
+            void Cross(int design, int direction, float start, float end)
+            {
+                sim.ReturnHome();
+                var ride=sim.Rides[design];
+                var pose=new Vector3(line,valley.Dunes.Height(line,start)+.05f,start);
+                ride.Place(new Pose(pose,Quaternion.Euler(0,direction>0?0:180,0)));
+                valley.Step(default);
+                var driver=ride.Parts.Find(GarageDesigns.Driver);
+                Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),ride,driver),ride,driver));
+                for (int i=0;i<360 && (end-ride.Body.Position.z)*direction>0;i++)
+                {
+                    var heading=Mathf.DeltaAngle(ride.Body.Yaw,direction>0?0:180);
+                    var steer=.055f*heading-.24f*direction*(ride.Body.Position.x-line);
+                    valley.Step(new DriveInput {Throttle=.76f,Steer=Mathf.Clamp(steer,-1,1)});
+                    Assert.That(sim.Active,Is.SameAs(ride));
+                    if (ride.Body.Position.z>55 && ride.Body.Position.z<76)
+                        Assert.That(Mathf.Abs(ride.Body.Position.x-line),Is.LessThan(2.5f),ride.Name);
+                }
+                Assert.That((ride.Body.Position.z-end)*direction,Is.GreaterThanOrEqualTo(0),
+                    $"{ride.Name} stopped at {ride.Body.Position} after {cuts} cuts");
+                // Clear the far apron for the second approach. Keep all terrain edits.
+                for (int i=0;i<26;i++) valley.Step(new DriveInput {Throttle=.6f});
+                Assert.That(sim.Exit(false));
+            }
+        }
+
         [Test]
         public void DifferentPresentationRatesPreserveInputAndAirborneMomentum()
         {

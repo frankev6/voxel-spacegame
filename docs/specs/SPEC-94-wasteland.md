@@ -175,6 +175,13 @@ The Keel should be quick to understand and rewarding to correct. Give the driver
 | Contact or rollover | Glancing hits scrape and redirect. Square impacts transfer impulse and break exposed cells. A rollover has weight and a deliberate recovery. | Clip a post with one corner, hit the same post square, then slide the roof down a bank. |
 | Refit | Derive mass, centre, inertia, drive, spring loads and active contact count from fitted cells and devices. Adding weight high up changes roll. | Compare the same Keel with a low cast load, the same mass on its roof, then a lighter frame over the exact same route. |
 
+**Preview feedback, December 12.** Frank singled out Vandal as the most fun ride. Use it to judge the next drive.
+
+- Keep thrust available in flight with Shift. The jet follows the vehicle and spends the same reserve through a jump. Plain tyres give no airborne drive. The pilot can pitch, roll and yaw and arrest a spin before touchdown. Carrying W over a lip must preserve the takeoff angle until the driver releases it. Make a deliberate flip possible and a mistimed landing costly. Let the chase view keep the landing in sight.
+- Link both brakes on a bike. A hard stop after a small turn should finish pointing down the road. Keep rear breakaway available on four wheels.
+- Ride both sides of the bore and the stepped arch road from the floor to the deck with Vandal, Needle and Keel. The steel steps remain individual breakable cells. Respect missing treads, sharp drops and full-height impacts.
+- Restore the active or last design next to the pilot with G then 3. Check room for the original body before rebuilding. Keep the same driver seated if possible. Preserve nearby builds, cuts and all other vehicles.
+
 **Wheel model.** Derive contact positions, radius, rest length, travel, steering, drive, braking and tread from the fitted modules. Prefer a swept footprint over a single ray at sharp edges. A spring reacts to compression and relative hub speed along its axis. Clamp extension forces so tyres cannot pull the ground. Compute slip relative to the contacted surface, including moving supports. Limit the combined tyre force by normal load and surface grip. Use the contact lever arm for weight transfer. Never multiply the complete rig by a single grip factor when a single tyre is lost.
 
 **Special cases.** Assist a bike at walking pace and blend into turn-dependent lean as speed builds. A trike can lift its inside wheel. Six and eight wheelers resolve intermediate axles even when the ends hang free. Hover pads apply bounded lift and damping independently, with lateral drift and finite recovery. A missing pad produces a real moment. Tune suspension per supported mass and use separate compression and rebound behaviour where it earns its complexity.
@@ -231,11 +238,12 @@ Keep useful muscle memory from the first drive. Actions go through input binding
 | Action | On foot | In a vehicle |
 |---|---|---|
 | WASD, mouse | Move and look | Throttle, brake, reverse, steer and look |
-| Shift, Space | Sprint, tap to jump or hold for pack | Boost if fitted, slide or handbrake where appropriate |
+| Shift, Space | Sprint, tap to jump or hold for pack | Boost on ground or in flight, brake on bikes or slide on cars. Space slows spin in flight |
+| W/S, A/D, Q/E in flight | Use pack controls | Pitch, roll, yaw. Release W after takeoff to arm nose-down control |
 | F, V | Use aimed seat, change view | Exit or eject, change view |
 | B, number keys, pointer | Build, choose part, place or remove. Show the rotation binding. | Leave the seat for build mode |
 | X | Excavate with an aimed tool outside construction | Keep the existing playground cut shortcut while evaluating terrain |
-| R, G | Recover or return using explicit actions | Right the rig or open recovery choices |
+| R, G | Recover or return using explicit actions | Right the rig or open recovery choices. G then 3 restores the design here, also available on foot |
 | H, Esc | Toggle HUD, pause solo or release pointer | Same |
 
 Display speed, useful contact or boost feedback, pack reserve, a nearby interaction and the selected fitting when relevant. Keep the centre clear. Remove the permanent boarding objective, pad count, mission compass and long control strip. Short contextual prompts fade after use. Only show directions home or to parked rides when requested.

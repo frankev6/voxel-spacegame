@@ -6,6 +6,7 @@ namespace Game.App.Drywake
     internal struct DriveInput
     {
         public float Throttle, Steer, Yaw, Pitch;
+        public Vector3 AirControl;
         public bool Boost, Brake, Jump, Interact, Recover, JumpEdge, Cut;
         public int Recovery;
         public Ray Aim;

@@ -196,6 +196,7 @@ namespace Game.App.Drywake
             }
             controls.Throttle=keys.Axis("w","s");
             controls.Steer=keys.Axis("d","a");
+            controls.AirControl=new Vector3(controls.Throttle,keys.Axis("e","q"),-controls.Steer);
             controls.Boost=keys.Down("leftShift");
             controls.Brake=controls.Jump=keys.Down("space");
             controls.JumpEdge|=keys.Pressed("space");

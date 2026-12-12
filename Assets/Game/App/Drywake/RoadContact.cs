@@ -87,12 +87,25 @@ namespace Game.App.Drywake
             if (option==4 || option==0 && OnFoot) { ReturnHome(); Say("Belfry   /   Service deck"); return; }
             var ride = Active ?? Last;
             if (ride==null) { Say("No recent ride"); return; }
-            if (option==3 && !OnFoot && !Exit(false)) return;
-            bool home = option==2 || option==3;
+            bool restore=option==3;
+            bool home=option==2;
+            var basePoint=restore && OnFoot ? Diver.Position : ride.Body.Position;
+            var heading=restore && OnFoot ? Diver.Yaw : ride.Body.Yaw;
             Pose desired = home ? Belfry.Pitch(ride.Design) :
-                new Pose(ride.Body.Position,Quaternion.Euler(0,ride.Body.Yaw,0));
-            if (!world.SafePitch(ride,desired,home,out var free)) { Say("Recovery area blocked"); return; }
-            if (option==3) ride.Restore();
+                new Pose(basePoint,Quaternion.Euler(0,heading,0));
+            // Plan with the complete restored bounds. An exposed saddle could fit
+            // in a much smaller gap than the original vehicle.
+            using var stock=restore ? new VoxelShape() : null;
+            if (restore) ride.PreviewOriginal(stock);
+            if (!world.SafePitch(ride,desired,home,out var free,stock)) { Say("Recovery area blocked"); return; }
+            if (restore)
+            {
+                var driver=Driver;
+                ride.Restore();
+                if (!OnFoot) Seat=ride.Parts.Find(part=>GarageDesigns.IsSeat(part.Type) && GarageDesigns.Driver(part)==driver)
+                    ?? ride.Parts.Find(GarageDesigns.Driver);
+                ride.HitDelay=0;
+            }
             ride.Place(free);
             Say(ride.Name + (option==3 ? "   /   Restored" : "   /   Recovered"));
         }
@@ -100,22 +113,25 @@ namespace Game.App.Drywake
 
     internal sealed partial class Valley
     {
-        internal bool SafePitch(MotorPool ride,Pose pose,bool home,out Pose free)
+        internal bool SafePitch(MotorPool ride,Pose pose,bool home,out Pose free,VoxelShape stock=null)
         {
             free = pose;
+            var shape=stock ?? ride.Shape;
+            int radius=stock!=null ? ride.OriginalRadius : ride.Radius;
             for (int i=0;i<17;i++)
             {
-                var probe = pose.position + Quaternion.Euler(0,i*45,0)*Vector3.forward*
-                    (i==0 ? 0 : (i<=8?1:2)*(ride.Radius+2));
+                var probe = pose.position + pose.rotation*Quaternion.Euler(0,(i-1)*45,0)*Vector3.forward*
+                    (i==0 ? 0 : (i<=8?1:2)*(radius+2));
+                if (Mathf.Max(Mathf.Abs(probe.x),Mathf.Abs(probe.z))>1016-radius) continue;
                 if (!Rocks.Sample(probe+Vector3.up*4,13,out var hit) || hit.Normal.y<.76f) continue;
                 var p = hit.Point+Vector3.up*.22f;
                 if (home && i==0 && hit.Point.y<pose.position.y-.3f) continue;
-                bool blocked = Sim.OnFoot && (Sim.Diver.Position-p).sqrMagnitude < ride.Radius*ride.Radius;
+                bool blocked = Sim.OnFoot && (Sim.Diver.Position-p).sqrMagnitude < radius*radius;
                 foreach (var other in Rides)
-                    if (ride != other && (other.Body.Position-p).magnitude < ride.Radius+other.Radius) blocked=true;
+                    if (ride != other && (other.Body.Position-p).magnitude < radius+other.Radius) blocked=true;
                 Vector3 n = default;
                 float depth = .01f;
-                if (blocked || Rocks.Contact(p,pose.rotation,ride.Shape.Blob,ride.Radius,ref n,ref depth)) continue;
+                if (blocked || Rocks.Contact(p,pose.rotation,shape.Blob,radius,ref n,ref depth)) continue;
                 free.position = p;
                 return true;
             }

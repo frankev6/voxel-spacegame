@@ -23,6 +23,8 @@ namespace Game.App.Drywake
         readonly Dictionary<Fitting,Transform> models = new Dictionary<Fitting,Transform>();
         readonly ModelLibrary art;
         readonly List<Fitting> original;
+        internal int OriginalRadius { get; private set; }
+        internal void PreviewOriginal(VoxelShape shape) => shape.Refit(original);
         internal int Radius, Quiet, HitDelay;
         internal uint Revision, LastInput;
         uint nextId;
@@ -45,6 +47,7 @@ namespace Game.App.Drywake
                 view = new GarageView(design,Root,art);
             }
             Restore();
+            OriginalRadius=Radius;
             Place(Belfry.Pitch(design));
         }
 
@@ -74,7 +77,7 @@ namespace Game.App.Drywake
             part.Id = ++nextId;
             Parts.Add(part);
             if (art == null) return;
-            var model = art.Show(part.Type.ToString(), Root, part.Center, part.Paint);
+            var model = art.Show(view.Model(part), Root, part.Center, part.Paint);
             model.localRotation = Quaternion.Euler(0,part.Turn*90,0);
             models.Add(part,model);
             view.Add(part,model);

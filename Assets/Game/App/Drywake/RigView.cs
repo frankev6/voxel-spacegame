@@ -46,13 +46,19 @@ namespace Game.App.Drywake
             suit.Present(first,build,dt,pitch,yaw,blend);
             bool bike=!foot && GarageDesigns.Saddle(s.Seat);
             bool truck=!foot && ride.Design==9;
-            if (previous!=ride || Mathf.Abs(Mathf.DeltaAngle(follow,body.Yaw))>97)
+            // Keep the landing in frame through a loop or a barrel roll. Heading
+            // follows the flight path when the nose crosses vertical.
+            bool flying=!foot && ride.Motion.AirTime>.055f;
+            var flat=Vector3.ProjectOnPlane(body.Velocity,Vector3.up);
+            float heading=!flying ? body.Yaw : flat.sqrMagnitude<16 ? follow :
+                Mathf.Atan2(flat.x,flat.z)*Mathf.Rad2Deg;
+            if (previous!=ride)
             {
                 follow=body.Yaw;
                 arm=0;
                 previous=ride;
             }
-            follow=Mathf.LerpAngle(follow,body.Yaw,1-Mathf.Exp(-10*dt));
+            follow=Mathf.LerpAngle(follow,heading,1-Mathf.Exp(-(flying?4f:9f)*dt));
             if (s.Tick!=impactTick && s.Impact>5)
             {
                 recoil=Mathf.Min(2.7f,s.Impact*.105f);
@@ -65,7 +71,11 @@ namespace Game.App.Drywake
             Vector3 eye;
             var pilot = foot ? pos+Vector3.up*1.649f :
                 pos+rotation*(GarageDesigns.Seat(s.Seat)+new Vector3(0,bike?.695f:.765f,bike?.38f:.15f));
-            if (first) eye=pilot;
+            if (first)
+            {
+                eye=pilot;
+                if (!foot && !Reduced) look=rotation*Quaternion.Euler(pitch,yaw,0);
+            }
             else
             {
                 var pivot=foot ? pos+Vector3.up*1.45f : pos+Vector3.up*(truck?5.8f:bike?1.44f:1.94f);

@@ -102,6 +102,9 @@ namespace Game.App.Drywake
             // A falling catch slope lines up with a normal-throttle launch. A shallow or
             // diagonal attempt can still hit the trough or miss off either shoulder.
             h += 9*Ease(142,157,z)*(1-Ease(160,215,z))*(1-Ease(10,20,Abs(x)));
+            // Grade both landings into the approaches to the arch shelf.
+            float easternToe=Max(Abs(x-27)-6,Abs(z-182)-22);
+            h*=Ease(0,18,easternToe);
             h *= Ease(66,127,edge);
             return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
         }

@@ -34,8 +34,8 @@ namespace Game.App.Drywake
             {
                 string title=(s.Active??s.Last)?.Name??"Diver";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
-                    recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore design at bay    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nB   Build on foot    G   Recovery    H   Hide HUD\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                    recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nB   Build on foot    G   Recovery    H   Hide HUD\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
             var ride=s.Active;
@@ -48,7 +48,9 @@ namespace Game.App.Drywake
             string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Repair" :
                 s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
                     (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
-                s.Tick<640 ? "Space   Jump / hold for jets     F   Seat     Esc   Controls" : "";
+                s.Driver && ride.Motion.AirTime>.18f ? "W/S   Pitch    A/D   Roll    Q/E   Yaw    Space   Stop spin" :
+                s.Driver && s.Tick<640 ? "Shift   Boost     Space   Brake     F   Exit     G   Recovery" :
+                s.OnFoot && s.Tick<640 ? "Space   Jump / hold for jets     F   Seat     Esc   Controls" : "";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             notice.text=s.Message;
