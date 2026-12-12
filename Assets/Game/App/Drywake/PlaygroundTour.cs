@@ -7,7 +7,7 @@ namespace Game.App.Drywake
 {
     /// <summary>Independent checkpoints. Travel between stations is omitted. All interaction,
     /// motion, support, pose, lens, weather and lighting run through the player.</summary>
-    internal sealed class PlaygroundTour
+    internal sealed partial class PlaygroundTour
     {
         readonly string folder;
         int shot, frame;
@@ -18,11 +18,14 @@ namespace Game.App.Drywake
         Vector3 start;
         MotorPool ride;
         float yaw;
-        internal PlaygroundTour(string path,bool recordSprint=false,bool recordTurn=false)
+        internal PlaygroundTour(string path,bool recordSprint=false,bool recordTurn=false,
+            bool recordCircuit=false,bool recordFinds=false)
         {
             folder=path;
             sprint=recordSprint;
             turn=recordTurn;
+            circuit=recordCircuit ? new BrineCircuit() : null;
+            finds=recordFinds;
             Directory.CreateDirectory(path);
             Application.runInBackground=true;
             File.WriteAllText(Path.Combine(folder,"seats.tsv"),"ride\tgrid\tseat\ttick\tmetres\tspeed\n");
@@ -124,6 +127,8 @@ namespace Game.App.Drywake
         internal void Advance(Valley world,DayCycle sky,ref float look,ref float pitch)
         {
             var s=world.Sim;
+            if (circuit!=null) { Circuit(world,ref look,ref pitch); return; }
+            if (finds) { FindShots(world,sky,ref look,ref pitch); return; }
             if (turn) { look=pitch=0; ReverseTurn(world,sky); return; }
             if (sprint) { RideStairs(world,sky,ref look,ref pitch); return; }
             if (shot>=14)

@@ -64,12 +64,13 @@ namespace Game.App.Drywake
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
-            effects = new Slipstream(Dust,view.Pack);
+            effects = new Slipstream(Dust,view.Pack,Ochre);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
             int index=Array.IndexOf(args,"-drywakeTour");
             if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
-                Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0);
+                Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
+                Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
@@ -145,7 +146,7 @@ namespace Game.App.Drywake
             var sim=valley.Sim;
             if (tour!=null)
             {
-                try { tour.Advance(valley,sky,ref yaw,ref pitch); }
+                try { tour.Advance(valley,sky,ref yaw,ref pitch); first=tour.Helmet; }
                 catch (InvalidOperationException e)
                 {
                     tour.Fail(e.Message);
@@ -219,6 +220,7 @@ namespace Game.App.Drywake
             controls.Boost=keys.Down("leftShift");
             controls.Brake=controls.Jump=keys.Down("space");
             controls.JumpEdge|=keys.Pressed("space");
+            controls.Paint|=sim.Driver && keys.Pressed("c");
             controls.Interact|=keys.Pressed("f");
             controls.Recover|=keys.Pressed("r");
             controls.Cut=!building && keys.Down("x");

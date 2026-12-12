@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Bundle native player proofs and the approved Blender plates into a local comparison page."""
 import argparse
+import csv
+import json
 import pathlib
 import shutil
 import struct
@@ -15,6 +17,8 @@ parser.add_argument('--before',type=pathlib.Path,help='Six matching captures bef
 parser.add_argument('--sand',type=pathlib.Path,help='Six matching captures before the sand pass')
 parser.add_argument('--sprint',type=pathlib.Path)
 parser.add_argument('--turn',type=pathlib.Path)
+parser.add_argument('--route',type=pathlib.Path)
+parser.add_argument('--finds',type=pathlib.Path)
 args = parser.parse_args()
 out = args.out.resolve()
 (out / 'approved').mkdir(parents=True,exist_ok=True)
@@ -80,6 +84,34 @@ for source, name, count, poster, log, after in (
     for file in (name+'.mp4',log,poster):
         shutil.copyfile(source/file,out/file)
     html=html.replace(f'id="{name}" hidden',f'id="{name}"')
+if args.route:
+    route=args.route
+    if not (route/'result.txt').read_text().startswith('PASS '):
+        raise ValueError("Circuit failed")
+    with (route/'route.tsv').open() as f:
+        rows=list(csv.DictReader(f,delimiter='\t'))
+    count=int(rows[-1]['frame'])+1
+    frames=sorted(route.glob('route*.png'))
+    if count<1 or [f.stem for f in frames]!=[f'route{i:04d}' for i in range(count)]:
+        raise ValueError("Circuit missing frames")
+    if not (route/'route.mp4').is_file():
+        subprocess.run(['swift',root/'tools/drywake-film.swift',route,'route'],check=True,timeout=260)
+    shutil.copyfile(route/'route.mp4',out/'route.mp4')
+    shutil.copyfile(route/'route.tsv',out/'route.tsv')
+    shutil.copyfile(route/'result.txt',out/'route-result.txt')
+    markers=[]
+    for row in rows:
+        stage=row['stage']
+        if not markers or stage!=markers[-1][0]:
+            markers.append([stage,int(row['frame'])/30])
+    html=html.replace('const stages=[]','const stages='+json.dumps(markers))
+    html=html.replace('id="route" hidden','id="route"').replace('hidden href="#route"','href="#route"')
+if args.finds:
+    for site in ('ferry','hoist','receiver','ford','pier','gorge'):
+        for phase in ('day','dusk','night'):
+            file=site+'-'+phase+'.png'
+            shutil.copyfile(args.finds/file,out/file)
+    html=html.replace('id="finds" hidden','id="finds"').replace('hidden href="#finds"','href="#finds"')
 if args.tour:
     if not (args.tour/'complete.txt').is_file():raise ValueError("Tour did not finish")
     shutil.copyfile(args.tour/'seats.tsv',out/'seats.tsv')

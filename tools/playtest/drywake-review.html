@@ -8,7 +8,7 @@
 *{box-sizing:border-box} body{background:#0e1016;color:#fceaca;font:16px/1.55 Inter;margin:0 auto;padding:0 4vw 5rem;max-width:1800px}a{color:#8de6ec;text-underline-offset:4px}nav,header,.bar,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:20px 0;border-bottom:1px solid #49484c}nav a{text-decoration:none}nav span{margin-right:auto;color:#fec697}header{padding:30px 0 22px}h1,h2{margin:0;font:clamp(24px,3.4vw,58px)/1.12 Mich;letter-spacing:-.05em}h2{font-size:clamp(23px,2vw,35px);padding-top:48px;border-top:1px solid #49484c;margin-top:52px}nav,button,figcaption,.fine,.chip{font:12px/1.6 Jet;letter-spacing:.06em;text-transform:uppercase}[hidden]{display:none!important}p{color:#c6c2bd;max-width:84ch}.fine{color:#ff7346}.bar{margin:18px 0 12px}button{cursor:pointer;border:1px solid #434650;border-radius:2px;padding:8px 13px;background:transparent;color:inherit}button:hover,button[aria-pressed=true]{background:#ff5834;color:#120f0f;border-color:#ff5834}button:focus-visible,a:focus-visible{outline:3px solid #7febf3}figure{margin:0;min-width:0}img,video{display:block;width:100%;height:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid figure,.grid video{background:#161a23}figcaption{padding:10px 12px;color:#d4cbbd}.pair img{aspect-ratio:2048/1200;object-fit:contain}.pair{position:relative}.detail figure{overflow:hidden}.detail img{width:150%;max-width:none;height:auto;aspect-ratio:2048/397;object-fit:cover;object-position:50% 100%;margin-left:-17%}.wipe{display:block}.wipe figure:first-child{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0);z-index:1}.wipe figcaption{display:none}.wipe:after{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#fff3cc;content:'';pointer-events:none;z-index:2}.wipe input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3}.wipe:focus-within{outline:2px solid #7febf3}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.chip{color:#a9bec7}.first{grid-template-columns:2fr 1fr}#controls{display:grid;gap:1rem;align-content:center;padding-left:24px}#controls p{margin:0}strong{color:#ffe9ba}section{scroll-margin-top:12px}
 @media(max-width:850px){.first,.tri,.grid:not(.wipe){grid-template-columns:1fr}#controls{padding:10px 0}.switch{gap:5px}button{padding:7px 10px}}
 </style>
-<nav><span>DRYWAKE &nbsp; / &nbsp; WLD–001</span><a href="#drive">Ride swap</a><a href="#ink">Light tests</a><a hidden id="sandLink" href="#sand">Sand detail</a><a href="#terrain">Routes</a></nav>
+<nav><span>DRYWAKE &nbsp; / &nbsp; WLD–001</span><a href="#drive">Ride swap</a><a hidden href="#route">Crossing</a><a hidden href="#finds">Wrecks</a><a href="#ink">Light tests</a><a hidden id="sandLink" href="#sand">Sand detail</a><a href="#terrain">Routes</a></nav>
 <header><h1>THE BELFRY</h1><div class="fine">Native Mac player &nbsp; / &nbsp; Unity 6.6</div></header>
 <section class="grid first" id="drive">
 <figure><video controls playsinline preload="metadata" poster="start.png" src="frame.mp4"></video><figcaption>01 / Uncut &nbsp; Diver → Keel → dismount → Needle</figcaption></figure>
@@ -16,6 +16,20 @@
 <p>Walk down from the service deck. Aim at a seat and press <strong>F</strong>. Step out at speed and hold <strong>Space</strong> to burn the pack. The old ride keeps rolling.</p>
 <p><strong>WASD</strong> move &nbsp; <strong>Shift</strong> sprint or boost<br><strong>V</strong> change view &nbsp; <strong>B</strong> workshop<br><strong>X</strong> cut &nbsp; <strong>G</strong> recovery &nbsp; <strong>N</strong> change light</p>
 <p class="chip">Scripted inputs · 30 fps capture · Silent</p></div>
+</section>
+<section id="route" hidden>
+<h2>Two rides to the Floodline</h2>
+<p>Start at the mezzanine. Ease over the sleepers, take Keel through the arch, jump the shelf and turn south into the bore. Back home, leave Keel where it stops and walk to Undertow. Cross the brine twice and ride back to the Belfry.</p>
+<figure><video id="circuit" playsinline controls preload="metadata" poster="flight.png" src="route.mp4"></video>
+<figcaption class="bar"><span id="stage"></span><a href="route.tsv">Fixed tick log</a><a href="route-result.txt">Result</a></figcaption></figure>
+<div id="chapters" class="switch"></div>
+<p class="chip">Continuous scripted input from spawn · No recovery · Choose a stretch to jump to it</p>
+</section>
+<section id="finds" hidden>
+<h2>Off the road</h2>
+<div class="bar"><div class="switch" id="sun"><button>Day</button><button>Dusk</button><button>Night</button></div><span class="chip">On foot · Six stops in the valley</span></div>
+<div class="grid" id="places"></div>
+<p>The cyan stripe marks a locker. Cut into it with <strong>X</strong> and step close on foot. Press <strong>C</strong> in the driver’s seat to cycle the enamel you’ve recovered. Each ride keeps its own finish until the playground resets.</p>
 </section>
 <section id="turn" hidden>
 <h2>Keel &nbsp; / &nbsp; Reverse turn</h2>
@@ -54,6 +68,39 @@
 <div id="rides" class="grid tri"></div></section>
 <script>
 const $=id=>document.getElementById(id)
+const stages=[]
+if(!$("route").hidden){
+ const video=$("circuit")
+ for(const [name,t] of stages){
+  const b=document.createElement("button")
+  b.textContent=name
+  b.onclick=()=>{video.currentTime=t;video.play()}
+  $("chapters").append(b)
+ }
+ const update=()=>{
+  let i=stages.findLastIndex(([,t])=>video.currentTime>=t)
+  if(i<0)return
+  $("stage").textContent=stages[i][0]
+  Array.from($("chapters").children).forEach((b,j)=>b.setAttribute("aria-pressed",i===j))
+ }
+ video.ontimeupdate=update
+ update()
+}else $("circuit").removeAttribute("src")
+if(!$("finds").hidden){
+ const sites=[["ferry","The wind bowl  /  Beached sand ferry"],["hoist","Hanging Yard  /  Cable crawler"],["receiver","Bore  /  The side chamber"],["ford","Floodline  /  Brine shelf"],["pier","West bank  /  Cistern"],["gorge","The Cut  /  High road"]]
+ const buttons=Array.from($("sun").children)
+ for(const b of buttons)b.onclick=()=>{
+  buttons.forEach(c=>c.setAttribute("aria-pressed",c===b))
+  $("places").replaceChildren()
+  for(const [file,title] of sites){
+   let url=file+"-"+b.textContent.toLowerCase()+".png"
+   const f=document.createElement("figure")
+   f.innerHTML='<a href="'+url+'"><img loading="lazy" width="1280" height="720" alt="'+title+'" src="'+url+'"></a><figcaption>'+title+'</figcaption>'
+   $("places").append(f)
+  }
+ }
+ buttons[0].click()
+}
 const choice={phase:"enamel",angle:"",source:"approved"}
 function paint(){
  for(const id of Object.keys(choice)) for(const item of $(id).children)
