@@ -72,7 +72,55 @@ write_mesh('7')
 jet(active=False)
 write_mesh('8')
 garage_fleet.bake(write_mesh)
-crew.suit(emit=write_mesh)
+
+def workwear(key):
+    """Hardware stays with the original moving sleeve, helmet or kneepad."""
+    if key == 'helmet':
+        with at((0,-.046,1.656),(0,0,-.08)):
+            # A cool laminated mask, twin breathing couplers and rim screws.
+            box((0,-.242,.012),(.374,.028,.152),'101c39',.013)
+            box((0,-.257,.045),(.279,.007,.019),beacon,.003)
+            for s in (-1,1):
+                ring((s*.126,-.247,-.118),(0,1,0),.05,.007,nick,24)
+                ring((s*.226,.015,0),(1,0,0),.085,.009,iron,24)
+                for z in (.096,-.069):
+                    rod((s*.183,-.226,z),(s*.183,-.242,z),.008,brass,6)
+                for j in range(3):
+                    box((s*.174,-.258,.008-j*.022),(.025,.008,.01),dial)
+            for j in range(5):
+                box((-.051+j*.025,-.238,-.145),(.008,.014,.062),nick)
+            for x,z in ((-.072,.177),(-.064,.17),(.127,.175)):
+                box((x,-.201,z),(.033,.006,.006),steel,0,(0,-.47,0))
+    elif key == 'chest':
+        for s in (-1,1):
+            box((s*.153,-.219,1.103),(.072,.034,.068),steel,.008)
+            box((s*.153,-.239,1.103),(.048,.012,.025),iron)
+            rod((s*.134,-.21,1.332),(s*.134,-.223,1.332),.01,nick,6)
+        for j in range(4):
+            box((-.084+j*.056,-.242,1.193),(.032,.015,.013),brass)
+    elif key.startswith('cap'):
+        s = -1 if key.endswith('-1') else 1
+        with at((s*.298,0,1.342),(0,s*.17,0)):
+            for x,z,length in ((-.042,.028,.039),(-.026,.003,.064),(-.021,-.018,.037)):
+                box((s*x,-.154,z),(length,.005,.009),steel,0,(0,-.5*s,0))
+            rod((s*.051,-.149,-.03),(s*.051,-.16,-.03),.013,brass,6)
+    elif key.startswith('knee'):
+        s = -1 if key.endswith('-1') else 1
+        with at((s*.141,-.105+s*.118,.546)):
+            for x in (-.053,.053):
+                rod((x,-.173,0),(x,-.186,0),.012,iron,6)
+            box((s*.019,-.171,-.052),(.047,.009,.01),nick,0,(0,-.31,0))
+    elif key == 'pack':
+        for s in (-1,1):
+            for x in (.068,.432):
+                for z in (1.116,1.324):
+                    rod((x*s,.564,z),(x*s,.58,z),.012,brass,6)
+            box((s*.25,.538,1.069),(.299,.022,.019),accent)
+            cable((s*.433,.467,1.053),(s*.22,.45,.979),.068,.012,iron)
+    write_mesh(key)
+
+
+crew.suit(emit=workwear)
 plans = garage_fleet.plans()
 for plan in plans:
     layout.validate(plan)

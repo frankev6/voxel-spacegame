@@ -252,7 +252,7 @@ def bake(write_mesh):
     """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
     import kits
-    from studio import (accent, at, beacon, box, brass, cable, dial, hose, rust,
+    from studio import (accent, at, beacon, beam, box, brass, cable, dial, hose, rust,
                         iron, mesh, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
 
@@ -261,6 +261,10 @@ def bake(write_mesh):
         write_mesh(str(part))
     with at(scale=2.67):
         wheel(detail=False)
+        ring((.254, 0, 0), (1, 0, 0), .371, .021, 'de3918', 48)
+        for i in range(12):
+            with at(rot=(i * .5235987756, 0, 0)):
+                rod((.254,0,.37),(.277,0,.37),.017,brass,6)
     write_mesh('25', False)
 
     # Axis +Z in Blender becomes +Y on the Unity telescoping links.
@@ -343,10 +347,14 @@ def bake(write_mesh):
     for x in (-.218, .218):
         box((x, -.07, -.011), (.027, .022, .139), accent, .005)
     write_mesh('recovery')
-    cable((0, .26, .096), (0, -1.24, .08), .47, .031, iron)
-    cable((0, .25, .056), (0, -1.21, .054), .544, .019, rust)
-    for y in (.24, -1.21):
-        rod((0, y, .08), (0, y, -.034), .046, brass, 10)
+    # The socket faces forward. Loop back along the outside of the door
+    # between the two posts, leaving the sill and running board clear.
+    for x in (-.045, .045):
+        cable((x, 1.25, .096), (x, -.34, .08), .43, .031, iron)
+        cable((x, 1.28, .056), (x, -.31, .054), .535, .021, rust)
+        for y in (1.24, -.31):
+            rod((x, y, .115), (x, y, -.004), .052, brass, 10)
+            box((x, y, .045), (.087, .136, .052), steel, .009)
     write_mesh('hoses')
     for y in (.076,.249):
         rod((0, y, -.16), (0, y, .655), .072, trim, 18)
@@ -375,32 +383,90 @@ def bake(write_mesh):
                 rod((side*.772, -.076, z), (side*.772, -.091, z), .023, brass, 6)
         for z in (-.438, .438):
             box((0, -.035, z), (1.466, .028, .034), rubber, .005)
-        mesh([(-.043, -.029, -.356), (.023, -.029, -.356), (.054, -.029, .337)],
-             [(0, 1, 2)], '78d6e8')
+        mesh([(-.093, -.033, -.329), (-.023, -.033, -.329), (.061, -.033, .357)],
+             [(0, 1, 2)], '92ddec')
         mesh([(.057, -.029, -.354), (.079, -.029, -.354), (.087, -.029, -.08)],
              [(0, 1, 2)], '407b9d')
     write_mesh('screen')
 
-    # Folded lips wrap around the outside of each raised front guard.
-    # Keep the compression space above the tyre empty all the way to the stop.
-    box((0, -.386, -.195), (.529, .028, .192), paint, .011)
-    box((0, -.397, -.273), (.521, .03, .049), iron, .009)
-    box((0, -.403, -.174), (.398, .021, .063), trim, .006)
-    for side in (-1, 1):
-        x = side * .261
-        box((x, 0, -.169), (.032, .758, .131), paint, .009)
-        box((x, -.256, -.247), (.034, .222, .083), iron, .009)
-        rod((x, -.353, -.269), (x, .346, -.188), .021, steel)
-        for y in (-.286, .286):
-            rod((x, y, -.175), (x + side*.028, y, -.175), .024, brass, 6)
-        box((side * .173, -.421, -.169), (.028, .016, .076), accent)
-    # Fluted end cap and wrapped hazard stripe.
-    for j in range(6):
-        box((.035 + j*.031, -.399, .013), (.013,.029,.09), iron, .003, (0,.37,0))
-    for x in (-.143,-.091):
-        box((x, -.399, .013), (.038,.025,.179), accent, .003, (0,-.28,0))
-    box((0,-.382,-.063),(.506,.03,.018),steel)
+    # Short pressed roof shoulders butt against the central grating.
+    box((0, 0, -.061), (.506, .495, .126), paint, .021)
+    box((0, 0, -.116), (.455, .43, .047), iron, .009)
+    for x in (-.178, .178):
+        for y in (-.169, .169):
+            rod((x,y,-.004), (x,y,.008), .016, brass, 6)
+    write_mesh('keelRoof')
+
+    # Lower bearing rails visually frame the wheel. The crowns and the grating
+    # remain above full bump. The front guard and its lip share one owner.
+    box((0,0,-.074), (.736,.496,.102), paint, .019)
+    box((0,0,-.024), (.652,.418,.028), trim, .009)
+    for side in (-1,1):
+        box((0, side*.244, -.161), (.735,.034,.206), paint, .011)
+        box((0, side*.263, -.173), (.443,.017,.084), iron, .006)
+        box((0, side*.274, -.173), (.372,.011,.042), paint, .003)
+        for x in (-.267,.267):
+            rod((x,side*.232,-.165),(x,side*.274,-.165),.023,brass,6)
+    write_mesh('keelGuard')
+    with at((0,0,-.12)):
+        kits.block(1,2)
+    write_mesh('keelTruss')
+    for side in (-1,1):
+        box((side*.084,0,-.086), (.047,.234,.09), steel, .009)
+        rod((side*.114,0,-.084),(side*.135,0,-.084),.022,brass,6)
+    box((0,0,-.045),(.222,.061,.027),paint,.005)
+    write_mesh('keelJoint')
+
+    box((0,-.37,-.157),(.495,.035,.216),paint,.011)
+    box((0,-.382,-.259),(.485,.029,.025),steel)
+    for side in (-1,1):
+        box((side*.211,-.389,-.157),(.036,.017,.206),accent,.005)
+        for y in (-.169,-.101):
+            box((side*.273,y,-.159),(.015,.035,.174),accent,.005,(.24,0,0))
+    for j in range(5):
+        box((.03+j*.031,-.393,-.156),(.013,.02,.074),iron,.003,(0,.37,0))
+    for x in (-.123,-.071):
+        box((x,-.392,-.156),(.028,.024,.136),accent,.003,(0,-.28,0))
     write_mesh('guardLip')
+
+    # The hood scoop sits parallel to the sloped castings. Recessed vanes
+    # and a dark lower edge keep it visible from the driver's seat.
+    with at((0,0,.111),(.295,0,0)):
+        box((0,0,.018),(.442,.66,.112),trim,.024)
+        box((0,-.323,.021),(.377,.041,.081),iron,.009)
+        for z in (.008,.038):
+            box((0,-.346,z),(.338,.008,.013),steel)
+        for side in (-1,1):
+            box((side*.194,0,.076),(.012,.547,.007),nick)
+            box((side*.235,0,-.032),(.082,.61,.036),iron,.008)
+    write_mesh('bonnet')
+    # Low, slotted hot-side cover and paired brass return lines.
+    for side in (-1,1):
+        for n in range(4):
+            y = -.477+n*.224
+            box((side*.299, y, .036),(.332,.099,.106),iron,.012,(.38,0,0))
+            box((side*.299, y+.036,.093),(.332,.021,.018),steel,.004)
+        hose([(side*.445,-.49,.031),(side*.408,-.41,.161),
+              (side*.404,.783,.166),(side*.454,.853,.057)],.019,brass)
+    write_mesh('radiator')
+
+    # A replaceable lower skirt shields the hauler's service cases. Split it
+    # at the centreline and let the two clearance loops hang below the deck.
+    for side in (-1,1):
+        box((side*1.075,.043,.375),(2.143,.146,1.85),iron,.033)
+        box((side*1.073,.122,.38),(2.051,.048,1.73),'24253a',.017)
+        box((side*1.778,.155,1.055),(.91,.102,.209),soot,.019)
+        box((side*1.778,.218,1.055),(.811,.067,.117),tail,.011)
+        for j in range(6):
+            x = side*(.293+j*.293)
+            box((x,.162,-.221),(.176,.043,.379),accent,.01,(0,-.368,0))
+            rod((x,.14,.782),(x,.183,.782),.024,nick,6)
+        cable((side*1.886,.151,1.611),(side*.217,.154,1.598),.591,.044,iron)
+        for x in (.217,1.886):
+            box((x*side,.095,1.507),(.152,.231,.228),steel,.013)
+            rod((x*side,.186,1.483),(x*side,.239,1.483),.043,brass,6)
+    write_mesh('apron')
+
     for n in range(7):
         box((0, (n - 3) * .127, 0), (.443, .139, .052),
             trim if n % 3 else paint, .011, (.38, 0, 0))
@@ -422,6 +488,12 @@ def bake(write_mesh):
 
     # Armoured service plug, guard and vent strips. Each ornament is carried
     # by one of the castings at the stern, never by a free-floating deck.
+    for j in range(9):
+        z = (j-4)*.245
+        box((0,.015,z), (3.417,.066,.236), '224453', .012)
+        box((0,.053,z-.102), (3.426,.026,.022), iron)
+    for x in (-1.174, 1.174):
+        box((x,.06,0),(.093,.146,2.499),iron,.01)
     for r, y, c in ((.59, .08, iron), (.49, .121, paint), (.41, .129, brass),
                     (.343, .162, steel), (.303, .184, soot), (.237, .197, beacon)):
         rod((0, 0, 0), (0, y, 0), r, c, 36)
@@ -437,6 +509,11 @@ def bake(write_mesh):
         box((0,.06,(j-3.5)*.237),(.69,.12,.087),brass,.012)
     for j in range(3):
         box((.303,.079,(j-1)*.65),(.112,.15,.519),tail,.014)
+    # Service stacks rise behind the two rear corners.
+    rod((-.164,-.67,-.62),(-.164,-.67,1.887),.115,iron,20)
+    for z in (.38,.95,1.66,1.879):
+        rod((-.164,-.67,z),(-.164,-.67,z+.087),.133,steel,20)
+    rod((-.164,-.67,1.962),(-.164,-.67,1.975),.084,soot,20)
     write_mesh('vents')
     for j in range(6):
         box(((j-2.5)*.237,0,0),(.138,.049,.373),accent,.012,(0,-.37,0))
@@ -449,6 +526,11 @@ def bake(write_mesh):
         ring((0, .319, (j - 1) * .418), (0, 1, 0), .145, .024, iron, 16)
     rod((0, .319, -.418), (0, .319, 1.021), .046, iron, 12)
     rod((0, -.75, 1.021), (0, .75, 1.021), .035, iron, 12)
+    for x in (-.158, .158):
+        beam((x,-.56,-.617),(x,.457,.658),.072,iron,.085,.009)
+        rod((x,-.6,.651),(x,.595,.651),.039,steel,10)
+        for z in (-.55,.538):
+            rod((x,.323,z),(x*1.23,.323,z),.062,brass,6)
     write_mesh('pipes')
 
     # A visible pulse and charge scale at the actual nozzle. Never bake a
