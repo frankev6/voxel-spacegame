@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 19 | 14 | 0 | 0 | 97 | 1 | 131 | 10 |
+| M4 | 16 | 17 | 0 | 0 | 97 | 1 | 131 | 7 |
 | A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -619,9 +619,9 @@
 | WLD-005 | Put the Diver in control of independent seats | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | codex (gpt-6) | 2026-12-12 | b963436c | Native foot to Keel to foot to Needle passed. Blocked exits and pack regression pending. |
 | WLD-006 | Tune Keel and Needle together | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004, DMG-019 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 0e4ca3bd | Seven handling fixtures and live exchange. Sleepers at speed exposed a chassis collision defect, carried to 008. |
 | WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | dad79fc8 | First yard, approach, walk, ride and effects. Day and night art follows in 010. |
-| WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | todo |  |  |  |  |
-| WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | todo |  |  |  |  |
-| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | todo |  |  |  |  |
+| WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  |  |
+| WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | fleet (gpt-6.3-astra) | 2026-12-12 |  |  |
+| WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  |  |
 | WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009, WLD-010, NET-007, NET-008 | no | todo |  |  |  |  |
 | WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | no | todo |  |  |  |  |
 | DMG-020 | Core floor: ships wreck below 20% of their core's capacity; the core ladder | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 |  | done | lead (claude-opus-5-5) | 2026-10-18 | — | ORPHAN: not in any spec `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
