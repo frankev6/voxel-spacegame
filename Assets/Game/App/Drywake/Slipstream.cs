@@ -5,19 +5,27 @@ namespace Game.App.Drywake
     /// <summary>Presentation only. Tyre and exhaust plumes in world space leave a readable trail at speed.</summary>
     internal sealed class Slipstream : System.IDisposable
     {
-        readonly ParticleSystem motes;
+        readonly ParticleSystem motes, grit;
+        uint revision;
         uint state = 413;
         float Next() => ((state = unchecked(1664525*state+1013904223))>>8)*(1f/16777216f);
-        float flow, ambient, stepDistance;
+        float ambient, stepDistance;
         int lastTick;
 
         internal Slipstream(Material dust)
         {
-            motes = new GameObject("Drift").AddComponent<ParticleSystem>();
+            motes = Clouds("Drift",dust,false);
+            grit = Clouds("Salt and gravel",dust,true);
+        }
+
+        static ParticleSystem Clouds(string name,Material dust,bool ballistic)
+        {
+            var motes = new GameObject(name).AddComponent<ParticleSystem>();
             motes.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = motes.main;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 1200;
+            main.maxParticles = ballistic ? 780 : 1400;
+            main.gravityModifier = ballistic ? 1.8f : 0;
             main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             var emission = motes.emission;
             emission.enabled = false;
@@ -30,15 +38,17 @@ namespace Game.App.Drywake
                 new[] { new GradientAlphaKey(.94f,0),new GradientAlphaKey(.43f,.4f),new GradientAlphaKey(0,1) });
             life.color = gradient;
             var size = motes.sizeOverLifetime;
-            size.enabled = true;
+            size.enabled = !ballistic;
             size.size = new ParticleSystem.MinMaxCurve(1f,AnimationCurve.Linear(0,.36f,1,1.6f));
             motes.GetComponent<ParticleSystemRenderer>().sharedMaterial = dust;
             motes.Play();
+            return motes;
         }
 
         void Puff(Vector3 p, Vector3 v, float width, float age, Color32 color)
         {
-            motes.Emit(new ParticleSystem.EmitParams {
+            var system = width < .15f ? grit : motes;
+            system.Emit(new ParticleSystem.EmitParams {
                 position = p, velocity = v, startSize = width, startLifetime = age, startColor = color
             },1);
         }
@@ -50,7 +60,7 @@ namespace Game.App.Drywake
             while (ambient >= 1)
             {
                 ambient--;
-                float radius = 6+Next()*68;
+                float radius = 3+Next()*78;
                 float angle = Next()*Mathf.PI*2;
                 var q = p+new Vector3(radius*Mathf.Cos(angle),28,radius*Mathf.Sin(angle));
                 if (!world.Sample(q,75,out var ground) || ground.Surface == GroundSurface.Metal ||
@@ -58,6 +68,14 @@ namespace Game.App.Drywake
                 var wind = world.Wind(ground.Point+Vector3.up*.55f,seconds);
                 if (wind.sqrMagnitude < 6) continue;
                 var v = Vector3.ProjectOnPlane(wind,ground.Normal);
+                if (ground.Surface == GroundSurface.Sand)
+                {
+                    var lee = ground.Point+Vector3.up*6+wind.normalized*6;
+                    if (world.Sample(lee,25,out var next) && next.Point.y < ground.Point.y-1.15f)
+                        for (int j = 0; j < 4; ++j)
+                            Puff(ground.Point+Vector3.up*(.3f+.39f*j),wind*(.75f+.12f*j)+Vector3.up*Next(),
+                                2.4f+Next()*2.1f,2.3f,new Color32(239,186,121,62));
+                }
                 Puff(ground.Point+Vector3.up*(.12f+Next()*.37f),v,.92f+Next()*3,1.25f,new Color32(236,175,116,47));
                 for (int i = 0; i < 3; ++i)
                     Puff(ground.Point+Vector3.up*.16f,v*(.88f+.2f*Next())+Vector3.up*Next(),.027f+Next()*.063f,
@@ -67,6 +85,7 @@ namespace Game.App.Drywake
 
         internal void Render(DriveSimulation s,int tick,Badlands world)
         {
+            GarageView.RoadLights(s.Active);
             float step = Mathf.Clamp((tick-lastTick)*DriveSimulation.TickDelta,0,.075f);
             lastTick = tick;
             var body = s.OnFoot ? s.Diver : s.Active.Body;
@@ -74,6 +93,20 @@ namespace Game.App.Drywake
             Breeze(world,body.Position,seconds,step);
             if (step <= 0) return;
             var wind = world.Wind(body.Position+Vector3.up,seconds);
+            if (revision != world.Revision)
+            {
+                revision = world.Revision;
+                if (world.LastRemoval > 0)
+                {
+                    int count = Mathf.Clamp(world.LastRemoval/2,4,38);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        Vector3 drift = new Vector3(Next()-.5f,Next(),Next()-.5f)*7;
+                        Puff(world.LastCut,drift+wind*.38f,.04f+Next()*.093f,.77f,new Color32(144,77,49,245));
+                        if (i%4 == 0) Puff(world.LastCut,drift*.4f+wind*.35f,2.7f,1.23f,new Color32(203,133,82,87));
+                    }
+                }
+            }
             if (s.OnFoot && s.DiverGrounded)
             {
                 stepDistance += body.Velocity.magnitude*step;
@@ -96,24 +129,49 @@ namespace Game.App.Drywake
             if (s.Impact > 7)
                 for (int i = 0; i < 5; ++i)
                     Puff(s.ImpactPoint,s.ImpactNormal*(Next()*4)+wind*.24f,1.3f,.68f,new Color32(219,155,89,138));
-            if (s.OnFoot) return;
-            var motion = s.Active.Motion;
-            flow += step*Mathf.Min(98,Mathf.Abs(motion.Speed)*2.5f+motion.Slip*3);
-            while (flow >= 1 && motion.Contacts.Count > 0)
+            foreach (var ride in s.Rides)
             {
-                flow--;
-                var c = motion.Contacts[(int)(Next()*motion.Contacts.Count)];
-                if (!c.Grounded || c.Load <= 0) continue;
-                bool water = c.Surface == GroundSurface.Brine;
-                var v = wind*.5f+c.Normal*(.5f+Next()*1.6f)-c.Velocity*.16f;
-                Puff(c.Point+c.Normal*.1f,v,1.1f+Next()*.91f,.9f,
-                    water ? new Color32(175,225,242,129) : new Color32(219,157,94,96));
+                float distance = (ride.Body.Position-body.Position).sqrMagnitude;
+                if (distance > 135*135) continue;
+                var gust = world.Wind(ride.Body.Position+Vector3.up,seconds);
+                foreach (var c in ride.Motion.Contacts)
+                {
+                    if (!c.Grounded || c.Load <= 0) continue;
+                    float speed = c.Velocity.magnitude;
+                    bool water = c.Surface == GroundSurface.Brine;
+                    bool rock = c.Surface == GroundSurface.Rock;
+                    bool steel = c.Surface == GroundSurface.Metal;
+                    bool sand = c.Surface == GroundSurface.Sand;
+                    float slip = Mathf.Clamp01(c.Slip*.19f);
+                    float grains = sand ? 1.23f : steel ? .08f : rock ? .38f : water ? 1.3f : .76f;
+                    float amount = grains*(speed+slip*15)*Mathf.Clamp(c.Load,.45f,1.7f);
+                    if (c.Hover) amount = amount*.82f+(steel ? 0 : 8);
+                    if (distance>50*50) amount *= .26f;
+                    if (speed<.3f && !c.Hover && c.Impact < 4) continue;
+                    int count = Mathf.Min(4,Mathf.FloorToInt(amount*step+Next()))+(c.Impact > 4 ? 4 : 0);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        var side = ride.Body.Rotation*Vector3.right;
+                        var p = c.Point+c.Normal*.075f;
+                        float sweep = (Next()-.5f)*(water ? 8 : 2+slip*4);
+                        float kick = Mathf.Min(6,.14f*c.Impact+Next()*(water ? 4 : 1.44f));
+                        var velocity = gust*.49f+c.Normal*kick-c.Velocity*.11f+side*sweep;
+                        Color32 pigment = water ? new Color32(176,216,239,127) :
+                            c.Surface == GroundSurface.Salt ? new Color32(221,204,175,80) :
+                            new Color32(228,158,96,(byte)(76+51*slip));
+                        if (!steel) Puff(p,velocity,(c.Hover ? 1.5f : .9f)+Next(),water ? .67f : 1.44f,pigment);
+                        if (c.Powered || water || c.Impact > 4)
+                            Puff(p,velocity+c.Normal*(1.4f+Next()*2.3f),.04f+Next()*.053f,.66f,
+                                water ? new Color32(195,233,255,211) : new Color32(139,82,55,207));
+                    }
+                }
             }
         }
 
         public void Dispose()
         {
             if (motes) UnityEngine.Object.Destroy(motes.gameObject);
+            if (grit) UnityEngine.Object.Destroy(grit.gameObject);
         }
     }
 }
