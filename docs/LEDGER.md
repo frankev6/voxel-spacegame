@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 22 | 16 | 0 | 0 | 92 | 1 | 131 | 7 |
+| M4 | 22 | 14 | 0 | 0 | 94 | 1 | 131 | 10 |
 | A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -614,11 +614,11 @@
 | EXT-015 | The crew's hauler | [SPEC-93](specs/SPEC-93-extraction.md) | M4 | standard | EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-11-10 | 1255d778 | Owner 2026-11-10: "we should use a bigger ship that can actually pull the 200t so we don't have to use a command". ship_vesper_hauler (VESPER + four cargo blocks, 200 t hold), first the playground default, then turned back by the owner ("the ship replacement you picked was too unwieldy lets go back to the one we had before and ill just do the 200t command"): the Wraith is the default again, the hauler a `playground ship=` choice; the hold reads 200 t with no command, the 106 t core tows (5.7 m/s on a taut cable in reverse) and stows. goto=cradle moved into the core road (the hauler clipped the Yards post); den reach from the bow. ExtractionLoopTests 1/1, PlaygroundTests 2/2. Owner, same day: "lighting is weird, it changes depending on camera angle" and "i can't find this Table in the den": the arrival side faced away from the key light (only step tops caught the sun), so three warm floods now light the cave side of the Rock; the Table has a pulsing cyan beacon and HUD markers THE TABLE (F) and SOCKET within 3 km. ExtractionLoopTests 1/1 in the Wraith. Then: "im literally in front of the orb and pressing F, nothing happens": the board was a small toast that needed a typed command; F now opens a board panel (Up/Down, Enter takes the job, F closes), checked live: the Depot Fire accepted from the keys. |
 | EXT-016 | One job, a planning board of leads | [SPEC-93](specs/SPEC-93-extraction.md) | M4 | standard | EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-11-10 | 22111e40 | Owner 2026-11-10: "techinally there should be just one job for the lantern"; "you pick a job and then get to see which options are available to you based on leads/rumours, but you end up deciding and preparing yourself. also similar to how gta 5 prepared heists on a board as well". The board offers the Lantern; taken, it is a planning board of six leads (rumour + prep list ticked from world state), none chosen, Enter tracks one onto the HUD. Lantern Night is scheduled on arrival. Checked live (take, track the Depot Fire, its WOUND and DEPOT markers, ONSITE at the Lantern); ExtractionLoopTests 1/1. |
 | WLD-002 | Trace the ship dependencies and establish ground ownership | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-013, PHY-013, NET-003, NET-013, NET-014 | yes | done | codex (gpt-6) | 2026-12-12 | c937b079 | ADR-0128, a93a8e1d, aa813b2e. Clean compile, 40 checks and native boot. |
-| WLD-003 | Describe contact points from real vehicle fittings | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-005, PHY-005, PHY-006 | yes | in-progress | fleet (gpt-6.3-astra) | 2026-12-12 |  |  |
-| WLD-004 | Lay out the valley and a mixed-surface proving route | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-012, PHY-005 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  |  |
-| WLD-005 | Put the Diver in control of independent seats | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | no | todo |  |  |  |  |
-| WLD-006 | Tune Keel and Needle together | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004, DMG-019 | no | todo |  |  |  |  |
-| WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | no | todo |  |  |  |  |
+| WLD-003 | Describe contact points from real vehicle fittings | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-005, PHY-005, PHY-006 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 78143336 | Ten plans, hardware, turn and support fixtures. Blender and plan checks pass. Integrated tests follow in 005. |
+| WLD-004 | Lay out the valley and a mixed-surface proving route | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-012, PHY-005 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | 9bae0639 | Layered valley, ten parking envelopes, proving route. Integrated tests and views follow in 007. |
+| WLD-005 | Put the Diver in control of independent seats | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | todo |  |  |  |  |
+| WLD-006 | Tune Keel and Needle together | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004, DMG-019 | yes | todo |  |  |  |  |
+| WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | todo |  |  |  |  |
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | no | todo |  |  |  |  |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | no | todo |  |  |  |  |
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | no | todo |  |  |  |  |
@@ -1349,6 +1349,9 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-003 and WLD-004 · Ground inputs (Astra A and B)
+- Integrated ec6b715a and 9ef635e5. Validated connected plans with Blender 5.2.2. Baked 6,622,541 bytes, including articulated Diver. Integrated B’s 9bae0639. Further changes to these producers will be recorded with the first playable. Editor tests for this batch still pending the corresponding consumers.
 
 ### 2026-12-12 — WLD-002 · Ground boot (codex, gpt-6)
 - Pre-cut a68885ec had 7,447 tracked asset paths, 2,649 C# sources, 19 assembly definitions, 210,700 KiB working Assets and a 215,112 KiB Salt Road app. Existing Unity build report took 22.85 s. No clean import or matched frame profile available.
