@@ -66,7 +66,7 @@ namespace Game.App.Drywake
         {
             Wheel => 59f, Chair => 32f, Jet or Bell => 37f, Flotation => 55f,
             Blade => 14f, Sprint => 21f, Locker => 28f, BikeSeat => 8f,
-            Tempest => 51f, Echo => 23f, Rift => 18f, Pad => 44f, Bogie => 790f,
+            Tempest => 51f, Echo => 23f, Rift => 8f, Pad => 44f, Bogie => 790f,
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
 
