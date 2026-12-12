@@ -20,7 +20,7 @@ a.primary:hover{background:#ffc284;color:#1d140c}
 p{color:var(--sub);max-width:62ch;text-wrap:pretty}
 svg{width:22px;height:22px;vertical-align:middle}
 .defs{width:0;height:0;position:absolute}
-img{display:block;width:100%;object-fit:cover;background:#1a1c1e}
+img{display:block;width:100%;height:auto;object-fit:cover;background:#1a1c1e}
 img[role=button]{cursor:zoom-in}
 .eyeline,.credit,em,.row>span,label,h4 span,footer,.slots span{font:var(--mono);text-transform:uppercase;letter-spacing:.07em}
 header,.row,.primary,.sectionHead,.switch,.brand,nav,h3,h4,.caption,.strip button{display:flex;align-items:center}
@@ -192,3 +192,17 @@ body:has(dialog[open]){overflow:hidden}
   .hud button{font-size:13px;padding:9px}
   .tag{font-size:10px;padding:5px 8px;top:6px;left:6px}
 }
+.stats{font:var(--mono);color:var(--gold);white-space:pre;letter-spacing:.04em;margin-bottom:9px}
+#totals{margin:0}
+#tool button{padding:10px 6px}
+nav{overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.tabs{width:max-content;max-width:100%;margin:24px 0 16px;overflow-x:auto}
+.tabs button{white-space:nowrap}
+.panorama{margin-top:clamp(32px,4vw,68px)}
+.fleet article,#hardware article{display:flex;flex-direction:column;align-items:stretch}
+.fleet button,#hardware button{align-self:flex-start;margin-top:auto}
+.fleet p,#hardware p{padding-bottom:22px}
+#routes .fine{margin-top:38px}
+#sites h3{margin-bottom:17px}
+#exposure{max-height:74vh;object-fit:contain;background:#111}
+@media(max-width:650px){.tabs{width:100%;flex-wrap:wrap}.tabs button{padding:10px 12px}}

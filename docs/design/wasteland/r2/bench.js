@@ -7,7 +7,8 @@
   const add = (a,b,k=1) => a.map((v,i) => v + k*b[i]);
   const by = (a,k) => a.map(v => v*k);
   const key = p => p.join(',');
-  const selected = () => plans[$('system').selectedIndex];
+  const build = () => location==='home' ? 'home' : $('system').value;
+  const tintFor = (type,tint='coat') => structural(type) ? (type<6?tint:'truss') : 'part';
   const records = new Map();
   let model, location, tool, rotation=0, turn=0, faces=[], project, scale, cursor;
   const palette = {
@@ -15,7 +16,7 @@
     mark:['#e1b56b','#b09259','#ffe3a2'],
     trim:['#677884','#46565d','#94a3a5'],
     part:['#3b4a54','#29343f','#52626b'],
-    new:['#84cfc1','#4a948e','#b0f7e5']
+    truss:['#6a9ebe','#315c78','#a7d5eb']
   };
 
   function cells(p,d) {
@@ -27,14 +28,17 @@
   }
   function initial() {
     const parts=new Map();
-    const dataset=selected()[location];
+    const dataset=inventory.designs[build()];
     dataset.forEach(([type,x,y,z,w,d,h,q,tint],id)=>{
-      parts.set(id,{type,tint:type>=6 ? 'part' : tint, voxels:cells([x,y,z],[w,d,h])});
+      parts.set(id,{type,tint:tintFor(type,tint), voxels:cells([x,y,z],[w,d,h])});
     });
     return parts;
   }
   function loadPlan() {
-    const id=selected().key+location;
+    const id=build();
+    $('system').disabled=location==='home';
+    $('system').hidden=$('system').disabled;
+    document.querySelector('label[for=system]').textContent=location==='home'?'Belfry':'Build';
     if (!records.has(id)) records.set(id,{parts:initial(),undo:[],uid:1000});
     model=records.get(id);
     cursor=null;
@@ -135,6 +139,7 @@
       }
     }
     $('cellCount').textContent=model.parts.size+' pieces · '+vox.size.toLocaleString('en')+' cells';
+    $('totals').textContent=totals([...model.parts.values()].map(p=>[p.type,p.voxels.length]));
     $('undo').disabled=!model.undo.length;
     ctx.drawImage(base,0,0);
   }
@@ -145,7 +150,7 @@
     }
   }
   function size() {
-    const [w,d,h]=selected().dims[$('part').selectedIndex];
+    const [w,d,h]=inventory.dims[$('part').selectedIndex];
     return rotation%2 ? [d,w,h] : [w,d,h];
   }
   function proposal(face) {
@@ -175,7 +180,7 @@
       }
     } else {
       for (const f of faces) {
-        if (tool===1 ? face.id===f.id : inBlast(f.p,face.p)) {
+        if (tool!==2 ? face.id===f.id : inBlast(f.p,face.p)) {
           ctx.fillStyle=tool===1?'#ffdf8eaa':'#ff572480';
           ctx.fill(f.path);
         }
@@ -200,12 +205,22 @@
         return;
       }
       const type=$('part').selectedIndex;
-      copy.set(model.uid++,{voxels,type,tint:'new'});
-      message='Added '+selected().names[type]+'.';
+      copy.set(model.uid++,{voxels,type,tint:tintFor(type)});
+      message='Added '+inventory.names[type]+'.';
+    } else if (tool===3) {
+      const original=copy.get(face.id);
+      const t=original.type;
+      const type=t<6?t+9:t-9;
+      if (!structural(t) || inventory.dims[t].join()!==inventory.dims[type].join()) {
+        $('status').textContent='No matching footprint. Lift it or choose a slab, brick, key or plate.';
+        return;
+      }
+      copy.set(face.id,{...original,type,tint:tintFor(type)});
+      message=inventory.names[t]+' → '+inventory.names[type]+'.';
     } else if (tool===1) {
       const part=copy.get(face.id);
       copy.delete(face.id);
-      message='Lifted '+selected().names[part.type]+' · '+part.voxels.length+' cells.';
+      message='Lifted '+inventory.names[part.type]+' · '+part.voxels.length+' cells.';
     } else {
       let removed=0;
       for (const [id,part] of model.parts) {
@@ -249,11 +264,12 @@
     $('hint').textContent=[
       'Select a face to attach the piece. Mint fits. Red means occupied or below ground.',
       'Select a block to lift it whole. Try the three pieces between the front tyres.',
-      'Select a cell to punch through the surrounding parts. Undo restores the missing material.'
+      'Select a cell to punch through the surrounding parts. Undo restores the missing material.',
+      'Select a cast piece or truss to exchange it for an equal-size piece from the other kit.'
     ][tool];
   }
   function options() {
-    $('part').replaceChildren(...selected().names.map((n,i)=>new Option(n+'  ·  '+selected().dims[i].join(' × '),i)));
+    $('part').replaceChildren(...inventory.names.map((n,i)=>new Option((structural(i)?(i<6?'Foundry':'Trestle')+' · ':'')+n+' · '+inventory.dims[i].join(' × '),i)));
     rotation=0;
   }
   $('undo').onclick=()=>{
@@ -270,7 +286,7 @@
     turn=(turn+1)%4;
     render();
   };
-  $('system').onchange=()=>{options();loadPlan();describe();};
+  $('system').onchange=()=>{loadPlan();describe();};
   options();
   const setTool=buttonSet('tool',i=>{tool=i;describe();},1);
   $('orient').onclick=()=>{rotation=(rotation+1)%2;setTool(0);};

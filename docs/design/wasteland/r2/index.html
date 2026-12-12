@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#141517">
-<title>DRYWAKE II · Salvage and assembly</title>
+<title>DRYWAKE III · The high desert</title>
 <link rel="stylesheet" href="field.css">
 <script defer src="plans.js"></script>
 <script defer src="field.js"></script>
@@ -30,49 +30,86 @@
 <symbol id="tiles" viewBox="0 0 20 20"><path d="M1 1h7v7H1zM12 1h7v7h-7zM1 12h7v7H1zM12 12h7v7h-7z" fill="currentColor"/></symbol>
 </defs></svg>
 <header>
-  <a class="brand" href="#top" aria-label="Drywake home"><svg><use href="#badge"/></svg><svg><use href="#logo"/></svg><b>II</b></a>
-  <nav aria-label="Field guide"><a href="#kits">Kits</a><a href="#bench">Build</a><a href="#paint">Colour</a><a href="#crew">Crew</a><a href="#pack">Pack</a><a href="#home">Hideout</a><a href="#road">Rides</a><a href="#raid">Raid</a></nav>
+  <a class="brand" href="#top" aria-label="Drywake home"><svg><use href="#badge"/></svg><svg><use href="#logo"/></svg><b>III</b></a>
+  <nav aria-label="Field guide"><a href="#routes">Road</a><a href="#fleet">Fleet</a><a href="#sites">Sites</a><a href="#kits">Kits</a><a href="#bench">Build</a><a href="#paint">Colour</a><a href="#crew">Crew</a><a href="#pack">Pack</a><a href="#home">Hideout</a><a href="#road">Rides</a><a href="#raid">Truck</a></nav>
   <a class="archive" href="../index.html#rigs">Vol. I ↗</a>
 </header>
 <main>
   <div class="hero">
-    <img src="img/summit.jpg" alt="The Diver on the edge of the broken high road with the line down to the next bridge">
+    <img width="1920" height="1080" src="img/launch.jpg" alt="Keel airborne over a sandstone shelf">
     <div class="cover">
-      <div class="eyeline">FIELD GUIDE &nbsp; / &nbsp; VOL. 02</div>
+      <div class="eyeline">FIELD GUIDE &nbsp; / &nbsp; VOL. 03</div>
       <h1><svg role="img" aria-label="Drywake"><use href="#logo"/></svg></h1>
       <p>Strip a bridge. Build a car.<br>Take the high road home.</p>
-      <a href="#kits" class="primary">Compare the kits <svg><use href="#arrow"/></svg></a>
+      <a href="#routes" class="primary">Scout the road <svg><use href="#arrow"/></svg></a>
     </div>
-    <span class="credit">THE CUT &nbsp; / &nbsp; EAST RIM</span>
+    <span class="credit">SALT ROAD &nbsp; / &nbsp; THE LIP</span>
   </div>
+  <section id="routes">
+    <div class="sectionHead">
+      <div><span class="eyeline">01 &nbsp; / &nbsp; TERRAIN</span><h2>Read the crest.</h2></div>
+      <p>At speed, the next ridge hides the landing. Follow the tyre tracks to stay level with the truck. Climb the cliff on the right to get above it.</p>
+    </div>
+    <div class="switch tabs" id="route"><button>Arch</button><button>Dunes</button><button>Jump</button><button>Tunnel</button><button>The Cut</button></div>
+    <img width="1920" height="1080" class="wide" id="landscape" src="img/arch.jpg" alt="The desert arch">
+    <div class="caption"><strong id="landmark"></strong><p id="routeText"></p></div>
+    <h3 class="sub">Make a shortcut <em>Sandstone</em></h3>
+    <div class="switch tabs" id="dig"><button>Sealed</button><button>First cut</button><button>Through</button></div>
+    <img width="1616" height="987" class="wide" id="exposure" loading="lazy" src="img/cut-0.jpg" alt="The Diver at the wall">
+    <div class="caption"><strong id="cutName"></strong><p id="cutText"></p></div>
+    <p class="fine">Blender studies. The Unity player uses the Keel, the truck, a shorter stretch of the road and editable sandstone. The specialist builds, expedition sites and co-op routes below are proposals.</p>
+  </section>
+  <section id="fleet">
+    <div class="sectionHead"><div><span class="eyeline">02 &nbsp; / &nbsp; SPECIALISTS</span><h2>What are you hauling?</h2></div><p>Keel takes two people most places. Give up a seat, a safe landing or a few seconds on the clock and the same inventory builds a very different ride.</p></div>
+    <div class="three fleet">
+      <article><img width="1632" height="1080" loading="lazy" src="img/ballast.jpg" alt="Ballast on six flotation tyres with a rear rack and Tempest turret"><h3>Ballast <em>Haul</em></h3><p>Six wide tyres carry three lockers over soft ground. A second rider runs the Tempest. Take the tunnel with a full load. The jump costs you the rear axle.</p><button data-plan="ballast">Edit Ballast ↗</button></article>
+      <article><img width="1632" height="1080" loading="lazy" src="img/kite.jpg" alt="Kite with twin vertical jump bells and an Echo decoy"><h3>Kite <em>Board</em></h3><p>Fire both jump bells just as the front tyres clear a crest. Land on a moving deck or eject over it. The jets need a long cooldown and the pilot rides alone.</p><button data-plan="kite">Edit Kite ↗</button></article>
+      <article><img width="1632" height="1080" loading="lazy" src="img/splinter.jpg" alt="Splinter, a low single-seat trike with a Rift fork"><h3>Splinter <em>Scout</em></h3><p>Slip through a service slit on three blade tyres. The sprint jets win the run to a gate. A bare saddle, no locker and a fragile front end make the return riskier.</p><button data-plan="splinter">Edit Splinter ↗</button></article>
+    </div>
+    <img width="1880" height="1052" class="wide panorama" loading="lazy" src="img/crossing.jpg" alt="Three specialists crossing the desert on different lines">
+    <div class="caption"><strong>One convoy</strong><p>Splinter gets the gate open. Kite delivers the boarder. Ballast leaves last with every locker full.</p></div>
+  </section>
+  <section id="sites">
+    <div class="sectionHead"><div><span class="eyeline">03 &nbsp; / &nbsp; CO-OP SITES</span><h2>Leave a way out.</h2></div><p>The prize changes the route back. Check both ends of the crossing before lifting anything.</p></div>
+    <h3>The Hanging Yard <em>01 &nbsp; / &nbsp; Counterweight</em></h3>
+    <div class="switch tabs" id="yard"><button>Valley floor</button><button>Upper rail</button></div>
+    <img width="1880" height="1052" class="wide" id="yardShot" loading="lazy" src="img/yard1.jpg" alt="Freight cradles suspended over a dry canyon">
+    <div class="caption"><strong id="yardRole"></strong><p id="yardText"></p></div>
+    <div class="note"><b>Take home two jump bells.</b> Each missing bell raises the cradle. Split the load between cars or bolt one to the platform before pulling the second. Solo, lock the winch and use the maintenance ladder.</div>
+    <h3 class="sub">Floodline <em>02 &nbsp; / &nbsp; Rising water</em></h3>
+    <div class="switch tabs" id="flood"><button>Low water</button><button>High water</button></div>
+    <img width="1880" height="1052" class="wide" id="floodShot" loading="lazy" src="img/flood1.jpg" alt="The dry service bridge across a tidal cistern">
+    <div class="caption"><strong id="floodRole"></strong><p id="floodText"></p></div>
+    <div class="note"><b>Recover the Echo turret.</b> Bolt it to the raft and open the spill gate to carry it home. The empty channel becomes a drive-through shortcut. Alone, jam the gate with a cast slab and climb back up before the flood cycle turns.</div>
+  </section>
   <section id="kits">
     <div class="sectionHead">
-      <div><span class="eyeline">01 &nbsp; / &nbsp; CONSTRUCTION</span><h2>One chassis. Three kits.</h2></div>
-      <p>Same Keel, wheels, light and paint. Pick a building system for the whole world. Keel, Spar and Mantle all stay in the fleet.</p>
+      <div><span class="eyeline">04 &nbsp; / &nbsp; CONSTRUCTION</span><h2>Two kits. One grid.</h2></div>
+      <p>Keel stays the all-rounder. Spend weight on cast armour where you land hard. Put open trusses where you can afford to lose a block.</p>
     </div>
     <div class="row control"><div class="switch" id="format"><button aria-pressed="true">Fitted</button><button aria-pressed="false">Loose blocks</button></div><span>25 CM GRID &nbsp; / &nbsp; SELECT IMAGE TO ENLARGE</span></div>
-    <div class="switch" id="kitPicker" aria-label="Compare in place"><button aria-pressed="true">A · Foundry</button><button aria-pressed="false">B · Trestle</button><button aria-pressed="false">C · Moult</button></div>
+    <div class="switch" id="kitPicker" aria-label="Compare in place"><button aria-pressed="true">A · Mixed</button><button aria-pressed="false">B · Trestle</button><button aria-pressed="false">C · Foundry</button></div>
     <div class="three" id="compare">
       <article>
-        <img src="img/kit-foundry.jpg" alt="Foundry · Keel with clipped cast slabs and a sloped hood">
-        <h3><i>A</i>Foundry <em>My pick</em></h3>
-        <p>Thick castings, bright worn edges, recessed handles. Three pieces make a blunt nose. You can count what to pry off at a glance. Repeated trim can get busy on a long wall.</p>
+        <img width="1600" height="1090" src="img/kit-mixed.jpg" alt="Keel with cast armour and a light roof and rear deck">
+        <h3><i>A</i>Mixed <em>Start here</em></h3>
+        <p>Take a hit on the cast nose. Leave the roof open and hang two spare girders over the rear tyres. You can pull one to repair the road home.</p>
       </article>
       <article>
-        <img src="img/kit-trestle.jpg" alt="Trestle · An open triangulated frame on the same running gear">
+        <img width="1600" height="1090" src="img/kit-trestle.jpg" alt="Keel built on open Trestle framing">
         <h3><i>B</i>Trestle</h3>
-        <p>Join open girders and lay grating over them. Daylight cuts through the hood. A missing brace leaves a clear gap up close. At speed those diagonals can run together.</p>
+        <p>With the same drive power you accelerate faster on a climb. A poor landing can tear the grating away and leave a bare wheel.</p>
       </article>
       <article>
-        <img src="img/kit-moult.jpg" alt="Moult · A crown of curved metal scales and parallel ribs">
-        <h3><i>C</i>Moult</h3>
-        <p>Each block has a spine and an arched skin. Turn a row of scales to run the ribs along the car or across it. The silhouette feels alive. Aiming at the exact seam takes more care.</p>
+        <img width="1600" height="1090" src="img/kit-foundry.jpg" alt="Keel in thick Foundry castings">
+        <h3><i>C</i>Foundry</h3>
+        <p>Dense castings protect the seats on a messy approach. You can afford a scrape at the cost of a longer run up the dune.</p>
       </article>
     </div>
-    <div class="note"><b>Try the same trick in all three.</b> Fit a 3 × 2 slab, a 2 × 2 centre and a second slab across the nose. Turn two long pieces a quarter turn to cover a tyre. Stack the same pattern on the lookout wall. Every piece comes out on its own.</div>
+    <div class="note"><b>Same footprint, different cost.</b> A six-cell Slab weighs 16.32 kg and has 68 HP. A Girder fills that space for 6.12 kg and 26 HP. Swap one below and watch the totals change. These are proposed tuning values.</div>
     <div class="pov">
-      <img id="fitting" src="img/aim.jpg" alt="An empty six-cell volume over the front wheel in the Belfry">
-      <span class="tag">01 &nbsp; / &nbsp; FIRST PERSON</span>
+      <img width="1760" height="988" id="fitting" src="img/aim.jpg" alt="An empty six-cell volume over the front wheel in the Belfry">
+      <span class="tag">04 &nbsp; / &nbsp; FIRST PERSON</span>
       <div class="hud">
         <div><span>FOUNDRY &nbsp; / &nbsp; 3 × 2 × 1</span><b id="pieceName">Slab · 1 available</b></div>
         <button id="bolt" aria-pressed="false">Fit slab +</button>
@@ -82,56 +119,61 @@
   </section>
   <section id="bench">
     <div class="sectionHead">
-      <div><span class="eyeline">02 &nbsp; / &nbsp; REPAIR BENCH</span><h2>Take a piece out.</h2></div>
-      <p>These are the placement volumes behind the renders. Each colour break is a separate part. Try opening the garage roof or adding armour over a wheel.</p>
+      <div><span class="eyeline">05 &nbsp; / &nbsp; REPAIR BENCH</span><h2>Take a piece out.</h2></div>
+      <p>These are the placement volumes behind the renders. Each colour break is a separate part. Turn a cast slab into a girder, blast a hole through the roof or try one of the three specialist builds.</p>
     </div>
     <div class="bench">
       <div class="board">
-        <div class="row"><div class="switch" id="target"><button aria-pressed="true">Keel</button><button aria-pressed="false">Hideout</button></div><button id="turn">Rotate view ↻</button></div>
+        <div class="row"><div class="switch" id="target"><button aria-pressed="true">Vehicle</button><button aria-pressed="false">Hideout</button></div><button id="turn">Rotate view ↻</button></div>
         <canvas id="grid" aria-label="Isometric construction plan. Select an exposed cell with the pointer, or use arrow keys to move and Enter to edit." tabindex="0"></canvas>
         <div class="row"><span id="cellCount"></span><span>OCCUPANCY VIEW</span></div>
       </div>
       <aside>
-        <label for="system">Block kit</label>
-        <select id="system"><option>Foundry</option><option>Trestle</option><option>Moult</option></select>
+        <label for="system">Build</label>
+        <select id="system">
+          <option value="mixed">Keel · Mixed</option><option value="trestle">Keel · Trestle</option><option value="foundry">Keel · Foundry</option>
+          <option value="ballast">Ballast · Six wheels</option><option value="kite">Kite · Jump rig</option><option value="splinter">Splinter · Trike</option>
+        </select>
+        <div class="stats" id="totals"></div>
         <label for="part">Piece</label>
         <select id="part"></select>
         <button id="orient">Rotate piece ↻</button>
-        <div class="switch" id="tool"><button aria-pressed="false">Add</button><button aria-pressed="true">Lift</button><button aria-pressed="false">Blast</button></div>
+        <div class="switch" id="tool"><button aria-pressed="false">Add</button><button aria-pressed="true">Lift</button><button aria-pressed="false">Blast</button><button aria-pressed="false">Swap</button></div>
         <p id="hint"></p><output id="status" aria-live="polite"></output>
         <div class="row"><button id="undo">↶ Undo</button><button id="restore">Rebuild</button></div>
       </aside>
     </div>
-    <p class="fine">Each kit and location keeps its edits until reload. A blast carves cells, including through several blocks. Boxes show clearances, including space for spinning wheels and open trusses. It omits cables, glass and fittings. It has no gravity or structural solver.</p>
-    <h3 class="sub">Working parts <em>Shared across kits</em></h3>
-    <div class="three compact">
-      <article><img src="img/wheel.jpg" alt="Drive wheel with split tread, bead lock, bolts and hub"><h4>Drive wheel <span>2 × 6 × 6</span></h4><p>The lugs throw grit. Keep the tyre clear and cap the space above it with salvage.</p></article>
-      <article><img src="img/seat.jpg" alt="Harness, seat rails and worn bolsters"><h4>Seat <span>3 × 3 × 6</span></h4><p>One working seat per rider. Pull a second one out to make room for a stolen lift pad.</p></article>
-      <article><img src="img/jet.jpg" alt="Thruster with exhaust petals and exposed feed lines"><h4>Thruster <span>2 × 3 × 2</span></h4><p>Clamps over the intake, a hot ring at the outlet. Turn the whole block to change the push.</p></article>
+    <p class="fine">Each plan keeps its edits until reload. Cast pieces are orange, trusses are blue. HP is the sum of individual parts. A blast carves cells, including through several blocks. Boxes show clearances, including space for spinning wheels and open trusses. It omits cables, glass and fittings. It has no gravity or structural solver.</p>
+    <h3 class="sub">Working parts <em>One inventory</em></h3>
+    <div class="switch tabs" id="shelf"><button>Wheels</button><button>Thrust</button><button>Systems</button><button>Payload</button></div>
+    <div class="three compact" id="hardware">
+      <article><img width="1120" height="940" src="img/wheel.jpg" alt="Drive wheel with split tread, bead lock, bolts and hub"><h4>Drive wheel <span>2 × 6 × 6</span></h4><p>The lugs throw grit. Keep the tyre clear and cap the space above it with salvage.</p></article>
+      <article><img width="1120" height="940" src="img/seat.jpg" alt="Harness, seat rails and worn bolsters"><h4>Seat <span>3 × 3 × 6</span></h4><p>One working seat per rider. Pull a second one out to make room for a stolen lift pad.</p></article>
+      <article><img width="1120" height="940" src="img/jet.jpg" alt="Thruster with exhaust petals and exposed feed lines"><h4>Thruster <span>2 × 3 × 2</span></h4><p>Clamps over the intake, a hot ring at the outlet. Turn the whole block to change the push.</p></article>
     </div>
   </section>
   <section id="paint">
-    <div class="sectionHead"><div><span class="eyeline">03 &nbsp; / &nbsp; COLOUR</span><h2>Weather the metal.</h2></div><p>Same shot, three treatments for the entire world. Watch the seams on the hood and the Diver against the road.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">06 &nbsp; / &nbsp; COLOUR</span><h2>Weather the metal.</h2></div><p>Same shot, three treatments for the entire world. Watch the seams on the hood and the Diver against the road.</p></div>
     <div class="three strip" id="looks">
       <button aria-pressed="true"><b>Oxide</b><span class="swatch" style="--a:#a23c1e;--b:#e1bc72;--c:#514d41;--d:#251f1c"></span></button>
       <button aria-pressed="false"><b>Fjord</b><span class="swatch" style="--a:#2b536b;--b:#bbc8bc;--c:#212f40;--d:#ecfc61"></span></button>
       <button aria-pressed="false"><b>Bruise</b><span class="swatch" style="--a:#541d29;--b:#d06932;--c:#30242f;--d:#de5028"></span></button>
     </div>
-    <img class="wide" id="weather" src="img/storm-oxide.jpg" alt="Keel and the Diver in oxide dust on an elevated road">
+    <img width="1920" height="1080" class="wide" id="weather" src="img/storm-oxide.jpg" alt="Keel and the Diver in oxide dust on an elevated road">
     <div class="caption"><strong id="lookName">Oxide</strong><p id="lookStory"></p></div>
   </section>
   <section id="crew">
-    <div class="sectionHead"><div><span class="eyeline">04 &nbsp; / &nbsp; FIELD SUITS</span><h2>Three people on foot.</h2></div><p>Recognise a friend through dust by the shape of their head, shoulders and coat. Every suit takes the same pack.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">07 &nbsp; / &nbsp; FIELD SUITS</span><h2>Three people on foot.</h2></div><p>Recognise a friend through dust by the shape of their head, shoulders and coat. Every suit takes the same pack.</p></div>
     <div class="three portraits">
-      <article><img src="img/diver.jpg" alt="Diver in a pitted white visor helmet, split scarf and pressure suit"><h3>Diver</h3><p>Keep the white brow and split red scarf. A low visor, grit in the seals and rubbed knees tell you where the last landing went wrong.</p></article>
-      <article><img src="img/rook.jpg" alt="Rook in a dark wind coat with three optics and a tall antenna"><h3>Rook</h3><p>Three lenses under a deep hood. The long coat flares on a drop and the aerial bends back when the wind picks up.</p></article>
-      <article><img src="img/caisson.jpg" alt="Caisson in a caged brass pressure helmet and hose harness"><h3>Caisson</h3><p>A bell helmet off a flooded salvage rig. Broad shoulders and a slung air line make a heavy outline even when the light goes.</p></article>
+      <article><img width="1000" height="1270" src="img/diver.jpg" alt="Diver in a pitted white visor helmet, split scarf and pressure suit"><h3>Diver</h3><p>Keep the white brow and split red scarf. A low visor, grit in the seals and rubbed knees tell you where the last landing went wrong.</p></article>
+      <article><img width="1000" height="1270" src="img/rook.jpg" alt="Rook in a dark wind coat with three optics and a tall antenna"><h3>Rook</h3><p>Three lenses under a deep hood. The long coat flares on a drop and the aerial bends back when the wind picks up.</p></article>
+      <article><img width="1000" height="1270" src="img/caisson.jpg" alt="Caisson in a caged brass pressure helmet and hose harness"><h3>Caisson</h3><p>A bell helmet off a flooded salvage rig. Broad shoulders and a slung air line make a heavy outline even when the light goes.</p></article>
     </div>
   </section>
   <section id="pack">
-    <div class="sectionHead"><div><span class="eyeline">05 &nbsp; / &nbsp; BUDDY FIT</span><h2>Two across. Four mounts.</h2></div><p>A horizontal 2 × 1 pack. Each half has a socket on top and one facing back. Only a friend can fit parts. The wearer can dump them at any time.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">08 &nbsp; / &nbsp; BUDDY FIT</span><h2>Two across. Four mounts.</h2></div><p>A horizontal 2 × 1 pack. Each half has a socket on top and one facing back. Only a friend can fit parts. The wearer can dump them at any time.</p></div>
     <div class="split">
-      <img id="back" src="img/pack0.jpg" alt="Unloaded jetpack with two top sockets and two rear sockets">
+      <img width="900" height="712" id="back" src="img/pack0.jpg" alt="Unloaded jetpack with two top sockets and two rear sockets">
       <aside>
         <span class="eyeline">YOUR VIEW AS THE FITTER</span>
         <div class="slots">
@@ -149,29 +191,29 @@
     <p class="fine">Fit study with one example per socket. Each half is 50 cm wide, two grid cells. All four loaded reach the proposed 26 kg limit. Each extra kilogram costs 1% of running speed in this mockup. A solo Diver can make the boarding jump with a bare pack.</p>
   </section>
   <section id="home">
-    <div class="sectionHead"><div><span class="eyeline">06 &nbsp; / &nbsp; THE BELFRY</span><h2>Home comes apart.</h2></div><p>An old turbine service bay above the gorge. Build up from the workshop, walk the roof and make your own route up the rim.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">09 &nbsp; / &nbsp; THE BELFRY</span><h2>Home comes apart.</h2></div><p>An old cable service bay above the gorge. Build up from the workshop, walk the roof and make your own route up the rim.</p></div>
     <div class="switch" id="phase"><button aria-pressed="false">Workshop</button><button aria-pressed="true">Lookout</button><button aria-pressed="false">Breach</button></div>
-    <img class="wide" id="house" src="img/base1.jpg" alt="Belfry with a second storey over the garage">
+    <img width="1680" height="1090" class="wide" id="house" src="img/base1.jpg" alt="Belfry with a second storey over the garage">
     <div class="caption"><strong id="baseName">Lookout</strong><p id="baseStory"></p></div>
-    <div class="note"><b>One rule from the boot soles to the skyline.</b> Everything is made of breakable voxels, including people’s gear, rock, bridge piers and the old turbine. A curved panel still occupies cells. Cut through the middle and the torn edge exposes them. Even the garage floor is fair game.</div>
-    <img class="wide" src="img/overlook.jpg" alt="Rook looks down past the snapped upper viaduct to a car parked on a lower broken span">
+    <div class="note"><b>One rule from the boot soles to the skyline.</b> Everything is made of breakable voxels, including people’s gear, rock, bridge piers and the cable station. A hollow truss still reserves cells. Cut through the middle and the torn edge exposes them. Even the garage floor is fair game.</div>
+    <img width="2056" height="1096" class="wide" src="img/overlook.jpg" alt="Rook looks down past the snapped upper viaduct to a car parked on a lower broken span">
     <div class="caption"><strong>The Cut</strong><p>See that car below Rook? A friend can drive the low span while you ride a service cable to the rim. The bridge ends short. Drop to the car roof, or swing under the break and climb the pier. A crew could even patch the gap with girders.</p></div>
   </section>
   <section id="road">
-    <div class="sectionHead"><div><span class="eyeline">07 &nbsp; / &nbsp; GARAGE</span><h2>Go where cars can’t.</h2></div><p>A narrow approach through wreckage, a fast run up scree or a flooded basin. Each calls for a different build.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">10 &nbsp; / &nbsp; GARAGE</span><h2>Go where cars can’t.</h2></div><p>A narrow approach through wreckage, a fast run up scree or a flooded basin. Each calls for a different build.</p></div>
     <div class="pair">
-      <article><img src="img/needle.jpg" alt="Needle trail bike with a compact frame and exposed rear spring"><h3>Needle <em>Trail bike</em></h3><p>Keep the little bike. Leave it on a broken catwalk and drop the last stretch on foot. A single seat makes it cheap to abandon.</p></article>
-      <article><img src="img/vandal.jpg" alt="Vandal with a stretched frame, enlarged rear tyre and stacked jets"><h3>Vandal <em>Level 10</em></h3><p>A heavy rear wheel and two banks of jets. Scavenge one bank at a time. Keep the nose down on a climb or use the lift to skip the lip of a ravine.</p></article>
+      <article><img width="1520" height="964" src="img/needle.jpg" alt="Needle trail bike with a compact frame and exposed rear spring"><h3>Needle <em>Trail bike</em></h3><p>Keep the little bike. Leave it on a broken catwalk and drop the last stretch on foot. A single seat makes it cheap to abandon.</p></article>
+      <article><img width="1520" height="964" src="img/vandal.jpg" alt="Vandal with a stretched frame, enlarged rear tyre and stacked jets"><h3>Vandal <em>Level 10</em></h3><p>A heavy rear wheel and two banks of jets. Scavenge one bank at a time. Keep the nose down on a climb or use the lift to skip the lip of a ravine.</p></article>
     </div>
     <div class="pair lift">
-      <article><img src="img/float.jpg" alt="A hovering two-seat skiff suspended on four illuminated lift pads"><h3>Undertow <em>Hover skiff</em></h3><p>Skim the brine on four salvaged pads. Lose a corner and that side drags. An open drop still swallows the skiff, so the high road matters.</p></article>
-      <article><img src="img/disc.jpg" alt="A single circular lift pad with bolted segmented collars"><h3>Lift pad</h3><p>One under a loaded trailer takes weight off its axle. A matching set lets you leave the wheels at home. Each raid pays off before the fourth pad.</p></article>
+      <article><img width="1520" height="964" src="img/float.jpg" alt="A hovering two-seat skiff suspended on four illuminated lift pads"><h3>Undertow <em>Hover skiff</em></h3><p>Skim the brine on four salvaged pads. Lose a corner and that side drags. An open drop still swallows the skiff, so the high road matters.</p></article>
+      <article><img width="1120" height="940" src="img/disc.jpg" alt="A single circular lift pad with bolted segmented collars"><h3>Lift pad</h3><p>One under a loaded trailer takes weight off its axle. A matching set lets you leave the wheels at home. Each raid pays off before the fourth pad.</p></article>
     </div>
   </section>
   <section id="raid">
-    <div class="sectionHead"><div><span class="eyeline">08 &nbsp; / &nbsp; THE BREAKWATER</span><h2>Rob a moving foundry.</h2></div><p>Eight wheels, a skirt of plough teeth and three lift pads on the top deck. You need one to get your overloaded salvage trailer back up the climb.</p></div>
+    <div class="sectionHead"><div><span class="eyeline">11 &nbsp; / &nbsp; THE BREAKWATER</span><h2>Rob a moving foundry.</h2></div><p>Eight wheels, a skirt of plough teeth and three lift pads on the top deck. You need one to get your overloaded salvage trailer back up the climb.</p></div>
     <div class="switch" id="chase"><button aria-pressed="true">Road level</button><button aria-pressed="false">Above the deck</button></div>
-    <img class="wide" id="truck" src="img/breaker.jpg" alt="Diver boosts out of Keel towards a huge eight-wheel hauler on the cliff road">
+    <img width="1920" height="1136" class="wide" id="truck" src="img/breaker.jpg" alt="Diver boosts out of Keel towards a huge eight-wheel hauler on the cliff road">
     <div class="three text">
       <article><h4>01 &nbsp; Run alongside</h4><p>Match speed on the lower road. Your friend drives. Pop out of the passenger seat and carry your speed across. Solo, let the car roll.</p></article>
       <article><h4>02 &nbsp; Catch the ladder</h4><p>Aim for the notch between the wheel pairs. Miss it and the next switchback brings you level with the roof. Take the high road on the retry.</p></article>
@@ -180,12 +222,12 @@
   </section>
   <section class="finish">
     <span class="eyeline">DIRECTION &nbsp; / &nbsp; OPEN FOR REVIEW</span>
-    <h2>Foundry in Oxide.</h2>
-    <p>I’d start with the cast pieces. The chipped edges make the double use of a slab obvious even on the car and the garage. I’d save Fjord for cold elevations and try less edge wear on wide walls. My test for the next pass is whether two people can read a damaged build from the driver’s seat.</p>
+    <h2>Cast nose. Open back.</h2>
+    <p>Cast the nose and leave the back light enough for two jump bells. I’d save Fjord for cold elevations and try less edge wear on wide walls. My test for the next pass is whether two people can read a damaged build from the driver’s seat.</p>
     <a class="primary" href="#kits">Back to the comparison ↑</a>
   </section>
 </main>
-<footer>Drywake II &nbsp; / &nbsp; WLD-001 &nbsp; · &nbsp; Original Blender studies and browser mockups. Movement, physics and co-op are proposals. &nbsp; · &nbsp; Inter + JetBrains Mono, SIL OFL 1.1</footer>
+<footer>Drywake III &nbsp; / &nbsp; WLD-001 &nbsp; · &nbsp; Original Blender studies and browser mockups. The Unity drive is a separate local player. &nbsp; · &nbsp; Inter + JetBrains Mono, SIL OFL 1.1</footer>
 <dialog id="viewer" aria-label="Enlarged render"><div class="row"><span id="frame"></span><button id="close">Close ×</button></div><img id="large" alt=""><div class="row"><button id="prev">← Prev</button><p id="caption"></p><button id="next">Next →</button></div></dialog>
 </body>
 </html>

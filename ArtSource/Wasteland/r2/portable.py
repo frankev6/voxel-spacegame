@@ -1,4 +1,4 @@
-"""Create an offline Volume II, including fonts and their licence notices."""
+"""Create an offline Volume III, including fonts and their licence notices."""
 import base64
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ import re
 
 from run import root, out
 book = out.parent
-target = root / 'Logs/wld/Drywake-II.html'
+target = root / 'Logs/wld/Drywake-III.html'
 
 
 def uri(path,mime):
@@ -32,8 +32,10 @@ if __name__=='__main__':
     page=re.sub(r' src="img/([\w-]+).jpg"',r' data-initial="\1"',page)
     required=set(re.findall(r'data-initial="([\w-]+)"',page))
     required.update(['fit','leap','base0','base2','storm-bruise','storm-fjord'])
-    required.update('tray-'+k for k in ['foundry','trestle','moult'])
+    required.update('tray-'+k for k in ['foundry','trestle','mixed'])
     required.update('pack'+str(mask) for mask in range(16))
+    required.update('part-'+str(part) for part in range(15,24))
+    required.update(['arch','bore','launch','climb','summit','cut-1','cut-2','yard2','flood2'])
     assert required==images.keys(),required^images.keys()
     scripts=['const images='+json.dumps(images)+';',
              'document.querySelectorAll("[data-initial]").forEach(i=>i.src=images[i.dataset.initial]);']

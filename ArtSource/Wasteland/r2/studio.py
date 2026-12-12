@@ -1,4 +1,4 @@
-"""Drywake II. Shared look development, material layers and camera rigs."""
+"""Drywake III. Shared look development, material layers and camera rigs."""
 import math
 from math import pi, cos, sin, radians
 from pathlib import Path
@@ -54,6 +54,9 @@ def material(key):
     shader = t.nodes.get('Principled BSDF')
     if c.startswith('+'):
         shader = node(t,'Emission',Color=rgb(c[1:]),Strength=5 if key!=light else 8)
+    elif key in ('9b6745','e3b686','ad825d','574843'):
+        from strata import mineral
+        mineral(t,shader,node(t,'NewGeometry').outputs['Position'],rgb(c))
     else:
         # World-scale wear. A dragged low-frequency stain, fine pitting and
         # sparse chips reveal the darker primer beneath enamel.
@@ -362,3 +365,15 @@ if __name__=='__main__':
     if name in ('aim','fit'):
         import reach
         reach.fitting(name=='fit')
+    if name in ('climb','arch','bore','launch'):
+        import desert
+        desert.shot(name)
+    if name.startswith('part-') or name in ('ballast','kite','splinter'):
+        import expedition
+        expedition.shot(name)
+    if name.startswith(('yard','flood')) or name=='crossing':
+        import sites
+        sites.shot(name)
+    if name.startswith('cut-'):
+        import strata
+        strata.breach(int(name[-1]))

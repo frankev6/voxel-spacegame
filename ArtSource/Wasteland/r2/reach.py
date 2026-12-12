@@ -5,20 +5,18 @@ from crew import suit
 from layout import house
 
 def cliff(x,y,z,r,depth=80,small=False):
-    # Cluster columns into ledges, then cut through the same rock beds horizontally.
+    from strata import butte,ironstone,capstone
+    # Severely eroded columns follow the canyon shelf down to the valley floor.
     for i in range(9 if small else 28):
         u,v=rand(-1,1),rand(-1,1)
-        X,Y=round((x+u*r)*2)*.5,round((y+v*r)*2)*.5
-        W,D=(round(rand(.29,.91)*r*2)*.5 for j in range(2))
-        Z=round(z+(1-u*u-v*v)*r*rand(.6,2.4))
-        box((X,Y,Z-depth*.5),(W,D,depth),pick(['stone','rock','basalt','shale']))
-        if not small:
-            for j in range(4):
-                h=pick([.5,1,2])
-                box((X,Y,Z-rand(.5,23)-h/2),(W+.5,D+.5,h),pick(['stone','rock','shale']))
-            for j in range(5):
-                box((X+rand(-W/2,W/2),Y+rand(-D/2,D/2),Z),
-                    (rand(.5,W),rand(.5,D),rand(.5,2)),pick(['rock','basalt','shale']))
+        X,Y=x+u*r,y+v*r
+        W,D=(rand(.29,.91)*r for j in range(2))
+        Z=z+(1-u*u-v*v)*r*rand(.6,2.4)
+        if i<(2 if small else 5):
+            h=min(44,depth)
+            butte(X,Y,Z-h,W*1.744,h,D*1.482,ironstone if i%3 else capstone)
+            if depth>h:
+                box((X,Y,Z-(h+depth)*.5-1),(W*1.47,D*1.43,depth-h+8),ironstone)
 
 
 def ladder(x,y,z,h):
@@ -26,34 +24,6 @@ def ladder(x,y,z,h):
         rod((x+.332*s,y,z),(x+.332*s,y,z+h+.413),.043,accent)
     for j in range(int(h/.31)+1):
         rod((x-.338,y,z+j*.31),(x+.338,y,z+j*.31),.029,nick)
-
-
-def turbine(radius):
-    # A dead tidal wheel, girders interrupted where the rim has come away.
-    for j in range(64):
-        if 26<=j<=29:
-            continue
-        a=j*pi/32
-        with at(rot=(0,a,0)):
-            box((0,0,radius),(radius*.097,2.07,radius*.094),trim if j%4 else paint,.047)
-            for s in [-1,1]:
-                box((0,s*1.053,radius),(radius*.094,.192,radius*.033),steel,.022)
-                if j%4==0:
-                    box((0,s*1.17,radius),(.457,.137,.22),dial)
-    for j in range(9):
-        if j==4:
-            continue
-        with at(rot=(0,j*pi*2/9,0)):
-            for b in range(6):
-                if j in (2,7) and b>1:
-                    continue
-                box((radius*b*.025,0,(.195+b*.141)*radius),
-                    ((.067+b*.028)*radius,.951,radius*.15),rust if b<2 else steel,
-                    .041,(0,.19,.32))
-    rod((0,-1.528,0),(0,1.53,0),radius*.17,iron,32)
-    for t in [-1,1]:
-        rod((0,t*1.53,0),(0,t*1.953,0),radius*.134,paint,32)
-        ring((0,t*1.968,0),(0,1,0),radius*.11,.14,brass)
 
 
 def span(x,y,z,n,turn=0,broken=True):
@@ -78,6 +48,7 @@ def span(x,y,z,n,turn=0,broken=True):
 
 
 def gorge():
+    render.scene.cycles.samples=4 if draft else 8
     box((0,0,-53),(470,470,2),'basalt')
     for i in range(24):
         a=i*pi/12
@@ -86,9 +57,6 @@ def gorge():
     for x,y,z,r in [(-52,12,12,8),(-38,-19,18,7),(18,46,11,7),(49,7,32,12),
                     (-22,50,4,11),(-32,30,-4,7),(6,65,38,9),(-15,9,-27,6)]:
         cliff(x,y,z,r,128)
-    for x,y,z in [(-41,34,12),(6,57,24),(-41,-22,19)]:
-        with at((x,y,z),(0,0,.57)):
-            turbine(16)
     span(-42,21,5,11,.16)
     span(-41,7,-14,9,-.28,False)
     for i in range(7):
@@ -136,12 +104,21 @@ def road(width=7,dist=19):
             box((0,0,.723),(.248,.214,.051),dial)
 
 
+def haul_bridge():
+    # Haulage cables terminate on a steel service bridge over the back wall.
+    for x in [-5,4]:
+        box((x,8,3),(.479,.72,16),iron,.026)
+        for j in range(8):
+            box((x,8,1+j*1.32),(.545,.811,.283),trim,.023)
+        box((x,8,11.1),(.38,.382,.245),tail)
+    span(-6,8,9,3,.125,False)
+
+
 def base(phase):
     gorge()
     cliff(4,12,-12,7)
     road(6,9)
-    with at((-2,8,8),(0,0,.34)):
-        turbine(12)
+    haul_bridge()
     assembly(0,house(0,phase),True)
 
     for x in [-1.793,1.793]:
@@ -172,7 +149,7 @@ def base(phase):
         for x in [-3.18,-.787]:
             rod((x,1.613,5.15),(x,1.613,7.742),.073,steel)
             box((x,1.631,7.78),(.142,.149,.18),tail)
-            cable((x,1.613,7.546),(3.812,9.126,11.486),2.7,.034)
+            cable((x,1.613,7.546),(4,8,10.93),2.7,.034)
         for j in range(5):
             box((-2.2+j*.402,1.4,5.6),(.29,.816,.56),trim,.028)
         if phase==1:
@@ -247,8 +224,6 @@ def overlook():
     span(-38,1,-4,9,.118)
     with at((-3.7,5.02,-3.64),(0,0,1.689)):
         keel(0,True)
-    with at((-14.2,22.67,16),(0,0,.336)):
-        turbine(11)
     for y in range(7):
         for x in range(8):
             box((12+x,-5+y,-17),(1,1,53.5),'shale' if x%4 else 'basalt')
@@ -270,6 +245,7 @@ def fitting(fitted):
     aim=V((1.25,-2.125,1.625))
     setup(eye,aim,lens=30,mist=93,look='oxide')
     gorge()
+    haul_bridge()
     assembly(0,house(0),True)
     road(6,9)
     keel(0,missing=None if fitted else (4,-10,6))

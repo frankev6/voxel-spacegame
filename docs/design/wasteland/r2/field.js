@@ -20,33 +20,56 @@ function show(img, id, description) {
   img.setAttribute('aria-label', 'Enlarge ' + description);
 }
 
+function structural(type) {
+  return type < 6 || (type >= 9 && type < 15);
+}
+function partStats(type, count) {
+  const scale=count / inventory.dims[type].reduce((a,b)=>a*b);
+  if (structural(type)) return [count*(type<6?2.72:1.02),scale*(type<6?68:26)];
+  return inventory.values[type].map(n=>n*scale);
+}
+function totals(pieces) {
+  let kg=0, hp=0;
+  for (const [type,count] of pieces) {
+    const [weight,health]=partStats(type,count);
+    kg+=weight;
+    hp+=health;
+  }
+  return Math.round(kg).toLocaleString('en')+' kg   /   '+Math.round(hp).toLocaleString('en')+' HP';
+}
+
 const kits = all('#compare img');
-const titles = ['Foundry','Trestle','Moult'];
-const original = kits.map(i => i.alt);
+const keys = ['mixed','trestle','foundry'];
+const original = kits.map(i=>i.alt);
 const lists = kits.map((img,k) => {
   const list = document.createElement('div');
   list.className = 'sizes';
-  for (const i of [3,4,5,0,1,2]) {
-    const item = document.createElement('span');
-    const title = document.createElement('b');
-    title.textContent = plans[k].names[i];
-    item.append(title,plans[k].dims[i].join(' × '));
+  const article=img.closest('article');
+  const stats=document.createElement('div');
+  stats.className='stats';
+  stats.textContent=totals(inventory.designs[keys[k]].map(([t,x,y,z,w,d,h])=>[t,w*d*h]));
+  article.querySelector('h3').after(stats);
+  const ids=k===0?[2,11,1,10,5,14]:[3,4,5,0,1,2].map(n=>n+(k===1?9:0));
+  for (const i of ids) {
+    const item=document.createElement('span');
+    const title=document.createElement('b');
+    title.textContent=inventory.names[i];
+    item.append(title,inventory.dims[i].join(' × '));
     list.append(item);
   }
-  img.closest('article').append(list);
+  article.append(list);
   return list;
 });
 buttonSet('format', loose => {
   $('compare').classList.toggle('loose', Boolean(loose));
   kits.forEach((img,k) => {
-    show(img,(loose ? 'tray-' : 'kit-') + plans[k].key,
-      loose ? titles[k] + ' · Six loose blocks in two rows' : original[k]);
+    const desc = ['Sharing a footprint · cast slabs and girders','Trestle · Six parts','Foundry · Six parts'];
+    show(img,(loose ? 'tray-' : 'kit-')+keys[k],loose ? desc[k] : original[k]);
     lists[k].hidden = !loose;
   });
 });
-
 buttonSet('kitPicker', active => {
-  kits.forEach((image,i) => image.closest('article').classList.toggle('picked',i === active));
+  kits.forEach((image,i) => image.closest('article').classList.toggle('picked',i===active));
 });
 
 let installed = false;
@@ -75,7 +98,7 @@ buttonSet('phase', (i,name) => {
   $('baseName').textContent = name;
   $('baseStory').textContent = [
     'Drive in at ground level. There are 366 structural pieces in this bay, including the floor. In first person, one player can extend the roof while the other fits a seat or replaces cracked slabs below.',
-    'The crew brought back 197 more pieces. A second storey and a low wall give you somewhere to watch the convoy. Climb its ladder, then take the service cable up to the turbine.',
+    'The crew brought back 197 more pieces. A second storey and a low wall give you somewhere to watch the convoy. Climb its ladder, then take the service cable up to the service bridge.',
     'The corner loses 45 blocks in one hit. The hole opens a second way in. Borrow pieces from the parapet to close it, or leave a gap and turn the opening into a loading hatch.'
   ][i];
 },1);
@@ -107,6 +130,73 @@ function fit(next) {
 slots.forEach((button,i) => button.onclick = () => fit(mask ^ 1 << i));
 $('dump').onclick = () => fit(0);
 fit(0);
+
+function plates(control, photo, title, detail, rows) {
+  buttonSet(control,i=>{
+    const [id,heading,copy]=rows[i];
+    show($(photo),id,heading + ' · ' + copy);
+    $(title).textContent=heading;
+    $(detail).textContent=copy;
+  });
+}
+plates('route','landscape','landmark','routeText',[
+  ['arch','The throat','Two lines run under the ribs. Take the low side next to the hauler or climb the windward bank until you can look down into its cargo.'],
+  ['climb','Slip face','A long climb and a blind drop. Cross the ridges diagonally to keep the tyres down. Hit them square to clear the trough.'],
+  ['launch','The lip','The shelf ends abruptly. The white post marks the last straight run at the far ledge. Leave early and a sand chute catches you below.'],
+  ['bore','The bore','A mountain road wide enough to pass the truck. Follow the roof lights out or break through a side chamber and cut a bend off the run.'],
+  ['summit','The Cut','A second biome above the salt. Get out here. Cable bridges and broken floors lead down to the workshop in the gorge.']
+]);
+plates('dig','exposure','cutName','cutText',[
+  ['cut-0','Trace a seam','A dark mineral layer crosses several blocks. The step below it gives the Diver somewhere to stand.'],
+  ['cut-1','Read the depth','The first bite exposes a new surface inside the wall. You can still put your boots on the uncut ledge.'],
+  ['cut-2','Open the line','The Keel is visible on the far side. Widen the opening for the tyres or keep it tight enough that only a person can follow.']
+]);
+plates('yard','yardShot','yardRole','yardText',[
+  ['yard1','At the winch','Hook Ballast to the line and reverse to raise the lowest freight car. A friend on the cable calls the stop when both decks line up.'],
+  ['yard2','On the rail','Boost across the couplings while the driver holds tension. Pull the first bell out and the driver has to pay out cable for your way back.']
+]);
+plates('flood','floodShot','floodRole','floodText',[
+  ['flood1','In the cistern','Run across the maintenance bridge. One player unpins the pallet while the other climbs to the inlet wheel.'],
+  ['flood2','At the wheel','Flood the chamber to carry your partner to the upper gallery. Stop short of the ceiling or the last ledge disappears under water.']
+]);
+all('[data-plan]').forEach(button=>button.onclick=()=>{
+  $('target').querySelector('button').click();
+  $('system').value=button.dataset.plan;
+  $('system').dispatchEvent(new Event('change'));
+  location.hash='bench';
+});
+const bins=[
+  [[6,'wheel','Deep tread and a protected hub. Budget six cells above the axle for the tyre.'],
+   [15,'part-15','Stay on top of loose sand with a heavy load. The extra width costs room at the hub.'],
+   [16,'part-16','A narrow wheel that slips between broken rails. It sinks first on soft slopes.']],
+  [[8,'jet','Push through a long climb. Leave the hot end clear of the cargo rack.'],
+   [17,'part-17','A brief upward kick. Fit a pair on opposite sides to jump without rolling.'],
+   [18,'part-18','Fast response out of a bend. Runs hot before the end of a long straight.']],
+  [[19,'part-19','A short electric storm slows nearby pursuit vehicles. A second rider steers the field.'],
+   [20,'part-20','Leave a false convoy on the scanners and make a quiet turn into the tunnel.'],
+   [21,'part-21','A fork of violet light pushes a rival sideways. A light trike feels the recoil.']],
+  [[7,'seat','One seat per rider. Free up its space when you travel alone.'],
+   [22,'part-22','Return four small finds in one sealed bin. Pop the entire locker free if the car is stranded.'],
+   [23,'part-23','Ride low between the wheels. A fast dismount matters more than protection on a scout.']]
+];
+const racks=all('#hardware article');
+racks.forEach(article=>article.append(document.createElement('button')));
+buttonSet('shelf',i=>bins[i].forEach(([type,id,copy],index)=>{
+  const card=racks[index], name=inventory.names[type];
+  show(card.querySelector('img'),id,name+' · '+copy);
+  const size=document.createElement('span');
+  size.textContent=inventory.dims[type].join(' × ');
+  card.querySelector('h4').replaceChildren(name,size);
+  card.querySelector('p').textContent=copy;
+  const button=card.querySelector('button');
+  button.textContent='Fit in bench ↗';
+  button.setAttribute('aria-label','Fit '+name+' in bench');
+  button.onclick=()=>{
+    $('part').selectedIndex=type;
+    $('part').dispatchEvent(new Event('change'));
+    location.hash='bench';
+  };
+}));
 
 const gallery = all('section img');
 let page = 0;

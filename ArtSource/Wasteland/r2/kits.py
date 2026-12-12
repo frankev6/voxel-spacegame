@@ -70,44 +70,9 @@ def trestle(i,w,d,h,c,far):
             box((0,-y+(j+.5)*dy,z),(w*.89,dy*.52,.026),steel if i==5 else c,.004)
 
 
-def moult(i,w,d,h,c,far):
-    # Arched skins joined on a low, narrow rail. Each scute has its own lip.
-    x,y,z=w/2,d/2,h/2
-    box((0,0,-.63*z),(.52*w,d-.012,.66*z),iron,.014)
-    slices=8 if far else 16
-    def point(a,t,lift=0):
-        f=(a-.5)*2
-        height=1-f*f*.83
-        profile=(.39+.61*t) if i==3 else (1-.27*(t-.75)**2)
-        return (f*x*(.75+.236*t),-y+t*(d-.014)+(.044 if i else .022)*(1-t)*f*f,
-                -z*.6+1.55*z*profile*height+lift)
-    n=1 if i==0 else 3 if i in (3,5) else 2
-    for j in range(n):
-        a=j/n
-        b=(j+1)/n
-        verts=[]
-        for k in range(slices+1):
-            for t,u in [(a,0),(b,-.042),(b,-.085),(a,-.034)]:
-                verts.append(point(k/slices,t,u))
-        fs=[(0,1,2,3),tuple(reversed(range(4*slices,4*slices+4)))]
-        for k in range(slices):
-            for l in range(4):
-                p,q=k*4+l,k*4+(l+1)%4
-                fs.append((p,p+4,q+4,q))
-        mesh(verts,fs,c if j or i!=5 else trim,.005)
-        hose([point(k/slices,a,.001) for k in range(slices+1)],.011,
-             accent if j==0 and i in (3,2) else nick,6)
-        if not far:
-            for u in [.14,.86]:
-                rod(point(u,a+.04),point(u,a+.04,.014),.013,brass,8)
-    if not far:
-        for f in [-1,1]:
-            rod((x*f*.57,y*.84,-.73*z),(x*f*.57,-y*.87,-.73*z),.031,brass,16)
-
-
 def block(k,i,c=paint,far=False):
     w,d,h=[v*.25 for v in layout.sizes[k][i]]
-    [foundry,trestle,moult][k](i,w,d,h,c,far)
+    [foundry,trestle][k](i,w,d,h,c,far)
 
 
 def assembly(k,plan,far=False):
@@ -121,7 +86,7 @@ def assembly(k,plan,far=False):
             elif i==8:
                 jet()
             else:
-                block(k,i,c,far)
+                block(1,i-9,c,far) if i>=9 else block(k,i,c,far)
 
 
 def lampbar(w=.48):
@@ -135,7 +100,9 @@ def lampbar(w=.48):
 
 
 def keel(k,far=False,missing=None):
-    plan=layout.keel(k)
+    plan=layout.keel(k) if k!=2 else layout.blend(layout.keel(0))
+    if k==2:
+        k=0
     assembly(k,[p for p in plan if tuple(p[1:4])!=missing],far)
     for s in [-1,1]:
         for y in [-1.75,1.75]:
@@ -181,11 +148,6 @@ def keel(k,far=False,missing=None):
             rod((side*.087,-.921,1.622),(side*.224,-.743,1.786),.011,steel)
         beam((0,-1.007,1.526),(0,-.366,2.2),.06,steel)
         box((0,-1.658,1.386),(.383,.65,.092),trim,.029,(-.276,0,0))
-    if k==2:
-        for s in [-1,1]:
-            for j in range(4):
-                with at((s*1.21,-.58+j*.36,1.14+.082*j),(-.14,-s*.71,0)):
-                    block(2,1,paint)
     for s in [-1,1]:
         box((s*.294,-.61,1.48),(.492,.186,.169),steel,.024)
     ring((.364,-.488,1.406),(0,1,.55),.168,.022,rubber)
@@ -199,8 +161,18 @@ blackwire='0d1113'
 
 def shot(key):
     mode,key=key.split('-')
-    k=layout.kits.index(key)
-    if mode=='kit':
+    k=2 if key=='mixed' else layout.kits.index(key)
+    if mode=='tray' and k==2:
+        setup((3.3,-6.51,5.72),(0,0,.31),ortho=4.19,size=.88)
+        for x,q in [(-1,0),(1,1)]:
+            for j,i in enumerate([2,1,2]):
+                with at((x*1.17,(-.62,0,.62)[j],.129)):
+                    block((j+q)%2,i,paint if i==2 else accent)
+        for j in range(4):
+            with at((0,0,.127+.25*j)):
+                block(j%2,2,trim if j<3 else paint)
+        finish(1350,990)
+    elif mode=='kit':
         setup((5.23,-8.15,4.59),(0,-.104,1.126),lens=53,size=1.36)
         keel(k)
         finish(1600,1090)

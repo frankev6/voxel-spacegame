@@ -1,20 +1,16 @@
 """Integer placement plans shared by the turntable, hideout and repair bench."""
 import itertools
-import json
-from pathlib import Path
 
-kits = ['foundry','trestle','moult']
+kits = ['foundry','trestle']
 # Width, depth and height before turning. These are clearance boxes. All
 # shapes, including arches and trusses, reserve their full building volume.
 names = [
     ['Key','Brick','Slab','Batter','Pier','Plate'],
     ['Joint','Tie','Girder','Gusset','Tower','Grating'],
-    ['Lock','Scale','Ridge','Scoop','Flute','Vault']
 ]
 sizes = [
     [(1,1,1),(2,2,1),(3,2,1),(2,4,2),(1,2,3),(4,4,1)],
     [(1,1,1),(2,2,1),(3,2,1),(2,6,2),(1,1,4),(4,4,1)],
-    [(1,1,1),(2,2,1),(3,2,1),(2,3,2),(1,2,3),(4,4,1)]
 ]
 hardware=['Wheel','Seat','Jet']
 dims=[(2,6,6),(3,3,6),(2,3,2)]
@@ -50,8 +46,6 @@ def keel(k):
             put(1,x,y,3,0,'trim')
         if k!=1:
             put(1,x,-5,5,0,'coat' if x in (-4,2) else 'mark')
-        if k==2:
-            put(1,x,-6,4,0,'trim')
     for s in [-1,1]:
         x=-4 if s<0 else 3
         for y in [-3,1]:
@@ -79,12 +73,6 @@ def keel(k):
     elif k==1:
         for x in [-4,2]:
             put(3,x,-3,9,2,'trim')
-    else:
-        for x in [-4,-2,0,2]:
-            put(3,x,-2,9,0,'mark' if x==-2 else 'coat')
-            put(3,x,1,9,2)
-        for x in [-4,3]:
-            put(4,x,1,6)
     return plan
 
 
@@ -138,6 +126,23 @@ def house(k,phase=1):
     return plan
 
 
+def blend(plan,home=False):
+    # A shared inventory. 0..5 are cast parts, 6..8 the original hardware,
+    # 9..14 the corresponding truss library. Never shrink a clearance to swap.
+    result=[]
+    for entry in plan:
+        p=entry.copy()
+        i,x,y,z=p[:4]
+        if i<6 and sizes[0][i]==sizes[1][i]:
+            light=(i==5 and z>0) or (i==2 and z>=12) if home else (
+                (i==2 and (y>=4 or y==-7)) or (i==5 and z>2) or
+                (i in (1,0) and y>=-4) or (i==5 and y in (-2,2)))
+            if light:
+                p[0]+=9
+        result.append(p)
+    return result
+
+
 def validate(plan):
     occupied={}
     for p in plan:
@@ -163,7 +168,6 @@ def validate(plan):
 
 
 if __name__=='__main__':
-    designs=[]
     for k,key in enumerate(kits):
         car,home=keel(k),house(k)
         assert [p[0] for p in car if p[2]==-11]==[2,1,2]
@@ -172,6 +176,5 @@ if __name__=='__main__':
         assert len(home)-len(house(k,2))==45
         for plan in car,house(k,0),home,house(k,2):
             print(key,len(plan),validate(plan))
-        designs.append(dict(key=key,names=names[k]+hardware,dims=sizes[k]+dims,car=car,home=home))
-    page=Path(__file__).resolve().parents[3]/'docs/design/wasteland/r2'
-    (page/'plans.js').write_text('// Generated from ArtSource/Wasteland/r2/layout.py\nconst plans = '+json.dumps(designs,separators=(',',':'))+';\n')
+    from fleet import write
+    write()

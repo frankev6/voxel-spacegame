@@ -1,10 +1,10 @@
 # Drywake concept plates
 
-## Volume II
+## Volume III
 
-Open the [kit comparison](../../docs/design/wasteland/r2/index.html#kits) to review the second study. In the second book, one placement cell is 25 cm. The 50 cm pack sockets are a separate measure. The generated plans describe rectangular clearances per part. The rendering adds surface detail, working gear, glass, braces and scenery. The interactive bench edits six independent copies of those plans in memory. Both the first-person fitting and the four pack switches use fixed-angle Blender plates.
+Open the [kit comparison](../../docs/design/wasteland/r2/index.html#kits) to review the shared kit. In the current book, one placement cell is 25 cm. The 50 cm pack sockets are a separate measure. The generated plans describe rectangular clearances per part. The rendering adds surface detail, working gear, glass, braces and scenery. The interactive bench edits seven independent copies of those plans in memory. Both the first-person fitting and the four pack switches use fixed-angle Blender plates.
 
-From the repository root, run the checks and export in the background. The first command rebuilds the browser data and verifies overlap, face connectivity, guard rotation and wall counts. The second embeds 44 JPEGs, scripts, fonts and both OFL notices in `Logs/wld/Drywake-II.html`. The final two examples render previews and the complete set respectively. Run the export again after the full render finishes. The runner uses the same Blender path override as Volume I and a 270-second deadline for each image.
+From the repository root, run the checks and export in the background. The first command rebuilds the browser data and verifies overlap, face connectivity, guard rotation and wall counts. The second embeds 68 JPEGs, scripts, fonts and both OFL notices in `Logs/wld/Drywake-III.html`. The final two examples render previews and the complete set respectively. Run the export again after the full render finishes. The runner uses the same Blender path override as Volume I and a 270-second deadline for each image.
 
 ```sh
 mkdir -p Logs/wld
@@ -14,7 +14,9 @@ python3 ArtSource/Wasteland/r2/run.py --draft kit-foundry aim fit > Logs/wld/pre
 python3 ArtSource/Wasteland/r2/run.py $(for f in docs/design/wasteland/r2/img/*.jpg; do basename "$f" .jpg; done) > Logs/wld/render.log 2>&1 &
 ```
 
-Run each example separately so a render and a draft never write to the same log. Use `layout.py` for integer plans, `kits.py` for the three sets of pieces, `studio.py` for light, finish and hardware, `crew.py` for suits, `reach.py` for the valley and base, and `salvage.py` for the bikes, skiff and hauler.
+Run each example separately so a render and a draft never write to the same log. Use `layout.py` for integer plans, `kits.py` for Foundry, Trestle and mixed builds, `studio.py` for light, finish and hardware, `crew.py` for suits, `reach.py` for the valley and base, and `salvage.py` for the bikes, skiff and hauler.
+
+`fleet.py` holds the specialist plans and weights. `expedition.py` renders the extra hardware and vehicles. `strata.py` builds a solid grid, exposes the cut faces and shades the rock. `desert.py` and `sites.py` stage the road and the two co-op challenges. The Unity player uses the same Blender primitives through `tools/drywake/geometry.py` and `unity_bake.py`. The terrain in that build is generated separately at runtime.
 
 ## Volume I
 
