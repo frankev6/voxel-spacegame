@@ -14,6 +14,7 @@ Drop from the striped edge, aim at a driver’s seat and press **F**. Head strai
 | Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on a bike or slide on four wheels |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
+| C | Approach an opened locker to recover enamel | Cycle recovered finishes on this ride |
 | B | First-person workshop | Exit the seat before working |
 | X | Cut rock or structures outside the workshop | Cut where you look |
 | R, G | Return home, recovery menu | Right nearby, recovery menu |
@@ -26,6 +27,12 @@ In chase view, hold **S** to back up and let the camera swing round. Steer hard,
 A passenger seat gives you a ride without steering. **G then 3** restores the stock design in the field. On foot it brings your last ride to a free space beside you. In the driver’s seat it keeps you aboard. Use **G then 1** to right the existing machine with its current parts and damage.
 
 In the workshop, scroll through the parts or use 1–9 for the first nine. **Q** rotates, left click fits, right click pulls and **E** repairs a damaged part on a stopped vehicle. Refit missing parts. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
+
+## Beyond the workshop
+
+Take the east road to the wind bowl. A broken sand ferry lies on the inside bank. Follow the exposed rail down into the hold, aim at the cyan stripe and hold **X**. Step close to the opened locker on foot. **C** in the driver’s seat cycles your recovered colours and the factory finish. The chosen coat stays with that machine through a refit or a restore.
+
+Look for two more lockers near the Hanging Yard and in the side passage off the bore. At the crawler, jump the expanding ring or take cover behind the wreck. The slipway leads out to the Floodline. Try the shallow crossing on tyres and on Undertow’s lift pads.
 
 ## Run locally
 

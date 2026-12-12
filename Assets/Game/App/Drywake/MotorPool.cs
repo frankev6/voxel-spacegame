@@ -82,6 +82,7 @@ namespace Game.App.Drywake
             model.localRotation = Quaternion.Euler(0,part.Turn*90,0);
             models.Add(part,model);
             view.Add(part,model);
+            if (Enamel!=0) Coat(model);
         }
 
         void Remove(Fitting part)

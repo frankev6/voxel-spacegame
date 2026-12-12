@@ -112,6 +112,7 @@ namespace Game.App.Drywake
                 }
                 else Sim.Say("Aim at a nearby surface");
             }
+            Sim.Explore(input.Paint);
             StepChunks();
         }
 

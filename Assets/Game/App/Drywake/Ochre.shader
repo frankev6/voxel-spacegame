@@ -1,9 +1,22 @@
 Shader "Drywake/Ochre"
 {
-    Properties { _Swatch ("Coating", Float) = 0 }
+    Properties
+    {
+        _Swatch ("Coating", Float) = 0
+        _Recovered ("Recovered enamel", Float) = 0
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        HLSLINCLUDE
+        float4 _Almanac, _FloodWind;
+        float3 BendReed(float3 p,float4 c,float2 uv)
+        {
+            if (abs(c.a*255.-9.)<.3)
+                p.xz+=_FloodWind.xz*(.026+.014*sin(dot(p.xz,float2(.94,.33))-_Almanac.z*3.6))*uv.x;
+            return p;
+        }
+        ENDHLSL
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
@@ -16,8 +29,9 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float _Swatch;
+            float _Swatch, _Recovered;
             CBUFFER_END
+            float4 _SortingPulse;
             struct Varying {
                 float4 clip : SV_POSITION;
                 float3 pos : TEXCOORD0;
@@ -25,9 +39,10 @@ Shader "Drywake/Ochre"
                 float4 color : TEXCOORD2;
                 float3 local : TEXCOORD3;
             };
-            Varying Vert(float3 p:POSITION, float3 n:NORMAL, float4 c:COLOR)
+            Varying Vert(float3 p:POSITION, float3 n:NORMAL, float4 c:COLOR,float2 uv:TEXCOORD0)
             {
                 Varying o;
+                p=BendReed(p,c,uv);
                 o.pos = TransformObjectToWorld(p);
                 o.clip = TransformWorldToHClip(o.pos);
                 o.local = p;
@@ -65,7 +80,6 @@ Shader "Drywake/Ochre"
                 return 1.-smoothstep(.008,.065,nearest.y-nearest.x);
             }
             int _RoadLamps;
-            float4 _Almanac;
             float4 _RoadBeam, _RoadAim;
             float headlights(float3 p)
             {
@@ -183,9 +197,11 @@ Shader "Drywake/Ochre"
                         float3 chalk=lerp(float3(.79,.747,.665),float3(.98,.937,.853),drift);
                         chalk += grain*.107*detail+.065*grit+.1*crust;
                         paint=lerp(paint,chalk,saturate(salt+.15*grit));
-                        paint=lerp(paint,lerp(float3(.22,.463,.498),float3(.57,.777,.809),drift),wet);
-                        float capillary=sin(dot(q.xz,float2(11.,4.)) + grit*7.-_Time.y*2.);
-                        n=normalize(lerp(n,float3(.018*capillary,1.,.018*grit),wet));
+                        // Damp clay and an irregular rind of evaporated salts.
+                        float line=1.-smoothstep(.03,.13,abs(wet-.31));
+                        float3 clay=lerp(float3(.46,.29,.18),float3(.23,.44,.41),drift);
+                        paint=lerp(paint,clay+.14*grit+.11*crust,smoothstep(.02,.57,wet));
+                        paint+=float3(.47,.44,.35)*line*(.18+.75*crust);
                     }
                     // Impressions of the broad grader across the eastern haul-road shoulder.
                     // The driven tyres lay their own temporary tracks over this older pass.
@@ -281,6 +297,9 @@ Shader "Drywake/Ochre"
                     {
                         paint = _Swatch < .5 ? float3(1.,.251,.098) :
                             _Swatch < 1.5 ? float3(.298,.576,.643) : float3(1.,.941,.737);
+                        if (_Recovered>.5 && _Swatch<.5)
+                            paint = _Recovered<1.5 ? float3(.054,.842,.749) :
+                                _Recovered<2.5 ? float3(1.,.742,.067) : float3(.80,.138,.45);
                         float bare = smoothstep(.74,.9,noise(q*17)+grain*.34);
                         paint = lerp(paint,float3(.57,.49,.36),bare);
                     }
@@ -522,6 +541,13 @@ Shader "Drywake/Ochre"
                     if (kind<5) col*=lerp(float3(.86,.84,.881),float3(.98,1.,1.),saturate(n.y));
                     col=lerp(col,col*float3(1.,.93,.88),dusk*.38);
                 }
+                if (_SortingPulse.z>0 && i.pos.y<1.12 && i.pos.y>-.6)
+                {
+                    float radius=length(i.pos.xz-_SortingPulse.xy);
+                    float edge=abs(radius-_SortingPulse.z);
+                    float wave=(1.-smoothstep(14.8,15.5,radius))*smoothstep(1.,1.5,radius);
+                    col+=float3(1.8,.148,.028)*wave*(1.-smoothstep(.10,.36,edge)+.23*saturate(1.-edge));
+                }
                 if (_Swatch>=4.5)
                 {
                     float3 tool=_Swatch<5.5 ? float3(.026,.917,.57) : float3(1.,.034,.13);
@@ -543,7 +569,8 @@ Shader "Drywake/Ochre"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 Vert(float3 p:POSITION):SV_POSITION { return TransformObjectToHClip(p); }
+            float4 Vert(float3 p:POSITION,float4 c:COLOR,float2 uv:TEXCOORD0):SV_POSITION
+            { return TransformObjectToHClip(BendReed(p,c,uv)); }
             half Frag(float4 p:SV_POSITION):SV_Target { return p.z; }
             ENDHLSL
         }
@@ -557,8 +584,9 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
-            float4 Vert(float3 p:POSITION, float3 n:NORMAL):SV_POSITION
+            float4 Vert(float3 p:POSITION, float3 n:NORMAL,float4 c:COLOR,float2 uv:TEXCOORD0):SV_POSITION
             {
+                p=BendReed(p,c,uv);
                 return TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(p), TransformObjectToWorldNormal(n), _LightDirection));
             }
             half4 Frag():SV_Target { return 0; }

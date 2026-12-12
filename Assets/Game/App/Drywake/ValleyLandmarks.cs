@@ -62,6 +62,7 @@ namespace Game.App.Drywake
                 }
             }
             Belfry.Foundations(works);
+            LostFreight.Build(works);
             stone.Flush();
             works.Flush();
         }

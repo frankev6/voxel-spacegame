@@ -45,11 +45,12 @@ namespace Game.App.Drywake
                 works.Box(x,-7,z,x+.25f,height,z+.25f,Belfry.Steel);
                 works.Box(x-.75f,height-.25f,z,x+1,height,z+.25f,Belfry.Iron);
                 works.Box(x-.5f,height-1,z,x+.75f,height-.75f,z+.25f,Belfry.Iron);
-                works.Box(x,1.5f,z+.25f,x+.25f,3,z+.5f,Belfry.Lamp);
+                works.Box(x,1.25f,z+.25f,x+.25f,2.25f,z+.5f,Belfry.Steel);
+                works.Box(x,2.25f,z+.25f,x+.25f,3,z+.5f,Belfry.Lamp);
                 works.Box(x-.25f,-1,z,x+.5f,1.5f,z+.25f,Belfry.Iron);
-                for (int j=0;j<3;j++)
+                for (int j=0;j<5;j++)
                 {
-                    float y=.5f*j;
+                    float y=.25f*j;
                     works.Box(x-.25f,y,z,x+.5f,y+.25f,z+.5f,j%2==0?Belfry.Bone:Belfry.Oxide);
                 }
                 for (int side=-1;side<=1;side+=2)

@@ -7,12 +7,12 @@ namespace Game.App.Drywake
     {
         public float Throttle, Steer, Yaw, Pitch;
         public Vector3 AirControl;
-        public bool Boost, Brake, Jump, Interact, Recover, JumpEdge, Cut;
+        public bool Boost, Brake, Jump, Interact, Recover, JumpEdge, Cut, Paint;
         public int Recovery;
         public Ray Aim;
         public void Consume()
         {
-            Interact = Recover = JumpEdge = false;
+            Paint = Interact = Recover = JumpEdge = false;
             Recovery = 0;
         }
     }

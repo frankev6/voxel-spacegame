@@ -35,7 +35,7 @@ namespace Game.App.Drywake
                 string title=(s.Active??s.Last)?.Name??"Diver";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease and tap W to dip the nose\nB   Build on foot    G   Recovery    H   Hide HUD\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease and tap W to dip the nose\nB   Build on foot    G   Recovery    H   Hide HUD\nC   Cycle recovered enamel while driving\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
             var ride=s.Active;
@@ -55,6 +55,8 @@ namespace Game.App.Drywake
                 s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
                     (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
                 s.Driver && ride.Motion.AirTime>.18f ? "W/S · Pitch    /    A/D · Roll    /    Q/E · Yaw    /    Space · Stop spin" :
+                s.NearbyFind!=0 ? (!s.OnFoot ? "Striped locker   /   Explore on foot" :
+                    s.Exposed ? "Move closer to recover enamel" : "X   Cut open the striped locker") :
                 s.Driver && s.Tick<640 ? (ride.Motion.HasThrust?"Shift · Boost    /    ":"")+"Space · Brake    /    F · Exit    /    G · Recovery" :
                 s.OnFoot && s.Tick<640 ? "Space · Jump / hold for jets    /    F · Seat    /    Esc · Controls" : "";
             keys.text=prompt;

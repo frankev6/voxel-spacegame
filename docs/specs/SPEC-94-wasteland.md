@@ -103,12 +103,14 @@ The sketch shows connections, independent of scale. Each line goes both ways or 
 
 Require an outer loop, two shorter intersecting loops, cross-country cuts and multiple approaches to each landmark. Never make all roads funnel through the arch. Keep the sun and major landmarks consistent when crossing regions. Surfaces blend across a shared landscape. A change of colour alone does not define a biome. Use cliffs, increasing slope, water and visible return lines to lead the player back before any technical boundary.
 
-#### Follow-up after visual sign-off
+#### Exploration and return trips
 
 Frank’s December 12 feedback puts two passes over the whole valley after the six-view lighting and material match. Treat these examples as starting points. Keep the solo playground free of compulsory objectives.
 
 1. **Reasons to stop.** Use the view from each exit to draw a driver toward a different reachable place. Give each stretch of empty ground a purpose such as a run-up, a sight line or a loose surface that changes the driving line. Bury broken vehicle hulls at different angles in the sand. Let a Diver follow an exposed fitting into the wreck and uncover treasure through excavation. Try an optional cache guarded by automated turrets. Preserve a route around the encounter, a way in on foot and room to drive away. Keep the reward tangible during this session.
 2. **Terrain and return trips.** Finish the water as a place with readable depth, banks, ripples, wakes, spray and a reason to bring Undertow. Try a low wetland where tall grass bends and stays flattened in the vehicle tracks, with dust giving way to seeds and moisture. Vary traction, geology, roadside silhouettes and colour from region to region. Revisit every route from both directions and all three lighting phases. Look for gaps, repeated props, inaccessible ledges and terrain that appears passable but breaks a bike.
+
+**December 12 playtest choice.** Frank asked to continue through the full spec after driving Handling. The first optional finds are three enamel caches. A stranded sand ferry in the wind bowl, a cable crawler beside the quarry and a receiver under the skylight share the same physical locker cue. Expose a seam in the voxel grid and walk up to collect. A jumpable sorting pulse at the crawler keeps the detour playful. A ride can wear a recovered finish independently of its neighbours. Keep workshop parts free and every route open. A reset clears finds and finishes. These are session discoveries, with no inventory, saved economy or mission.
 
 Judge the result as a representative piece of the final world. Record where a fresh player stops, climbs, doubles back for a find or chooses a different machine on a second trip. The examples above are exploratory and do not add a campaign or a heist gate.
 

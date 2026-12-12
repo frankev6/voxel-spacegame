@@ -48,6 +48,8 @@ namespace Game.App.Drywake
             var pos=body.RenderPosition(blend);
             var rotation=body.RenderRotation(blend);
             var speed = Mathf.Clamp01(body.Velocity.magnitude/48);
+            var pulse=LostFreight.Beacon;
+            Shader.SetGlobalVector("_SortingPulse",new Vector4(pulse.x,pulse.z,s.Wave,0));
             Shader.SetGlobalVector("_Hauler",s.Rides[9].Body.Position);
             if (first || !foot) tucked=false;
             bool bike=!foot && GarageDesigns.Saddle(s.Seat);
