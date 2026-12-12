@@ -41,12 +41,13 @@ No runtime or benchmarking work.
 - **Files:** ArtSource/Wasteland, docs/design/wasteland, branch notes
 - **Acceptance criteria:** Inspect a humanoid with a horizontal two-cell pack, buggy, motorcycle, eight-wheel hauler, walkable base, reachable landmarks, voxel kit, driving and building views. Show co-op choices and how salvage changes exploration.
 - **Round 2 acceptance:** Compare three construction kits independently of paint on one chassis, with reusable structural blocks and detailed functional parts. Show three palettes, editable and damaged home, four pack mounts, the Diver and two new characters, Needle and a late bike, rare hover travel, a flagless hauler and terrain with vertical routes. Preserve the first study.
+- **Round 3 acceptance:** Keep the gorge as a separate biome. Show high traversable dunes, a rock jump, natural arches and a wide mountain shortcut. Retain Keel. Show three specialists, additional functional blocks and two co-op sites with distinct challenges and rewards. Mix Foundry and lighter, weaker Trestle on one grid. Retire the third kit and the giant background wheels.
 - **Tests:** One browser walkthrough of the rendered book and interactions, including narrow layout. Run the documentation checker separately.
 
 ## 10. Open questions
 | # | Question | Default | Decider |
 |---|---|---|---|
-| 1 | Which structural kit should shape the whole world? | [Foundry](../design/wasteland/r2/index.html#kits) for legible cuts. Trestle and Moult are alternatives. All three vehicle families remain. | Owner |
+| 1 | Which structural kit should shape the whole world? | [Foundry](../design/wasteland/r2/index.html#kits) and lighter, weaker Trestle share a grid, per Frank on 2026-12-12. All three vehicle families remain. | Owner |
 | 2 | Which palette should define the valley? | [Oxide](../design/wasteland/r2/index.html#paint). Compare Fjord and Bruise at the same camera. | Owner |
 
 ## 11. References
