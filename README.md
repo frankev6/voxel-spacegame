@@ -16,11 +16,11 @@ Drop from the striped edge, aim at a driver’s seat and press **F**. Head strai
 | Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on two wheels or handbrake on other rides |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
-| C | Automatic pickup near an opened locker | Cycle recovered finishes on this ride |
+| C | Unused. Pickups near opened lockers are automatic. | Cycle recovered finishes on this ride |
 | B | First-person workshop | Exit the seat before working |
 | X | Cut rock or structures outside the workshop | Cut where you look |
 | R, G | Return home, recovery menu | Right nearby, recovery menu |
-| Hold Tab | Find home and your last ride | Find home |
+| Hold Tab | Home, last ride and three routes | Home and three routes |
 | H, N, Esc | HUD, advance daylight, pause | Same |
 
 Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry the launch angle. If you’re already steering at takeoff, release and tap that key again to roll. Tap W again to dip the nose, or pull up with S. For forward jets use W + Left Shift on the ground or Left Shift alone in midair. Release Left Shift to recharge. Kite fires its lift bells on the first press and burns its rear jets if you hold.
@@ -32,6 +32,16 @@ A passenger seat gives you a ride without steering. Stop and step out on solid g
 **G then 3** repairs the vehicle you last boarded or worked on. It restores lost parts from your build, including your additions and their rotation. Parts you pulled stay off. On foot it brings the vehicle to a clear space nearby. If you’re aboard, you keep your seat and role even if recovery moves the vehicle to clear ground. Use **G then 1** to right the vehicle with its current damage. A confirmed playground reset or reopening the game clears your builds.
 
 In the workshop, scroll through the parts or use 1–9 for the first nine. The preview shows the selected fitting in green when it fits and red when blocked. **Q** rotates. The angle display follows a snapped socket. Left click fits, right click pulls and **E** patches a damaged part on a stopped vehicle. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
+
+## Three journeys across the old seabed
+
+Hold **Tab** and turn the camera until a bearing reads **Ahead**. On foot, hold it near an inscription to read it. The three routes share your current valley. You can leave your ride, explore on foot and return the way you came. Use **X** outside build mode to cut a surface.
+
+- **Crossing** takes you over the high bridge in the west. Turn south along the ridge, then east between red bumpers. Wait for a street to pull up. Give yourself room to brake.
+- **Spillway** starts at the edge of the Floodline. Take the long bend up to the lip. Look down the red tide gauge before choosing a way down.
+- **Ribs** leads through the wind bowl. Slow down beneath the white arches. Listen for the gaps and watch the blue lights.
+
+[Compare nine scenes with the original designs](docs/design/wasteland/crossings/index.html) · [Watch the Unity player film](docs/design/wasteland/crossings/inland-sea.mp4) · [Read the verification notes](docs/design/wasteland/crossings/README.md)
 
 ## Call a patrol
 

@@ -545,6 +545,14 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** At the western gorge board the travelling neighbourhood, walk or park on the moving deck, follow rooftop clues to the matching berth and return. A miss leaves a way back. At Floodline drive the spiral past four landings, follow the leak, cut through to the skiff orchard and open the reverse exit. In the north follow the wind posts, hear a missing voice, cut the crust and reach the shelf to see the answering pair. Intact crust or an absent listener must not trigger a breach. Preserve vehicle switching, repair and terrain damage.
 - **Tests:** Check supporting surfaces, motion, cuts and repeat visits at fixed step. Compile, exercise routes in a packaged native player, inspect footage or stills and document staged positions, shortcuts and remaining human checks.
 
+**Integrated behaviour.** The crossing is a translating quarter-metre bank on a 4,800-tick circuit. Each stop lasts 720 ticks. Boarding uses ordinary movement and transfers support velocity. The cable route has no driver or garage slot. A placed cell stays in deck coordinates. The upper mural joins when the two halves meet at the eastern stop.
+
+The harbour spillway reaches the rim at 61 m. The spiral links quays at 61, 41, 21 and 1 m. A copper voxel emits the drip. Either cuttable seam gives access to the orchard. The shelf at the rear is a second entrance, and the two cuts persist independently for the session.
+
+The horns use a 360-tick phrase. Each grille has a central voxel probe, and the plug checks three samples. With an open intake and all three grilles present, an on-foot listener near the shelf on beat 216 starts a 600-tick passage. The family follows a visible path through the sand. Removing a grille silences its note and prevents later answers. Inscriptions at the room, skiff walk and shelf depend on local support. Their text is available through Tab. The shelf requires a previous answer. Return home preserves the sites. Resetting the playground restores them.
+
+See the [player run](../design/wasteland/crossings/README.md) and [continuous manual routes](../QA-PLAYGROUND.md#inland-sea).
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.

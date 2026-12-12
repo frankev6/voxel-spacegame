@@ -38,13 +38,14 @@ Build the candidate and run the [asset audit and player proof](08-tools.md#4-bui
 | Workshop | Check the selected mesh, snapped rotation, valid and blocked states. Compare fitted, broken and repaired views of the same socket. Verify by hand that deliberately removed parts stay off. |
 | `-drywakeWardens`, `DrywakeWardenTests` and `DrywakeWardenInputTests` | Check the ordinary driver controls, visible response, defeat and reset. Confirm free play and the safe yard remain available. |
 | Lighting and motion | Compare both compositions for day, dusk and night with the [six approved originals](design/wasteland/approved/README.md). Watch parked and moving transitions. Inspect the same finish in the hall, at a fresh cut and coming out of the bore. Record remaining differences. |
+| `-drywakeExpeditions` | Check the [three inland sea routes](QA-PLAYGROUND.md#inland-sea) and [film](design/wasteland/crossings/README.md). Match the cut, street support, intake and call to the TSV. Listen in ordinary play. |
 | Human playtest | Verify normal input, then observe a fresh player without briefing. Record choices, misses, comfort, handling, speed and what they repeat. Keep these observations separate from scripts, stills and edited reels. |
 
 Use the [capture guide](../tools/playtest/README.md) for exact flags and the [playground record](design/wasteland/playground/README.md) for previous results. Track outstanding manual and visual checks explicitly. A `PASS` applies to the assertions in that run.
 
 ### Evidence to leave for the next worker
 
-Copy this short record into the ledger log or link to it from there. Keep the files together for the build you actually tested. Store durable review media under `docs/design/wasteland/playground/` with LFS and keep raw runs outside the Unity import tree.
+Copy this short record into the ledger log or link to it from there. Keep the files together for the build you actually tested. Store durable review media under `docs/design/wasteland/playground/` or the relevant field guide such as `crossings/` with LFS and keep raw runs outside the Unity import tree.
 
 | Field | Include |
 |---|---|

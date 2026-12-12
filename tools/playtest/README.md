@@ -45,3 +45,17 @@ Create a fresh folder with `mkdir -p Logs/wld/patrol`. Under the [background gua
 Each 174-frame section stages a vehicle and seat beside the western stairs, sets the light and feeds scripted look and driver inputs to normal play. It checks that three wardens arrive, every ride fires and defeats a warden, the driver remains aboard and some return damage lands across the run. The offline check also rejects any escapes on this short scripted route. Inspect actual convergence, pulse visibility, crosshair, lag and warning lines. Test the physical controls separately. This is a three-part study with cuts between starting positions.
 
 To package the evidence together, run `python3 tools/playtest/drywake-review.py STILLS CYCLE PROOF OUTPUT --tour TOUR --wardens Logs/wld/patrol` under the guard. Use the fresh folders from the matched stills, lighting movies, filmed seat exchange and ten-seat tour for the uppercase arguments. Open `OUTPUT/index.html` locally. The three patrol chapter buttons jump to the staged starts. Keep the unedited footage alongside recorded results.
+
+## Inland sea
+
+Build the Mac app using [the guarded build instructions](../../docs/08-tools.md#4-build-and-prove-the-mac-player). Set `app` to the path reported at the end. From the checkout in zsh run the player in the background with a fresh directory.
+
+```sh
+run="$(mktemp -d "$PWD/Logs/wld/inland.XXXXXXXX")"
+python3 tools/guard-drywake.py --log "$run/guard.log" --timeout 800 --stall 265 \
+  --watch "$run/player.log" --watch "$run" -- "$app/Contents/MacOS/Drywake" \
+  -logFile "$run/player.log" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
+  -drywakeExpeditions "$run" -drywakeFilm &
+```
+
+After a clean exit check `python3 tools/playtest/check-expeditions.py "$run" --film`. Omit both film flags for sampled stills. Inspect the images as well as the state table. The 12 shots use one world with scripted starts, seat and aim inputs, time of day and camera choices. The ferry wide shot advances eight ticks per frame and the mural approach advances five. Other shots advance two. Shots 5 and 7 use helmet view. Shot 8 uses Keel's chase camera. The other lenses are staged. The run skips travel between setups, advances to the next ferry stop and waits for the herd on the listening shelf. Use [the manual routes](../../docs/QA-PLAYGROUND.md#inland-sea) for navigation, audio, boarding and unbroken travel.

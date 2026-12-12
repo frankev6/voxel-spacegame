@@ -18,6 +18,16 @@ First give the player only the build. Observe what they notice on the service de
 | Explore the Floodline and follow the bank in both directions. Cut a surface with X | Grass fades over distance, shadows move with blades, foam and wake respond to movement. Cut rock exposes fresh bedding | Cross the bank quickly, circle back and check shallow camera angles |
 | Watch the same vehicle through daylight, dusk and night. Use N to sample a change and H for a clean view | Stable paint, intact hardware, readable terrain depth, contact shadows and exhaust | Inspect at the tunnel mouth, on foot in the hall and moving fast. Verify the native comparisons against [the originals](design/wasteland/approved/README.md) |
 
+### Inland sea
+
+Try the three Tab bearings from the service deck before giving directions. Check again in the chase and helmet cameras. Hold Tab on foot near the register, the centre of the skiff walk and the shelf after the answer. Read the inscriptions and check the bearings still fit. Cut the register floor and check that its text disappears. Record any spot where the terrain hides a turn.
+
+| Start and action | Look for | Failure to try |
+|---|---|---|
+| Approach the western stop in Keel. Park once the wheels are fully aboard, step out and follow the chalk to the roof | The Diver’s boots and the parked tyres travel with the street. The two halves of the mountain meet at the east stop. Take the lower way back | Miss the street, land on the catch deck, climb back and board on the next trip. Cut or replace a cell in transit. Check it on the return |
+| Drive up from the cistern and descend the outer wall past all four berth numbers. Follow the small pipe on foot | A fresh drip, a salt seam, six planted skiffs and stepped racks. Fly between racks, cut outside by the reeds and enter again | Cut the copper, check for a phantom drip and try the rear opening first in a new session |
+| Drive under the ribs and land on the gantry. Listen through a full phrase. Cut the closed intake, then climb to the open shelf and look out | Lights and sounds repeat together. Two calls become three. A lower reply precedes the adult and calf. Stay for a second pass and try it after dark | Wait on the shelf with the crust intact. Open it and wait on the lower platform. Neither should call the herd. After a reply, destroy the middle grille and check that its pulse and subsequent replies stop. Compare a return home with R and a reset with G, 5, Enter |
+
 Also run the [continuous acceptance drive](specs/SPEC-94-wasteland.md#11-references-and-final-playtest) for a release. Keep the current caveats visible. A manual observation belongs to the person who actually made it.
 
 ## What to hand back

@@ -13,6 +13,12 @@ That confirms the game rendered, accepted input and handled a seat change on thi
 
 To try the Convergence Lance, take **Splinter** through the right gate. Press **T** in open ground, aim with the mouse and tap **left click**. Press **T** again to recall the patrol. **G** then **3** repairs your ride. [Full controls and workshop guide](https://github.com/frankev6/voxel-spacegame#first-drive)
 
+## Find the three expeditions
+
+Hold **Tab** for bearings. **Crossing** starts over the high bridge in the west. Wait between the red bumpers for the moving street and brake once all four tyres are aboard. **Spillway** marks the bottom of a rising ramp. Follow the lamps up and turn right at the rim for the spiral. **Ribs** leads east through the bowl, then north under white arches.
+
+Press **F** to get out. On foot, hold **Space** for short flights and release on a ledge to recharge. Tap **X** once to cut a surface. Leave build mode with **B** first if needed. Hold **Tab** on foot near an inscription to read it. Press **R** on foot to return home while keeping changes. **G**, **5**, **Enter** resets the whole playground.
+
 ## Pull and play in Unity
 
 Close Unity before updating an existing copy. In PowerShell at the repository root, check `git status` first. For a clean checkout already on `main`, run the following and continue with step 2. If you have local edits, a different branch or a diverged history, keep that checkout and follow step 1 in another folder.

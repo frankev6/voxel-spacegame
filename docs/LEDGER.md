@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 17 | 0 | 1 | 107 | 1 | 140 | 7 |
+| M4 | 14 | 16 | 0 | 2 | 107 | 1 | 140 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -637,7 +637,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 2e18f371 | Summit VI promotion to main, with both prior histories retained. See main succession. |
 | WLD-019 | Open Drywake on Windows | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | df7e5bbf | Windows build and archive verified. [First PC drive](WINDOWS.md) awaits a Windows machine. |
 | WLD-020 | Three explorable places · concept study | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | done | codex (gpt-6) | 2026-12-12 | be9f40ca | Visual proposals for three traversable experiences. |
-| WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Integrated traversal, sound and player proof. |
+| WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | cd727a29 | [Native evidence](design/wasteland/crossings/README.md) and [manual routes](QA-PLAYGROUND.md#inland-sea). |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1365,7 +1365,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ### 2026-12-12 — WLD-021 · Three journeys
 
-Claimed by codex (gpt-6). Crossing, harbour and fossil geometry proceed in parallel under one Editor schedule.
+Implemented the moving grid, spiral harbours, walkable orchard, horn sequence and saltback sighting in fd601909. The first guarded Mac run checked 1,332 frames and 153 samples. The visual review identified an occluded school mural, repeated windows, low gauge contrast and a cropped orchard view. Addressed at ff74f932 with readable inscriptions, moving fins, a continuous ferry traversal test and a second native capture. Final source cd727a29 ties voice and pulse to the grille voxel and avoids invalid colour powers on leaf edges. Frank authorized shipping the three experiences and mechanics to main.
+
+**Checks.** spec-required: 13, extra: 0 new cases. Guarded results in `Logs/wld/exp`. The broad pass at ff74f932 had 805/805 EditMode (full.xml), 14 passed and 14 graphics skips headless (play2.xml), 28/28 identical PlayMode names on Metal (gpu2.xml). The standard idle voxel fixture reported a native GPU median of 5.125 ms over 4,248 samples, p95 8.182 ms. No gameplay frame-rate claim, performance or soak suite, or optimization pass. For cd727a29, compile6, focus6 (all 13), build3 and the packed asset audit passed. Focus filter `DrywakeHarbourTests;DrywakeExpeditionTests;DrywakeFerryTests;BoneChoirTests`. The broad run predates this last narrow change.
+
+**Delivery.** Apple Silicon `Builds/Unity/Crossings/Drywake.app` from cd727a29. The final player run (take3, verify3, encode3, smoke3) passed 1,332 frames and 153 samples across 12 shots, plus the exchange, jump, tunnel and cut check. [Evidence, commands and limits](design/wasteland/crossings/README.md). The Windows x64 build and audit passed with 2,505 packed paths. Local `Drywake-Crossings-Windows-x64.zip` has 234 entries including the updated start guide. SHA-256 `60f2b530ce4b850e44fa4478d32cbae0cecd17a595893605cdc6aaf4dac6de97`. Editor freeze released. Keep WLD-019 open for Windows play and WLD-021 in review for the full spiral drive, shelf and rack climbs, return route and audio in free play. Frank requested a normal main push after integration.
 
 ### 2026-12-12 — WLD-020 · The inland sea
 
