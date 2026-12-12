@@ -206,9 +206,12 @@ namespace Game.App.Drywake
             if (!at.Found || (action==1 && at.Issue!="")) { Sim.Say(at.Issue); return; }
             var ride=at.Ride;
             bool ok;
-            if (ride==null)
+            if (!Sim.OnFoot || (at.Point-Sim.Diver.Position).sqrMagnitude>70 ||
+                (action==1 && Occupied(at.Free,ride)))
+                ok=false;
+            else if (ride==null)
                 ok=action!=2 && at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
-            else if (!Sim.OnFoot || (at.Point-Sim.Diver.Position).sqrMagnitude>70 || ride.Body.Velocity.sqrMagnitude>1)
+            else if (ride.Body.Velocity.sqrMagnitude>1)
                 ok=false;
             else if (action==2 && ride.Revision==at.Revision)
             {
@@ -231,6 +234,7 @@ namespace Game.App.Drywake
         }
         readonly List<Chunk> debris = new List<Chunk>();
         internal int DebrisCount => debris.Count;
+        internal Vector3 DebrisPosition(int index) => debris[index].Position;
 
         internal void Detach(MotorPool ride,List<Fitting> parts,Dictionary<Fitting,Transform> models)
         {

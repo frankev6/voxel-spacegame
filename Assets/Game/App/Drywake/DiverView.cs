@@ -94,7 +94,9 @@ namespace Game.App.Drywake
             Pivot(helmet,neck,neck,Quaternion.Euler(pitch*.52f-lean*.65f,seated?Mathf.Clamp(yaw,-54,54):0,0));
             var wind=world.Rocks.Wind(position,sim.Tick/60f);
             var knot=new Vector3(-.16f,1.45f,0);
-            Pivot(scarf,knot,knot,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,wind.x,0));
+            Pivot(scarf,knot,knot,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,
+                Mathf.Lerp(-94,-32,Mathf.Clamp01(speed/9))+wind.x*2,0));
+            scarf.gameObject.SetActive(!seated || bike);
             pack.gameObject.SetActive(!seated || bike);
             chest.gameObject.SetActive(!first);
             pelvis.gameObject.SetActive(!first);
@@ -103,7 +105,7 @@ namespace Game.App.Drywake
                 int s=limb.Side;
                 float lift=Mathf.Max(0,Mathf.Cos(phase)*s)*walk;
                 var hip=pelvisAt+limb.Hip-origin;
-                var foot=new Vector3(s*.16f,.153f+lift*.165f, s*stride*.294f);
+                var foot=new Vector3(s*.16f,.153f+lift*.165f, s*stride*.294f-s*.105f*(1-walk));
                 if (seated) foot=bike ? new Vector3(s*.295f,.37f,-.105f) : new Vector3(.175f*s,.49f,.472f);
                 else if (!sim.DiverGrounded)
                     foot = new Vector3(s*.235f,.309f+.092f*s,sim.Flying?-.37f:.21f*s);

@@ -30,6 +30,7 @@ namespace Game.App.Drywake
         readonly Transform root;
         readonly int scale;
         internal readonly float Cell;
+        [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         internal static readonly int3[] Faces =
         {
             new int3(1,0,0), new int3(-1,0,0), new int3(0,1,0),

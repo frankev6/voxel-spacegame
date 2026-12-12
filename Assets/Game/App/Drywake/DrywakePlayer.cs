@@ -30,6 +30,7 @@ namespace Game.App.Drywake
         bool first, building, paused;
         DrywakeProof proof;
         LightStudy study;
+        RoadWires wires;
 
         void Start()
         {
@@ -52,6 +53,7 @@ namespace Game.App.Drywake
             sky = new DayCycle(lightSource,eye,Dust);
             models = new ModelLibrary(Art,Ochre);
             valley = new Valley(models.Plans,models,transform,Ochre);
+            wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
@@ -76,7 +78,7 @@ namespace Game.App.Drywake
 
         void OnApplicationFocus(bool focus)
         {
-            if (valley == null || proof != null) return;
+            if (valley == null || proof != null || study != null) return;
             if (!focus) paused = true;
             Lock(focus && !paused);
         }
@@ -197,6 +199,7 @@ namespace Game.App.Drywake
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced);
             if (motor) motor.Follow(valley,controls.Throttle,false);
+            wires.Follow(valley.Rocks);
             sky.Render((int)valley.Sim.Tick);
             effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks);
             ghost.gameObject.SetActive(building && at.Found);

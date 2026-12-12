@@ -9,6 +9,7 @@ namespace Game.App.Drywake
         static Pose At(float x, float y, float z, float yaw) =>
             new Pose(new Vector3(x,y,z), Quaternion.Euler(0,yaw,0));
 
+        [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         static readonly Pose[] Bays =
         {
             At(  0,0,  0,   0), // Keel, central apron

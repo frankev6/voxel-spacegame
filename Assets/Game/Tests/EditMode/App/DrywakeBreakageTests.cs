@@ -45,6 +45,43 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void WorkshopRechecksDiverAndAuthorityBeforeCommittingThePreview()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var s=valley.Sim;
+            var ray=new Ray(s.Diver.Position+Vector3.up*1.6f,Vector3.down);
+            var at=valley.Pick(ray,0,0);
+            Assert.That(at.Found && at.Ride==null);
+            Assert.That(at.Issue,Is.EqualTo("Blocked"));
+            at.Issue="";
+            valley.Edit(at,1);
+            Assert.AreEqual(at.Revision,valley.Rocks.Revision);
+            s.Diver.Position+=Vector3.right*1.4f;
+            valley.Edit(at,1);
+            Assert.That(valley.Rocks.Solid(at.Free));
+            var revision=valley.Rocks.Revision;
+            valley.Edit(at,-1);
+            Assert.AreEqual(revision,valley.Rocks.Revision);
+        }
+
+        [Test]
+        public void DetachedSectionInheritsMotionAndLeavesTheCollisionShape()
+        {
+            var parts=new List<Fitting>();
+            for (int i=11; i<=18; ++i) parts.Add(new Fitting(0,new int3(i,4,0),new int3(1)));
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            using var rig=new MotorPool(0,parts);
+            rig.Body.Position=new Vector3(0,10,0);
+            rig.Body.Velocity=Vector3.forward*6;
+            Assert.IsTrue(rig.Change(rig.Revision,rig.Parts[4],null,valley));
+            Assert.AreEqual(1,valley.DebrisCount);
+            var before=valley.DebrisPosition(0);
+            valley.Step(default);
+            Assert.That(valley.DebrisPosition(0).z-before.z,Is.EqualTo(.1f).Within(.001f));
+            Assert.IsNull(rig.At(new int3(16,4,0)));
+        }
+
+        [Test]
         public void ImpactSeparatesWeakerFrameFirst()
         {
             var parts=new List<Fitting> {

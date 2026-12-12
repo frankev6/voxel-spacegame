@@ -32,13 +32,21 @@ namespace Game.App.Drywake
                 works.Box(x,.5f,z,x+.25f,.75f,z+.25f,Belfry.Oxide);
                 works.Box(x,1.5f,z,x+.25f,2,z+.25f,Belfry.Lamp);
             }
-            for (int i=0;i<5;i++)
+            // Insulators and lamps sit on the destructible gantry. The lane stays clear for the hauler.
+            for (int i=0;i<2;i++)
             {
-                int x=147+i*6,z=58-i*4;
-                if (x>152 && x<175) continue;
-                works.Box(x,-7,z,x+.5f,6,z+.5f,Belfry.Steel);
-                works.Box(x-.75f,5.75f,z,x+1.25f,6,z+.5f,Belfry.Iron);
-                works.Box(x,2,z+.5f,x+.5f,3,z+.75f,Belfry.Lamp);
+                float x=i==0?145f:155.5f, z=i==0?60:54;
+                float height=i==0?5.25f:6.25f;
+                works.Box(x,-7,z,x+.25f,height,z+.25f,Belfry.Steel);
+                works.Box(x-.75f,height-.25f,z,x+1,height,z+.25f,Belfry.Iron);
+                works.Box(x,1.5f,z+.25f,x+.25f,3,z+.5f,Belfry.Lamp);
+                for (int j=0;j<3;j++)
+                {
+                    float y=.5f*j;
+                    works.Box(x,y,z,x+.25f,y+.25f,z+.5f,j%2==0?Belfry.Bone:Belfry.Oxide);
+                }
+                for (int side=-1;side<=1;side+=2)
+                    works.Box(x+side*.75f,height,z,x+side*.75f+.25f,height+.25f,z+.25f,Belfry.Cold);
             }
         }
     }

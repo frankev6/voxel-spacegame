@@ -8,7 +8,9 @@ namespace Game.App.Drywake
         readonly Label rig, reading, fuel, notice, keys, menu, aim;
         readonly VisualElement root;
         bool hidden;
+        [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24};
+        [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         static readonly string[] Labels={"Cast key","Frame joint","Brick","Slab","Batter","Pier","Plate","Tie",
             "Girder","Gusset","Tower","Grating","All-terrain","Flotation","Blade","Bogie","Cab seat","Saddle",
             "Thruster","Jump bell","Sprint jet","Locker","Lift pad"};

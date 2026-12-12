@@ -32,7 +32,12 @@ namespace Game.App.Drywake
             var sim=world.Sim;
             var keel=sim.Rides[0];
             frame++;
-            int span=movie ? 180 : 12;
+            int span=movie ? 180 : 24;
+            if (frame>span*2)
+            {
+                if (frame>span*2+2) Application.Quit(0);
+                return;
+            }
             int n=(frame-1)%span;
             chase=frame>span;
             mark=chase ? new Vector3(160,0,41) : new Vector3(153,0,70);
@@ -40,26 +45,25 @@ namespace Game.App.Drywake
             {
                 var pos=mark+(chase?new Vector3(-.41f,.03f,.62f):new Vector3(-1.036f,.03f,-.13f));
                 keel.Place(new Pose(pos,Quaternion.Euler(0,chase?-168.2f:46.41f,0)));
-                sim.Diver.Position=mark+(chase?new Vector3(-.182f,3.65f,-2.148f):new Vector3(2.26f,.04f,1.675f));
+                sim.Diver.Position=mark+(chase?new Vector3(-.182f,3.25f,-1.148f):new Vector3(2.26f,.04f,1.675f));
                 sim.Diver.Yaw=chase?-225f:-34.95f;
                 sim.Diver.Rotation=Quaternion.Euler(0,sim.Diver.Yaw,0);
                 if (chase)
                 {
                     var truck=sim.Rides[9];
                     truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-14.253f),Quaternion.Euler(0,-176,0)));
-                    truck.Body.Velocity=Vector3.back*6;
-                    keel.Body.Velocity=Vector3.back*5;
-                    sim.Diver.Velocity=Vector3.up*4+Vector3.back*5;
+                    truck.Body.Velocity=Vector3.back*(movie?9:6);
+                    keel.Body.Velocity=Vector3.back*(movie?9:5);
+                    sim.Diver.Velocity=Vector3.up*4+Vector3.back*(movie?9:5);
                 }
             }
-            float phase=movie ? n/(float)(span-1) : n<4 ? 0 : n<8 ? .229f : .5f;
+            float phase=movie ? n/(float)(span-1) : n<16 ? 0 : n<20 ? .229f : .5f;
             cycle.SetTime(phase);
-            int steps=movie ? 2 : 1;
+            int steps=movie ? 2 : n<=15 ? 1 : 0;
             for (int i=0;i<steps;i++)
-                world.Step(new DriveInput {Yaw=sim.Diver.Yaw,Jump=chase});
-            if (movie) Snap((chase?"drive":"park")+n.ToString("D4"));
-            else if ((n&3)==3) Snap((n<4 ? "enamel" : n<8 ? "sundown" : "midnight")+(chase?"-chase":""));
-            if (frame>2*span+2) Application.Quit(0);
+                world.Step(new DriveInput {Yaw=sim.Diver.Yaw,Jump=chase && (!movie || n<21 || (n>85 && n<118))});
+            if (movie && n<span && frame<=2*span) Snap((chase?"drive":"park")+n.ToString("D4"));
+            else if (!movie && n>=15 && (n&3)==3) Snap((n<16 ? "enamel" : n<20 ? "sundown" : "midnight")+(chase?"-chase":""));
         }
 
         void Snap(string name)=>ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
