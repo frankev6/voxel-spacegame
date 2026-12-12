@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 17 | 0 | 0 | 106 | 1 | 138 | 7 |
+| M4 | 14 | 16 | 0 | 1 | 106 | 1 | 138 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -635,7 +635,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-016 | Fit vehicle turrets and challenge the wardens | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 59b65247 | Three interchangeable mounts and repeatable wardens. Native player 43cdcd16, six defeats and five return hits. See Summit VI. |
 | WLD-017 | Make Drywake the contributor and QA baseline | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 33f59e69 | Ground guides, background guard, evidence checker, chaptered review and new QA fixtures. See 9f27b7d7, c9cfc963 and 13b45ef2. |
 | WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 2e18f371 | Summit VI promotion to main, with both prior histories retained. See main succession. |
-| WLD-019 | Open Drywake on Windows | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Windows handoff from 984f3aee for Daniel. |
+| WLD-019 | Open Drywake on Windows | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | df7e5bbf | Windows build and archive verified. [First PC drive](WINDOWS.md) awaits a Windows machine. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1360,6 +1360,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-019 · Windows x64 for Daniel
+
+- Frank requested Windows play and explicitly authorized “push anything to main, so he can pull and play”. Scope is a normal main push. The generated ZIP is a separate local handoff. See [Windows](WINDOWS.md) for updating an existing copy, Editor Play and player verification.
+- Clean GitHub clone of `984f3aee` with the 20 LFS files under Assets materialized. Editor 6000.6.5f1 on Apple Silicon with Win64 selected. The initial two PlayMode cases passed on the published source. Applied the exact four C# changes through `df7e5bbf` to that clone. `7275c745` adds the Windows builder, bake diagnostic and proof tool support. `df7e5bbf` prevents a missing bake from leaving the player running.
+- Guarded `tools/compile.sh` clean. Win64-target `DrywakeBootTests` and `DrywakeWardenInputTests` passed 3/3 EditMode and 2/2 PlayMode. Python suite 18/18. New tests spec-required: 2, extra: 3. No performance optimization. Logs and XML under `Logs/wld/windows/`. The Windows executable arguments are covered with mocked launches.
+- `BuildWindows` succeeded with DirectX 11 and 12 shader compilation. Audit covered 2,827 retired GUIDs and 2,496 packed paths. Checked x64 PE headers, 150 managed assemblies, scene, identical DW02 model bytes, ZIP integrity, extracted file comparison and included notices. The 234-file `Drywake-Windows-x64.zip` has SHA-256 `8c6419f2cafed74ba2b438e5012ff1f0ad8afe02db165ec92ac43990e5d36b9a`.
+- No Windows host was available. Keep review open for launch, rendering, seat entry, steering and exit on PC. Cross-building and testing in the Mac Editor do not establish those observations.
 
 ### 2026-12-12 — WLD-016 and WLD-017 · Summit VI
 
