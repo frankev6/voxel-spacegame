@@ -28,8 +28,7 @@ namespace Game.Simulation.Abilities
     /// shared appliers after it (shield toggle, stat boost, activation feedback) act on them exactly as they act on the host's own.
     /// A slot whose activation count moved is flagged ActivatedThisTick once; a changed slot list is flagged Resynced. Runs on every
     /// machine; only a guest's network layer writes the input.</summary>
-    [BurstCompile, CreateAfter(typeof(GridSpawnSystem)), UpdateInGroup(typeof(AbilityActivationGroup)), UpdateAfter(typeof(AbilityTimerSystem)),
-     UpdateBefore(typeof(AbilitySystem))]
+    [BurstCompile, CreateAfter(typeof(GridSpawnSystem)), UpdateInGroup(typeof(AbilityActivationGroup))]
     public partial struct AbilitySlotApplySystem : ISystem
     {
         ApplyJob job;

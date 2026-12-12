@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Game.App.Boot;
 using Game.Core;
 using Game.Core.Systems;
 using Game.Data.Definitions;
@@ -72,7 +71,7 @@ namespace Game.Tests.PlayMode.Voxel
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.15f,.15f,.15f); RenderSettings.reflectionIntensity = 0;
             foreach (var view in Camera.allCameras) if (view.enabled) { otherCameras.Add(view); view.enabled = false; }
             foreach (var lamp in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude)) if (lamp.enabled) { otherLights.Add(lamp); lamp.enabled = false; }
-            content = new ContentService(Resources.Load<GameRoot>("GameRoot").Config.ContentDatabase);
+            content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
             library = new BlueprintLibrary(content.Catalog, new VoxelContent { Blocks = content.BlockDefs, Orientations = content.Orientations });
             registry = VoxelStructureRegistry.CreateRuntime(library);
             var systems = new List<Type> { typeof(GridSpawnSystem), typeof(GridSpawnBodyInitSystem), typeof(GridBodyInitSystem), typeof(GridMassUpdateSystem),

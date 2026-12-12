@@ -1,9 +1,8 @@
-using Game.App.Boot;
+using Unity.Entities;
 using Game.Core;
 using Game.Data.Definitions;
 using Game.Data.Services;
 using Game.Data.Validation;
-using Game.Editor.Content;
 using Game.Tests.Common;
 using Game.Voxel.Grid;
 using Game.Voxel.Model;
@@ -71,14 +70,14 @@ namespace Game.Tests.EditMode.Voxel
                 Assert.AreEqual(1, config.RequireRenderer);
             }
             finally { Object.DestroyImmediate(definition); }
-            using var content = new ContentService(ContentDatabaseBuilder.Rebuild());
+            using var content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
             using var world = EcsTestWorld.Create();
             content.CreateSingletons(world.EntityManager);
-            using var bootConfigs = BootSingletons.CreateAll(world.EntityManager, content.Catalog, content.PropMeshes);
             var asset = content.Catalog.Get<VoxelConfigDefinition>(new ContentId("config_voxel"));
+            world.EntityManager.CreateSingleton(VoxelConfigFactory.Create(asset));
             Assert.AreEqual(1024, asset.SpawnBricksPerFrame); Assert.AreEqual(0.5f, asset.DefaultCellSize);
             Assert.AreEqual(VoxelConfigFactory.Create(asset), world.GetSingleton<VoxelConfig>());
-            using var query = world.EntityManager.CreateEntityQuery(typeof(VoxelConfig), typeof(BootSingleton));
+            using var query = world.EntityManager.CreateEntityQuery(typeof(VoxelConfig));
             Assert.AreEqual(1, query.CalculateEntityCount());
         }
     }

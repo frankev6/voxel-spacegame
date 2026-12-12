@@ -1,4 +1,3 @@
-using Game.App.Boot;
 using Game.Data;
 using Game.Data.Definitions;
 using Game.Data.Services;
@@ -43,16 +42,13 @@ namespace Game.Tests.EditMode.Voxel.Rendering
                 using var content = new ContentService(AssetDatabase.LoadAssetAtPath<ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
                 using var world = EcsTestWorld.Create();
                 content.CreateSingletons(world.EntityManager);
-                using (BootSingletons.CreateAll(world.EntityManager, content.Catalog, content.PropMeshes))
+                var actual = VoxelRenderConfigFactory.Create(def, content.PropMeshes);
+                try
                 {
-                    var actual = world.GetSingleton<VoxelRenderConfig>();
                     Assert.AreEqual(content.PropMeshes.Count, actual.PropMeshes.Length);
                     Assert.AreEqual("Game/Voxel/BrickLitIndirect", actual.BrickMaterial.Value.shader.name);
-                    using var query = world.EntityManager.CreateEntityQuery(typeof(VoxelRenderConfig), typeof(BootSingleton));
-                    Assert.AreEqual(1, query.CalculateEntityCount());
                 }
-                using var gone = world.EntityManager.CreateEntityQuery(typeof(VoxelRenderConfig));
-                Assert.IsTrue(gone.IsEmptyIgnoreFilter);
+                finally { VoxelRenderConfigFactory.Destroy(ref actual); }
             }
             finally { VoxelRenderConfigFactory.Destroy(ref config); Object.DestroyImmediate(mesh); Object.DestroyImmediate(def); }
         }

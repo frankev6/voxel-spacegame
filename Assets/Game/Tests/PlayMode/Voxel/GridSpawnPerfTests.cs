@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Game.App.Boot;
 using Game.Core;
 using Game.Core.Components;
 using Game.Data.Definitions;
@@ -22,7 +21,7 @@ namespace Game.Tests.PlayMode.Voxel
         [Test, Performance, Category("Performance")]
         public void Create1024Bricks_Under6ms()
         {
-            using var content = new ContentService(Resources.Load<GameRoot>("GameRoot").Config.ContentDatabase);
+            using var content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
             var voxelContent = new VoxelContent { Blocks = content.BlockDefs, Orientations = content.Orientations };
             using var library = new BlueprintLibrary(content.Catalog, voxelContent);
             using var source = new VoxelStructure();

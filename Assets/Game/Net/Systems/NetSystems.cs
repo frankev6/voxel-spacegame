@@ -94,7 +94,6 @@ namespace Game.Net.Systems
     /// and adopts the host's frame origin (SPEC-90 ReplicaBodySyncSystem). Writer of replicated LocalTransform, PhysicsVelocity,
     /// ShipCommand (except the guest's own ship) and ShieldState on guests.</summary>
     [UpdateInGroup(typeof(GameplayPrePhysicsGroup)), UpdateAfter(typeof(ShipCommandGroup))]
-    [UpdateBefore(typeof(Game.Simulation.Weapons.WeaponAimSystem)), UpdateBefore(typeof(Game.Simulation.Flight.PropulsionSystem)), UpdateBefore(typeof(Game.Simulation.Power.PowerDemandGroup))]
     public partial class ReplicaBodySyncSystem : NetSystemBase
     {
         EntityQuery replicas, aimGrids;

@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Game.App.Boot;
 using Game.Core;
 using Game.Data;
 using Game.Data.Blocks;
@@ -278,7 +277,7 @@ namespace Game.Tests.PlayMode.Voxel
         }
         void ReferenceMemory()
         {
-            using var content = new ContentService(Resources.Load<GameRoot>("GameRoot").Config.ContentDatabase);
+            using var content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
             ushort hull = content.Catalog.GetBlockIndex(content.Catalog.Get<BlockDefinition>(new ContentId("block_hull")));
             using var source = BenchmarkStructures.HollowStation1M(hull);
             using var shapes = BrickShapeTablesBuilder.Build(ref content.Orientations.Value);

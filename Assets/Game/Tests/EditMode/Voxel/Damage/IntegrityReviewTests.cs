@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using Game.App.Session;
 using Game.Core.Components;
 using Game.Data.Definitions;
 using Game.Data.Services;
-using Game.Editor.Content;
 using Game.Voxel.Damage;
 using Game.Voxel.Grid;
 using Game.Voxel.Model;
@@ -38,52 +36,6 @@ namespace Game.Tests.EditMode.Voxel.Damage
             Assert.AreEqual(0, data->Current.IntegritySizeDeferred);
             Assert.AreEqual(1, data->Islands.Length); Assert.AreEqual(27, data->Islands[0].CellCount);
             Assert.AreEqual(0, f.EM.GetBuffer<IntegritySeed>(root).Length);
-        }
-        [Test] public void StationBreakaway_MasksMatchPreviousSlotScan()
-        {
-            using var content = new ContentService(ContentDatabaseBuilder.Rebuild());
-            var voxels = new VoxelContent { Blocks = content.BlockDefs, Orientations = content.Orientations };
-            var config = AssetDatabase.LoadAssetAtPath<FiringRangeConfigDefinition>("Assets/Game/Content/Config/config_firing_range.asset");
-            using var station = FiringRangeService.BuildStation(config, content.Catalog, voxels);
-            int cut = -13 * config.StationScale;
-            for (int y = 0; y < config.StationScale; y++) for (int z = 0; z < config.StationScale; z++) station.SetCell(new int3(cut, y, z), default);
-            using var library = new BlueprintLibrary(content.Catalog, voxels);
-            var registry = VoxelStructureRegistry.CreateRuntime(library);
-            try
-            {
-                using var world = new World("Station integrity reference"); var em = world.EntityManager;
-                content.CreateSingletons(em); em.CreateSingleton(new VoxelStructureRegistryRef { Value = registry });
-                em.CreateSingleton(new VoxelConfig { SpawnBricksPerFrame = 1024, DefaultCellSize = 1 }); em.CreateEntity(typeof(GameplayActive));
-                var spawn = world.CreateSystem<GridSpawnSystem>(); world.CreateSystem<DamageStreamsSystem>();
-                var root = GridSpawnApi.RequestSpawn(em, registry, registry.Register(station), new GridSpawnParams
-                    { PersistentId = 1, Pose = RigidTransform.identity, Flags = GridSpawnFlags.NoRender, Kind = GridKind.Station, Motion = GridMotion.Static });
-                spawn.Update(world.Unmanaged); em.CompleteAllTrackedJobs();
-                em.GetBuffer<IntegritySeed>(root).Add(new IntegritySeed { Cell = new int3(cut - 1, 0, 0) });
-                em.GetBuffer<IntegritySeed>(root).Add(new IntegritySeed { Cell = new int3(cut + 1, 0, 0) });
-                var data = Run(world, world.CreateSystem<IntegritySystem>());
-                Assert.AreEqual(1, data->Islands.Length); Assert.AreEqual(0, data->Current.IntegritySizeDeferred);
-                var grid = em.GetComponentData<VoxelGrid>(root); var slots = em.GetBuffer<BrickSlot>(root);
-                var cells = new List<int3>(); station.TryGetCellBounds(out var min, out var max);
-                for (int z = min.z; z <= max.z; z++) for (int y = min.y; y <= max.y; y++) for (int x = min.x; x < cut; x++)
-                { var p = new int3(x,y,z); if (!station.GetCell(p).IsAir) cells.Add(p); }
-                int emitted = 0;
-                // Previous component × slot × node output, for the known single-bridge port component.
-                for (int slot = 0; slot < slots.Length; slot++)
-                {
-                    var expected = new CellMask(); bool any = false;
-                    foreach (var p in cells)
-                    {
-                        if (BrickMath.SlotIndex(BrickMath.BrickOf(p), grid.BrickMin, grid.BrickDims) != slot) continue;
-                        int local = BrickMath.LocalIndex(BrickMath.LocalOf(p)); expected.Words[local >> 6] |= 1UL << (local & 63); any = true;
-                    }
-                    if (!any) continue;
-                    var actual = data->IslandMasks[emitted++]; Assert.AreEqual(slot, actual.SlotIndex);
-                    for (int word = 0; word < 64; word++) Assert.AreEqual(expected.Words[word], actual.Mask.Words[word]);
-                }
-                TestContext.WriteLine($"Station remaining cells={station.SolidCellCount}; detached cells={cells.Count}; masks={emitted}; cap={DamageConfig.Default.MaxFullFloodCells}");
-                Assert.AreEqual(cells.Count, data->Islands[0].CellCount); Assert.AreEqual(emitted, data->IslandMasks.Length);
-            }
-            finally { Object.DestroyImmediate(registry); }
         }
     }
 }

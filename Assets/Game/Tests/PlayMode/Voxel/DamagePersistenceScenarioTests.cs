@@ -1,4 +1,3 @@
-using Game.App.Boot;
 using Game.Core;
 using Game.Core.Systems;
 using Game.Data.Definitions;
@@ -72,7 +71,7 @@ namespace Game.Tests.PlayMode.Voxel
         }
         static void Exercise(bool save)
         {
-            using var content = new ContentService(Resources.Load<GameRoot>("GameRoot").Config.ContentDatabase);
+            using var content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
             var voxelContent = new VoxelContent { Blocks = content.BlockDefs, Orientations = content.Orientations };
             using var library = new BlueprintLibrary(content.Catalog, voxelContent);
             ushort block = content.Catalog.GetBlockIndex(content.Catalog.Get<BlockDefinition>(new ContentId("block_hull")));

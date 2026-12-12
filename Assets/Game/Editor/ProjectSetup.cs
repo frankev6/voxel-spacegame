@@ -17,8 +17,8 @@ namespace Game.Editor
     public static class ProjectSetup
     {
         public const string CompanyName = "Koala Studios";            // ADR-0012 (working values)
-        public const string ProductName = "Spaceship Game V2";
-        public const string BundleId = "com.koalastudios.spaceshipgame.v2";
+        public const string ProductName = "Drywake";
+        public const string BundleId = "com.koalastudios.drywake.playtest";
         public const float FixedTimestep = 1f / 60f;                  // docs/01-architecture.md §2
         public const float MaximumDeltaTime = 0.1f;                   // §5.1 catch-up cap: at most 6 fixed ticks per frame
         public const string ScenesFolder = "Assets/Game/Scenes";

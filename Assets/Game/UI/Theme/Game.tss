@@ -1,27 +1,2 @@
-/* SPEC-60 §4.8. Component and screen imports are appended by their owning tasks. */
 @import url("unity-theme://default");
 @import url("tokens.uss");
-@import url("accessibility.uss");
-@import url("base.uss");
-@import url("utilities.uss");
-@import url("components/button.uss");
-@import url("components/panel.uss");
-@import url("components/list.uss");
-@import url("components/text-field.uss");
-@import url("components/slider.uss");
-@import url("components/toggle.uss");
-@import url("components/key-hint.uss");
-@import url("components/marker.uss");
-@import url("components/hud.uss");
-@import url("components/meter.uss");
-@import url("components/slot.uss");
-@import url("components/tab-bar.uss");
-@import url("components/tooltip.uss");
-@import url("components/toast.uss");
-@import url("components/modal.uss");
-@import url("components/world-overlay.uss");
-@import url("screens/dialog-services.uss");
-@import url("screens/travel.uss");
-
-@import url("screens/maps.uss");
-@import url("components/nocturne-skin.uss");

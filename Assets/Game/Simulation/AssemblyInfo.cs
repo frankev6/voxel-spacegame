@@ -7,6 +7,5 @@ using Unity.Entities;
 [assembly: InternalsVisibleTo("Game.Tests.EditMode")]
 [assembly: InternalsVisibleTo("Game.Tests.PlayMode")]
 [assembly: InternalsVisibleTo("Game.Editor")]
-[assembly: InternalsVisibleTo("Game.DevTools.Editor")]
 [assembly: RegisterGenericComponentType(typeof(ManagedEventQueue<ShipDestroyed>))]
 [assembly: RegisterGenericComponentType(typeof(ManagedEventQueue<FactionRelationChanged>))]

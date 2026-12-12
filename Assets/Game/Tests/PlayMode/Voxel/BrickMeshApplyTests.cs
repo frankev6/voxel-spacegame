@@ -37,7 +37,7 @@ namespace Game.Tests.PlayMode.Voxel
             public BrickPoolRenderer Pool => EM.GetComponentData<VoxelRenderRuntime>(State).Managed.Value.Pool;
             public Fixture(int count = 1)
             {
-                content = new ContentService(Resources.Load<Game.App.Boot.GameRoot>("GameRoot").Config.ContentDatabase);
+                content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
                 World = new World("BrickMeshApplyTests");
                 World.GetOrCreateSystemManaged<PresentationSystemGroup>();
                 World.GetOrCreateSystemManaged<EntitiesGraphicsSystem>();

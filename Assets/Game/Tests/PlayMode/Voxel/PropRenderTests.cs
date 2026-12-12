@@ -73,7 +73,7 @@ namespace Game.Tests.PlayMode.Voxel
                 definition = TestContentFactory.Prop(mesh); var report = new ValidationReport("prop test");
                 var catalog = ContentCatalog.Build(new ContentDefinition[] { definition }, report);
                 var meshes = new List<Mesh>(); blocks = BlockDefsBlobBuilder.Build(catalog, report, meshes, Allocator.Persistent, out modules);
-                content = new ContentService(Resources.Load<Game.App.Boot.GameRoot>("GameRoot").Config.ContentDatabase);
+                content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
                 World = new World("PropRenderTests"); World.GetOrCreateSystemManaged<PresentationSystemGroup>();
                 World.GetOrCreateSystemManaged<EntitiesGraphicsSystem>();
                 apply = World.CreateSystem<BrickMeshApplySystem>(); render = World.CreateSystem<PropRenderSystem>();

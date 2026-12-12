@@ -5,4 +5,3 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Game.Tests.PlayMode")]
 [assembly: InternalsVisibleTo("Game.Tests.Common")]
 [assembly: InternalsVisibleTo("Game.Editor")]
-[assembly: InternalsVisibleTo("Game.DevTools.Editor")]

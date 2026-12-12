@@ -1,6 +1,0 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="settings-rebind-row" class="list-row settings-rebind-row">
-        <ui:Label name="settings-rebind-action" class="settings-rebind-action" picking-mode="Ignore" />
-        <ui:VisualElement name="settings-rebind-slots" class="settings-rebind-slots" picking-mode="Ignore" />
-    </ui:VisualElement>
-</ui:UXML>

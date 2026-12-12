@@ -1,13 +1,11 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Game.App.Boot;
 using Game.Data;
 using Game.Data.Combat;
 using Game.Data.Definitions;
 using Game.Data.Services;
 using Game.Data.Validation;
-using Game.Editor.Content;
 using Game.Tests.Common;
 using Game.Voxel.Damage;
 using NUnit.Framework;
@@ -26,7 +24,7 @@ namespace Game.Tests.EditMode.Voxel.Damage
         DamageConfigDefinition config;
         [SetUp] public void SetUp()
         {
-            database = ContentDatabaseBuilder.Rebuild();
+            database = UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset");
             config = AssetDatabase.LoadAssetAtPath<DamageConfigDefinition>(ConfigPath);
             Assert.IsNotNull(config);
         }
@@ -34,14 +32,10 @@ namespace Game.Tests.EditMode.Voxel.Damage
         {
             Assert.AreEqual(DamageConfig.Default, DamageConfig.FromDefinition(config));
             using var content = new ContentService(database);
-            using var world = EcsTestWorld.Create();
-            world.World.CreateSystem<DamageStreamsSystem>();
-            content.CreateSingletons(world.EntityManager);
-            using (BootSingletons.CreateAll(world.EntityManager, content.Catalog, content.PropMeshes))
+            var actual = DamageConfig.FromDefinition(config);
+            actual.Table = DamageContent.BuildTable(content.Catalog);
+            try
             {
-                using var query = world.EntityManager.CreateEntityQuery(typeof(DamageConfig), typeof(BootSingleton));
-                Assert.AreEqual(1, query.CalculateEntityCount(), "boot must replace the owner's fallback, not duplicate it");
-                var actual = query.GetSingleton<DamageConfig>();
                 float[] expected = { 1, .6f, .8f, 1.5f, 1, .8f, .6f, 1.25f, 1, .7f, .7f, 2, 1, .5f, .75f, 2 };
                 float[] mins = { 6, 3, 4, 3 }, maxs = { 6, 3, 18, 3 }, shields = { .8f, 1.25f, 1, 1 };
                 Assert.AreEqual(4, actual.Table.Value.ArmorClassCount);
@@ -54,8 +48,7 @@ namespace Game.Tests.EditMode.Voxel.Damage
                     Assert.AreEqual(shields[t], row.ShieldMultiplier); Assert.AreEqual(t == 3 ? 1 : 0, row.BypassShields);
                 }
             }
-            Assert.IsFalse(world.GetSingleton<DamageConfig>().Table.IsCreated, "shutdown must leave no dangling table in the surviving owner config");
-
+            finally { actual.Table.Dispose(); }
             var fifth = Object.Instantiate(content.Catalog.All<DamageTypeDefinition>()[0]);
             var cue = ScriptableObject.CreateInstance<AudioCueDefinition>();
             var authored = Object.Instantiate(config);

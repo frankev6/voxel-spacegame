@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Game.App.Boot;
 using Game.Core;
 using Game.Core.Components;
 using Game.Core.Systems;
@@ -50,7 +49,7 @@ namespace Game.Tests.PlayMode.Voxel.Physics
             public readonly ushort Hull;
             public Fixture(params Type[] extra)
             {
-                content = new ContentService(Resources.Load<GameRoot>("GameRoot").Config.ContentDatabase);
+                content = new ContentService(UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Data.ContentDatabase>("Assets/Game/Content/ContentDatabase.asset"));
                 Hull = content.Catalog.GetBlockIndex(content.Catalog.Get<BlockDefinition>(new ContentId("block_hull")));
                 library = new BlueprintLibrary(content.Catalog, new VoxelContent { Blocks = content.BlockDefs, Orientations = content.Orientations });
                 registry = VoxelStructureRegistry.CreateRuntime(library);

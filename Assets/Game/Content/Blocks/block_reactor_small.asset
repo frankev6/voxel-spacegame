@@ -20,7 +20,7 @@ MonoBehaviour:
   rarity: 2
   basePrice: 300
   maxStack: 999
-  icon: {fileID: -1069773249, guid: f8a50dec0611c624ca8569633b602306, type: 3}
+  icon: {fileID: 0}
   tradeable: 1
   kind: 2
   shape: 0

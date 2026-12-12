@@ -5,6 +5,5 @@ using Unity.Entities;
 [assembly: InternalsVisibleTo("Game.Tests.EditMode")]
 [assembly: InternalsVisibleTo("Game.Tests.PlayMode")]
 [assembly: InternalsVisibleTo("Game.Editor")]
-[assembly: InternalsVisibleTo("Game.DevTools.Editor")]
 [assembly: RegisterGenericComponentType(typeof(Game.Data.Components.ManagedEventQueue<Game.Core.Events.OriginShifted>))]
 [assembly: RegisterGenericComponentType(typeof(Game.Data.Components.ManagedEventQueue<Game.Core.Events.BodyInteracted>))]

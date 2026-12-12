@@ -10,7 +10,7 @@ namespace Game.Simulation.Commands
     /// <summary>Co-op spike (SPEC-90 §5): turns each remote pilot's command for this tick into its ship's ShipCommand through
     /// <see cref="PilotCommandConversion"/>, the local player's conversion. Host only; runs on nothing in solo play.</summary>
     [BurstCompile]
-    [UpdateInGroup(typeof(ShipCommandGroup)), UpdateAfter(typeof(PlayerCommandApplySystem))]
+    [UpdateInGroup(typeof(ShipCommandGroup))]
     public partial struct RemotePilotApplySystem : ISystem
     {
         [BurstCompile]
