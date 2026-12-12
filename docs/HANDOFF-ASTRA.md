@@ -1,3 +1,5 @@
+> **Historical spaceship reference.** For current work use [Drywake handoff](HANDOFF.md) and [playable QA](QA-PLAYGROUND.md).
+
 # Handoff for Astra: Voxel Spacegame (2026-11-06)
 
 

@@ -50,7 +50,7 @@ Table: situation → required behaviour.
 
 ## 8. Performance budget
 
-Numbers this system must meet (from [06-performance-budgets.md](../06-performance-budgets.md)) and how they are measured.
+Advisory targets for this system (from [06-performance-budgets.md](../06-performance-budgets.md)) and how they are measured.
 
 ## 9. Tasks
 
@@ -59,10 +59,10 @@ Each task is small (0.5–3 days), independently reviewable, and ordered so that
 **Dependency tokens** allowed in *Depends on*:
 - a task ID from this spec (`VOX-004`);
 - another spec's explicit task ID when runtime behavior is required ([ADR-0068](../decisions/ADR-0068-explicit-functional-dependencies.md)); retain every real functional prerequisite, but do not gate gameplay on advisory measurements or owner feel sign-off;
-- another spec's **contract task** `<CODE>-001` — in every spec, task `-001` is *"Public contract types"*: it creates all public types of that spec (components, structs, enums, interfaces, definition classes) with no behaviour, so other modules can compile against them early;
+- another spec's **contract task** `<CODE>-001` — when task `-001` is *"Public contract types"*: it creates all public types of that spec (components, structs, enums, interfaces, definition classes) with no behaviour, so other modules can compile against them early;
 - a whole spec, `SPEC-NN`, meaning "every task of SPEC-NN whose milestone is the same as or earlier than this task's milestone".
 
-**Tier** (see [04-workflow.md §7](../04-workflow.md#7-task-tiers-which-model-may-take-which-task)): `frontier` = reserved for frontier-class models (Claude Opus / GPT Astra class, highest reasoning setting) and needs an independent frontier review; `standard` = standard-class models (Claude Sonnet / GPT Sol class) may take it. Write the tier, then one short reason after a dash.
+**Tier** (see [04-workflow.md §7](../04-workflow.md#7-task-tiers-which-model-may-take-which-task)): `frontier` = reserved for frontier-class models (Claude Opus / GPT Astra class, highest reasoning setting); `standard` = standard-class models (Claude Sonnet / GPT Sol class) may take it. Write the tier, then one short reason after a dash.
 
 Task blocks are machine-read by `tools/ledger-sync.py` and `tools/check-docs.py`. Keep this exact shape: heading `### <ID> — <title>`, then the bullet lines **Milestone**, **Tier**, **Depends on** (comma-separated task IDs in backticks, or `—`), **Do**, **Files**, **Acceptance criteria**, **Tests**.
 
@@ -73,8 +73,8 @@ Task blocks are machine-read by `tools/ledger-sync.py` and `tools/check-docs.py`
 - **Do:** precise steps.
 - **Files:** paths to create or change.
 - **Acceptance criteria:**
-  - [ ] observable, testable statements
-- **Tests:** test class/method names to add and what they assert.
+  - [ ] observable, testable statements including a failure case
+- **Tests:** test names and assertions. Include the starting state, normal controls, visual and state evidence, and the [proof plan](../05-testing.md).
 
 ### XXX-002 — …
 
@@ -84,6 +84,6 @@ Task blocks are machine-read by `tools/ledger-sync.py` and `tools/check-docs.py`
 |---|---|---|---|
 | 1 | … | The default a worker uses until answered | Owner / tech lead |
 
-## 11. References
+## 11. Playable evidence and references
 
-Audit sections, Unity docs, prior art. Background only.
+Record the build revision, platform, verification commands, stage setup, player actions, expected and observed results, linked captures and unresolved human judgment. Distinguish staged shots, actual inputs and prior references. See [the native record](../design/wasteland/playground/README.md).

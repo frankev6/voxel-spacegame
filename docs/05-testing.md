@@ -1,79 +1,57 @@
-# 05 — Testing, verification and the feedback loop
+# 05 — Drywake testing and acceptance
 
-**Status: BINDING.** Functional correctness and safety checks must pass. Performance targets are advisory under [ADR-0042](decisions/ADR-0042-advisory-performance-targets.md); performance-only failures do not block completion or later phases.
+Binding for Drywake under [ADR-0129](decisions/ADR-0129-drywake-main.md). Functional correctness and safety must pass. Use [ADR-0070](decisions/ADR-0070-focused-validation.md) for focused validation and [ADR-0042](decisions/ADR-0042-advisory-performance-targets.md) for advisory performance. [SPEC-94 §11](specs/SPEC-94-wasteland.md#11-references-and-final-playtest) describes the playable acceptance drive.
 
-## 1. The commands
+## 1. Choose a check
 
-Owner correction (2026-10-13): compile once per compatible batch and run focused functional checks for changed behavior. Do not require a full suite per task, commit or worker delivery. Passing relevant acceptance checks unlock task closeout and dependent work; unrelated benchmark/soak failures remain recorded follow-ups. Broad functional regression belongs at meaningful integrated gameplay checkpoints or milestone review. Performance and long soak tests are opt-in only. A routine test approaching three minutes is a workflow defect: stop repeated diagnosis, record it and isolate/shorten its fixture; never increase timeouts or weaken functional assertions to obtain green. Preserve spec-required coverage, add no speculative tests, and prioritize implementation and live gameplay. See [ADR-0070](decisions/ADR-0070-focused-validation.md).
+The lead freezes C# across the team, then runs each Unity command separately under the [background guard](08-tools.md#2-running-background-jobs). Compile once per compatible batch. Use the smallest selection that covers the changed behavior. Run broad regression at integrated checkpoints.
 
-
-Fixture speed (owner correction, 2026-10-13): minimize waiting by using weaker test targets, higher test weapon damage or firing rates, and shorter distances whenever those values are not the behavior being verified. Step bounded fixed simulation ticks directly instead of waiting for wall-clock combat. Stop once the required outcome is observed. Preserve functional assertions and required scenarios; do not change production balance merely to accelerate tests. Implement compatible changes together, then run their focused checks once. Record unusually slow fixtures for shortening rather than repeatedly rerunning them.
-
-All scripts live in `tools/`, find the project root themselves, and put the Unity CLI (`~/.unity/bin/unity`) on `PATH`.
-
-| Command | What it does | When |
+| Change | Starting point | Check in the player |
 |---|---|---|
-| `tools/compile.sh` | If the Editor is open: recompile through the CLI and print errors. Otherwise: headless batch compile. Exit code ≠ 0 on any compile error | Once per compatible implementation batch |
-| `tools/test.sh editmode [filter]` | Runs functional EditMode tests (optionally filtered by name), excluding Performance/LongRunning, prints a summary, writes `Logs/test-results/*.xml` | Focused changed behavior; broad runs at integration checkpoints |
-| `tools/test.sh playmode [filter]` | Runs functional PlayMode tests, excluding Performance/LongRunning | Focused runtime acceptance; broad runs at integration checkpoints |
-| `tools/test.sh perf [filter]` | Runs `Performance` category tests and prints medians vs budgets | Explicit measurement only; never routine closeout |
-| `tools/test.sh soak [filter]` | Runs long-duration scenarios explicitly | Deliberate soak checkpoint only |
-| `tools/check-docs.py` | Validates specs and ledger: unique task IDs, valid dependencies, every ledger row has a spec task, spec headers complete | After editing any doc |
-| `tools/ledger-sync.py` | Adds ledger rows for new spec tasks (never deletes) | After adding tasks to a spec |
-| `tools/playtest/*.sh` | Drive a running Editor: snapshot, logs, keys, mouse, screenshots, perf (see `tools/playtest/README.md`) | Manual and scenario checks |
+| Workshop, fitting or recovery | `tools/test.sh editmode DrywakePreviewTests`, `DrywakeWorkshopTests` or `DrywakeRepairTests` as needed | `-drywakePreview` and normal mouse fit, pull, rotate, patch and repair |
+| Driver input, seats or HUD | `tools/test.sh playmode DrywakeBootTests` | Uncut exchange, both cameras, exit and reboard |
+| Handling or parking | `tools/test.sh editmode DrywakeHandlingTests` or `DrywakeParkingTests` | Reverse turn, airborne Vandal, stopped and rolling exits |
+| Terrain or contact effects | `tools/test.sh editmode DrywakeRouteTests` or `DrywakeFloodlineTests` | Affected drive in both directions, cut, newly exposed edge, shadow and wake |
+| Release or cross-system integration | `tools/compile.sh`, `tools/test.sh editmode`, `tools/test.sh playmode` | Mac build, packed asset audit and native runs in §3 |
+| Documentation or tooling | `tools/check-docs.py`, relevant Python checks and link review | Verify commands and evidence against the stated revision |
 
-The Editor can stay open while you work; the scripts talk to it through the Unity CLI and `com.unity.pipeline`. If a third-party modal dialog ever blocks the Editor, the CLI times out: close the dialog.
+Names in the table are example filters. Supply one per invocation. `tools/test.sh editmode Drywake` selects Drywake by name and omits shared tests. Both default modes exclude `Performance` and `LongRunning`. Check exit status and the cases in `Logs/test-results/<mode>.xml`. Failed, missing, stale or empty results cannot count as a pass. Count skips separately and verify the expected cases ran. Copy the XML before another run of that mode.
 
-## 2. Test layout
+## 2. Fixtures
 
-| Assembly | Folder | Contents |
-|---|---|---|
-| `Game.Tests.Common` | `Assets/Game/Tests/Common/` | The shared test kit (SPEC-71 TST-001): `EcsTestWorld`, `GameTestBase`, `PerfRun`, `PerfSettings`, fixtures, replay helpers. Test-only (`UNITY_INCLUDE_TESTS`); referenced by both test assemblies |
-| `Game.Tests.EditMode` | `Assets/Game/Tests/EditMode/<Module>/` | Pure logic, data structures, Burst jobs run synchronously, ECS systems in a test `World` |
-| `Game.Tests.PlayMode` | `Assets/Game/Tests/PlayMode/<Area>/` | Scene flow, scenarios, save/load, performance |
+- Place logic and fixed-step fixtures in [EditMode/App](../Assets/Game/Tests/EditMode/App/) and runtime input and scene checks in [PlayMode/App](../Assets/Game/Tests/PlayMode/App/). Shared subsystem tests mirror their module. Use [Common](../Assets/Game/Tests/Common/) for the ECS test world and performance helpers.
+- Write the spec-listed checks, one functional test per owner-requested feature and any explicit review requests. Cover meaningful failure paths, especially when controls, seat ownership, destruction or recovery interact. Reproduce observed failures at the narrowest appropriate level.
+- For gameplay, step bounded 60 Hz ticks with real fittings and production queries. Shorten incidental travel or setup and stop once the outcome is known. Preserve balance, assertions and the required scenario. Isolate a routine fixture approaching three minutes before repeating it.
+- Check repeatability under identical inputs, retained grid and seat identities, and correct invalidation on edits where applicable. Dispose native data and worlds even on failure. Use Burst safety checks and leak detection for affected jobs.
+- `tools/test.sh editmode DrywakeHandlingMeasurements` records `Logs/wld/handling.tsv` for all ten stock rides. Compare like trials and control sequences. The handling fixtures assert behavior, while the table measures it.
 
-- Mirror the module folder: tests for `Game.Voxel` go in `Tests/EditMode/Voxel/`.
-- Category attributes: `[Category("Voxel")]` plus `[Category("Performance")]` or `[Category("Scenario")]` where relevant.
-- ECS system tests derive from `GameTestBase` (leak and unexpected-log guard) and use `EcsTestWorld` (SPEC-71 TST-001), which creates a world with only the systems under test, steps fixed ticks (`StepTicks`) or frames (`StepFrame`) and disposes everything.
-- Performance tests use `PerfRun` and assert with `PerfSettings.AssertReference` (SPEC-71); they never time with `Stopwatch` directly.
-- A task whose tests need the kit lists `TST-001` in **Depends on** (not `SPEC-71`). Only tasks that need the game-flow fixture or replay (TST-002/003) depend on `SPEC-71`.
+## 3. Release evidence
 
-Owner direction (2026-10-12): write the tests listed by each task spec; add extra edge-case tests only for save/load and migration, and one functional test per owner-requested feature. Explicit review-requested tests are required. Each task log records `spec-required: N, extra: M`. The table below describes test kinds, not an instruction to add coverage beyond that scope.
+For every gameplay change, show the behavior in the native player through ordinary input, simulation and rendering. Pair a capture with a state assertion or recorded outcome, identify staged setups and camera work, and distinguish automated checks from human judgment. Choose the rows relevant to the change. Cover the full set for a playground release.
 
-## 3. Required kinds of tests
+Build the candidate and run the [asset audit and player proof](08-tools.md#4-build-and-prove-the-mac-player). Record the source revision, actual app path, machine, input device, commands, logs, result files, test scope and known defects. Keep the previous verified player until replacement checks finish.
 
-| Kind | Required for | Example |
-|---|---|---|
-| Unit | Every pure function and data structure | Orientation group closure; DDA hit cell |
-| System | Every ECS system | Resolver applies events deterministically regardless of job order |
-| Property / fuzz | Encoders, meshers, splitters | Random structures: greedy-box volume = solid cell count |
-| Round trip | Every serializer and converter | Save → load → save is byte-identical |
-| Determinism | Simulation and generation | Same seed → same galaxy hash; same inputs → same cell-state hash at 30/60/144 FPS |
-| Scenario (PlayMode) | Every bug class the old prototype had | Load from pause menu keeps the player position; editor round trip keeps position; jump lands at lane entry |
-| Performance | Every gate in 06 that the task touches | 1M-cell station idle ≤ 2 ms |
-| Leak | Anything allocating native memory | `NativeLeakDetection.Mode = Enabled`; test fails on leak |
+| Evidence | What to establish |
+|---|---|
+| `verify-drywake.py --film` | Start on foot in the Belfry, reach Keel, drive, exit and reach Needle in one continuous shot. Keep the separately staged takeoff, tunnel and before/after rock cut distinct from the transfer. Compare the same landing from driver and chase views. |
+| Tour and scripted drives | Verify the ten real seats and body IDs, the selected routes and recorded outcomes. Identify staged starts, scripted inputs and cuts. Inspect motion around transitions, crests, contacts and dismounts. |
+| Workshop | Check the selected mesh, snapped rotation, valid and blocked states. Compare fitted, broken and repaired views of the same socket. Verify by hand that deliberately removed parts stay off. |
+| `-drywakeWardens`, `DrywakeWardenTests` and `DrywakeWardenInputTests` | Check the ordinary driver controls, visible response, defeat and reset. Confirm free play and the safe yard remain available. |
+| Lighting and motion | Compare both compositions for day, dusk and night with the [six approved originals](design/wasteland/approved/README.md). Watch parked and moving transitions. Inspect the same finish in the hall, at a fresh cut and coming out of the bore. Record remaining differences. |
+| Human playtest | Verify normal input, then observe a fresh player without briefing. Record choices, misses, comfort, handling, speed and what they repeat. Keep these observations separate from scripts, stills and edited reels. |
+
+Use the [capture guide](../tools/playtest/README.md) for exact flags and the [playground record](design/wasteland/playground/README.md) for previous results. Track outstanding manual and visual checks explicitly. A `PASS` applies to the assertions in that run.
 
 ## 4. Definition of Done (every task)
 
-- [ ] Every functional acceptance criterion in the task is met and checked. Numeric performance criteria are advisory (ADR-0042), including older spec wording that calls them gates.
-- [ ] Tests listed in the task exist; functional, correctness and safety assertions pass, including relevant existing regression checks selected for the changed behavior. Full suites are checkpoint validation, not a per-task closeout requirement (ADR-0070). Default EditMode and PlayMode suites must be green-or-real-failure. Performance-only timing, footprint and readiness checks warn with measured values and unchanged targets, while mixed tests retain hard functional assertions. Keep PerfRun JSON records and explicit perf summary FAIL rows unchanged.
-- [ ] `tools/compile.sh` shows zero errors and zero new warnings in `Game.*` assemblies.
-- [ ] No rule in [02-conventions.md](02-conventions.md) is broken (self-review checklist in [04-workflow.md](04-workflow.md)).
-- [ ] Record relevant performance results, missed targets or unavailable measurements, and the initial optimization pass count in the ledger. At most two passes per system/feature across workers and handoffs; measurement troubleshooting for a number uses the same allowance. Do not fabricate a passing result, relax test thresholds or repeat runs just to obtain green. Defer further tuning and continue integration/live gameplay.
-- [ ] Docs updated if behaviour or a contract changed (spec *Status*, glossary, architecture only via ADR).
-- [ ] `docs/LEDGER.md` row set to `done` with the commit hash, and a log entry written.
+- [ ] Functional acceptance criteria are checked. Required tests and relevant existing regressions pass. The compatible code batch compiles with zero errors and no new `Game.*` warnings.
+- [ ] Applicable native or manual checks are recorded. Outstanding acceptance work stays visible in [the ledger](LEDGER.md).
+- [ ] Review against [conventions](02-conventions.md) and [implementation traps](07-implementation-traps.md) is complete. Update affected documentation and verify the links and commands.
+- [ ] Record relevant performance evidence, unavailable measurements, misses and pass count. Performance and soak runs are opt-in. Keep actual numbers, thresholds and failures. For mixed checks, correctness still gates acceptance.
+- [ ] The integrated commit, exact results, `spec-required: N, extra: M` and follow-ups are in the ledger. Close the task when the requirements above hold.
+
+Performance alone never blocks completion. Allow at most two initial optimization passes per feature across all workers and handoffs. Each needs a measured problem, hypothesis and keep/revert decision. Measurement troubleshooting counts. Record `performance deferred` for remaining work. Revisit only for an integrated bottleneck or explicit owner request.
 
 ## 5. Old-prototype regression scenarios
 
-These bugs were reproduced in the old game (see `docs/reference/audit-2026-10/LEDGER.md`). Each must become a PlayMode scenario test in the spec that owns the behaviour:
-
-| Old ID | Symptom | Owning spec |
-|---|---|---|
-| R28 | Loading from the pause menu teleports the player and unloads the star system | SPEC-05, SPEC-31 |
-| R16 / R19 | Ship editor round trip drifts the player and softlocks interaction | SPEC-51, SPEC-01 |
-| R30 | Lane jump flings the player far outside both star systems | SPEC-32 |
-| R10 | Station impossible to interact with (radius from centre of a 300 m hull) | SPEC-31 |
-| R15 | Ship editor duplicates items | SPEC-51, SPEC-50 |
-| R25 / R26 | ECB exceptions when ships die | SPEC-13 |
-| R9 | Each star system generated twice, differently | SPEC-30 |
-| 04-B1 | Saves silently rejected after a content change | SPEC-05 |
+Historical references to this section concern the separate game. Drywake acceptance follows §3 and SPEC-94. [ADR-0128](decisions/ADR-0128-drywake-composition.md) describes the retained shared fixtures and the ground composition.

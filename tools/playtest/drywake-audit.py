@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare imported assets to the pre-cut tree. Run in the WLD checkout after a successful build."""
+"""Compare imported assets to the pre-cut tree. Run in the Drywake checkout after a successful build."""
 import pathlib
 import re
 import subprocess

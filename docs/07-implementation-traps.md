@@ -1,292 +1,96 @@
-# 07 — Implementation traps (wrong → right)
+# 07 — Drywake implementation traps
 
-**Status: BINDING.** These are the mistakes that compile, pass a quick test, and then cost 10–100× performance, corrupt data, or break determinism weeks later. Each rule exists because of the [architecture](01-architecture.md) (§5.1 timing rules, §11 scalability rules) or the [conventions](02-conventions.md). Code review and frontier reviews ([04-workflow §7](04-workflow.md#7-task-tiers-which-model-may-take-which-task)) check every applicable item. If a spec seems to require a trap, the spec is wrong: log it in the ledger *Open questions*.
+**Binding review guide for [Drywake main](decisions/ADR-0129-drywake-main.md).** Check the affected rows before handing off. The numbered notes keep the shared engine references used by specs and tests. Follow the [writer table](01-architecture.md#8-state-ownership-single-writer) and [conventions](02-conventions.md) when adding a path.
 
-How to use this file: before you start a task, read the sections whose tags match your module. Before you mark it `review`, go through the checklist at the end.
+## Start with the symptom
 
----
+| Symptom | First check | Useful EditMode fixture |
+|---|---|---|
+| A tap vanishes or repeats at a different render rate | Latch the edge across zero-tick frames and consume it after the first tick. Keep axes separate. | `DrywakeAttitudeTests` |
+| A bike veers under throttle or spins after backing up | Repeat the same steering duration and speed on flat ground and on the real surface. Inspect support normals, loading, yaw and slip. | `DrywakeHandlingTests` |
+| The driver clips a tyre on exit | Check outboard clearance and kick direction on both sides. Inspect the Diver’s body and camera independently. | `DrywakePlaygroundTests`, `DrywakeCameraTests` |
+| A ride rolls away or hangs above a cut | Check the driver handoff, loaded supports, terrain revision and wake path. A moving exit must keep momentum. | `DrywakeParkingTests` |
+| A truck deck feels stationary | Use the captured point velocity and submit the reaction once. Check after walking off the edge. | `DrywakeCarrierTests`, `DrywakeFreightCircuitTests` |
+| A removed wall still blocks passage | Compare the committed mask, exposed faces, query collider and support samples at both sides of the cut. | `DrywakeRockTests`, `DrywakeSurfaceTests` |
+| A repaired vehicle loses a custom fitting | Compare live parts, factory parts and the session plan. Restore from the plan and validate the restored footprint. | `DrywakeRepairTests` |
+| A warden encounter continues after exit | Check active driver and fitting identity in the encounter tick, then compare state with the view. | `DrywakeWardenTests` |
+| A preview says a blocked part fits | Check full rotated bounds, sockets, existing seats, wheel travel and revision at preview and commit. | `DrywakeWorkshopTests`, `DrywakePreviewTests` |
+
+See the [fixtures](../Assets/Game/Tests/EditMode/App) and [testing guide](05-testing.md). A test name indicates where to investigate. Verify that its assertions exercise the actual failure.
 
 ## 1. ECS data and memory `[all ECS code]`
 
-### T1.1 Managed data in components or jobs
-- **Wrong:** `struct GridSpawnRequest : IComponentData { public ContentId Blueprint; }`. `ContentId` holds a `string`, so the component becomes managed and cannot be used from Burst.
-- **Right:** `public ContentHash Blueprint;`, or a dense runtime index (`BlockIndex`). Use strings only in managed code, definitions and saves.
-
-### T1.2 Big buffers inside the chunk
-- **Wrong:** `public struct BrickCells : IBufferElementData { public Cell Value; }` with the default capacity. Each brick wastes 128 B of chunk space and fewer bricks fit per chunk.
-- **Right:** `[InternalBufferCapacity(0)] public struct BrickCells : IBufferElementData { ... }`. Apply this to any buffer typically larger than 128 B.
-
-### T1.3 High-cardinality shared components
-- **Wrong:** a shared component whose value is unique per grid (`GridOwner`, a per-ship material, a per-brick `RenderMeshArray`). Every grid then gets its own chunks, often holding one entity each, and iteration and memory get 10–100× worse.
-- **Right:** use shared components only for values with fewer than about 8 distinct values (`StarSystemMember`). Per-grid data goes in a normal component.
-
-### T1.4 Per-entity structural changes
-- **Wrong:**
-  ```csharp
-  for (int i = 0; i < bricks; i++)
-  {
-      var e = em.CreateEntity();
-      em.AddComponent<Brick>(e);
-      em.AddBuffer<BrickCells>(e);
-      // ...
-  }
-  ```
-  Every `AddComponent` moves the entity between chunks.
-- **Right:**
-  ```csharp
-  var archetype = em.CreateArchetype(typeof(Brick), typeof(BrickCells), /* ... */);
-  // once, cached in OnCreate
-  em.CreateEntity(archetype, entities);  // NativeArray<Entity>
-  // then fill Brick and BrickCells from a Burst job via ComponentLookup / BufferLookup
-  ```
-
-### T1.5 Hash-map iteration order used as simulation order
-- **Wrong:** iterating a `NativeParallelHashMap`/`NativeHashMap` (or a managed `Dictionary` after removals) and applying effects in that order. The order depends on insertion history and thread timing.
-- **Right:** copy the keys to a list, sort by a stable key, then apply. Hash maps are for lookup, never for ordering.
-
-### T1.6 Forgetting `LinkedEntityGroup`
-- **Wrong:** destroying a grid root with `DestroyEntity(root)` leaves its bricks and functional entities orphaned and still rendered.
-- **Right:** `GridSpawnSystem` gives the root a `LinkedEntityGroup` (`[InternalBufferCapacity(0)]`) listing the root, every brick and every functional entity. Destroying the root then destroys the group. Star-system unload uses the shared-filter batch destroy.
-
-### T1.7 Blob access by value
-- **Wrong:** `var defs = blob.Value.Defs;`. This copies a `BlobArray` header out of the blob. It is invalid, and reads garbage.
-- **Right:** `ref var defs = ref blob.Value.Defs;`. Always access blobs through `ref`. Blobs are built with `BlobBuilder(Allocator.Temp)` → `CreateBlobAssetReference<T>(Allocator.Persistent)` → `builder.Dispose()`, and the owner disposes the reference.
-
----
+| ID | Check |
+|---|---|
+| T1.1 | Keep jobs, components and blobs unmanaged. Pass indices, hashes or `UnityObjectRef<T>` where appropriate. |
+| T1.2 | Set inline buffer capacity to zero for data normally over 128 bytes. A dense cell array belongs outside the chunk. |
+| T1.3 | Avoid a unique shared-component value per ride, brick or renderer. It fragments chunks. |
+| T1.4 | Batch structural changes. Use enableable state for frequent toggles and the designated ECB for deferred changes. |
+| T1.5 | Sort keys explicitly. A hash table is a lookup structure. Its traversal order must never decide a split, contact, request winner or checksum. |
+| T1.6 | Maintain `LinkedEntityGroup` membership on spawn, split and destruction where a grid owns children. Include the root. |
+| T1.7 | Read blob roots and nested arrays by `ref`. Copying structs with relative offsets can invalidate their references. |
 
 ## 2. Jobs, dependencies and determinism `[Voxel, Simulation, Galaxy]`
 
-### T2.1 Losing the dependency chain
-- **Wrong:** `new MyJob{...}.Schedule();`. The job is not chained to `state.Dependency`, which causes safety errors or silent races with other systems.
-- **Right:** `state.Dependency = new MyJob{...}.Schedule(state.Dependency);`. `IJobEntity.Schedule()` / `ScheduleParallel()` without arguments chain automatically, but only inside an `ISystem` `OnUpdate`.
-
-### T2.2 Completing in the fixed step
-- **Wrong:** `handle.Complete()`, `state.CompleteDependency()`, or `query.ToComponentDataArray(Allocator.Temp)` inside a fixed-step `OnUpdate`. Each one is a sync point that stalls every worker thread, up to 6 times per frame.
-- **Right:** schedule the work and let the next system depend on it. Cache-building jobs check `handle.IsCompleted` in a later frame and install the results then.
-
-### T2.3 Jobs that span frames reading live ECS memory
-- **Wrong:** scheduling a mesher that reads `BufferLookup<BrickCells>` and finishes next frame. The next fixed step writes those cells, so you get a safety exception, or a forced `Complete()` hitch.
-- **Right:** before scheduling, copy the brick's cells plus a 1-cell border from neighbours (18³ `Cell`s, 23 KB) into a `NativeArray` the build system owns (pooled, `Allocator.Persistent`). The job reads only that snapshot (architecture §5.1).
-
-### T2.4 `NativeQueue` for simulation events
-- **Wrong:** `NativeQueue<DamageEvent>.ParallelWriter` in the projectile job. The dequeue order changes run to run, so cell state differs, so the determinism gate fails.
-- **Right:**
-  ```csharp
-  // NativeStream.ScheduleConstruct(out stream, forEachCount, ...)
-  writer.BeginForEachIndex(chunkIndexInQuery);
-  writer.Write(evt);
-  // ...
-  writer.EndForEachIndex();
-  ```
-  The consumer reads indices `0..forEachCount-1` in order. `NativeQueue` is only for Fx/Sfx and managed-event streams.
-
-### T2.5 ECB sort keys
-- **Wrong:** `ecb.ParallelWriter.Instantiate(0, prefab)`, or using a thread index as the sort key. Playback order is then nondeterministic.
-- **Right:** `[ChunkIndexInQuery] int chunkIndex` in `IJobEntity` (or `unfilteredChunkIndex` in `IJobChunk`) is the sort key.
-
-### T2.6 Parallel writes through lookups
-- **Wrong:** `ComponentLookup<T>` written from `ScheduleParallel` with `[NativeDisableParallelForRestriction]` added "to make the error go away", while two threads can touch the same entity.
-- **Right:** partition the work so each entity is written by exactly one index; for example, the resolver is parallel over **grids** and each grid's events are handled by one worker. Write the reason in a comment above the attribute. If you can't prove disjointness, schedule single-threaded.
-
-### T2.7 Stale transforms inside the fixed step
-- **Wrong:** reading a brick's or child's `LocalToWorld` in a fixed-step system. `TransformSystemGroup` runs after the fixed step, so the value is from the previous frame.
-- **Right:** compute world-space values from the root's `LocalTransform` and grid-local coordinates: `math.transform(rootLocalTransform.ToMatrix(), localPos)`, or the equivalent `float3`/`quaternion` math.
-
-### T2.8 Frame time in gameplay
-- **Wrong:** `UnityEngine.Time.deltaTime` or `Time.time` in any simulation code.
-- **Right:** `SystemAPI.Time.DeltaTime` inside the fixed group (which is exactly 1/60), or `SimClock.Tick` / `UniversalTime`. Cooldowns count ticks.
-
-### T2.9 Lookups not updated
-- **Wrong:** `lookup = state.GetComponentLookup<T>()` inside `OnUpdate` every frame, or created in `OnCreate` and never updated.
-- **Right:** create it in `OnCreate`, then call `lookup.Update(ref state)` first thing in `OnUpdate`.
-
-### T2.10 Allocator lifetimes
-- **Wrong:** `Allocator.Temp` passed into a scheduled job; `TempJob` kept across frames; `Persistent` without a dispose.
-- **Right:**
-  - `Temp` for main-thread or inside-job scratch;
-  - `TempJob` (or `state.WorldUpdateAllocator`) for per-tick job data, disposed with `.Dispose(state.Dependency)`;
-  - `Persistent` only in an owner with an `OnDestroy` dispose.
-  - On a managed background thread (not a Unity job worker), `Temp` has no memory scope and allocation fails. Use `TempJob` for scratch disposed before the method returns, or `Persistent` for owned snapshots (PERS-008).
-
-  Run tests with `NativeLeakDetection.Mode = NativeLeakDetectionMode.EnabledWithStackTrace`.
-
-- **Cross-tick event streams (ADR-0056):** a later simulation tick can be more than four rendered frames away, especially while paused. Use explicitly disposed Persistent streams for SimEventChannel registrations; same-update reader metadata can remain TempJob. Never add a fixed-step Complete just to hide an allocator-lifetime mismatch.
-
-### T2.11 Nested native containers and padding bytes
-- **Wrong:**
-  - a `NativeArray<NativeStream.Reader>` (or any container of containers) passed to a job: every job rejects it, its own `Dispose(JobHandle)` included;
-  - hashing a whole struct's bytes for ordering: padding bytes are undefined, so equal values hash differently from run to run.
-- **Right:**
-  - one container per job field (chain jobs if needed);
-  - hash field bytes only (SPEC-02 open questions 11 and 13).
-
-### T2.12 Lazily created singletons and the boot snapshot
-- **Wrong:** a system or Unity package creates a singleton entity on first use, after SceneFlow's boot snapshot. Teardown then destroys it on every scene exit. Entities' own `WorldTime` entity, created by the first `World.SetTime`, was one (FND-006).
-- **Right:** create singletons in `OnCreate`, or force them into existence before `SnapshotBootEntities` (it calls `world.SetTime(world.Time)`). `SceneFlowTests.RoundTrip_NoLeftovers` names the archetype of anything that survives or reappears.
-
-### T2.13 Disposal jobs have their own handles
-- **Wrong:** `array.Dispose(readerJob); lastJob = readerJob;` and completing only `lastJob` during shutdown. The reader can be complete while deallocation is still queued.
-- **Right:** retain every handle returned by `Dispose(JobHandle)`, combine it with existing cleanup work, and complete that whole chain before the owner returns from `Dispose`. If a read set is abandoned before its normal end, complete its registered producers before freeing its streams.
-- **Check:** set job workers to zero in a focused ownership test so background workers cannot hide missing cleanup dependencies. CORE-013 reproduced leaks and an open-read safety error this way.
-
-### T2.14 Managed convenience overloads inside Burst
-- **Wrong:** `new ComponentTypeSet(typeof(PhysicsCollider))` or `new FixedString128Bytes("message")` in a Burst job. These compile as C# but the installed Burst compiler rejects their managed type/string paths (PHY-008).
-- **Right:** use `ComponentType.ReadWrite<T>()` or `ReadOnly<T>()`, and the literal conversion `FixedString128Bytes message = "message"`. A six-component set needs `FixedList128Bytes<ComponentType>`; direct constructors stop at five arguments.
-- **Check:** run the jobs and check for Burst errors as well as C# errors. Asynchronous Burst diagnostics may arrive in a later test, so an early passing test alone does not validate Burst compilation.
-
----
-
-### T2.15 Paused scene teardown and Unity Physics cleanup
-
-`PhysicsTemporalCoherenceInfo` is package-owned cleanup data. Its removal runs in PhysicsBuildWorldGroup with playback at EndFixedStepSimulation. Pausing before destroying a live World prevents that fixed step: cleanup entities survive, and the collision world retains old bodies while collider resources retire. Isolated spawn fixtures that never tick the full physics pipeline miss this.
-
-SceneFlow dispatches the existing PhysicsInitializeGroup and end-fixed ECB once at zero delta after destroying non-boot entities, completing jobs around playback (ADR-0045). It does not unpause, simulate, advance SimClock, manually remove coherence data, or edit the broadphase. Production-world controls and save/load tests must include scene exit after actual physics ticks.
+| ID | Check |
+|---|---|
+| T2.1 | Chain every scheduled handle through `state.Dependency` or the explicit resource owner. Dependencies hidden behind pointers need guards. |
+| T2.2 | Avoid forced completions in shared fixed-step systems, including implicit query copies. Keep the private session’s synchronous commit local. |
+| T2.3 | Cross-frame jobs read owned immutable snapshots. Include the neighbouring cells required for meshing. Recheck generation and revision before apply. |
+| T2.4 | Parallel simulation producers use ordered streams. An unordered queue is appropriate only for notifications and presentation that cannot alter state. |
+| T2.5 | Use `ChunkIndexInQuery` or `unfilteredChunkIndex` for parallel ECB sort keys. A thread number changes with scheduling. |
+| T2.6 | Parallel lookup writes require a documented proof that indices cannot write the same entity. Otherwise serialize the writes. |
+| T2.7 | Use the current root transform and local offset during a tick. `LocalToWorld` and interpolated view transforms may still describe the last frame. |
+| T2.8 | Count gameplay time in ticks. Preserve the accumulator fraction and six-tick cap. Exercise equivalent input at several render cadences. |
+| T2.9 | Update cached component and buffer lookups and type handles before use on every update. |
+| T2.10 | `Temp` needs a Unity allocation scope. Use short-lived `TempJob` scratch or owned persistent snapshots on managed worker threads. Dispose on failure too. |
+| T2.11 | Avoid nested native containers in jobs. Hash declared fields only. Padding bytes have no defined value. |
+| T2.12 | Create required singletons before taking a world baseline. Lazy first-use entities can look like leaks or disappear during a reset. |
+| T2.13 | `Dispose(handle)` schedules another job. Retain that job’s handle through reuse and shutdown. |
+| T2.14 | Use Burst-compatible typed component and fixed-string overloads. Check the full log for delayed Burst diagnostics. |
+| T2.15 | Exercise teardown after real ticks, including while paused. Complete pending readers and let package cleanup release its own state. Dispose the private `GroundSession` world on scene teardown. |
 
 ## 3. Rendering `[Voxel/REN, Presentation, Art]`
 
-### T3.1 One `RenderMeshArray` per brick
-- **Wrong:** `RenderMeshUtility.AddComponents(e, em, desc, new RenderMeshArray(mats, new[]{ brickMesh }), MaterialMeshInfo.FromRenderMeshArrayIndices(0,0))` for every brick. This creates a unique shared component per brick, so one entity per chunk, so the batching collapses.
-- **Right:**
-  1. Once at startup, register the shared materials: `BatchMaterialID mat = entitiesGraphicsSystem.RegisterMaterial(material)`.
-  2. Create **one** prototype render entity with `RenderMeshUtility.AddComponents` and a single shared `RenderMeshArray`.
-  3. Instantiate bricks from the prototype in a batch.
-  4. Per brick, register its `Mesh` once: `BatchMeshID mesh = entitiesGraphicsSystem.RegisterMesh(brickMesh)`.
-  5. Set `new MaterialMeshInfo(mat, mesh)` on the brick.
-
-### T3.2 Re-registering meshes on every rebuild
-- **Wrong:** creating a new `Mesh` and registering it each time a brick is remeshed. This leaks `BatchMeshID`s and causes GC churn.
-- **Right:** keep the brick's `Mesh` and its `BatchMeshID`. On rebuild:
-  1. `Mesh.ApplyAndDisposeWritableMeshData(dataArray, meshes, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers)`;
-  2. set `mesh.bounds` and the submesh bounds explicitly;
-  3. update `RenderBounds`.
-
-  Unregister and destroy the mesh only when the brick dies, through `DeferredDisposalSystem`.
-
-### T3.3 Fat vertices
-- **Wrong:** `Vector3` position + `Vector3` normal + `Vector2` uv + `Color` per vertex, which is 48 B.
-- **Right:** use the packed format from SPEC-11, at most 8 B per vertex. Brick-local positions fit in bytes (0..16). The normal is a face index, and the material/palette index is a byte. The shader decodes it. Use 16-bit indices: a brick never exceeds 65,535 vertices.
-
-### T3.4 Material instances for variation
-- **Wrong:** `new Material(baseMat)` per ship to tint it or show damage heat.
-- **Right:** use a material-property component (`[MaterialProperty("_DamageTint")]`) or the palette. Materials are shared and registered once.
-
-### T3.5 Meshing hidden faces across brick borders
-- **Wrong:** treating everything outside the brick as air. Every brick border then gets faces, which doubles the triangles in solid regions and creates visible seams.
-- **Right:** cull against the neighbour cells in the 18³ snapshot. When a neighbour brick changes along a shared face, both bricks are marked dirty (`BrickDirtyScheduleSystem`).
-
----
+- **T3.1–T3.2** Keep the shared brick geometry pool and stable registrations. Retire replaced ranges after the protected frames. Avoid per-brick `RenderMeshArray` instances and repeated mesh registration.
+- **T3.3–T3.4** Use packed brick vertices and shared materials. Do not clone a material to vary paint. Keep GPU buffers and temporary meshes under an explicit owner.
+- **T3.5** Cull faces against neighbouring bricks. Dirty both sides of a changed boundary. Inspect an opened wall from outside and inside.
+- Place the final lens before building camera-facing exhaust. Test ignition, release and a quick second burst from behind and at an angle. Verify that a paused frame, a missing nozzle and a reduced-motion camera do not change thrust.
 
 ## 4. Physics `[Voxel/PHY, Simulation]`
 
-### T4.1 Assigning velocity
-- **Wrong:** `velocity.Linear = desired;` in propulsion or ramming code. This breaks momentum, torque from off-centre thrusters, and collisions.
-- **Right:** `velocity.ApplyLinearImpulse(mass, impulse)` / `ApplyImpulse(mass, pos, rot, impulse, point)`. Only Unity Physics integrates (architecture §8).
-
-### T4.2 Disposing colliders the physics step still reads
-- **Wrong:** `oldCollider.Dispose()` immediately after assigning a new `PhysicsCollider`. `BuildPhysicsWorld`, or a query in flight, may still reference it, so you crash or read garbage.
-- **Right:** push the old blob to `DeferredDisposalSystem` with a release frame at least 3 frames later.
-
-### T4.3 Rebuilding the whole grid collider
-- **Wrong:** recomputing one big compound of every box in the grid whenever a cell is removed.
-- **Right:** use two levels (architecture §11.8).
-  - Each brick has its own blob (a compound of merged boxes, at most 4,096 children).
-  - The grid compound's children are the cached brick blobs.
-  - A hit rebuilds one brick blob, plus the grid compound over the cached children: an O(bricks) BVH build, budgeted.
-  - The SPEC-12 spike must confirm nested-compound support and the `ColliderKey` bit budget: 16 bits for bricks plus 12 bits for boxes is 28 of the 32 bits.
-
-### T4.4 Collision events that never fire
-- **Wrong:** writing an `ICollisionEventsJob` and getting no events.
-- **Right:** collision events are raised only for colliders whose material has `CollisionResponsePolicy.CollideRaiseCollisionEvents`. Set this in the collider creation code from `PhysicsLayers`/SPEC-12, for grids that need ram damage.
-
-### T4.5 Filters defined inline
-- **Wrong:** `new CollisionFilter { BelongsTo = 1u << 3, CollidesWith = ~0u }` written in a weapon file.
-- **Right:** `PhysicsLayers.ProjectileQuery` (SPEC-12). That is the only place filters are defined.
-
-### T4.6 Physics queries from the wrong place
-- **Wrong:** using `PhysicsWorldSingleton` from a system outside the fixed step, or before `PhysicsSystemGroup`, and expecting this tick's bodies.
-- **Right:** casts that must see this tick's state run in `GameplayPostPhysicsGroup`. Get the world with `SystemAPI.GetSingleton<PhysicsWorldSingleton>()`, which registers the dependency.
-
----
+- **T4.1** Apply forces through the motion owner and pushes through the impulse path. Apply gravity once. Convert angular velocity into the body’s principal axes at the ECS boundary and back on readback.
+- **T4.2** Shared collider blobs retire through `DeferredDisposalSystem` after frame and tick fences. Private `VoxelShape` blobs are synchronous query data. Release them after the last query, including partially constructed children.
+- **T4.3** Shared grids rebuild changed brick colliders and reassemble from cached children. A small ride refit updates both its full and hull-only shapes, mass and actual support mounts before the next sample.
+- **T4.4–T4.6** Use named `PhysicsLayers` and the right query owner. A private collider query produces a contact result directly. Shared ECS event consumers require collision event response and the correct physics world and tick.
+- A support miss means air. Check the probe origin, downward range and exposed surface. Never recover missing support from uncut height. A deck can move under a stationary tyre. A cut or collision must wake an affected parked machine.
 
 ## 5. Floating origin and coordinates `[Galaxy, Presentation]`
 
-### T5.1 Moving things outside `OriginRebaseSystem`
-- **Wrong:** a system that subtracts an offset from positions "to keep numbers small".
-- **Right:** only `OriginRebaseSystem` shifts root transforms, and listeners react to `OriginShifted`: the camera, trails, and VFX particle buffers.
+- **T5.1** Keep the valley in a single metric frame. Move bodies through the solver or recovery path. Interpolation writes only to the view.
+- **T5.2** For cell queries transform to grid-local space, divide by that grid’s cell size, then floor. Truncation maps the first negative cell to zero. Reflect both bounds of exported fittings and test non-square rotations. Use stable grid identity and local coordinates for edits.
 
-### T5.2 Storing local floats as persistent positions
-- **Wrong:** saving `LocalTransform.Position`.
-- **Right:** save `UniversePosition` (`double3`, star-system frame), and convert on load.
+## 6. Managed code, UI and domain reload
 
----
-
-## 6. Managed code, UI and domain reload `[App, UI, Presentation, Narrative, Economy]`
-
-### T6.1 Statics surviving Play Mode
-- **Wrong:** `static List<X> cache = new();`. With domain reload off, it keeps the previous play session's data.
-- **Right:** no mutable statics. If one is unavoidable, reset it in a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method in the same file. `EventBus<T>` and `Services` already do this.
-
-### T6.2 Per-frame UI allocation
-- **Wrong:** `label.text = $"{hp}/{max}"` every frame; `root.Q<Label>("hp")` every frame; LINQ in view models; rebuilding list items.
-- **Right:**
-  - Query elements once, in the view's constructor or bind step.
-  - Format only when the value changes (compare it with the cached previous value).
-  - Use `ListView` with `makeItem`/`bindItem` (pooled).
-  - The HUD reads one snapshot struct per frame written by `HudSyncSystem`.
-
-### T6.3 Views reading game state
-- **Wrong:** a view that calls `Services.Get<InventoryModel>()` or queries ECS.
-- **Right:** views bind only to their view model. View models are fed by Presentation bridges or by services through events.
-
-### T6.4 Event handler leaks
-- **Wrong:** subscribing in `Awake` and never unsubscribing.
-- **Right:** subscribe in `OnEnable` and unsubscribe in `OnDisable` (or in `Dispose` for plain classes).
-
-### T6.5 Narrative polling
-- **Wrong:** evaluating every quest condition every frame.
-- **Right:** evaluate conditions when a fact they read changes. Each compiled condition knows its fact keys, and `FactChanged` triggers the re-evaluation. Interned integer fact keys mean no string comparisons.
-
----
+- **T6.1** Test repeated Play entries with domain reload off. Reset unavoidable static state. Check actions, cursor, old world references, native memory and scene object lifetime.
+- **T6.2–T6.3** Reuse UI elements. Format text when its value changes. Keep input and navigation under the player’s control. A ghost, lens or HUD refresh cannot commit a fitting or take a seat.
+- **T6.4–T6.5** Unsubscribe at the end of the subscriber’s lifetime. Drive one-shot consequences from an accepted action or state transition. Polling a held key every rendered frame can trigger duplicates.
 
 ## 7. Saves and content `[Persistence, Data, Editor]`
 
-### T7.1 Saving runtime indices or entities
-- **Wrong:** saving `BlockIndex`, `Entity`, `Entity.Index`, or a list position that depends on content order.
-- **Right:** save content as `ContentId` strings in per-grid palettes, objects as `PersistentId`, generated bodies as `BodyId`.
-
-### T7.2 Unversioned or lossy formats
-- **Wrong:** `BinaryFormatter`, `JsonUtility`, or writing floats with `ToString()`.
-- **Right:** use the SPEC-05 container: each chunk carries a 4-char key and a version, little-endian, floats written as raw bits, and every format change ships with a migration and a round-trip test.
-
-### T7.3 Heavy work on the main thread at save time
-- **Wrong:** encoding and compressing all grids inside `Capture`.
-- **Right:** `Capture` copies native data into owned buffers (memcpy brick cell arrays) within the 5 ms budget. Encoding and compression run on a worker thread.
-
-### T7.4 Silent content errors
-- **Wrong:** `if (def == null) return;` when a referenced content ID is missing.
-- **Right:** validators fail at import or boot with the asset path and field. At runtime a missing reference is a logged error with a defined fallback, never a silent skip.
-
----
+- **T7.1–T7.2** Ground edits last for one session. Keep shared persistence contracts intact. Store stable identities and versioned data wherever persistence applies. Entity handles, runtime indices and scene names are unsuitable save keys.
+- **T7.3–T7.4** Capture owned snapshots before asynchronous work. Validate library version, catalogue entries and asset references early. A missing Git LFS payload can leave a text pointer in place of `Art.bytes`. Check the checkout before regenerating art.
+- Test ordinary edits and impact loss separately. Keep factory openings and the intended sight line through Trestle. Test occupied body clearance even for open parts. Reject stale revisions and blocked repairs without partially changing the assembly.
 
 ## 8. Tests that lie `[Tests]`
 
-### T8.1 Testing with safety checks off
-- **Right:** EditMode and PlayMode tests run with Burst safety checks and leak detection on. Perf tests run with safety checks off (06 reference settings), and the test asserts that setting.
-
-### T8.2 Determinism tests that can't fail
-- **Wrong:** running the same scenario twice at the same frame rate in the same process and comparing.
-- **Right:** run the scripted input at 30, 60 and 144 simulated FPS and compare cell-state hashes (SPEC-71). Also run with the job worker count set to 1 and to the maximum.
-
-### T8.3 Wall-clock waits
-- **Wrong:** `yield return new WaitForSeconds(2)` waiting for "the mesh to be ready".
-- **Right:** step a fixed number of ticks or frames, or wait on an explicit condition with a frame timeout.
-
----
+- **T8.1** Leave safety and leak checks enabled in correctness runs. Inspect the process exit, test report and full log.
+- **T8.2** Replay from fresh state. Confirm that the relevant machine actually moved, the intended material supported it or the cut removed a cell. Compare equivalent per-tick inputs. A pair of unchanged worlds can produce identical hashes.
+- **T8.3** Bound simulations by ticks. Guard external jobs against errors, stalls and deadlines. A staged camera proves the pictured view. An input route proves only the behaviour it exercised. Neither establishes human handling preference or measured FPS.
 
 ## Review checklist (copy into your PR / ledger note)
 
-- [ ] T1: no managed data in ECS; big buffers have capacity 0; no high-cardinality shared components; batch structural changes; no hash-map order; `LinkedEntityGroup` set; blobs accessed by `ref`.
-- [ ] T2: dependencies chained; no `Complete()` in the fixed step; cross-frame jobs use snapshots; `NativeStream` for simulation events; ECB sort keys from chunk index; parallel writes proven disjoint; no `LocalToWorld` or `Time.deltaTime` in simulation; lookups updated; allocators correct.
-- [ ] T3: registered material/mesh IDs; meshes updated in place; packed vertices; no material instances; cross-brick culling.
-- [ ] T4: impulses only; deferred collider disposal; two-level colliders; collision-event flags; `PhysicsLayers` only; queries post-physics.
-- [ ] T5–T8: origin rules; saves by stable IDs; UI without per-frame allocation; condition evaluation on change; tests with safety on, real determinism.
+- Which state changed, who owns it and what survives exit, damage, repair or reset?
+- Which test reproduces the failure and which control case protects the adjacent behaviour?
+- Did a second run start cleanly, including after a pause or failed operation?
+- Which build, route, input, camera and logs support the result? What was staged, unmeasured or left for a person to judge?

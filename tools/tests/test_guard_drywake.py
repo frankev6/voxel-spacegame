@@ -1,0 +1,64 @@
+"""Exercise the background guard with Python children only."""
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+GUARD = pathlib.Path(__file__).resolve().parents[1] / 'guard-drywake.py'
+
+
+class GuardTests(unittest.TestCase):
+    def run_guard(self, program, *options, previous=''):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            (root / 'job.log').write_text(previous)
+            result = subprocess.run([sys.executable, str(GUARD), '--log', 'guard.log',
+                                     '--watch', 'job.log', *options, '--', sys.executable,
+                                     '-u', '-c', program], cwd=root, timeout=10, capture_output=True)
+            return result.returncode, (root / 'guard.log').read_text() + result.stderr.decode()
+
+    def test_exit_and_stale_log(self):
+        code, report = self.run_guard('print("finished")', previous='Exception: yesterday')
+        self.assertEqual(code, 0, report)
+        self.assertIn('finished', report)
+        code, report = self.run_guard('raise SystemExit(7)')
+        self.assertEqual(code, 7, report)
+
+    def test_failure_in_final_output_overrides_zero(self):
+        code, report = self.run_guard('print("Shader error in Drywake/Sky")')
+        self.assertEqual(code, 1, report)
+        self.assertIn('Shader error', report)
+
+    def test_replaced_log_and_process_group(self):
+        # Let a descendant report receiving the signal before it exits.
+        code, report = self.run_guard("""
+import subprocess, sys, time
+subprocess.Popen([sys.executable, '-u', '-c', '''
+import signal, sys, time
+def stop(*args):
+    print("descendant stopped")
+    sys.exit()
+signal.signal(signal.SIGTERM, stop)
+open("job.log", "w").write("NullReferenceException: broken")
+time.sleep(6)
+'''])
+time.sleep(6)
+""", '--timeout', '3', previous='old')
+        self.assertEqual(code, 1, report)
+        self.assertIn('NullReferenceException', report)
+        self.assertIn('descendant stopped', report)
+
+    def test_stall_and_deadline(self):
+        code, report = self.run_guard('import time; time.sleep(6)', '--stall', '0.35')
+        self.assertEqual(code, 124, report)
+        self.assertIn('no progress', report)
+        code, report = self.run_guard('import time\nfor i in range(100): print(i); time.sleep(0.05)',
+                                      '--stall', '1', '--timeout', '0.5')
+        self.assertEqual(code, 124, report)
+        self.assertIn('deadline', report)
+
+
+if __name__ == '__main__':
+    unittest.main()

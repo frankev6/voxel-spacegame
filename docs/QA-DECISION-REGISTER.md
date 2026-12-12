@@ -1,3 +1,5 @@
+> **Historical spaceship reference.** For current work use [Drywake handoff](HANDOFF.md) and [playable QA](QA-PLAYGROUND.md).
+
 # Recorded decision register for independent QA
 
 Snapshot for the owner-requested QA pause, 2026-10-14. Implementation baseline: local main 4fa507ad (consolidated gameplay 9805787b). This document is a disclosure/index, not new approval or a replacement for canonical specs.

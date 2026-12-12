@@ -1,30 +1,25 @@
-# Documentation index
+# Drywake contributor guide
 
-Continuing someone's work? Start with [HANDOFF.md](HANDOFF.md). Otherwise read in this order. Documents marked **binding** may only change through an ADR.
+[Play Drywake](../README.md) · [Continue work](HANDOFF.md) · [Worker rules](../AGENTS.md) · [Current spec](specs/SPEC-94-wasteland.md) · [Ledger](LEDGER.md)
 
-| # | Document | What it answers | |
-|---|---|---|---|
-| 0 | [00-vision.md](00-vision.md) | What is the game? What's in and out of scope? | binding (scope) |
-| 1 | [01-architecture.md](01-architecture.md) | Modules, frame pipeline, shared types, who writes what, coordinate frames, spec map | **binding** |
-| 2 | [02-conventions.md](02-conventions.md) | How code is written | **binding** |
-| 3 | [03-glossary.md](03-glossary.md) | What words mean | **binding** |
-| 4 | [04-workflow.md](04-workflow.md) | How to claim, do and finish a task; ambiguity and contradiction rules; **task tiers** (which model may take which task) | **binding** |
-| 5 | [05-testing.md](05-testing.md) | Commands, test kinds, Definition of Done, regression scenarios | **binding** |
-| 6 | [06-performance-budgets.md](06-performance-budgets.md) | Perf gates | **binding** |
-| 7 | [07-implementation-traps.md](07-implementation-traps.md) | The DOTS, physics, rendering, UI and save mistakes that compile but fail later; review checklist | **binding** |
-| 8 | [08-tools.md](08-tools.md) | Every tool and how to run it: Unity CLI and headless runs, playtest loop, art and Blender tools, git; known traps | living |
-| — | [HANDOFF.md](HANDOFF.md) | Owner's standing rules, where the work stands, what's next | living |
-| — | [ROADMAP.md](ROADMAP.md) | Milestones M0–M4 and the art track, with exit gates | binding (order) |
-| — | [LEDGER.md](LEDGER.md) | Task status, open questions, measurements, log | living |
-| — | [specs/](specs/) | One spec per system with numbered tasks ([template](specs/_TEMPLATE.md)) | per spec |
-| — | [decisions/](decisions/) | ADRs | binding when accepted |
-| — | [design/DESIGN-GUIDE.md](design/DESIGN-GUIDE.md) | The look: colour, light, hulls, blocks, factions, UI tokens and fonts (NOCTURNE) | **binding** (approved 2026-10-11) |
-| — | [design/DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md) | The original six-direction proposal | reference (superseded by the guide) |
-| — | [design/lookbook/](design/lookbook/) | Rendered 3D concepts, silhouettes, the slope study | reference (concepts, not final) |
-| — | [reference/audit-2026-10/](reference/audit-2026-10/) | Audit of the old prototype: why this architecture exists | background only |
+Read the numbered guides in order before implementation. The design, architecture, rules and verification requirements are binding. Commands evolve with the tools.
 
-## Spec list
+| Guide | Use it to |
+|---|---|
+| [00 · Vision](00-vision.md) | Decide whether a change belongs in the game |
+| [01 · Architecture](01-architecture.md) | Locate the writer and understand the tick, rendering and shared engine |
+| [02 · Conventions](02-conventions.md) | Keep changes consistent and deterministic |
+| [03 · Glossary](03-glossary.md) | Use the same terminology and units |
+| [04 · Workflow](04-workflow.md) | Claim work, handle decisions and finish a change |
+| [05 · Testing](05-testing.md) | Choose assertions and deliver playable proof |
+| [06 · Performance](06-performance-budgets.md) | Measure integrated play and respect the tuning limit |
+| [07 · Implementation traps](07-implementation-traps.md) | Review common failures before integration |
+| [08 · Tools](08-tools.md) | Run guarded jobs and capture Unity output |
 
-On the WLD branch start with [SPEC-94 · The Belfry playground](specs/SPEC-94-wasteland.md) and [ADR-0127](decisions/ADR-0127-drywake-playground.md). These set the solo slice, assignments and acceptance drive.
+## During implementation
 
-See [01-architecture.md §10](01-architecture.md#10-spec-map-and-area-codes) for the full map of specs, area codes and modules.
+Use [orchestration](ORCHESTRATION.md) for parallel work, [the roadmap](ROADMAP.md) for scope, [the design guide](design/DESIGN-GUIDE.md) for visual decisions and [the review checklist](QA-REVIEWER-PROMPT.md) for independent verification. [Manual routes](QA-PLAYGROUND.md), [capture switches](../tools/playtest/README.md) and [native evidence](design/wasteland/playground/README.md) form the playable record.
+
+## Where the old project went
+
+[ADR-0129](decisions/ADR-0129-drywake-main.md) promotes the solo ground game. [ADR-0128](decisions/ADR-0128-drywake-composition.md) describes its scene and local ECS world. Shared engine rules and dependency data models still apply where those modules survive. Older ship designs, gates, product tasks, demos and QA registers explain history. To recover the former product guides use `git show a7e3b4a4:docs/HANDOFF.md` and the same revision for any other path. Keep the original worktree intact.

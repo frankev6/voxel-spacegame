@@ -281,6 +281,14 @@ Keep useful muscle memory from the first drive. Actions go through input binding
 
 Display speed, useful contact or boost feedback, pack reserve, a nearby interaction and the selected fitting when relevant. Keep the centre clear. Remove the permanent boarding objective, pad count, mission compass and long control strip. Short contextual prompts fade after use. Only show directions home or to parked rides when requested.
 
+### 5.6 Optional patrols and vehicle fittings
+
+The original expedition meshes occupy slots 19–21 in the workshop. Ballast carries Tempest, a three-bolt burst with visible travel. Kite carries Echo, a short, immediate cyan pulse on its roof. Splinter carries the Rift fork. Its Convergence Lance preserves Daniel’s [charge sequence](SPEC-21-weapons.md#46d-charge-beam-delivery-chargebeam-wpn-019) from d16085cc. Six spokes rotate and close for 90 ticks. The burn lasts 180 ticks. Tracking during the committed sequence is limited to 30° per second. A cycle takes 480 ticks. Release keeps the commitment. Losing the mount or driver ends it. Cooldown belongs to that installed fitting. Gameplay time comes from the existing clock.
+
+Select a fitted mount with the wheel while driving. Aim through the active lens and use left click. T calls up to three hovering wardens in clear space ahead or recalls the surviving patrol. They mark a point before returning a pulse. Terrain and other vehicles intercept shots. Return hits use live voxel damage. Leaving the seat disengages the patrol. Drones use a simplified hit volume and health pool. Warden defeats give no loot. The yard stays quiet unless the player explicitly calls a patrol. Multiplayer, autonomous raiding and progression remain future work.
+
+WardenFlight consumes driver intent after the motion commit and before seat validation. WardenView draws the results. The patrol shares the existing workshop, vehicle identity, recovery and destruction paths. [Playback instructions](../../tools/playtest/README.md) describe staged inputs and acceptance.
+
 ## 6. Public API and handoffs
 
 No public contract changes in this document. Before migration, the lead records which existing request paths can support each operation. For a missing shared capability, document the exact types, dependencies, writer and lifetime in an ADR for acceptance. Continue work against local fixtures where possible.
@@ -325,7 +333,7 @@ No public contract changes in this document. Before migration, the lead records 
 
 ### Who owns what
 
-The implementation team is the lead and **two GPT-6.3 Astra subagents**. These assignments describe the next implementation session. For each agent, supply Frank’s latest scope, this spec, its ledger task, the current integrated commit, the other agent’s ownership and the current Editor state. Ask for the local commit, tests, evidence, integration dependencies and known defects at handoff. Consult the ledger for live claims. The M4 label permits dependencies on the existing engine and networking work. It does not bring the spaceship roadmap into the playground.
+The implementation team is the lead and **two GPT-6.3 Astra subagents**. The table describes the original split. Adapt file ownership to the current task under [the coordination guide](../ORCHESTRATION.md). For each agent, supply Frank’s latest scope, this spec, its ledger task, the current integrated commit, the other agent’s ownership and the current Editor state. Ask for the local commit, tests, evidence, integration dependencies and known defects at handoff. Consult the ledger for live claims. The M4 label permits dependencies on the existing engine and networking work. It does not bring the spaceship roadmap into the playground.
 
 | Owner | Owns | Handoff |
 |---|---|---|
@@ -333,9 +341,9 @@ The implementation team is the lead and **two GPT-6.3 Astra subagents**. These a
 | Astra A · Vehicles | Drive dynamics, suspension, wheel and lift modules, vehicle-specific tuning, parked machines definitions, wheel and chassis presentation, vehicle fixtures and tests | Give the lead poses and actual active devices. Give B contact and motion outputs. Keep terrain generation, effects rendering and seat authority outside this work. |
 | Astra B · World | World layout, Belfry geometry and pitches, terrain queries, sand and rock generation, material response, landmark art, atmospheric and contact effects, world fixtures and tests | Give A a measured mixed-surface strip and support data. Give the lead stable pitches, exits, support anchors and dirty-region notifications. Read slip and load directly from A. |
 
-Start isolated task branches from the current integrated WLD checkout. Use the existing first drive as the baseline for 002–004, which are independent preparation tasks. Keep the ledger’s Ready column authoritative for the rest. Bring deliveries back to **the WLD branch only**. Shared files, including `DriveSimulation.cs`, `Valley.cs`, `DrywakePlayer.cs`, `RigView.cs`, bake entry points, build scripts and the ledger, have one integrator. Extract task-specific code before crossing ownership. A owns `DriveSuspension.cs`. B owns `Sand.cs`, `Badlands.cs`, `RockBeds.cs`, `Slipstream.cs` and their terrain shaders. No agent removes a dependency another still uses.
+Start isolated task branches from integrated main under [ADR-0129](../decisions/ADR-0129-drywake-main.md). Keep the ledger’s Ready column authoritative for active work. Shared files, including `DriveSimulation.cs`, `Valley.cs`, `DrywakePlayer.cs`, `RigView.cs`, bake entry points, build scripts and the ledger, have one integrator. Extract task-specific code before crossing ownership. A owns `DriveSuspension.cs`. B owns `Sand.cs`, `Badlands.cs`, `RockBeds.cs`, `Slipstream.cs` and their terrain shaders. No agent removes a dependency another still uses.
 
-The lead claims ready rows and coordinates a C# freeze across both workers before any Editor compile, tests or build. Wait for acknowledgements, run in the background with a deadline and exception checks, and release the freeze only after the Editor run exits. Agents may inspect evidence or work on documentation during the freeze. Use focused checks once per compatible batch. No pushes. Report engine blockers immediately. Escalate a genuine preference fork with 2–4 options, recommendation first.
+The lead claims ready rows and coordinates a C# freeze across both workers before any Editor compile, tests or build. Wait for acknowledgements, run in the background with a deadline and exception checks, and release the freeze only after the Editor run exits. Agents may inspect evidence or work on documentation during the freeze. Use focused checks once per compatible batch. Push only with Frank’s explicit authorization. Report engine blockers immediately. Escalate a genuine preference fork with 2–4 options, recommendation first.
 
 ### Playable checkpoints
 

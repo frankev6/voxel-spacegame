@@ -1,6 +1,6 @@
 # Drywake · The Belfry
 
-A solo, block-built driving playground on the WLD branch of Voxel Spacegame. You start on foot in an abandoned cable interchange. The blue 4×4 with red guards below the deck is Keel. Needle is the narrow bike on its right. There are eight other machines parked around the hall, including a hover rig and an eight-wheel hauler with a walkable deck.
+A solo, block-built driving playground in a destructible wasteland. You start on foot in an abandoned cable interchange. The blue 4×4 with red guards below the deck is Keel. Needle is the narrow bike on its right. There are eight other machines parked around the hall, including a hover rig and an eight-wheel hauler with a walkable deck.
 
 ![The Diver and Keel at the eastern arch in the Unity player](docs/design/wasteland/playground/keel.png)
 
@@ -31,6 +31,18 @@ A passenger seat gives you a ride without steering. Stop and step out on solid g
 
 In the workshop, scroll through the parts or use 1–9 for the first nine. The preview shows the selected fitting in green when it fits and red when blocked. **Q** rotates. The angle display follows a snapped socket. Left click fits, right click pulls and **E** patches a damaged part on a stopped vehicle. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
 
+## Call a patrol
+
+For the fastest way to try Daniel’s Convergence Lance, take **Splinter**, the three-wheeler by the right gate. Drive into the open, look over the road and tap **T**. Aim with the mouse. Tap **left click** once and sweep across the wardens as the ring closes. Six lines converge for 1.5 seconds, then the beam follows your aim for three seconds. A quick flick can leave it behind. Watch for a red line, then move off the marked spot before the return pulse.
+
+| Ride | Fitting | How it feels |
+|---|---|---|
+| Ballast | Tempest | A burst of three travelling bolts |
+| Kite | Echo | Immediate, short cyan flashes |
+| Splinter | Rift | A committed Convergence Lance sweep |
+
+Try all three on your own builds. In **B** mode scroll back from the first block to find the three new fittings. While driving, scroll to switch mounts between attacks. Hold right mouse to keep looking off-axis. **T** recalls the survivors. Stepping out ends the encounter. Leave the patrol alone for an uninterrupted drive.
+
 ## Beyond the workshop
 
 Take the east road to the wind bowl. A broken sand ferry lies on the inside bank. Follow the exposed rail down into the hold, aim at the cyan stripe and hold **X**. Step close to the opened locker on foot. **C** in the driver’s seat cycles your recovered colours and the factory finish. The chosen coat stays with that machine through a refit or a restore.
@@ -43,10 +55,10 @@ For the longest climb, take the western gorge road. The lower bridge has a missi
 
 Use Git LFS and the Unity version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). Open this checkout and press Play. The Editor and the native Mac player start in [Drywake.unity](Assets/Game/Scenes/Drywake.unity). The pre-baked procedural models are tracked. Blender is only needed to rebuild them.
 
-Use `tools/build-drywake.sh` with the project closed to make `Builds/Unity/Drywake.app`. [Playtest tools](tools/playtest/README.md) cover the standalone proof. The [playground spec](docs/specs/SPEC-94-wasteland.md), [approved art](docs/design/wasteland/approved/README.md), [playtest videos](docs/design/wasteland/playground/README.md) and [ledger](docs/LEDGER.md) record the scope and remaining work.
+Follow the [background build instructions](docs/08-tools.md#4-build-and-prove-the-mac-player) with the project closed. Launch the reported app, normally `Builds/Unity/Drywake.app`. [Playtest tools](tools/playtest/README.md) cover the standalone proof. The [playground spec](docs/specs/SPEC-94-wasteland.md), [approved art](docs/design/wasteland/approved/README.md), [playtest videos](docs/design/wasteland/playground/README.md) and [ledger](docs/LEDGER.md) record the scope and remaining work.
 
 The Unity project retains the fixed clock, voxel masks, compound colliders, mass and damage infrastructure and replication contracts. There is one local driver. Network sessions, persistent progression and raid objectives are outside this playground.
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) and the branch note in [HANDOFF.md](docs/HANDOFF.md).
+See [AGENTS.md](AGENTS.md) and [HANDOFF.md](docs/HANDOFF.md).

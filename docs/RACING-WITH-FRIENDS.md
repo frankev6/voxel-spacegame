@@ -1,3 +1,5 @@
+> **Historical spaceship reference.** For current work use [Drywake handoff](HANDOFF.md) and [playable QA](QA-PLAYGROUND.md).
+
 # Racing with friends (RACE-010 guide)
 
 How to race Track 01, the Battle Graveyard, with friends over the internet. One person hosts; up to three others join. The host runs the race: gates, laps, places, mines and respawns are decided on the host, and the guests mirror it.

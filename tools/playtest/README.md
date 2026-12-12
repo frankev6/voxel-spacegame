@@ -1,9 +1,9 @@
 # Drywake playtests
 
-Open the WLD checkout in Unity and press Play, or run the Mac app made by `tools/build-drywake.sh`. Build from a closed project in the background. Let any running Editor tests and builds finish before changing C#.
+Open the Drywake checkout in Unity and press Play, or run the Mac app made by `tools/build-drywake.sh`. Build from a closed project in the background. Let any running Editor tests and builds finish before changing C#. Set `app` to the absolute destination printed by the build.
 
 * `tools/playtest/rc.sh` recompiles in the open Editor. `tools/playtest/g.sh editor_status` sends a built-in command. `tools/playtest/shot.sh yard` saves the Game view under Logs/playtest.
-* `python3 tools/verify-drywake.py --output Logs/wld/drive` exercises a continuous walk to Keel, exit and transfer to Needle. The separate regression resets Keel onto the jump approach and checks the bore and rock cut.
+* `python3 tools/verify-drywake.py --app "$app" --output Logs/wld/drive` exercises a continuous walk to Keel, exit and transfer to Needle. The separate regression resets Keel onto the jump approach and checks the bore and rock cut.
 * Add `--film` with a fresh output path to record an uncut transfer. On macOS run `swift tools/drywake-film.swift Logs/wld/drive frame` to encode the captured PNGs.
 * Launch the player executable with `-drywakeStudy "$PWD/Logs/wld/stills" -screen-fullscreen 0 -screen-width 2048 -screen-height 1200` for the six comparison views. Use a different folder such as `Logs/wld/cycle` and add `-drywakeFilm` to record a continuous cycle for the parked and moving cameras. Encode the two sequences with the same Swift tool using prefixes `park` and `drive`.
 
@@ -36,3 +36,10 @@ For the longer drives, use the same tour command and a fresh output directory fo
 The four drives write `routeNNNN.png`, `route.tsv` and `result.txt`. Check that the result starts with PASS. Encode each drive using `swift tools/drywake-film.swift Logs/wld/route route` with the actual directory. Allow several gigabytes for the PNGs. A fresh folder prevents frames from a longer run leaking into a replacement. Use `--route`, `--freight`, `--bowl`, `--gorge` and `--finds` with those five folder paths on the review command.
 
 Make a local side-by-side review with `python3 tools/playtest/drywake-review.py Logs/wld/stills Logs/wld/cycle Logs/wld/drive Logs/wld/review --tour Logs/wld/tour --sprint Logs/wld/sprint --turn Logs/wld/turn`. Supply the actual directories from the six-plate run, accelerated cycle, filmed verification, tour and sprint. Optionally pass `--before Logs/wld/before` to include all six native plates from before the ambient occlusion pass. Add `--sand Logs/wld/sand` for a second six-frame baseline from before the sand update. Use `--gravel Logs/wld/ink34` to compare the same light, boots and tyre patches immediately before the finer gravel and tighter shadows. The Ground detail button compares the near tyre and boots at higher magnification. The script checks image size and frame sequencing, encodes video on macOS and includes the OFL font licences.
+
+
+## Warden encounter
+
+Under the [background guard](../../docs/08-tools.md), launch the native executable with `-drywakeWardens "$PWD/Logs/wld/patrol"` in a fresh folder. Use `-screen-width 1280 -screen-height 720 -screen-fullscreen 0` and a separate `-logFile`. Inspect player exit, `result.txt` and `wardens.tsv`. Expect 522 consecutive images. Use `swift tools/drywake-film.swift Logs/wld/patrol wardens` under the same guard for a silent 30 fps movie.
+
+Each 174-frame section stages a vehicle and seat beside the western stairs, sets the light and feeds scripted look and driver inputs to normal play. It checks that three wardens arrive, every ride fires and defeats a warden, the driver remains aboard and some return damage lands across the run. Inspect actual convergence, pulse visibility, crosshair, lag and warning lines. Test the physical controls separately. This is a three-part study with cuts between starting positions.

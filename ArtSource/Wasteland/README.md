@@ -16,7 +16,7 @@ python3 ArtSource/Wasteland/r2/run.py $(for f in docs/design/wasteland/r2/img/*.
 
 Run each example separately so a render and a draft never write to the same log. Use `layout.py` for integer plans, `kits.py` for Foundry, Trestle and mixed builds, `studio.py` for light, finish and hardware, `crew.py` for suits, `reach.py` for the valley and base, and `salvage.py` for the bikes, skiff and hauler.
 
-`fleet.py` holds the specialist plans and weights. `expedition.py` renders the extra hardware and vehicles. `strata.py` builds a solid grid, exposes the cut faces and shades the rock. `desert.py` and `sites.py` stage the road and the two co-op challenges. The Unity player uses the same Blender primitives through `tools/drywake/geometry.py` and `unity_bake.py`. The terrain in that build is generated separately at runtime.
+`fleet.py` holds the specialist plans and weights. `expedition.py` renders the extra hardware and vehicles. `strata.py` builds a solid grid, exposes the cut faces and shades the rock. `desert.py` and `sites.py` stage the road and the two co-op challenges. The Unity player uses the same Blender primitives through `ArtSource/Wasteland/r2/geometry.py` and `ArtSource/Wasteland/r2/unity_bake.py`. The terrain in that build is generated separately at runtime.
 
 ## Volume I
 

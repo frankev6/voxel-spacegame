@@ -1,6 +1,12 @@
-# Art sources and production plan
+# Drywake art sources
 
-This folder holds editable sources for SPEC-81. AST-001 creates bookkeeping only: no models, images, fonts or audio were produced or downloaded. Existing LookDev and StyleTest sources remain in place. The binding look is [DESIGN-GUIDE.md](../docs/design/DESIGN-GUIDE.md); DESIGN-SYSTEM §10 supplies the shared technical rules.
+Begin with [the art direction](../docs/design/DESIGN-GUIDE.md) and [six approved scenes](../docs/design/wasteland/approved/README.md). [Wasteland](Wasteland/README.md) contains the current source studies. For a deliberate rebuild follow [the guarded bake instructions](../docs/08-tools.md). The tracked Art.bytes normally supplies the models. Check the workshop preview, live articulated fittings and packed app after a bake.
+
+## Historical spaceship production plan
+
+The following section records SPEC-81 at its original paths. It does not describe the current Unity import graph.
+
+This folder holds editable sources for SPEC-81. AST-001 creates bookkeeping only: no models, images, fonts or audio were produced or downloaded. Existing LookDev and StyleTest sources remain in place. The previous guide was [DESIGN-GUIDE.md](../docs/design/DESIGN-GUIDE.md); DESIGN-SYSTEM §10 supplies the shared technical rules.
 
 | Source category | Planned source folder | Imported output |
 |---|---|---|
