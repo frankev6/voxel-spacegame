@@ -191,7 +191,11 @@ Shader "Drywake/Spindrift"
                     return half4(bed,i.c.a*tread*(1.-smoothstep(.76,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
-                float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams));
+                float eye=LinearEyeDepth(i.p.z,_ZBufferParams);
+                float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-eye);
+                // Fade warm airborne grit as the chase camera passes through.
+                // Jet exhaust and spray share this billboard and keep their blue.
+                if (i.c.r>i.c.b) fade*=smoothstep(2.,4.,eye);
                 return half4(tint,a*a*fade*i.c.a*(.92+.17*feather));
             }
             ENDHLSL
