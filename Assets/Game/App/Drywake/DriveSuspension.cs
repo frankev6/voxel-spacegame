@@ -489,12 +489,15 @@ namespace Game.App.Drywake
             if (rollAssist == 0)
             {
                 if (Mathf.Abs(vertical) > .4f || Mathf.Abs(side) < .84f ||
-                    body.AngularVelocity.sqrMagnitude > .25f || body.Velocity.sqrMagnitude > 2.25f)
+                    body.AngularVelocity.sqrMagnitude > 1f || body.Velocity.sqrMagnitude > 2.25f)
                 {
-                    sideTime = 0;
+                    sideTime = Mathf.Max(0, sideTime - Dt);
                     return;
                 }
-                if ((sideTime += Dt) < .32f) return;
+                // Narrow bikes rock from corner to corner. One impulse should not
+                // reset the whole dwell while the body is still resting on its side.
+                sideTime += Dt;
+                if (sideTime < .32f) return;
                 rollAssist = Mathf.Sign(side) * (vertical < -.13f ? 1 : -1);
             }
             var axle = body.Rotation * Vector3.forward;
@@ -553,7 +556,8 @@ namespace Game.App.Drywake
             {
                 var direction = new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -2 : 2, (i & 4) == 0 ? -1 : 1);
                 float best = float.NegativeInfinity;
-                Vector3 corner = default;
+                Vector3 corner = default, side = default;
+                float widest = float.NegativeInfinity, sideBest = float.NegativeInfinity;
                 foreach (var p in parts)
                 {
                     if (p.Health <= 0 || GarageDesigns.IsWheel(p.Type)) continue;
@@ -562,11 +566,22 @@ namespace Game.App.Drywake
                     var point = new Vector3(direction.x < 0 ? min.x : max.x, direction.y < 0 ? min.y : max.y,
                         direction.z < 0 ? min.z : max.z) * VoxelShape.Cell;
                     float score = Vector3.Dot(direction, point);
+                    // A guard or outrigger amidships can touch ground before
+                    // any diagonal corner does. Use its actual outside edge.
+                    float extent = direction.x * point.x;
+                    if (extent > widest || (extent == widest && score > sideBest))
+                    {
+                        widest = extent;
+                        sideBest = score;
+                        side = point;
+                    }
                     if (score <= best) continue;
                     best = score;
                     corner = point;
                 }
-                if (best > float.NegativeInfinity && !hull.Contains(corner)) hull.Add(corner);
+                if (best == float.NegativeInfinity) continue;
+                if (!hull.Contains(corner)) hull.Add(corner);
+                if (!hull.Contains(side)) hull.Add(side);
             }
         }
 
