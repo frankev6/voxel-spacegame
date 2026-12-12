@@ -26,7 +26,7 @@ On the way back, a bad landing tears off a guard. Leave the damaged car where it
 
 | Deliver in this slice | Defer until the playground feels right |
 |---|---|
-| A native Unity Mac player and Drywake as the normal Editor Play path | Browser runtime work, platform ports and launch packaging |
+| Native Mac and Windows x64 playtest builds and Drywake as the normal Editor Play path | Browser runtime work, additional platform ports and store packaging |
 | One continuous, varied basin with a large walkable and driveable hideout. Free route choice from spawn. | A campaign map, separate level loads, faction territory or procedural world scale for its own sake |
 | The Diver, first and third person, pack flight, physical boarding, moving ejection, riding and landing | Additional playable suits, online sessions, matchmaking and remote prediction tuning |
 | All ten retained machines physically available, with distinct handling, working seats and visible damage | Unlocks, rarity, purchasing, heists, campaign pursuit outside a called patrol, a job board, extraction, loot or combat balance |

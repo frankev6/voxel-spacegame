@@ -11,7 +11,7 @@
 
 ## 2. Technical shape of the game
 
-Unity 6000.6.5f1, URP 17.6, Entities, Unity Physics and Entities Graphics 6.6. The native target is Apple Silicon macOS with keyboard and mouse. UI Toolkit draws the HUD. Editor Play and the player use the same [Drywake scene](../Assets/Game/Scenes/Drywake.unity).
+Unity 6000.6.5f1, URP 17.6, Entities, Unity Physics and Entities Graphics 6.6. The reference player runs on Apple Silicon macOS. The [Windows x64 playtest](WINDOWS.md) uses the same keyboard and mouse controls. UI Toolkit draws the HUD. Editor Play and the player use the same [Drywake scene](../Assets/Game/Scenes/Drywake.unity).
 
 The playable world is local and solo. C# owns the ground simulation. It uses Unity Physics queries, mass properties and impulses with a private Entities world. There is no second PhysX vehicle solver. The shared voxel, save and transport modules remain available to their consumers and tests. The playground has no cross-session restore or live replication.
 

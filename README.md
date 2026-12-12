@@ -4,6 +4,8 @@ A solo, block-built driving playground in a destructible wasteland. You start on
 
 ![The Diver and Keel at the eastern arch in the Unity player](docs/design/wasteland/playground/keel.png)
 
+[Playing on Windows](docs/WINDOWS.md) · Extract the complete Windows ZIP and open **Drywake.exe**. For Editor Play use Unity 6000.6.5f1 with Git LFS.
+
 ## First drive
 
 Drop from the striped edge, aim at a driver’s seat and press **F**. Head straight across the sleepers, through the arch and over the shelf. Keep the nose level on the way down. Take the tunnel or turn onto the salt. Eject while rolling and use the pack to arrest your fall.

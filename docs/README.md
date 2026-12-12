@@ -1,6 +1,6 @@
 # Drywake contributor guide
 
-[Play Drywake](../README.md) · [Continue work](HANDOFF.md) · [Worker rules](../AGENTS.md) · [Current spec](specs/SPEC-94-wasteland.md) · [Ledger](LEDGER.md)
+[Play Drywake](../README.md) · [Windows setup](WINDOWS.md) · [Continue work](HANDOFF.md) · [Worker rules](../AGENTS.md) · [Current spec](specs/SPEC-94-wasteland.md) · [Ledger](LEDGER.md)
 
 Read the numbered guides in order before implementation. The design, architecture, rules and verification requirements are binding. Commands evolve with the tools.
 

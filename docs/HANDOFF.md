@@ -4,6 +4,9 @@
 
 ## Where things stand
 
+- For Daniel and other Windows users, follow [Windows setup](WINDOWS.md). A pull provides Editor Play and **Game → Drywake → Build Windows x64**. Share a verified ZIP separately. WLD-019 tracks the first actual Windows drive. Keep that separate from cross-compilation and Editor tests on the Mac.
+
+
 - Start in [Drywake.unity](../Assets/Game/Scenes/Drywake.unity) as the Diver above ten machines. The native Apple Silicon checkpoint is Summit VI. Use the [controls](../README.md) and [native run record](design/wasteland/playground/README.md) for the actual evidence and reproduction details. Builds are local. A fresh checkout needs Git LFS and the [documented build](08-tools.md#4-build-and-prove-the-mac-player).
 - The single driver, session workshop, support-aware parking and recovery remain intact. Ballast, Kite and Splinter have working fittings. Drive outside, face open ground and tap T for a patrol. The encounter is optional. The three vehicle starts in the film are staged. There is no heist, save progression or multiplayer session.
 - [SPEC-94](specs/SPEC-94-wasteland.md) is the active scope. Read the [ledger](LEDGER.md) WLD rows and most recent log before claiming a task. WLD-010 and WLD-012 retain manual and art acceptance. Prior ship milestones do not select the next task.

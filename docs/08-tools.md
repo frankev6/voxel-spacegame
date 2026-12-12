@@ -1,6 +1,6 @@
 # 08 — Drywake tools
 
-Run from the Drywake checkout root on macOS. [Testing](05-testing.md) defines acceptance and [the team handoff](ORCHESTRATION.md) covers ownership. Only the lead runs Unity. Keep code and imported assets stable during Editor work.
+For Windows, start with [the player and Unity Hub guide](WINDOWS.md). The shell commands below run from the Drywake checkout root on macOS. [Testing](05-testing.md) defines acceptance and [the team handoff](ORCHESTRATION.md) covers ownership. Only the lead runs Unity. Keep code and imported assets stable during Editor work.
 
 ## 1. Prepare the checkout
 
@@ -42,7 +42,7 @@ python3 tools/guard-drywake.py --log "$run/edit.log" \
 
 The plain EditMode suite can be quiet for minutes. For that run set `--timeout 600 --stall 300`. While watching `test-editmode.log` for `tools/test.sh editmode`, the guard leaves the exact expected log messages from EventBusTests, GameLogTests and the failing save fixtures to NUnit. Every other exception still stops the job. Check the fresh XML, even on exit 0.
 
-Use `playmode` in the command and watched names for runtime tests. Use a fresh guard log and preserve each `Logs/test-results/<mode>.xml` before that mode runs again. [The testing guide](05-testing.md#1-choose-a-check) lists filters. `perf` runs Performance in both modes and summarizes measurements. `soak` selects LongRunning in PlayMode. Both are opt-in. Batch `-nographics` skips graphics-only PlayMode cases. Report those explicitly. For the retained voxel shaders, run the graphics fixtures in a GPU-backed Editor through the same test wrapper. The standard selection also includes the legacy 2,500-brick timing case, `Idle2500_UnderBudget`. It needs multithreaded graphics, an Editor with `FrameTimingManager.IsFeatureEnabled()` and Xcode Instruments with the Metal System Trace template. Report its timing measurements separately as advisory.
+For runtime tests use `tools/test.sh playmode DrywakeBootTests` or `tools/test.sh playmode` for the full inventory. Watch `test-playmode.log` and `test-playmode.json`. Use a fresh guard log and preserve each `Logs/test-results/<mode>.xml` before that mode runs again. [The testing guide](05-testing.md#1-choose-a-check) lists filters. `perf` runs Performance in both modes and summarizes measurements. `soak` selects LongRunning in PlayMode. Both are opt-in. Batch `-nographics` skips graphics-only PlayMode cases. Report those explicitly. Use the [Metal replay](#replaying-the-standard-playmode-cases-on-metal) below for the retained voxel shaders. The standard selection also includes the legacy 2,500-brick timing case, `Idle2500_UnderBudget`. It needs multithreaded graphics, an Editor with `FrameTimingManager.IsFeatureEnabled()` and Xcode Instruments with the Metal System Trace template. Report its timing measurements separately as advisory.
 
 | Editor state | Action |
 |---|---|
@@ -97,6 +97,23 @@ python3 tools/guard-drywake.py --log "$run/proof.log" --timeout 240 \
 ```
 
 [The verifier](../tools/verify-drywake.py) allows 90 seconds for stills or 210 with `--film`. It checks player exit, errors, `result.txt` and twelve named captures. Inspect `ticks.txt`, transitions and frame continuity too. Use a fresh folder per capture.
+
+### Windows x64 playtest
+
+See [Windows](WINDOWS.md) for pull, play and the build menu. On the Mac build host, install Windows Build Support (Mono) for this exact Editor through Hub. Use a clean player output directory. With the Editor closed and the §2 freeze held, run in zsh.
+
+```sh
+source tools/_env.sh
+python3 tools/guard-drywake.py --log "$run/windows-guard.log" \
+  --watch "$run/windows.log" --timeout 900 --stall 300 -- \
+  python3 tools/unity_tool_lock.py "$PWD" -- "$(unity_editor)" -batchmode -nographics \
+  -quit -projectPath "$PWD" -logFile "$run/windows.log" -buildTarget Win64 \
+  -executeMethod Game.Editor.Build.DrywakeBuild.BuildWindows &
+```
+
+Require guard exit 0 and `Drywake StandaloneWindows64 OK`. Inspect DirectX shader diagnostics. Run the packed asset audit above before another build overwrites its report. Use `python3 tools/package-windows.py` to check and package the build outside Git. Ship the complete archive and record its SHA-256. Preserve the previous ZIP by specifying a fresh `--output` when repeating.
+
+On Windows, extract into a fresh directory. Test a normal launch, movement, boarding, a drive, dismount and a clean exit. Record GPU, input, game revision and log. For a separate scripted check run `py -3 tools/verify-drywake.py --app "C:\Games\Drywake\Drywake.exe" --output "C:\Games\Proof 01"` from the checkout. This checks the same 12 player captures as the Mac verifier. Neither a cross-build nor a Mac Editor test verifies Windows runtime behavior.
 
 ## 5. Art and motion review
 
