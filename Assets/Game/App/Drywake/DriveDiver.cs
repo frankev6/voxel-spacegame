@@ -1,112 +1,237 @@
+using Game.Core.Components;
 using UnityEngine;
 
 namespace Game.App.Drywake
 {
     internal sealed partial class DriveSimulation
     {
-        public bool DiverGrounded { get; private set; }
+        internal bool DiverGrounded, Flying;
+        internal MotorPool Deck { get; private set; }
+        internal bool OnDeck => Deck != null;
+        internal float Brace, Stride;
+        float grace, jumpBuffer, ignition;
+        Vector3 supportVelocity;
+        uint lastTransfer;
 
-        void Board()
+        internal bool FindSeat(Ray aim, out MotorPool choice, out Fitting seat)
         {
-            OnFoot = OnDeck = Flying = DiverGrounded = false;
-            Say("Keel  /  Driver seat");
+            choice = null;
+            seat = null;
+            float best = float.MaxValue;
+            Vector3 eye = Diver.Position + Vector3.up*1.56f;
+            foreach (var ride in Rides)
+            {
+                if ((eye-ride.Body.Position).sqrMagnitude > (ride.Radius+5)*(ride.Radius+5)) continue;
+                foreach (var part in ride.Parts)
+                {
+                    if (!GarageDesigns.IsSeat(part.Type)) continue;
+                    var socket = ride.Body.Transform(GarageDesigns.Seat(part)) + Vector3.up*.41f;
+                    Vector3 reach = socket-eye, sight = socket-aim.origin;
+                    float d = reach.magnitude;
+                    if (d > 4.3f || d < .01f) continue;
+                    float facing = Vector3.Dot(aim.direction,sight.normalized);
+                    if (facing < (d < 2 ? .24f : .78f)) continue;
+                    float error = (1-facing)*14 + d*.4f + (GarageDesigns.Driver(part) ? 0 : .13f);
+                    if (error >= best || world.Trace(eye,reach/d,d-.12f,out _,ride)) continue;
+                    // Permit a low sill and tyre. A panel across the top of the opening blocks access.
+                    if (ride.BlocksWindow(eye,socket,part)) continue;
+                    choice = ride;
+                    seat = part;
+                    best = error;
+                }
+            }
+            return choice != null;
         }
 
-        void Interact()
+        internal bool TryBoard(SeatRequest request, MotorPool ride, Fitting seat)
         {
-            if (!OnFoot)
-            {
-                // Try the side facing the convoy first, then the far door and roof.
-                var exit = Car.Position + Car.Rotation * new Vector3(-2.45f, 1.15f, 0f);
-                var rotation = Quaternion.Euler(0f, Car.Yaw, 0f);
-                if (BlockedExit(exit, rotation))
-                    exit = Car.Position + Car.Rotation * new Vector3(2.45f, 1.15f, 0f);
-                if (BlockedExit(exit, rotation))
-                    exit = Car.Position + Car.Rotation * Vector3.up * 2.65f;
-                if (BlockedExit(exit, rotation))
-                {
-                    Say("Exit blocked");
-                    return;
-                }
-                OnFoot = true;
-                Diver.Yaw = Car.Yaw;
-                Diver.Rotation = rotation;
-                Diver.Position = exit;
-                Diver.Velocity = Car.Velocity;
-                if (Mathf.Abs(Speed) > 6f) Diver.Velocity.y = Mathf.Max(7f, Diver.Velocity.y);
-                Say("Diver  /  Hold jump for jets");
-                return;
-            }
-
-            if (OnDeck && !Carrying && Pads < MaxPads)
-            {
-                var point = Quaternion.Inverse(Truck.Rotation) * (Diver.Position - Truck.Position);
-                if (point.z < -1.2f && point.y > 6.8f)
-                {
-                    Carrying = true;
-                    Say("Lift pad taken  /  Return to the garage");
-                }
-                else Say("Jet onto the rear roof for a lift pad");
-                return;
-            }
-            if ((Diver.Position - Car.Position).sqrMagnitude <= 4.7f * 4.7f) Board();
-            else Say("Move closer to the Keel");
+            if (!OnFoot || request.Actor.Value != 1 || lastTransfer == Tick ||
+                !request.Valid(Tick,ride,seat)) return false;
+            lastTransfer = Tick;
+            Active = Last = ride;
+            Seat = seat;
+            Deck = null;
+            DiverGrounded = Flying = false;
+            supportVelocity = Vector3.zero;
+            ignition = grace = jumpBuffer = 0;
+            ride.Wake();
+            return true;
         }
 
-        bool BlockedExit(Vector3 p, Quaternion facing)
+        void Board(Ray aim)
         {
-            if (p.y < world.Height(p.x, p.z)) return true;
-            var local = Quaternion.Inverse(Truck.Rotation) * (p - Truck.Position);
-            if (Mathf.Abs(local.x) < 4.25f && Mathf.Abs(local.z) < 11f && local.y < DeckHeight(local.z))
-                return true;
-            return world.Contact(p, facing, true, out _, out var depth) && depth > 0f;
+            if (FindSeat(aim,out var ride,out var seat) &&
+                TryBoard(new SeatRequest(Tick,Tick,new PersistentId(1),ride,seat),ride,seat))
+                Say(ride.Name + (Driver ? "   /   F   Exit" : "   /   Passenger"));
+            else Say("Look at a seat within reach");
+        }
+
+        internal bool Exit(bool forced)
+        {
+            var ride = Active;
+            var body = ride.Body;
+            var socket = body.Transform(GarageDesigns.Seat(Seat));
+            bool fast = body.Velocity.sqrMagnitude > 36;
+            var right = Quaternion.Euler(0,body.Yaw,0)*Vector3.right *
+                (Seat.Center.x < 0 ? -1 : 1);
+            Vector3 position = default;
+            bool clear = false;
+            for (int pass = 0; pass < 3 && !clear; pass++)
+            {
+                var axis = pass == 2 ? Vector3.up : pass == 0 ? right : -right;
+                for (float distance = .65f; distance <= (ride.Design==9 ? 6 : 3.8f); distance+=.25f)
+                {
+                    var test = socket + distance*axis;
+                    if (world.Rocks.Solid(test + Vector3.up*.42f)) break;
+                    if (pass < 2 && !fast && world.Floor(test+Vector3.up*.4f,2.2f,out var floor,out _))
+                        test.y = Mathf.Min(test.y,floor.Point.y+.04f);
+                    if (!world.Free(test)) continue;
+                    position = test;
+                    clear = true;
+                    break;
+                }
+            }
+            if (!clear && !forced) { Say("Exit blocked   /   Move into the open"); return false; }
+            Active = null;
+            Seat = null;
+            if (!clear) { ReturnHome(); Say("Seat lost   /   Returned to safety"); return true; }
+            Diver.Position = position;
+            Diver.Velocity = ride.VelocityAt(socket);
+            if (fast) Diver.Velocity += Vector3.up*6.9f + right*1.45f;
+            Diver.Yaw = body.Yaw;
+            Diver.Rotation = Quaternion.Euler(0,body.Yaw,0);
+            Diver.Save();
+            lastTransfer = Tick;
+            if (forced) Say("Seat lost");
+            return true;
+        }
+
+        internal void ReturnHome()
+        {
+            Active = Deck = null;
+            Seat = null;
+            Vector3 spawn = Belfry.Spawn;
+            for (int i=0; i<40; ++i)
+            {
+                var probe = i == 0 ? spawn : new Vector3((i%8-4)*4,8,-7-(i/8)*6);
+                if (world.Floor(probe+Vector3.up*.3f,18,out var floor,out var on) && on == null &&
+                    world.Free(floor.Point+Vector3.up*.03f))
+                {
+                    spawn = floor.Point+Vector3.up*.03f;
+                    break;
+                }
+            }
+            for (int i=0; i<40 && !world.Free(spawn); i++) spawn.y++;
+            Diver.Position = spawn;
+            Diver.Yaw = 0;
+            Diver.Rotation = Quaternion.identity;
+            Diver.Velocity = supportVelocity = Vector3.zero;
+            Diver.Save();
+            DiverGrounded = Flying = false;
+            Fuel = 1;
+            ignition = grace = jumpBuffer = 0;
         }
 
         void MoveDiver(DriveInput input)
         {
-            Diver.Yaw = input.Yaw;
-            Diver.Rotation = Quaternion.Euler(0f, input.Yaw, 0f);
-            var direction = Diver.Rotation * Vector3.ClampMagnitude(new Vector3(input.Steer, 0f, input.Throttle), 1f);
-            var supportVelocity = OnDeck ? Truck.Velocity : Vector3.zero;
-            Flying = input.Jump && Fuel > 0f;
-            var speed = Flying ? 20f : input.Boost ? 10f : 6f;
-            if (Carrying) speed *= .91f;
-            var desired = direction * speed + supportVelocity;
-            var response = DiverGrounded ? .23f : Flying ? .042f : .011f;
-            Diver.Velocity.x = Mathf.Lerp(Diver.Velocity.x, desired.x, response);
-            Diver.Velocity.z = Mathf.Lerp(Diver.Velocity.z, desired.z, response);
-            if (Flying && DiverGrounded) Diver.Velocity.y = 6.7f;
-            Diver.Velocity.y = Mathf.Clamp(Diver.Velocity.y + TickDelta * (Flying ? 14f : -17f), -34f, 10.3f);
-            // MoveTruck has already advanced a standing Diver. Keep absolute
-            // velocity so leaving the deck carries its momentum into free flight.
-            Diver.Position += (Diver.Velocity - supportVelocity) * TickDelta;
-            var local = Quaternion.Inverse(Truck.Rotation) * (Diver.Position - Truck.Position);
-            var roof = DeckHeight(local.z);
-            var inside = Mathf.Abs(local.x) <= 3.93f && Mathf.Abs(local.z) <= 10.65f;
-            var wasOnDeck = OnDeck;
-            OnDeck = inside && local.y >= roof - .68f && local.y <= roof + .12f && Diver.Velocity.y <= 0f;
-            if (OnDeck)
+            var body = Diver;
+            Vector3 p = body.Position;
+            Vector3 v = body.Velocity - supportVelocity;
+            if (Deck != null)
             {
-                local.y = roof;
-                Diver.Position = Truck.Position + Truck.Rotation * local;
-                Diver.Velocity.y = 0f;
-                if (!wasOnDeck)
+                var oldLocal = Quaternion.Inverse(Deck.Body.Before)*(p-Deck.Body.Previous);
+                p = Deck.Body.Transform(oldLocal);
+                var turn = Deck.Body.Rotation*Quaternion.Inverse(Deck.Body.Before);
+                supportVelocity = Deck.VelocityAt(p);
+                v = turn*v;
+            }
+            var facing = Quaternion.Euler(0,input.Yaw,0);
+            Vector3 move = facing * Vector3.ClampMagnitude(new Vector3(input.Steer,0,input.Throttle),1);
+            float dt = TickDelta;
+            float speed = input.Boost ? 8.45f : 5.25f;
+            var horizontal = Vector3.ProjectOnPlane(v,Vector3.up);
+            if (DiverGrounded)
+                horizontal = Vector3.MoveTowards(horizontal,move*speed,dt*(move.sqrMagnitude>.1f ? 32 : 41));
+            else if (move.sqrMagnitude>.01f)
+            {
+                float along = Vector3.Dot(horizontal,move);
+                horizontal += move*Mathf.Clamp((Flying ? 15 : speed)-along,0,(Flying?16:9)*dt);
+            }
+            v = horizontal + Vector3.up*v.y;
+            grace = DiverGrounded ? .105f : grace-dt;
+            jumpBuffer = input.JumpEdge ? .135f : jumpBuffer-dt;
+            bool jump = jumpBuffer > 0 && grace > 0;
+            if (jump)
+            {
+                v.y = 6.65f;
+                jumpBuffer = grace = 0;
+            }
+            ignition = input.Jump ? ignition+dt : 0;
+            Flying = ignition > .155f && Fuel>0 && (!DiverGrounded || !jump);
+            if (Flying)
+            {
+                float burn = Mathf.Min(1,Fuel*11);
+                v.y += Mathf.Clamp(19.1f+(11-v.y)*3,0,43)*dt*burn;
+                Fuel = Mathf.Max(0,Fuel-dt*.34f);
+            }
+            else if (DiverGrounded && !input.Jump) Fuel = Mathf.Min(1,Fuel+dt*.48f);
+            if (!DiverGrounded || jump) v += supportVelocity;
+            v.y = Mathf.Max(-46,v.y-19.1f*dt);
+            bool grounded = false;
+            MotorPool deck = null;
+            var stride = Vector3.ProjectOnPlane(v,Vector3.up);
+            int steps = Mathf.Max(1,Mathf.CeilToInt(v.magnitude*dt/.2f));
+            for (int i=0; i<steps; i++)
+            {
+                var next = p + v*(dt/steps);
+                float step = DiverGrounded && !jump ? .39f : .12f;
+                if (world.Floor(next+Vector3.up*step,step+(DiverGrounded?.38f:.055f),out var hit,out var support)
+                    && v.y <= hit.Velocity.y+.01f)
                 {
-                    Diver.Velocity = Truck.Velocity;
-                    Say("On deck  /  Take a lift pad from the rear roof");
+                    if (hit.Normal.y >= .66f)
+                    {
+                        if (!DiverGrounded && v.y < -5)
+                        {
+                            Brace = Mathf.Clamp01((-v.y-4)*.07f);
+                            Record(-v.y,hit.Point,hit.Normal);
+                        }
+                        next.y = hit.Point.y+.009f;
+                        v.y = 0;
+                        grounded = true;
+                        deck = support;
+                    }
+                    else v = Vector3.ProjectOnPlane(v,hit.Normal);
                 }
+                if (!world.Free(next))
+                {
+                    bool climb = false;
+                    if (stride.sqrMagnitude > .1f)
+                    {
+                        float limit = input.Jump ? .96f : .39f;
+                        for (float h = .125f; h <= limit; h+=.125f)
+                        {
+                            var above = next+Vector3.up*h;
+                            if (!world.Free(above) || !world.Free(p+Vector3.up*h)) continue;
+                            next=above;
+                            climb=true;
+                            break;
+                        }
+                    }
+                    if (!climb) world.Slide(ref next,ref v,p);
+                }
+                p = next;
             }
-            else if (local.y < roof - .68f) ResolveSides(Diver, Truck, 4.1f, 10.9f, roof);
-            ResolveSides(Diver, Car, 1.89f, 2.98f, 2.35f);
-            var floor = world.Height(Diver.Position.x, Diver.Position.z);
-            var landed = Diver.Position.y <= floor + .025f && Diver.Velocity.y <= 0f;
-            if (landed)
-            {
-                Diver.Position.y = floor;
-                Diver.Velocity.y = 0f;
-            }
-            DiverGrounded = ResolveWorld(Diver, true) || OnDeck || landed;
-            Fuel = Mathf.Clamp01(Fuel + TickDelta * (Flying ? -.34f : DiverGrounded ? .58f : 0f));
+            Deck = grounded ? deck : null;
+            supportVelocity = Deck == null ? Vector3.zero : Deck.VelocityAt(p);
+            if (grounded) v += supportVelocity;
+            body.Position = p;
+            body.Velocity = v;
+            DiverGrounded = grounded;
+            if (grounded) Stride += stride.magnitude*dt*3.7f;
+            Brace = Mathf.Max(0,Brace-3.2f*dt);
+            body.Yaw = Mathf.MoveTowardsAngle(body.Yaw,input.Yaw,dt*540);
+            body.Rotation = Quaternion.Euler(0,body.Yaw,0);
+            if (p.y < -170) ReturnHome();
         }
     }
 }

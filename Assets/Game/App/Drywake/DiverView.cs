@@ -1,0 +1,146 @@
+using UnityEngine;
+
+namespace Game.App.Drywake
+{
+    /// <summary>Pose each rigid piece of the original pressure suit around its actual drawing pivots.</summary>
+    internal sealed class DiverView
+    {
+        readonly Transform root, pelvis, chest, helmet, scarf, pack;
+        readonly Limb[] limbs = new Limb[2];
+        readonly Valley world;
+        readonly ModelLibrary art;
+        float bend, lean, walk;
+        Transform Piece(string name,Transform parent) => art.Show(name,parent,Vector3.zero);
+
+        internal DiverView(Valley valley,ModelLibrary library,Transform parent)
+        {
+            world=valley;
+            art=library;
+            root=new GameObject("Diver").transform;
+            root.SetParent(parent,false);
+            chest=Piece("chest",root);
+            pelvis=Piece("pelvis",root);
+            helmet=Piece("helmet",chest);
+            scarf=Piece("scarf",chest);
+            pack=Piece("pack",chest);
+            Piece("collar",chest);
+            for (int i=0;i<2;i++) limbs[i]=new Limb(this,i*2-1);
+        }
+
+        static void Pivot(Transform model,Vector3 pivot,Vector3 place,Quaternion rotation)
+        {
+            model.localPosition=place-rotation*pivot;
+            model.localRotation=rotation;
+        }
+
+        static Vector3 Joint(Vector3 a,Vector3 b,Vector3 pole,float upper,float lower)
+        {
+            var delta=b-a;
+            float d=Mathf.Max(.001f,delta.magnitude);
+            float along=(d*d+upper*upper-lower*lower)/(2*d);
+            float height=Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
+            return a+delta*(along/d)+Vector3.ProjectOnPlane(pole,delta).normalized*height;
+        }
+
+        sealed class Limb
+        {
+            internal readonly int Side;
+            internal readonly Transform Thigh, Shin, Boot, Arm, Sleeve, Glove, Cap;
+            internal readonly Vector3 Hip, Knee, Foot, Shoulder, Elbow, Hand;
+            internal Limb(DiverView suit,int s)
+            {
+                Side=s;
+                Hip=new Vector3(.119f*s,.893f,0);
+                Knee=new Vector3(.141f*s,.546f,.105f-s*.118f);
+                Foot=new Vector3(.173f*s,.153f,-s*.155f);
+                Shoulder=new Vector3(.298f*s,1.342f,0);
+                Elbow=new Vector3(.351f*s,1.053f,-.02f);
+                Hand=new Vector3(.405f*s,.854f,.137f);
+                Transform Make(string key)=>suit.Piece(key+s,suit.root);
+                Thigh=Make("thigh"); Shin=Make("shin"); Boot=Make("boot");
+                suit.Piece("knee"+s,Shin);
+                Arm=Make("arm"); Sleeve=Make("sleeve"); Glove=Make("glove"); Cap=Make("cap");
+                suit.Piece("strap"+s,suit.chest);
+            }
+        }
+
+        internal void Present(bool first,bool build,float dt,float pitch,float yaw,float alpha)
+        {
+            var sim = world.Sim;
+            var ride = sim.Active;
+            bool seated = ride!=null;
+            bool bike = seated && GarageDesigns.Saddle(sim.Seat);
+            var body = sim.Diver;
+            float t=1-Mathf.Exp(-14*dt);
+            float speed = Vector3.ProjectOnPlane(body.Velocity,Vector3.up).magnitude;
+            walk = Mathf.Lerp(walk,!seated && sim.DiverGrounded ? Mathf.Clamp01(speed/4) : 0,t);
+            bend = Mathf.Lerp(bend,sim.Brace,t);
+            float phase=sim.Stride;
+            float stride=walk*Mathf.Sin(phase);
+            float bob=Mathf.Abs(stride)*.058f - bend*.205f;
+            var origin = new Vector3(0,.893f,0);
+            var local = seated ? GarageDesigns.Seat(sim.Seat) : Vector3.zero;
+            var orient = seated ? GarageDesigns.Orientation(sim.Seat) : Quaternion.identity;
+            var rotation=seated ? ride.Root.rotation*orient : body.RenderRotation(alpha);
+            var position=seated ? ride.Root.TransformPoint(local)-rotation*origin : body.RenderPosition(alpha);
+            root.SetPositionAndRotation(position,rotation);
+            var pelvisAt=origin+Vector3.up*(seated?0:bob-.035f);
+            lean=Mathf.Lerp(lean,seated ? (bike?26:5) : sim.Flying?24:walk*10+bend*18,t);
+            float steer=seated ? ride.Motion.Steer : 0;
+            var twist=Quaternion.Euler(lean, -stride*8+steer*8, -steer*6-stride*3);
+            Pivot(chest,origin,pelvisAt,twist);
+            Pivot(pelvis,origin,pelvisAt,Quaternion.Euler(0,stride*9,0));
+            var neck=Vector3.up*1.45f;
+            Pivot(helmet,neck,neck,Quaternion.Euler(pitch*.52f-lean*.65f,seated?Mathf.Clamp(yaw,-54,54):0,0));
+            var wind=world.Rocks.Wind(position,sim.Tick/60f);
+            var knot=new Vector3(-.16f,1.45f,0);
+            Pivot(scarf,knot,knot,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,wind.x,0));
+            pack.gameObject.SetActive(!seated || bike);
+            chest.gameObject.SetActive(!first);
+            pelvis.gameObject.SetActive(!first);
+            foreach (var limb in limbs)
+            {
+                int s=limb.Side;
+                float lift=Mathf.Max(0,Mathf.Cos(phase)*s)*walk;
+                var hip=pelvisAt+limb.Hip-origin;
+                var foot=new Vector3(s*.16f,.153f+lift*.165f, s*stride*.294f);
+                if (seated) foot=bike ? new Vector3(s*.295f,.37f,-.105f) : new Vector3(.175f*s,.49f,.472f);
+                else if (!sim.DiverGrounded)
+                    foot = new Vector3(s*.235f,.309f+.092f*s,sim.Flying?-.37f:.21f*s);
+                else
+                {
+                    var probe = root.TransformPoint(foot)+Vector3.up*.39f;
+                    if (world.Floor(probe,.84f,out var floor,out _))
+                        foot.y+=Mathf.Clamp(floor.Point.y-position.y,-.14f,.24f);
+                }
+                var knee=Joint(hip,foot,new Vector3(s*.22f,0,1),.383f,.421f);
+                Pivot(limb.Thigh,limb.Hip,hip,Quaternion.FromToRotation(limb.Knee-limb.Hip,knee-hip));
+                Pivot(limb.Shin,limb.Knee,knee,Quaternion.FromToRotation(limb.Foot-limb.Knee,foot-knee));
+                Pivot(limb.Boot,limb.Foot,foot,Quaternion.Euler(lift*24+(sim.Flying?32:0),0,0));
+                var shoulder=pelvisAt+twist*(limb.Shoulder-origin);
+                Vector3 hand=new Vector3(.398f*s,.889f+bob,.095f-stride*.27f*s);
+                if (seated)
+                {
+                    var controls=Quaternion.Inverse(orient)*(GarageDesigns.Controls(sim.Seat)-local);
+                    hand=origin+controls+Quaternion.Euler(0,bike?steer*18:0,bike?0:-steer*36)*
+                        new Vector3((bike?.39f:.19f)*s,0,0);
+                }
+                else if (sim.Flying || !sim.DiverGrounded)
+                    hand=new Vector3(s*.54f,1.11f,.34f);
+                else if (build || first)
+                    hand = new Vector3(.225f*s,1.203f+.06f*stride,.462f);
+                var elbow=Joint(shoulder,hand,new Vector3(.35f*s,-1,-.8f),.301f,.27f);
+                Pivot(limb.Arm,limb.Shoulder,shoulder,Quaternion.FromToRotation(limb.Elbow-limb.Shoulder,elbow-shoulder));
+                Pivot(limb.Cap,limb.Shoulder,shoulder,twist);
+                var sleeve=Quaternion.FromToRotation(limb.Hand-limb.Elbow,hand-elbow);
+                Pivot(limb.Sleeve,limb.Elbow,elbow,sleeve);
+                Pivot(limb.Glove,limb.Hand,hand,sleeve);
+                limb.Thigh.gameObject.SetActive(!first);
+                limb.Shin.gameObject.SetActive(!first);
+                limb.Boot.gameObject.SetActive(!first);
+                limb.Cap.gameObject.SetActive(!first);
+                limb.Arm.gameObject.SetActive(!first);
+            }
+        }
+    }
+}

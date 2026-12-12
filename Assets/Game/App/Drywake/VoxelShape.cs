@@ -89,11 +89,17 @@ namespace Game.App.Drywake
         }
 
         internal static bool Touch(BlobAssetReference<Collider> wall, Vector3 offset, Quaternion rotation,
-            BlobAssetReference<Collider> body, ref Vector3 normal, ref float depth)
+            BlobAssetReference<Collider> body, ref Vector3 normal, ref float depth) =>
+            Touch(wall,offset,rotation,body,ref normal,ref depth,out _);
+
+        internal static bool Touch(BlobAssetReference<Collider> wall, Vector3 offset, Quaternion rotation,
+            BlobAssetReference<Collider> body, ref Vector3 normal, ref float depth, out Vector3 point)
         {
+            point = default;
             if (!wall.IsCreated || !body.IsCreated) return false;
             var query = new ColliderDistanceInput(body, .002f, new RigidTransform(rotation, offset));
             if (!wall.Value.CalculateDistance(query, out DistanceHit hit) || -hit.Distance <= depth) return false;
+            point = hit.Position;
             normal = hit.SurfaceNormal;
             depth = -hit.Distance;
             return true;

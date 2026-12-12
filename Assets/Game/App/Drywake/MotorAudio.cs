@@ -6,7 +6,10 @@ namespace Game.App.Drywake
     [RequireComponent(typeof(AudioSource))]
     internal sealed class MotorAudio : MonoBehaviour
     {
-        volatile float rpm, wind, level, jet;
+        volatile float rpm, wind, level, jet, scrub, room;
+        readonly float[] echo=new float[3863];
+        int cursor;
+        uint last;
         volatile int knock;
         int heard;
         float phase, filtered, target, low, burst, sampleLength;
@@ -14,16 +17,27 @@ namespace Game.App.Drywake
 
         void Awake() => sampleLength = 1f / Mathf.Max(8000,AudioSettings.outputSampleRate);
 
-        internal void Follow(DriveSimulation sim, float throttle, bool quiet)
+        internal void Follow(Valley valley,float throttle,bool quiet)
         {
-            float speed = Mathf.Abs(sim.Speed);
-            float ratio = Mathf.Clamp01(speed/55);
-            rpm = 34 + 67 * Mathf.Repeat(speed/16f,1) + 33*ratio + 15*Mathf.Abs(throttle);
-            jet = !quiet && (sim.Boosting || sim.Flying) ? .14f : 0;
-            level = quiet ? 0 : sim.OnFoot ? .02f/(1+.1f*(sim.Diver.Position-sim.Car.Position).sqrMagnitude) :
-                .053f+.11f*Mathf.Abs(throttle);
-            wind = quiet ? 0 : .013f+(sim.OnFoot?.02f:ratio*.17f+Mathf.Clamp01(sim.Slip*.14f)*.084f);
-            if (!quiet && sim.Impact > 9) knock++;
+            var sim=valley.Sim;
+            var rig=sim.Active;
+            var body=rig?.Body??sim.Diver;
+            float speed=body.Velocity.magnitude;
+            var gust=valley.Rocks.Wind(body.Position,sim.Tick/60f);
+            float load=Mathf.Abs(throttle);
+            rpm=rig==null ? 27 : (rig.Design==9 ? 20 : 38)+57*Mathf.Repeat(speed/15f,1)+speed+load*17;
+            jet=!quiet && (sim.Flying || rig!=null && rig.Motion.Boosting) ? .105f : 0;
+            level=quiet || rig==null ? 0 : .046f+.095f*load;
+            wind=quiet ? 0 : Mathf.Clamp(.003f*gust.magnitude+.0026f*speed,.007f,.21f);
+            room=!quiet && valley.Trace(body.Position+Vector3.up*1.8f,Vector3.up,14,out _,rig,true) ? .34f : 0;
+            float road=0;
+            if (rig!=null)
+                foreach (var tire in rig.Motion.Contacts)
+                    if (tire.Grounded)
+                        road=Mathf.Max(road,(tire.Surface==GroundSurface.Brine?.18f:tire.Surface==GroundSurface.Sand?.12f:.071f)*
+                            Mathf.Clamp01(speed/20)+Mathf.Clamp01(Mathf.Abs(tire.Slip)*.15f)*.09f);
+            scrub=quiet ? 0 : road;
+            if (!quiet && sim.Impact>5 && sim.Tick>last+11) { knock++; last=sim.Tick; }
         }
 
         void OnAudioFilterRead(float[] data, int channels)
@@ -41,6 +55,9 @@ namespace Game.App.Drywake
                 float motor = Mathf.Sin(x)+.4f*Mathf.Sin(2*x+.4f)+.17f*Mathf.Sin(4*x)+.07f*Mathf.Sin(9*x);
                 filtered += (level-filtered)*dt*23;
                 float sample = motor*filtered*(.68f+.42f*low) + (wind+burst)*low + jet*(noise*.31f+low);
+                sample+=scrub*(noise*.39f+low)+room*echo[cursor];
+                echo[cursor]=sample;
+                cursor=(cursor+1)%echo.Length;
                 burst *= 1-19*dt;
                 for (int c = 0; c < channels; ++c) data[i+c] = sample;
             }

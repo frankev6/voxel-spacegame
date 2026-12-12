@@ -5,71 +5,53 @@ namespace Game.App.Drywake
 {
     internal sealed class PilotHud
     {
-        readonly Label rig, reading, fuel, mission, range, notice, keys;
+        readonly Label rig, reading, fuel, notice, keys, menu, aim;
         readonly VisualElement root;
-        int lastReading = -1, lastRange = -1, lastFuel = -1, lastMode = -1;
+        bool hidden;
+        internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24};
+        static readonly string[] Labels={"Cast key","Frame joint","Brick","Slab","Batter","Pier","Plate","Tie",
+            "Girder","Gusset","Tower","Grating","All-terrain","Flotation","Blade","Bogie","Cab seat","Saddle",
+            "Thruster","Jump bell","Sprint jet","Locker","Lift pad"};
 
         internal PilotHud(UIDocument document)
         {
-            root = document.rootVisualElement;
-            rig = root.Q<Label>("rig");
-            reading = root.Q<Label>("reading");
-            fuel = root.Q<Label>("fuel");
-            mission = root.Q<Label>("mission");
-            range = root.Q<Label>("range");
-            notice = root.Q<Label>("notice");
-            keys = root.Q<Label>("keys");
+            root=document.rootVisualElement;
+            rig=root.Q<Label>("rig"); reading=root.Q<Label>("reading"); fuel=root.Q<Label>("fuel");
+            notice=root.Q<Label>("notice"); keys=root.Q<Label>("keys"); menu=root.Q<Label>("menu");
+            aim=root.Q<Label>("aim");
         }
-
-        internal void Toggle() => root.visible = !root.visible;
-
-        internal void Present(Valley world, bool building, int block, bool paused)
+        internal void Toggle()=>hidden=!hidden;
+        internal void Present(Valley world, Ray look, bool build,int block,int turn,Placement at,
+            bool paused,bool recovery,bool confirm,bool reduced)
         {
-            var s = world.Sim;
-            var body = s.OnFoot ? s.Diver : s.Car;
-            var destination = s.Carrying ? world.Garage.Root.position : s.Truck.Position;
-            int mode = building ? 2+block : s.OnFoot ? 1 : 0;
-            if (lastMode != mode)
+            var s=world.Sim;
+            root.visible=!hidden || paused;
+            if (!root.visible) return;
+            menu.style.display=paused ? DisplayStyle.Flex : DisplayStyle.None;
+            if (paused)
             {
-                lastMode = mode;
-                lastReading = lastFuel = -1;
-                rig.text = building ? "FIT   /   25 CM" : s.OnFoot ? "DIVER   /   PACK" : "KEEL   /   4WD";
-                keys.text = building
-                    ? "1  Foundry     2  Trestle     LMB  Place     RMB  Pull     B  Exit build"
-                    : s.OnFoot ? "WASD  Move     SPACE  Jets     F  Board / Take     B  Build     X  Cut     V  View     R  Return"
-                    : "WASD  Drive     SHIFT  Boost     SPACE  Slide     F  Eject     X  Cut     V  View     G  Garage     H  HUD";
+                string title=(s.Active??s.Last)?.Name??"Diver";
+                menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
+                    recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore design at bay    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nB   Build on foot    G   Recovery    H   Hide HUD\n\nM   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                return;
             }
-            var current = building ? block : s.OnFoot ? Mathf.RoundToInt(s.Fuel*100) : Mathf.RoundToInt(Mathf.Abs(s.Speed)*3.6f);
-            if (current != lastReading)
-            {
-                reading.text = building ? (block == 0 ? "Foundry" : "Trestle") : current + (s.OnFoot ? "%" : " km/h");
-                lastReading = current;
-            }
-            int energy = s.OnFoot ? Mathf.RoundToInt(world.Mass) : Mathf.RoundToInt(s.Boost*100);
-            if (lastFuel != energy)
-            {
-                fuel.text = s.OnFoot ? "KEEL   " + energy + " KG" : "BOOST   " + energy + "%";
-                lastFuel = energy;
-            }
-            var delta = destination-body.Position;
-            var relative = Quaternion.Inverse(body.Rotation)*delta;
-            int bearing = Mathf.RoundToInt(Mathf.Atan2(relative.x,relative.z)*Mathf.Rad2Deg/10);
-            int metres = Mathf.RoundToInt(delta.magnitude);
-            int key = metres*1000 + bearing*10 + s.Pads + (s.Carrying ? 4 : 0);
-            if (lastRange != key)
-            {
-                mission.text = s.Pads >= 3 ? "Lift set complete" : s.Carrying ? "Bring the pad home" :
-                    s.OnDeck ? "Take a pad from the rear roof" : "Board the Breakwater";
-                string direction = Mathf.Abs(bearing)>13 ? "BEHIND" : bearing < -1 ? "LEFT" : bearing > 1 ? "RIGHT" : "AHEAD";
-                range.text = metres + " M   " + direction + "     /    " + s.Pads + " OF 3";
-                lastRange = key;
-            }
-            string text = paused ? "PAUSED    /    ESC   Resume" : world.Notice.Length > 0 ? world.Notice : s.Message;
-            if (notice.text != text)
-            {
-                notice.text = text;
-                notice.EnableInClassList("live", text.Length > 0);
-            }
+            var ride=s.Active;
+            rig.text=build?"WORKSHOP    /    "+turn*90+"°":s.OnFoot?"DIVER   /   PACK":ride.Name.ToUpperInvariant();
+            reading.text=build ? Labels[block] : s.OnFoot ? Mathf.RoundToInt(s.Fuel*100)+"%" :
+                Mathf.RoundToInt(ride.Body.Velocity.magnitude*3.6f)+" km/h";
+            fuel.text=build ? (at.Issue=="" ? "Ready" : at.Issue) : s.OnFoot ?
+                (s.Flying?"Thrust":s.OnDeck?"On deck":s.DiverGrounded?"On foot":"Airborne") :
+                (!s.Driver?"Passenger":(ride.Motion.Grounded?"Drive":"Airborne")+"    /    "+Mathf.RoundToInt(ride.Motion.Boost*100)+"%");
+            string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Repair" :
+                s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
+                    (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
+                s.Tick<640 ? "Space   Jump / hold for jets     F   Seat     Esc   Controls" : "";
+            keys.text=prompt;
+            keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
+            notice.text=s.Message;
+            notice.EnableInClassList("live",s.Message.Length>0);
+            aim.style.display=build||s.OnFoot ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 }

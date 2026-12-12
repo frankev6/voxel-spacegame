@@ -1,0 +1,262 @@
+using System.Collections.Generic;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Game.App.Drywake
+{
+    internal sealed partial class MotorPool
+    {
+        internal static bool Touching(Fitting a,Fitting b,out bool overlap)
+        {
+            int3 span = math.min(a.Min+a.Size,b.Min+b.Size)-math.max(a.Min,b.Min);
+            overlap=math.all(span>0);
+            return math.all(span>=0) && math.csum(math.select(new int3(0),new int3(1),span==0))==1;
+        }
+
+        internal string Check(Fitting part)
+        {
+            if (Parts.Count>=original.Count+160 || math.any(math.abs(part.Min)>64)) return "Build limit";
+            bool attached=false;
+            foreach (var p in Parts)
+            {
+                if (Touching(p,part,out bool overlap)) attached=true;
+                if (overlap) return "Occupied";
+                if (!GarageDesigns.IsWheel(p.Type) && !GarageDesigns.IsWheel(part.Type)) continue;
+                var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
+                var other=wheel==p?part:p;
+                var above=wheel.Min+new int3(0,wheel.Size.y,0);
+                if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
+                    math.all(other.Min+other.Size>above)) return "Wheel travel";
+            }
+            return attached ? "" : "Needs support";
+        }
+
+        internal bool Change(uint revision,Fitting remove,Fitting add,Valley world)
+        {
+            if (Revision!=revision) return false;
+            if (add!=null)
+            {
+                if (Check(add)!="") return false;
+                Add(add);
+            }
+            else
+            {
+                if (Parts.Count<2 || !Parts.Contains(remove)) return false;
+                Remove(remove);
+                Split(world);
+            }
+            Refit();
+            return true;
+        }
+
+        void Split(Valley world)
+        {
+            // Flood the fitting graph across brick seams. Keep the largest connected mass.
+            var groups = new List<List<Fitting>>();
+            var visited = new HashSet<Fitting>();
+            List<Fitting> keep=null;
+            float largest=-1;
+            foreach (var seed in Parts)
+            {
+                if (!visited.Add(seed)) continue;
+                var group=new List<Fitting>{seed};
+                groups.Add(group);
+                float total=0;
+                for (int i=0;i<group.Count;i++)
+                {
+                    var p=group[i];
+                    total+=p.CellMass*p.Size.x*p.Size.y*p.Size.z;
+                    foreach (var q in Parts)
+                        if (!visited.Contains(q) && Touching(p,q,out _))
+                        {
+                            visited.Add(q);
+                            group.Add(q);
+                        }
+                }
+                if (total>largest) { largest=total; keep=group; }
+            }
+            foreach (var group in groups)
+            {
+                if (group==keep) continue;
+                world?.Detach(this,group,models);
+                foreach (var part in group) Remove(part);
+            }
+        }
+
+        internal bool Strike(Vector3 point,float amount,Valley world)
+        {
+            if (Parts.Count<2 || amount<1) return false;
+            Vector3 local=Body.Local(point);
+            Fitting hit=null;
+            float closest=float.MaxValue;
+            foreach (var part in Parts)
+            {
+                var offset=math.abs((float3)(local-part.Center))-(float3)part.Size*.125f;
+                float d=math.lengthsq(math.max(0,offset));
+                if (d>=closest) continue;
+                closest=d;
+                hit=part;
+            }
+            hit.Health-=Mathf.RoundToInt(amount);
+            if (hit.Health>0) return false;
+            world?.Detach(this,new List<Fitting>{hit},models);
+            return Change(Revision,hit,null,world);
+        }
+    }
+
+    internal struct Placement
+    {
+        internal MotorPool Ride;
+        internal Fitting Prior, Next;
+        internal uint Revision;
+        internal Vector3 Point, Free, Size;
+        internal Quaternion Turn;
+        internal string Issue;
+        internal bool Found;
+    }
+
+    internal sealed partial class Valley
+    {
+        internal Placement Pick(Ray ray,int type,int turn)
+        {
+            var test = new Placement { Issue="Aim at an exposed face" };
+            if (!Sim.OnFoot) return test;
+            Vector3 previous=ray.origin;
+            for (int i=1; i<=175; i++)
+            {
+                var point=ray.GetPoint(i*.04f);
+                foreach (var ride in Rides)
+                {
+                    if ((ride.Body.Position-point).sqrMagnitude>ride.Radius*ride.Radius) continue;
+                    var part=ride.At(point);
+                    if (part==null) continue;
+                    int3 cell=Cell(ride.Body.Local(point),.25f);
+                    int3 normal=Cell(ride.Body.Local(previous),.25f)-cell;
+                    if (math.csum(math.abs(normal))!=1) return test;
+                    int3 size=GarageDesigns.Size(type,turn);
+                    int3 min=cell+normal-math.select(new int3(0),size-1,normal<0);
+                    var placed=new Fitting(type,min,size){ Turn=turn };
+                    var issue=ride.Check(placed);
+                    if (issue=="" && ride.Body.Velocity.sqrMagnitude>1) issue="Park before fitting";
+                    for (int x=0;x<size.x && issue=="";x++)
+                    for (int y=0;y<size.y && issue=="";y++)
+                    for (int z=0;z<size.z && issue=="";z++)
+                    {
+                        Vector3 probe=((float3)(min+new int3(x,y,z))+.5f)*.25f;
+                        Vector3 centre=ride.Body.Transform(probe);
+                        if (Occupied(centre,ride) || Rocks.Solid(centre)) issue="Blocked";
+                    }
+                    return new Placement { Ride=ride, Revision=ride.Revision, Prior=part, Next=placed,
+                        Point=point, Free=ride.Body.Transform(placed.Center), Size=(float3)size*.25f,
+                        Turn=ride.Body.Rotation, Issue=issue, Found=true };
+                }
+                if (Rocks.Solid(point))
+                {
+                    float c=Rocks.CellSize(point);
+                    var a=Cell(point,c);
+                    var b=Cell(previous,c);
+                    if (math.all(a==b)) b=Cell(previous-ray.direction*c,c);
+                    Vector3 dest=((float3)b+.5f)*c;
+                    string issue=type!=0 && type!=9 ? "Use a single cast or frame cell" :
+                        Occupied(dest,null) || Rocks.Solid(dest) ? "Blocked" : "";
+                    return new Placement { Point=point, Free=dest, Size=Vector3.one*c, Turn=Quaternion.identity,
+                        Next=new Fitting(type,b,new int3(1)), Found=true, Revision=Rocks.Revision, Issue=issue };
+                }
+                previous=point;
+            }
+            return test;
+        }
+
+        static int3 Cell(Vector3 p,float size)=>(int3)math.floor((float3)p/size);
+
+        bool Occupied(Vector3 p,MotorPool ignore)
+        {
+            var delta=math.abs((float3)(p-Sim.Diver.Position-Vector3.up*.88f));
+            if (math.all(delta<new float3(.49f,1.05f,.49f))) return true;
+            foreach (var rig in Rides)
+                if (rig!=ignore && (rig.Body.Position-p).sqrMagnitude<rig.Radius*rig.Radius && rig.At(p)!=null) return true;
+            return false;
+        }
+
+        internal void Edit(Placement at,int action)
+        {
+            if (!at.Found || (action==1 && at.Issue!="")) { Sim.Say(at.Issue); return; }
+            var ride=at.Ride;
+            bool ok;
+            if (ride==null)
+                ok=at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
+            else if (action==2 && ride.Revision==at.Revision)
+            {
+                at.Prior.Health=at.Prior.Strength;
+                ride.Revision++;
+                ok=true;
+            }
+            else ok=ride.Change(at.Revision,at.Prior,action<0?null:at.Next,this);
+            Sim.Say(!ok ? "Edit refused" : ride==null ? "Surface updated" :
+                ride.Name+"    /    "+Mathf.RoundToInt(ride.Shape.Mass)+" kg");
+        }
+
+        sealed class Chunk
+        {
+            internal Transform Root;
+            internal Vector3 Position, Velocity, Spin;
+            internal Quaternion Rotation;
+            internal int Life = 720;
+            internal float Radius;
+        }
+        readonly List<Chunk> debris = new List<Chunk>();
+        internal int DebrisCount => debris.Count;
+
+        internal void Detach(MotorPool ride,List<Fitting> parts,Dictionary<Fitting,Transform> models)
+        {
+            if (debris.Count>=32) DropChunk(0);
+            Vector3 centre=Vector3.zero;
+            foreach (var p in parts) centre+=p.Center;
+            centre/=parts.Count;
+            var pos=ride.Body.Transform(centre);
+            var chunk=new Chunk { Position=pos,Velocity=ride.VelocityAt(pos), Spin=ride.Body.AngularVelocity,
+                Rotation=ride.Body.Rotation };
+            if (ride.Root) chunk.Root=new GameObject("Sheared section").transform;
+            foreach (var p in parts)
+            {
+                chunk.Radius=Mathf.Max(chunk.Radius,(p.Center-centre).magnitude+.125f*math.cmin(p.Size));
+                if (chunk.Root==null) continue;
+                var piece=UnityEngine.Object.Instantiate(models[p],chunk.Root,false);
+                piece.localPosition=p.Center-centre;
+            }
+            chunk.Radius=Mathf.Min(1.2f,chunk.Radius);
+            debris.Add(chunk);
+        }
+
+        void StepChunks()
+        {
+            const float dt=DriveSimulation.TickDelta;
+            for (int i=debris.Count-1;i>=0;i--)
+            {
+                var chunk=debris[i];
+                if (--chunk.Life<=0) { DropChunk(i); continue; }
+                chunk.Velocity.y-=19.1f*dt;
+                var next=chunk.Position+chunk.Velocity*dt;
+                if (Rocks.Sample(next+Vector3.up*(chunk.Radius+.2f),2*chunk.Radius+1.2f,out var hit)
+                    && next.y-hit.Point.y<chunk.Radius)
+                {
+                    next.y=hit.Point.y+chunk.Radius;
+                    chunk.Velocity=Vector3.Reflect(chunk.Velocity,hit.Normal)*.44f;
+                    chunk.Spin*=.62f;
+                }
+                else if (Rocks.Solid(next)) { next=chunk.Position; chunk.Velocity*=-.32f; }
+                chunk.Position=next;
+                chunk.Rotation=Quaternion.Euler(chunk.Spin*(Mathf.Rad2Deg*dt))*chunk.Rotation;
+                if (chunk.Root) chunk.Root.SetPositionAndRotation(next,chunk.Rotation);
+            }
+        }
+
+        void DropChunk(int i)
+        {
+            if (debris[i].Root) UnityEngine.Object.Destroy(debris[i].Root.gameObject);
+            debris.RemoveAt(i);
+        }
+
+        void ClearChunks() { while (debris.Count>0) DropChunk(0); }
+    }
+}

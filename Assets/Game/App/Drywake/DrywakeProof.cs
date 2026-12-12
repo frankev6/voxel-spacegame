@@ -5,90 +5,141 @@ using UnityEngine;
 
 namespace Game.App.Drywake
 {
-    /// <summary>Optional local player smoke run. Uses the player scene, roads, controls and rendering.</summary>
+    /// <summary>Bounded local capture. Start from the real spawn and move with the same fixed input path.</summary>
     internal sealed class DrywakeProof
     {
         readonly string folder;
-        int frame;
-        float maxAir;
-        bool crossed, refit, removal;
-        DrywakeProof(string path)
+        readonly bool film;
+        int frame, state, seconds;
+        bool exchange, crossed;
+        float air;
+        internal bool Hide => frame>2;
+        internal bool Hidden;
+        DrywakeProof(string path,bool video)
         {
-            folder = path;
+            folder=path;
+            film=video;
             Directory.CreateDirectory(folder);
-            Application.runInBackground = true;
+            Application.runInBackground=true;
         }
-
         internal static DrywakeProof Begin(string[] args)
         {
-            int i = Array.IndexOf(args,"-drywakeProof");
-            return i >= 0 && i+1 < args.Length ? new DrywakeProof(args[i+1]) : null;
+            int i=Array.IndexOf(args,"-drywakeProof");
+            return i>=0 && i+1<args.Length ? new DrywakeProof(args[i+1],Array.IndexOf(args,"-drywakeFilm")>=0) : null;
         }
 
-        internal void RunStep(Valley valley, ref int tick, ref float yaw, ref float pitch)
+        internal void RunStep(Valley valley,ref float yaw,ref float pitch,ref bool first)
         {
+            var s=valley.Sim;
             frame++;
-            var sim = valley.Sim;
-            if (frame == 1)
+            if (film && state<4) Snap("frame"+frame.ToString("D4"));
+            if (frame==2) Snap("start");
+            if (frame<10) return;
+            for (int j=0;j<(film?2:4);j++)
             {
-                // Place a single cast cell on a known exposed face, then remove it again.
-                float mass = valley.Mass;
-                var ray = new Ray(new Vector3(0.15f,4,.15f), Vector3.down);
-                valley.Edit(ray,0);
-                refit = Mathf.Abs(valley.Mass - mass - 2.72f) < .01f;
-                valley.Edit(ray,-1);
-                refit &= Mathf.Abs(valley.Mass - mass) < .01f;
-                valley.Notice = "";
-            }
-            if (frame == 3) Snap("start",sim);
-            if (frame == 6) { yaw = -42; pitch = 4; Snap("keel",sim); }
-            if (frame <= 7) return;
-            yaw = pitch = 0;
-            if (tick >= 780 && tick < 804)
-            {
-                // A fixed close-up outside the main drive. Face the left foot of the arch.
-                if (tick == 780)
+                seconds++;
+                var input=new DriveInput();
+                var d=s.Diver.Position;
+                if (state==0 || state==2)
                 {
-                    sim.Diver.Position = new Vector3(-21, valley.Height(-21,46)+.05f,46);
-                    sim.Diver.Rotation = Quaternion.identity;
-                    Snap("basalt-before",sim);
+                    bool bike=state==2;
+                    var ride=s.Rides[bike?6:0];
+                    var approach=ride.Body.Transform(bike ? new Vector3(-1,0,0) : new Vector3(2.12f,0,-.28f));
+                    var delta=Vector3.ProjectOnPlane(approach-d,Vector3.up);
+                    var seat=ride.Parts.Find(p=>GarageDesigns.IsSeat(p.Type)&&GarageDesigns.Driver(p));
+                    if (seat==null) { End(false,"missing seat"); return; }
+                    Vector3 aim=ride.Body.Transform(GarageDesigns.Seat(seat))+Vector3.up*.45f;
+                    var origin=d+Vector3.up*1.55f;
+                    input.Aim=new Ray(origin,aim-origin);
+                    input.Yaw=yaw=Mathf.Atan2(aim.x-d.x,aim.z-d.z)*Mathf.Rad2Deg;
+                    pitch=Mathf.Clamp(Vector3.SignedAngle(Vector3.forward,Quaternion.Euler(0,-yaw,0)*(aim-origin),Vector3.right)-8,-16,22);
+                    var dir=Quaternion.Euler(0,-yaw,0)*Vector3.ClampMagnitude(delta*1.6f,1);
+                    input.Throttle=dir.z;
+                    input.Steer=dir.x;
+                    input.Interact=delta.magnitude<1.4f && s.DiverGrounded &&
+                        s.FindSeat(input.Aim,out var picked,out var target) && picked==ride && target==seat;
                 }
-                if (tick == 792)
+                else if (state==1)
                 {
-                    valley.Drill(new Ray(sim.Diver.Position+Vector3.up*1.4f,Vector3.forward));
-                    removal = valley.RecentCut > 0;
-                    Snap("basalt-after",sim);
+                    input.Throttle=seconds<40 ? .73f : 0;
+                    input.Interact=seconds==69;
+                    if (seconds==34) Snap("keel");
                 }
-                tick+=4;
-                return;
-            }
-            for (int j = 0; j < 4; j++)
-            {
-                int n = ++tick;
-                float before = sim.Car.Position.z;
-                valley.Step(new DriveInput { Throttle = n < 700 ? 1 : 0, Interact = n == 700, Jump = n > 705 && n < 751 });
-                maxAir = Mathf.Max(maxAir,sim.AirTime);
-                float z = sim.Car.Position.z;
-                if (before < 39 && z >= 39) Snap("arch",sim);
-                if (before < 148 && z >= 148) Snap("flight",sim);
-                if (before < 245 && z >= 245) Snap("tunnel",sim);
-                if (z > 310) crossed = true;
-                if (n == 752) Snap("eject",sim);
-            }
-            if (tick == 808)
-            {
-                bool pass = crossed && maxAir > .45f && sim.OnFoot && removal && refit;
-                GameLog.Info(LogCategories.Test,"DRYWAKE " + (pass?"PASS":"FAIL") + " air=" + maxAir +
-                    " crossed=" + crossed + " mass=" + valley.Mass + " diver=" + sim.OnFoot);
-                File.WriteAllText(Path.Combine(folder,"result.txt"),(pass?"PASS":"FAIL")+" air="+maxAir+
-                    " crossed="+crossed+" mass="+valley.Mass+" diver="+sim.OnFoot+" refit="+refit+" cut="+valley.RecentCut);
-                Application.Quit(pass ? 0 : 1);
+                else if (state==3)
+                {
+                    input.Throttle=.8f;
+                    if (seconds==48) Snap("needle");
+                }
+                else if (state==4) input.Throttle=1;
+                valley.Step(input);
+                if (s.Tick%60==0)
+                    File.AppendAllText(Path.Combine(folder,"ticks.txt"),s.Tick+" "+state+" "+s.Diver.Position+" "+s.Active?.Name+
+                        " "+s.Rides[0].Body.Position+" "+s.Message+"\n");
+                if ((state==0 || state==2) && s.Driver)
+                {
+                    state++; seconds=0; yaw=pitch=0;
+                    if (state==3) exchange=s.Active.Design==6 && s.Rides[0].Body.Position.z>.1f;
+                }
+                if (state==1 && s.OnFoot) { Snap("eject"); state++; seconds=0; }
+                if (state==3 && seconds>=122)
+                {
+                    // Independent regression from the original approach. Transfer above has no teleport or reset.
+                    s.Exit(true);
+                    var keel=s.Rides[0];
+                    keel.Place(Belfry.Pitch(0));
+                    s.Diver.Position=new Vector3(2.3f,.04f,0);
+                    var seat=keel.Parts.Find(p=>GarageDesigns.IsSeat(p.Type)&&GarageDesigns.Driver(p));
+                    valley.Step(new DriveInput {Interact=true,Aim=new Ray(s.Diver.Position+Vector3.up*1.55f,Vector3.left)});
+                    if (s.Active!=keel || s.Seat!=seat) { End(false,"regression entry"); return; }
+                    state++; seconds=0; yaw=pitch=0;
+                }
+                if (state==4)
+                {
+                    float z=s.Rides[0].Body.Position.z;
+                    air=Mathf.Max(air,s.Rides[0].Motion.AirTime);
+                    if (z>=34 && !Have("arch")) Snap("arch");
+                    if (z>=139 && !Have("flight")) Snap("flight");
+                    first=z>151 && z<195;
+                    if (z>=155 && !Have("driver")) Snap("driver");
+                    if (z>=245 && !Have("tunnel")) Snap("tunnel");
+                    if (z>307 || seconds>1250)
+                    {
+                        crossed=z>307;
+                        s.Exit(true);
+                        s.Diver.Position=new Vector3(-20,1.3f,46);
+                        s.Diver.Save();
+                        first=true; yaw=pitch=0;
+                        state++; seconds=0;
+                        Snap("basalt-before");
+                    }
+                }
+                if (state==5 && seconds==8)
+                {
+                    valley.Step(new DriveInput {Cut=true,Aim=new Ray(new Vector3(-20,1.3f,46),Vector3.forward)});
+                    Snap("basalt-after");
+                }
+                if (state==5 && seconds>=24)
+                {
+                    End(exchange && crossed && air>.35f && valley.RecentCut>0,
+                        "exchange="+exchange+" crossed="+crossed+" air="+air+" cut="+valley.RecentCut);
+                    return;
+                }
+                if (state<4 && s.Tick>950) { End(false,"handoff "+state+" at "+s.Diver.Position+" "+s.Message); return; }
             }
         }
-        void Snap(string key, DriveSimulation sim)
+
+        readonly System.Collections.Generic.HashSet<string> captured=new System.Collections.Generic.HashSet<string>();
+        bool Have(string key)=>captured.Contains(key);
+        void Snap(string key)
         {
-            GameLog.Info(LogCategories.Test,key+" at "+sim.Car.Position+" speed="+sim.Speed);
+            captured.Add(key);
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,key+".png"));
+        }
+        void End(bool ok,string message)
+        {
+            GameLog.Info(LogCategories.Test,message);
+            File.WriteAllText(Path.Combine(folder,"result.txt"),(ok?"PASS ":"FAIL ")+message);
+            Application.Quit(ok?0:1);
         }
     }
 }

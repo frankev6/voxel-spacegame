@@ -5,141 +5,144 @@ using UnityEngine;
 
 namespace Game.App.Drywake
 {
-    /// <summary>SPEC-94. Converts the same occupied volumes into road contacts, camera stops and edits.</summary>
-    internal sealed class Valley : IDriveWorld, IDisposable
+    internal sealed partial class Valley : IDisposable
     {
         readonly VoxelShape suit = new VoxelShape();
         internal readonly Badlands Rocks;
         internal readonly Sand Dunes;
-        internal readonly MotorPool Car, Garage;
+        internal readonly MotorPool[] Rides;
         internal readonly DriveSimulation Sim;
         internal int RecentCut;
-        internal string Notice = "";
-        int cooldown, lifetime;
-        public float Mass => Car.Shape.Mass;
-        public int Wheels => Car.Wheels;
-        public float Power => Car.Jets*.5f;
+        readonly GroundSession session = new GroundSession();
+        int cooldown;
 
-        internal Valley(ModelLibrary art, Transform root, Material surface)
+        internal Valley(List<Fitting>[] plans,ModelLibrary art=null,Transform root=null,Material surface=null)
         {
             Dunes = new Sand(root,surface);
-            Rocks = new Badlands(root,surface);
+            Rocks = new Badlands(root,surface,Dunes);
             Rocks.Populate();
             suit.Refit(new List<Fitting> { new Fitting(1,new int3(-1,0,-1),new int3(2,7,2)) });
-            Car = new MotorPool(art,false);
-            Garage = new MotorPool(art,true);
-            Sim = new DriveSimulation(this);
+            Rides = new MotorPool[plans.Length];
+            for (int i=0;i<plans.Length;i++) Rides[i] = new MotorPool(i,plans[i],art);
+            Sim = new DriveSimulation(this,Rides,session);
         }
 
-        public float Height(float x, float z) => Dunes.Height(x,z);
-
-        public bool Contact(Vector3 origin, Quaternion rotation, bool onFoot, out Vector3 normal, out float depth)
+        internal bool Floor(Vector3 top,float range,out GroundHit ground,out MotorPool deck)
         {
-            normal = default;
-            depth = 0;
-            int radius = onFoot ? 2 : Car.Radius;
-            var body = onFoot ? suit.Blob : Car.Shape.Blob;
-            bool hit = Rocks.Contact(origin,rotation,body,radius,ref normal,ref depth);
-            var offset = origin-Garage.Root.position;
-            if (offset.sqrMagnitude < (Garage.Radius+radius)*(Garage.Radius+radius))
-                hit |= VoxelShape.Touch(Garage.Shape.Blob,offset,rotation,body,ref normal,ref depth);
-            // Keep the body inside the finite road mesh, beyond the last dune.
-            var margin = new Vector3(Mathf.Clamp(origin.x,-366,302),origin.y,Mathf.Clamp(origin.z,-238,686)) - origin;
-            if (margin.sqrMagnitude > depth*depth)
+            deck = null;
+            bool found = Rocks.Sample(top,range,out ground);
+            foreach (var rig in Rides)
             {
-                depth = margin.magnitude;
-                normal = margin/depth;
-                return true;
+                if ((rig.Body.Position-top).sqrMagnitude > (rig.Radius+range)*(rig.Radius+range)) continue;
+                var ray = new Unity.Physics.RaycastInput {
+                    Start = rig.Body.Local(top), End = rig.Body.Local(top - Vector3.up*range),
+                    Filter = Unity.Physics.CollisionFilter.Default };
+                if (!rig.Shape.Blob.IsCreated || !rig.Shape.Blob.Value.CastRay(ray,out Unity.Physics.RaycastHit hit)) continue;
+                float clearance = range * hit.Fraction;
+                if (found && clearance >= ground.Clearance) continue;
+                var point = top - clearance*Vector3.up;
+                ground = new GroundHit { Point=point, Normal=rig.Body.Rotation*(Vector3)hit.SurfaceNormal,
+                    Clearance=clearance, Velocity=rig.VelocityAt(point), Surface=GroundSurface.Metal,
+                    Support=rig.Id.Value, Revision=rig.Revision };
+                found=true;
+                deck=rig;
             }
-            return hit;
+            return found;
+        }
+
+        internal bool Free(Vector3 p)
+        {
+            if (Rocks.Solid(p+Vector3.up*.06f)) return false;
+            Vector3 n = default;
+            float d = .005f;
+            if (Rocks.Contact(p,Quaternion.identity,suit.Blob,2,ref n,ref d)) return false;
+            foreach (var rig in Rides)
+            {
+                if ((rig.Body.Position-p).sqrMagnitude > (rig.Radius+2)*(rig.Radius+2)) continue;
+                if (VoxelShape.Touch(rig.Shape.Blob,rig.Body.Local(p),Quaternion.Inverse(rig.Body.Rotation),
+                    suit.Blob,ref n,ref d)) return false;
+            }
+            return Mathf.Abs(p.x)<1020 && Mathf.Abs(p.z)<1020;
+        }
+
+        internal void Slide(ref Vector3 point,ref Vector3 velocity,Vector3 from)
+        {
+            var next = from;
+            for (int i=0;i<3;i++)
+            {
+                int axis = (i+1)%3;
+                var test = next;
+                test[axis] = point[axis];
+                if (Free(test)) next=test;
+                else velocity[axis] = 0;
+            }
+            point = next;
+        }
+
+        internal bool Trace(Vector3 p,Vector3 dir,float range,out Vector3 hit,MotorPool ignore=null,bool terrainOnly=false)
+        {
+            for (float t=.045f;t<=range;t+=.085f)
+            {
+                hit=p+t*dir;
+                if (Rocks.Solid(hit)) return true;
+                if (terrainOnly) continue;
+                foreach (var rig in Rides)
+                    if (rig!=ignore && (rig.Body.Position-hit).sqrMagnitude <= rig.Radius*rig.Radius &&
+                        rig.At(hit)!=null) return true;
+            }
+            hit = p+dir*range;
+            return false;
         }
 
         internal void Step(DriveInput input)
         {
-            if (cooldown > 0) cooldown--;
-            if (lifetime > 0 && --lifetime == 0) Notice = "";
-            if (input.Garage && !Sim.Carrying) Car.Restore();
+            if (cooldown>0) cooldown--;
             Sim.Step(input);
-            if (Sim.Impact > 11 && Car.Strike(Sim.ImpactNormal,Sim.Impact))
-                Tell("PLATE LOST    /    G   Repair at the garage");
-        }
-
-        void Tell(string text)
-        {
-            Notice = text;
-            lifetime = 90;
-        }
-
-        internal bool Trace(Vector3 from, Vector3 direction, float range, out Vector3 point)
-        {
-            for (float t = .1f; t <= range; t += .1f)
+            if (input.Cut && cooldown==0)
             {
-                point = from + t*direction;
-                if (Rocks.Solid(point) || point.y < Height(point.x,point.z)) return true;
-            }
-            point = from + direction*range;
-            return false;
-        }
-
-        internal void Drill(Ray aim)
-        {
-            if (cooldown > 0) return;
-            cooldown = 14;
-            if (!Trace(aim.origin,aim.direction,38,out var p))
-            {
-                Tell("OUT OF REACH    /    Aim at rock or sand");
-                return;
-            }
-            RecentCut = Rocks.Cut(p,2.35f);
-            if (RecentCut == 0) Dunes.Cut(p);
-            Tell(RecentCut > 0 ? RecentCut + "   ROCK CELLS CUT" : "SAND SCOOPED");
-        }
-
-        internal bool Pick(Ray ray, out MotorPool build, out int3 target, out int3 free)
-        {
-            // Traverse neighbouring face cells. Reject edge-only placements, including diagonal ray steps.
-            float best = 7;
-            build = null;
-            target = free = default;
-            for (int i = 0; i < 2; i++)
-            {
-                var grid = i == 0 ? Car : Garage;
-                if ((ray.origin-grid.Root.position).magnitude > grid.Radius+best) continue;
-                var local = grid.Root.InverseTransformPoint(ray.origin);
-                var dir = grid.Root.InverseTransformDirection(ray.direction);
-                int3 prev = (int3)math.floor((float3)local/VoxelShape.Cell);
-                for (float t = .04f; t < best; t += .04f)
+                cooldown=12;
+                if (Trace(input.Aim.origin,input.Aim.direction,44,out var point,Sim.Active,true))
                 {
-                    var cell = (int3)math.floor((float3)(local+t*dir)/VoxelShape.Cell);
-                    if (math.all(cell == prev)) continue;
-                    if (grid.At(cell) != null)
-                    {
-                        if (math.csum(math.abs(cell-prev)) == 1)
-                        {
-                            best = t;
-                            build = grid;
-                            target = cell;
-                            free = prev;
-                        }
-                        break;
-                    }
-                    prev = cell;
+                    RecentCut = Rocks.Cut(point,2.35f);
+                    Sim.Record(13,point,-input.Aim.direction);
+                    Sim.Say(RecentCut+"   /   cells cut");
                 }
+                else Sim.Say("Aim at a nearby surface");
             }
-            return build != null && !Trace(ray.origin,ray.direction,best,out _);
+            StepChunks();
         }
 
-        internal void Edit(Ray ray, int type)
+        internal void Resolve(MotorPool rig,GroundSession physics)
         {
-            if (!Pick(ray,out var grid,out var cell,out var free)) { Tell("AIM AT A NEARBY FACE"); return; }
-            bool ok = grid.Edit(type < 0 ? cell : free,type);
-            Tell(ok ? grid.Root.name + "   /   " + Mathf.RoundToInt(grid.Shape.Mass) + " KG" : "KEEP RUNNING GEAR CLEAR");
+            var body = rig.Body;
+            Vector3 n = default;
+            float depth = 0;
+            var margin = new Vector3(Mathf.Clamp(body.Position.x,-1017,1017),body.Position.y,
+                Mathf.Clamp(body.Position.z,-1017,1017))-body.Position;
+            if (margin.sqrMagnitude > 0)
+            {
+                body.Position += margin;
+                body.Velocity = Vector3.ProjectOnPlane(body.Velocity,margin.normalized);
+            }
+            if (!Rocks.Contact(body.Position,body.Rotation,rig.Shape.Blob,rig.Radius,ref n,ref depth)) return;
+            if (n.y > .61f && rig.Motion.Grounded) return;
+            if (n.sqrMagnitude < .01f || depth<=0) return;
+            n.Normalize();
+            Vector3 point = rig.ContactPoint(n,Rocks);
+            if (rig.Motion.Grounded && point.y<body.Position.y+.33f && Mathf.Abs(n.y)<.15f &&
+                !Rocks.Solid(point+Vector3.up*.37f)) return;
+            body.Position += n*(depth+.002f);
+            float speed = -Vector3.Dot(rig.VelocityAt(point),n);
+            if (speed<.08f) return;
+            physics.Push(rig,n * (speed*1.12f*rig.EffectiveMass(point,n)),point);
+            Sim.ImpactAt(rig,speed,point,n,false);
         }
 
         public void Dispose()
         {
-            Car.Dispose();
-            Garage.Dispose();
+            session.Dispose();
+            foreach (var ride in Rides) ride.Dispose();
+            ClearChunks();
             suit.Dispose();
             Rocks.Dispose();
             Dunes.Dispose();
