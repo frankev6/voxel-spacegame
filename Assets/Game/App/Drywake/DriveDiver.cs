@@ -7,7 +7,9 @@ namespace Game.App.Drywake
     {
         internal bool DiverGrounded, Flying;
         internal MotorPool Deck { get; private set; }
-        internal bool OnDeck => Deck != null;
+        internal bool OnStreet { get; private set; }
+        internal bool OnDeck => Deck != null || OnStreet;
+        internal Vector3 StandingVelocity => supportVelocity;
         internal float Brace, Stride;
         float grace, jumpBuffer, ignition;
         Vector3 supportVelocity;
@@ -51,6 +53,7 @@ namespace Game.App.Drywake
             Active = Last = ride;
             Seat = seat;
             Deck = null;
+            OnStreet = false;
             DiverGrounded = Flying = false;
             supportVelocity = Vector3.zero;
             ignition = grace = jumpBuffer = 0;
@@ -132,6 +135,7 @@ namespace Game.App.Drywake
         internal void ReturnHome()
         {
             Active = Deck = null;
+            OnStreet = false;
             Seat = null;
             Vector3 spawn = Belfry.Spawn;
             for (int i=0; i<40; ++i)
@@ -169,6 +173,11 @@ namespace Game.App.Drywake
                 supportVelocity = Deck.VelocityAt(p);
                 v = turn*v;
             }
+            else if (OnStreet)
+            {
+                p += world.Rocks.Crossing.Delta;
+                supportVelocity = world.Rocks.Crossing.Velocity;
+            }
             var facing = Quaternion.Euler(0,input.Yaw,0);
             Vector3 move = facing * Vector3.ClampMagnitude(new Vector3(input.Steer,0,input.Throttle),1);
             float dt = TickDelta;
@@ -203,7 +212,7 @@ namespace Game.App.Drywake
             // deck pose. Integrate only relative motion here, including on jump.
             Vector3 carried=supportVelocity;
             v.y = Mathf.Max(-46,v.y-19.1f*dt);
-            bool grounded = false;
+            bool grounded = false, street = false;
             MotorPool deck = null;
             var stride = Vector3.ProjectOnPlane(v,Vector3.up);
             int steps = Mathf.Max(1,Mathf.CeilToInt(v.magnitude*dt/.2f));
@@ -226,6 +235,7 @@ namespace Game.App.Drywake
                         v.y = hit.Velocity.y-carried.y;
                         grounded = true;
                         deck = support;
+                        street = hit.Support == LastCrossing.Support;
                     }
                     else v = Vector3.ProjectOnPlane(v,hit.Normal);
                 }
@@ -249,9 +259,11 @@ namespace Game.App.Drywake
                 p = next;
             }
             Deck = grounded ? deck : null;
-            supportVelocity = Deck == null ? Vector3.zero : Deck.VelocityAt(p);
+            OnStreet = grounded && street;
+            supportVelocity = OnStreet ? world.Rocks.Crossing.Velocity :
+                Deck == null ? Vector3.zero : Deck.VelocityAt(p);
             v+=carried;
-            if (grounded && Deck!=null)
+            if (OnDeck)
             {
                 // On touchdown keep world momentum. Boot friction removes slip
                 // over the next ticks instead of adding the truck speed twice.

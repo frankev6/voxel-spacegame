@@ -26,7 +26,7 @@ namespace Game.App.Drywake
 
         internal static Pose Pitch(int index) => Bays[index];
         internal const byte Steel = 1, Iron = 2, Oxide = 3, Bone = 4, Ochre = 5, Teal = 6,
-            Lamp = 7, Safety = 8, Marker = 9, Rubber = 10, Cold = 11;
+            Lamp = 7, Safety = 8, Marker = 9, Rubber = 10, Cold = 11, Leaf = 12, Lime = 13, Copper = 14;
 
         internal static Color32 Paint(byte tint) => tint switch
         {
@@ -41,6 +41,9 @@ namespace Game.App.Drywake
             Marker => new Color32(250,72,35,1),
             Rubber => new Color32(44,43,41,7),
             Cold => new Color32(132,219,230,1),
+            Leaf => new Color32(67,121,39,7),
+            Lime => new Color32(157,179,53,7),
+            Copper => new Color32(224,108,36,7),
             _ => new Color32(147,144,130,7)
         };
 

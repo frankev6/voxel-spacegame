@@ -349,6 +349,7 @@ namespace Game.App.Drywake
         Color32 Paint(int3 p,byte tint)
         {
             if (scale == 4) return Belfry.Paint(tint);
+            if (tint>=20 && tint<=23) return BoneChoir.Fossil(tint);
             if (p.x < -730 && p.z < -207)
             {
                 float shale = .77f+.28f*Badlands.Noise(p.y/6,11)+.16f*Badlands.Noise(p.z,p.x);

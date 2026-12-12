@@ -111,6 +111,8 @@ namespace Game.App.Drywake
             if (s.Driver && !armed && patrol.Alive>0) prompt="Mount lost   /   T  Recall";
             if (s.OnFoot && s.Tick<640 && prompt.StartsWith("Space"))
                 prompt="F   Seat    /    Armed rides   Ballast · Kite · Splinter";
+            if (!build && (prompt.Length==0 || s.OnFoot && prompt.StartsWith("Space")))
+                prompt=world.Journeys.Hint ?? prompt;
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             string message=s.Message;
@@ -119,6 +121,10 @@ namespace Game.App.Drywake
                 message=Bearing("Belfry",Belfry.Spawn-s.Diver.Position,look.direction);
                 if (s.OnFoot && s.Last!=null)
                     message+="    /    "+Bearing(s.Last.Name,s.Last.Body.Position-s.Diver.Position,look.direction);
+                message+="\n"+Bearing("Crossing",Expeditions.Spur(s.Diver.Position)-s.Diver.Position,look.direction)+
+                    "    /    "+Bearing("Spillway",Expeditions.Spillway-s.Diver.Position,look.direction)+
+                    "\n"+Bearing("Ribs",(s.Diver.Position.x<422 && s.Diver.Position.z<280 ?
+                        new Vector3(479,24,95) : Expeditions.Ribs)-s.Diver.Position,look.direction);
             }
             notice.text=message;
             notice.EnableInClassList("live",message.Length>0);

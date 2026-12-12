@@ -614,6 +614,30 @@ Shader "Drywake/Ochre"
                     float lineFade=1.-smoothstep(34.,122.,d);
                     col=lerp(col,lineColor,sedimentInk*lineFade*(.48+.25*night));
                 }
+                // Suspended brine collects below the lip of the shaft. The
+                // local air thins towards the dry plateau and above the rim.
+                float2 quay=i.pos.xz-float2(-525.,475.);
+                if (quay.x > -114. && quay.x < 72. && abs(quay.y)<72. && i.pos.y<78.)
+                {
+                    float vapor=(1.-smoothstep(60.,70.,length(quay)))*
+                        (1.-smoothstep(59.,78.,i.pos.y));
+                    float2 bed=abs(quay+float2(90.,-6.));
+                    float grotto=(1.-smoothstep(15.,21.,max(bed.y,bed.x*.85)))*
+                        (1.-smoothstep(12.,18.,i.pos.y));
+                    float3 saltAir=lerp(float3(.024,.243,.265),float3(.005,.077,.144),night);
+                    float scatter=max(vapor,grotto)*smoothstep(3.,109.,d);
+                    if (kind==6)
+                    {
+                        float lightness=dot(col,float3(.26,.64,.10));
+                        col=lerp(col,lightness*float3(.35,.87,.98),max(vapor,grotto)*.76);
+                    }
+                    if (kind!=1)
+                    {
+                        col+=float3(.004,.037,.044)*vapor*(1.-.57*night);
+                        col+=float3(.111,.057,.012)*grotto*saturate(1.-i.pos.y/14.);
+                        col=lerp(col,saltAir,scatter*.75);
+                    }
+                }
                 // Subtle screen-space printed stipple, locked to physical pixels.
                 float2 pixel=i.clip.xy;
                 float dots=sin(dot(pixel,float2(.69,.27)))+cos(dot(pixel,float2(-.27,.69)));

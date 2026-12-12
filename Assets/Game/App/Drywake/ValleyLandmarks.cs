@@ -50,8 +50,10 @@ namespace Game.App.Drywake
             Mesa(beds,341,-89,21,24,69);
             Mesa(beds,149,562,28,16,58);
             Mesa(beds,-641,679,28,19,77);
+            HighWaterMark.Build(beds,works);
             beds.Bake(this);
             Basin.Works(works);
+            BoneChoir.Build(stone,works);
             // A level deck across the cut above the tunnel, with separate approach roads.
             works.Box(-48,26,254,48,26.5f,266);
             for (int side = -1; side <= 1; side += 2)
@@ -67,6 +69,7 @@ namespace Game.App.Drywake
                 }
             }
             Belfry.Foundations(works);
+            Crossing.Build(works,stone);
             LostFreight.Build(works);
             stone.Flush();
             works.Flush();
@@ -200,6 +203,7 @@ namespace Game.App.Drywake
                     // The two gorge bridges cross the strata at different levels.
                     if (Abs(sz+380)<8 && Abs(sx-Basin.Gorge(-380))<181) hi=Min(hi,86);
                     if (Abs(sz+277)<5 && Abs(sx-Basin.Gorge(-277))<101) hi=Min(hi,-8);
+                    if (LastCrossing.InLane(sx,sz)) hi=Min(hi,74);
                     if (z >= 122 && z < 138 && x >= -60 && x < 62) hi = Min(hi,59);
                     if (z >= 138 && z < 175 && x >= 46 && x < 62) hi = Min(hi,FloorToInt(59-.25f*(z-138)));
                     if (k <= 1 && hi > lo) lo = Min(lo,foot);

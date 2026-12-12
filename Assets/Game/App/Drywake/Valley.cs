@@ -13,6 +13,7 @@ namespace Game.App.Drywake
         internal readonly MotorPool[] Rides;
         internal readonly DriveSimulation Sim;
         internal readonly WardenFlight Patrol = new WardenFlight();
+        internal readonly Expeditions Journeys = new Expeditions();
         internal int RecentCut;
         readonly ModelLibrary library;
         readonly GroundSession session = new GroundSession();
@@ -105,6 +106,7 @@ namespace Game.App.Drywake
                 else Sim.Say("Aim at a nearby surface");
             }
             Sim.Explore(input.Paint);
+            Journeys.Step(this);
             StepChunks();
         }
 

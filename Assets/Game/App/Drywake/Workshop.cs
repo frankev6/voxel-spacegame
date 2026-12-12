@@ -236,6 +236,7 @@ namespace Game.App.Drywake
         internal Fitting Prior, Next;
         internal uint Revision;
         internal Vector3 Point, Free, Size;
+        internal Vector3? StreetOrigin;
         internal Quaternion Turn;
         internal string Issue;
         internal bool Found;
@@ -245,7 +246,8 @@ namespace Game.App.Drywake
     {
         // The works bank uses the same quarter-metre cell as the rig. Only
         // structural stock added by Edit and its unpainted equivalent match.
-        internal int? StockAt(Vector3 point) => works.TintAt(point) switch
+        internal int? StockAt(Vector3 point) =>
+            (Crossing.Solid(point) ? Crossing.Tint(point) : works.TintAt(point)) switch
         {
             0 or Belfry.Steel => 0,
             Belfry.Iron => 9,
@@ -290,13 +292,18 @@ namespace Game.App.Drywake
                 if (Rocks.Solid(point))
                 {
                     float c=Rocks.CellSize(point);
-                    var a=Cell(point,c);
-                    var b=Cell(previous,c);
-                    if (math.all(a==b)) b=Cell(previous-ray.direction*c,c);
+                    bool street=Rocks.Crossing.Solid(point);
+                    var origin=street ? Rocks.Crossing.Position : Vector3.zero;
+                    var a=Cell(point-origin,c);
+                    var b=Cell(previous-origin,c);
+                    if (math.all(a==b)) b=Cell(previous-origin-ray.direction*c,c);
                     Vector3 dest=((float3)b+.5f)*c;
+                    dest+=origin;
                     string issue=type!=0 && type!=9 ? "Use a single cast or frame cell" :
-                        Occupied(dest,null) || Rocks.Solid(dest) ? "Blocked" : "";
-                    return new Placement { Point=point, Free=dest, Size=Vector3.one*c, Turn=Quaternion.identity,
+                        Occupied(dest,null) || Rocks.Solid(dest) ? "Blocked" :
+                        street && !Rocks.Crossing.CanAdd(dest) ? "Outside the deck" : "";
+                    return new Placement { Point=point, Free=dest, StreetOrigin=street ? origin : null,
+                        Size=Vector3.one*c, Turn=Quaternion.identity,
                         Next=new Fitting(type,b,new int3(1)){ Turn=turn }, Found=true, Revision=Rocks.Revision, Issue=issue };
                 }
                 previous=point;
@@ -335,6 +342,12 @@ namespace Game.App.Drywake
         internal int? Edit(Placement at,int action)
         {
             if (!at.Found || (action==1 && at.Issue!="")) { Sim.Say(at.Issue); return null; }
+            if (at.StreetOrigin.HasValue)
+            {
+                var drift=Rocks.Crossing.Position-at.StreetOrigin.Value;
+                at.Point+=drift;
+                at.Free+=drift;
+            }
             var ride=at.Ride;
             int? stock=null;
             bool ok;
@@ -344,7 +357,9 @@ namespace Game.App.Drywake
             else if (ride==null)
             {
                 if (action<0) stock=Rocks.StockAt(at.Point);
-                ok=action!=2 && at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
+                ok=action!=2 && at.Revision==Rocks.Revision &&
+                    at.StreetOrigin.HasValue==Rocks.Crossing.Solid(at.Point) &&
+                    Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type,at.StreetOrigin.HasValue);
             }
             else if (ride.Body.Velocity.sqrMagnitude>1)
                 ok=false;

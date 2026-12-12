@@ -152,7 +152,7 @@ namespace Game.App.Drywake
                 float saddle=Ease(96,198,x)*(1-Ease(338,440,x));
                 rim=Lerp(rim,Max(38,68+7*crest+5*swell-h),saddle);
             }
-            return h+rim*Ease(858,1018,edge);
+            return BoneChoir.Grade(x,z,h)+rim*Ease(858,1018,edge);
         }
 
         static float Foundation(float x,float z)

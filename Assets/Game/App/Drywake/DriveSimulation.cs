@@ -96,6 +96,7 @@ namespace Game.App.Drywake
         internal void Step(DriveInput input)
         {
             session.Begin(++Tick);
+            world.Rocks.Crossing.Step(Tick);
             Impact = 0;
             if (lifetime > 0 && --lifetime == 0) Message = "";
             Diver.Save();
@@ -118,7 +119,10 @@ namespace Game.App.Drywake
                 if (ride.Sleeping) continue;
                 var body = ride.Body;
                 if (drive) ride.LastInput = Tick;
+                var approach=body.Velocity;
                 ride.Motion.Step(body, drive && previous == ride ? input : default, surfaces.For(ride), drive);
+                if (!drive || (input.Throttle==0 && !input.Boost))
+                    world.Rocks.Crossing.Park(ride,approach);
                 if (ride.Motion.Impact > 0)
                     ImpactAt(ride,ride.Motion.Impact,ride.Motion.ImpactPoint,ride.Motion.ImpactNormal,true);
                 world.Resolve(ride,session);

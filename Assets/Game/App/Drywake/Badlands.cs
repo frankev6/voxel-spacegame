@@ -14,6 +14,7 @@ namespace Game.App.Drywake
     {
         const float Cell = .5f;
         readonly VoxelBank stone, works;
+        internal readonly LastCrossing Crossing;
         readonly Sand ownedDunes;
         readonly CableWorks rigging;
         readonly GroundLitter litter;
@@ -36,6 +37,7 @@ namespace Game.App.Drywake
             dunes = sand;
             stone = (sand ?? ownedDunes).Bank;
             works = new VoxelBank(parent,surface,4);
+            Crossing = new LastCrossing(parent,surface);
             if (surface != null)
             {
                 rigging = new CableWorks(parent,surface);
@@ -45,7 +47,7 @@ namespace Game.App.Drywake
 
         internal static float Noise(int x,int y) => ((math.hash(new int2(x,y))&1023u)/1023f)-.5f;
         internal void Column(int x,int z,int bottom,int top) => stone.Column(x,z,bottom,top);
-        internal bool Solid(Vector3 p) => stone.Solid(p) || works.Solid(p) ||
+        internal bool Solid(Vector3 p) => Crossing.Solid(p) || stone.Solid(p) || works.Solid(p) ||
             (dunes != null && !dunes.Converted(p.x,p.z) && p.y < dunes.Cap(p.x,p.z,out _));
 
         // Seed surface probes from the cached sand triangles. Sample still
@@ -54,7 +56,7 @@ namespace Game.App.Drywake
 
         internal float CellSize(Vector3 p)
         {
-            if (works.Solid(p)) return works.Cell;
+            if (Crossing.Solid(p) || works.Solid(p)) return works.Cell;
             if (stone.Solid(p)) return stone.Cell;
             if (Abs(p.x)<72 && Abs(p.z)<56 && p.y >= -.5f) return works.Cell;
             int3 candidate = works.CellOf(p);
@@ -96,6 +98,16 @@ namespace Game.App.Drywake
                 kind = GroundSurface.Metal;
                 id = 3;
             }
+            if (Crossing.Top(origin,range,out float deckY) && deckY>=h)
+            {
+                hit = new GroundHit {
+                    Point = new Vector3(origin.x,deckY,origin.z), Normal = Vector3.up,
+                    Clearance = Max(0,origin.y-deckY), Surface = GroundSurface.Metal,
+                    Velocity = Crossing.Velocity, Support = LastCrossing.Support,
+                    Revision = Revision, Vehicle = true
+                };
+                return true;
+            }
             if (id == 0) return false;
             hit = new GroundHit {
                 Point = new Vector3(origin.x,h,origin.z), Normal = n,
@@ -108,7 +120,8 @@ namespace Game.App.Drywake
         internal bool Contact(Vector3 p,Quaternion rot,BlobAssetReference<Collider> body,float radius,
             ref Vector3 normal,ref float depth) =>
             stone.Contact(p,rot,body,radius,ref normal,ref depth) |
-            works.Contact(p,rot,body,radius,ref normal,ref depth);
+            works.Contact(p,rot,body,radius,ref normal,ref depth) |
+            Crossing.Contact(p,rot,body,radius,ref normal,ref depth);
 
         bool Anchored(int3 p)
         {
@@ -164,13 +177,24 @@ namespace Game.App.Drywake
             dunes?.Expose(point,radius);
             int count = stone.Excavate(point,radius,seeds,LostFooting);
             count += works.Excavate(point,radius,footings);
+            count += Crossing.Cut(point,radius,Detached);
             if (count > 0) count += Resolve(point,count);
             else stone.Flush();
             return count;
         }
 
-        internal bool Edit(Vector3 centre,int type)
+        internal bool Edit(Vector3 centre,int type,bool moving=false)
         {
+            if (moving || Crossing.Solid(centre))
+            {
+                if (type>=0 && Solid(centre)) return false;
+                int count=Crossing.Edit(centre,type,Detached);
+                if (count<0) return false;
+                LastRemoval=count;
+                LastCut=centre;
+                Revision++;
+                return true;
+            }
             seeds.Clear();
             footings.Clear();
             var grid = CellSize(centre) < Cell ? works : stone;
@@ -214,6 +238,7 @@ namespace Game.App.Drywake
 
         public void Dispose()
         {
+            Crossing.Dispose();
             litter?.Dispose();
             rigging?.Dispose();
             ownedDunes?.Dispose();

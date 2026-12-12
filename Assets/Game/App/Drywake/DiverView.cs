@@ -77,7 +77,7 @@ namespace Game.App.Drywake
             float speed = Vector3.ProjectOnPlane(body.Velocity,Vector3.up).magnitude;
             // Air still tugs the scarf while both boots are planted on a moving deck.
             float pace = sim.OnDeck ? Vector3.ProjectOnPlane(
-                body.Velocity-sim.Deck.VelocityAt(body.Position),Vector3.up).magnitude : speed;
+                body.Velocity-sim.StandingVelocity,Vector3.up).magnitude : speed;
             walk = Mathf.Lerp(walk,!seated && sim.DiverGrounded ? Mathf.Clamp01(pace/4) : 0,t);
             bend = Mathf.Lerp(bend,sim.Brace,t);
             float phase=sim.Stride;
