@@ -49,7 +49,9 @@ namespace Game.App.Drywake
         internal float Boost => hasBell ? bellCharge : jetCharge;
         internal float JetCharge => jetCharge;
         internal bool Mixed => hasBell && hasJet;
-        bool boostHeld, holdNose;
+        bool boostHeld;
+        Vector2 carried;
+        float sideTime, rollAssist;
         int controlledAxes;
         internal float Speed, Steer, Slip, AirTime, LastJump, Impact;
         internal bool Grounded, Boosting;
@@ -117,7 +119,9 @@ namespace Game.App.Drywake
                 boostHeld = false;
             }
             controlledAxes = 0;
-            Grounded = Boosting = holdNose = false;
+            Grounded = Boosting = false;
+            carried = Vector2.zero;
+            sideTime = rollAssist = 0;
             for (int i = 0; i < Contacts.Count; ++i)
             {
                 var c = Contacts[i];
@@ -125,7 +129,7 @@ namespace Game.App.Drywake
             }
         }
 
-        internal void Step(DriveBody body, DriveInput input, IGroundWorld world)
+        internal void Step(DriveBody body, DriveInput input, IGroundWorld world, bool piloted = true)
         {
             if (shape == null || shape.Mass <= 0) return;
             var mass = shape.DynamicMass;
@@ -162,13 +166,12 @@ namespace Game.App.Drywake
             Vector3 drag = -body.Velocity * ((Grounded ? .0025f : .00052f) * body.Velocity.magnitude);
             velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
             if (Bike && Grounded && Contacts.Count > 1) Balance(body, principal, ref velocity);
-            if (Grounded || input.AirControl.x<=0) holdNose = input.AirControl.x>0;
-            if (Grounded) controlledAxes=0;
-            else if (AirTime>.05f) Manoeuvre(input,body,principal,ref velocity);
+            if (piloted) FlightInput(input, body, principal, ref velocity);
+            bool onHull = false;
             // The tyres cannot catch an overturned rig or carry a missing corner.
             // The remaining solid fittings still stop on the underlying layer.
             if (!Grounded || Contacts.Count < stockSupports || (body.Rotation * Vector3.up).y < .92f || rise > 0f)
-                Skids(body, centre, world, ref velocity, ref rise);
+                onHull = Skids(body, centre, world, ref velocity, ref rise);
 
             body.Velocity = velocity.Linear;
             body.AngularVelocity = math.rotate(principal, velocity.Angular);
@@ -185,6 +188,7 @@ namespace Game.App.Drywake
                 float wanted=Steer*Mathf.Clamp(Speed*.073f,-.85f,.85f);
                 body.AngularVelocity+=up*(wanted-yaw)*(1f-Mathf.Exp(-Dt*6.8f));
             }
+            SettleSide(body, piloted && (Grounded || onHull));
             float spin = body.AngularVelocity.magnitude;
             if (spin > .00001f)
                 rotation = math.normalize(math.mul(quaternion.AxisAngle(body.AngularVelocity / spin, spin * Dt), rotation));
@@ -420,32 +424,85 @@ namespace Game.App.Drywake
             velocity.ApplyAngularImpulse(shape.DynamicMass, axis * (float3)shape.Inertia * delta);
         }
 
-        void Manoeuvre(DriveInput input, DriveBody body, quaternion principal, ref PhysicsVelocity velocity)
+        // The accelerator and steering also control pitch and roll. A key held
+        // across the lip stays a driving command until it is released or reversed.
+        // Sample even very short releases, including during the takeoff grace ticks.
+        void FlightInput(DriveInput input, DriveBody body, quaternion principal, ref PhysicsVelocity velocity)
         {
-            // A held accelerator carries a launch straight through the lip. Release
-            // and press again to dip the nose. S can pull up immediately.
-            var stick=input.AirControl;
-            if (holdNose) stick.x=0;
-            stick=Vector3.ClampMagnitude(stick,1f);
-            if (controlledAxes==0 && stick.sqrMagnitude<=0f && !input.Brake) return;
-            var rates=Quaternion.Inverse(body.Rotation)*(Vector3)math.rotate(principal,velocity.Angular);
-            float authority=Bike ? 1.48f : design==GarageDesigns.Breakwater ? .22f :
-                design==GarageDesigns.Mantle || design==GarageDesigns.Ballast ? .64f : 1;
-            authority*=Mathf.Clamp(referenceMass/shape.Mass,.32f,1.22f);
-            var limit=Vector3.Scale(stick,new Vector3(3.1f,2.3f,4.1f))*authority;
-            var delta=Vector3.zero;
-            for (int i=0;i<3;i++)
+            var stick = input.AirControl;
+            if (Grounded)
             {
-                if (input.Brake) delta[i]=-rates[i]*(1f-Mathf.Exp(-10f*Dt));
-                else if (stick[i]!=0)
-                {
-                    controlledAxes |= 1<<i;
-                    delta[i]=Mathf.MoveTowards(rates[i],limit[i],Dt*authority*9f)-rates[i];
-                }
-                else if ((controlledAxes & (1<<i))!=0) delta[i]=-rates[i]*(1f-Mathf.Exp(-4.6f*Dt));
+                carried = new Vector2(stick.x, stick.z);
+                controlledAxes = 0;
+                return;
             }
-            float3 dv=math.rotate(math.inverse(principal),body.Rotation*delta);
-            velocity.ApplyAngularImpulse(shape.DynamicMass,dv*(float3)shape.Inertia);
+            if (carried.x * stick.x > 0) stick.x = 0;
+            else carried.x = 0;
+            if (carried.y * stick.z > 0) stick.z = 0;
+            else carried.y = 0;
+            if (AirTime <= .05f) return;
+
+            stick = Vector3.ClampMagnitude(stick, 1f);
+            var rates = Quaternion.Inverse(body.Rotation) * (Vector3)math.rotate(principal, velocity.Angular);
+            float authority = Bike ? 1.17f : design == GarageDesigns.Breakwater ? .24f :
+                design == GarageDesigns.Mantle || design == GarageDesigns.Ballast ? .67f : 1f;
+            authority *= Mathf.Clamp(referenceMass / shape.Mass, .32f, 1.15f);
+            // Quick taps trim a landing. A sustained input builds to a slow
+            // rotation, with more roll authority than pitch or yaw.
+            var limit = Vector3.Scale(stick, new Vector3(1.12f, .98f, 1.32f)) * authority;
+            var delta = Vector3.zero;
+            for (int i = 0; i < 3; ++i)
+            {
+                if (input.Brake) delta[i] = -rates[i] * (1f - Mathf.Exp(-12f * Dt));
+                else if (stick[i] != 0)
+                {
+                    controlledAxes |= 1 << i;
+                    delta[i] = Mathf.MoveTowards(rates[i], limit[i], Dt * authority * 5.6f) - rates[i];
+                }
+                else if ((controlledAxes & (1 << i)) != 0)
+                    delta[i] = -rates[i] * (1f - Mathf.Exp(-8.1f * Dt));
+                else if (Mathf.Abs(rates[i]) > .38f)
+                {
+                    // Bleed off fast uncommanded spin from an uneven lip. Keep
+                    // normal arc, impact and off-centre thrust, never aim at level.
+                    float excess = rates[i] - Mathf.Clamp(rates[i], -.38f, .38f);
+                    delta[i] = -excess * (1f - Mathf.Exp(-3.8f * Dt));
+                }
+            }
+            float3 dv = math.rotate(math.inverse(principal), body.Rotation * delta);
+            velocity.ApplyAngularImpulse(shape.DynamicMass, dv * (float3)shape.Inertia);
+        }
+
+        // A broad side panel can leave the driver balanced on an edge forever.
+        // Wait for actual support and a quiet moment. Choose one direction and
+        // ease the roll past the balance point, leaving the fall to the contacts.
+        void SettleSide(DriveBody body, bool supported)
+        {
+            float vertical = (body.Rotation * Vector3.up).y;
+            float side = (body.Rotation * Vector3.right).y;
+            if (!supported || Mathf.Abs(side) < .68f || Mathf.Abs(vertical) > .68f ||
+                body.Velocity.sqrMagnitude > 9f || body.AngularVelocity.sqrMagnitude > 5f)
+            {
+                sideTime = rollAssist = 0;
+                return;
+            }
+            if (rollAssist == 0)
+            {
+                if (Mathf.Abs(vertical) > .4f || Mathf.Abs(side) < .84f ||
+                    body.AngularVelocity.sqrMagnitude > .25f || body.Velocity.sqrMagnitude > 2.25f)
+                {
+                    sideTime = 0;
+                    return;
+                }
+                if ((sideTime += Dt) < .32f) return;
+                rollAssist = Mathf.Sign(side) * (vertical < -.13f ? 1 : -1);
+            }
+            var axle = body.Rotation * Vector3.forward;
+            float roll = Vector3.Dot(body.AngularVelocity, axle);
+            float target = rollAssist * Mathf.Min(1.12f, (sideTime - .32f) * 3.6f);
+            sideTime += Dt;
+            if (roll * rollAssist < target * rollAssist)
+                body.AngularVelocity += axle * (target - roll);
         }
 
         void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
@@ -513,14 +570,19 @@ namespace Game.App.Drywake
             }
         }
 
-        void Skids(DriveBody body, Vector3 centre, IGroundWorld world, ref PhysicsVelocity velocity, ref float rise)
+        bool Skids(DriveBody body, Vector3 centre, IGroundWorld world, ref PhysicsVelocity velocity, ref float rise)
         {
             var mass = shape.DynamicMass;
             quaternion principal = math.mul((quaternion)body.Rotation, mass.InertiaOrientation);
+            bool touching = false;
             foreach (var corner in hull)
             {
                 Vector3 p = body.Position + body.Rotation * corner;
-                if (!world.Sample(p + Vector3.up * 1.45f, 1.45f, out var h) || h.Point.y < p.y) continue;
+                // A few centimetres of tolerance keep contact through the bounce
+                // between two fixed steps. Only penetrating corners take impulse.
+                if (!world.Sample(p + Vector3.up * 1.45f, 1.54f, out var h)) continue;
+                touching |= h.Normal.y > .6f;
+                if (h.Point.y < p.y) continue;
                 rise = Mathf.Max(rise, h.Point.y - p.y);
                 var arm = p - centre;
                 Vector3 v = (Vector3)velocity.Linear + Vector3.Cross(math.rotate(principal, velocity.Angular), arm) - h.Velocity;
@@ -532,6 +594,7 @@ namespace Game.App.Drywake
                 velocity.ApplyImpulse(mass, body.Position, body.Rotation, impulse * effectiveMass, p);
                 RecordImpact(closing, p, h.Normal);
             }
+            return touching;
         }
     }
 }

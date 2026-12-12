@@ -112,7 +112,7 @@ namespace Game.App.Drywake
                 if (ride.Sleeping) continue;
                 var body = ride.Body;
                 if (drive) ride.LastInput = Tick;
-                ride.Motion.Step(body, drive && previous == ride ? input : default, world.Rocks);
+                ride.Motion.Step(body, drive && previous == ride ? input : default, world.Rocks, drive);
                 if (ride.Motion.Impact > 0)
                     ImpactAt(ride,ride.Motion.Impact,ride.Motion.ImpactPoint,ride.Motion.ImpactNormal,true);
                 world.Resolve(ride,session);
