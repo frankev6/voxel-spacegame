@@ -156,6 +156,10 @@ namespace Game.App.Drywake
 
             body.Velocity = velocity.Linear;
             body.AngularVelocity = math.rotate(principal, velocity.Angular);
+            // Air resistance damps a departing pitch rate. There is no levelling
+            // torque or preferred orientation, so a bad takeoff stays a bad one.
+            if (!Grounded)
+                body.AngularVelocity *= Mathf.Exp(-Dt * .035f * body.Velocity.magnitude);
             float spin = body.AngularVelocity.magnitude;
             if (spin > .00001f)
                 rotation = math.normalize(math.mul(quaternion.AxisAngle(body.AngularVelocity / spin, spin * Dt), rotation));
@@ -223,8 +227,9 @@ namespace Game.App.Drywake
             };
             float damping = Mathf.Sqrt(spring) * (closing > 0 ? 1.31f : 1.59f);
             float stop = Mathf.Max(0, displacement - c.Mount.Bump);
-            float support = Mathf.Clamp(Gravity + c.Travel * spring + closing * damping + stop * 480f,
-                0, c.Hover ? 54f : 236f);
+            // The bump stop can take a short, higher load on a fast landing.
+            float peak = c.Hover ? 54f : 236f + Mathf.Clamp(closing - 12f, 0f, 16f) * 23f;
+            float support = Mathf.Clamp(Gravity + c.Travel * spring + closing * damping + stop * 480f, 0, peak);
             if (support <= 0) return Vector3.zero;
             c.Load = support / Gravity;
             c.Grounded = true;
@@ -232,7 +237,12 @@ namespace Game.App.Drywake
             if (closing > (previous ? 7f : 2f))
             {
                 c.Impact = closing;
-                RecordImpact(closing, c.Point, c.Normal);
+                // Dust uses the raw closing speed. The shock reaching a fitting
+                // depends on available damper stroke. Direct hull strikes below
+                // bypass this isolation, as do impacts on an overturned body.
+                float stroke = c.Mount.Bump + c.Mount.Droop;
+                float isolation = Mathf.Min(.38f, stroke * .7f);
+                RecordImpact(closing * (1f - isolation), c.Point, c.Normal);
             }
             Vector3 longitudinal = Vector3.ProjectOnPlane(heading, ground.Normal).normalized;
             Vector3 lateral = Vector3.Cross(ground.Normal, longitudinal);

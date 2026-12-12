@@ -46,6 +46,29 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void Keel_StraightRun_LandsOnItsWheelsAndClearsTheBore()
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim = valley.Sim;
+            var ride = valley.Rides[GarageDesigns.Keel];
+            int parts = ride.Parts.Count;
+            sim.Step(default);
+            Enter(sim, ride, ride.Parts.Find(GarageDesigns.Driver));
+            float flight = 0;
+            for (int i = 0; i < 760 && ride.Body.Position.z < 308f; i++)
+            {
+                sim.Step(new DriveInput { Throttle = 1 });
+                flight = Mathf.Max(flight, ride.Motion.AirTime);
+            }
+            Assert.That(flight, Is.GreaterThan(.35f));
+            Assert.That(ride.Parts.Count, Is.EqualTo(parts));
+            Assert.That(ride.Motion.Contacts.Count, Is.EqualTo(4));
+            Assert.That(ride.Body.Position.z, Is.GreaterThanOrEqualTo(308f));
+            Assert.That((ride.Body.Rotation * Vector3.up).y, Is.GreaterThan(.90f));
+            Assert.That(sim.Active, Is.SameAs(ride));
+        }
+
+        [Test]
         public void Damage_RemovingAWorkingSupport_OnEachRideChangesContactThenAllowsRefit()
         {
             var plans = DrywakeFittingTests.ReadDesigns();
