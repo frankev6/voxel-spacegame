@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drywake • The inland sea</title>
+<style>
+@font-face{font-family:Inter;src:url(../../../../Assets/Game/UI/Theme/Fonts/Inter/FNT_Inter-Regular.ttf)}
+@font-face{font-family:Inter;font-weight:700;src:url(../../../../Assets/Game/UI/Theme/Fonts/Inter/FNT_Inter-SemiBold.ttf)}
+@font-face{font-family:Log;src:url(../../../../Assets/Game/UI/Theme/Fonts/JetBrainsMono/FNT_JetBrainsMono-Regular.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#0d1419;color:#ffefce;font:16px/1.55 Inter,sans-serif;--a:#ff9559}main{max-width:1650px;margin:auto;padding:2vw 3.4vw}
+header,nav,.line,.tools{display:flex;align-items:center;gap:14px;justify-content:space-between}
+header{padding-bottom:19px}strong{font-size:21px;letter-spacing:-1px}header span,small,.mono,summary{font:12px/1.5 Log,monospace;letter-spacing:1.5px;text-transform:uppercase}
+header span{color:#95a6ac;border-left:1px solid #465562;padding-left:16px;margin-left:12px}
+button{border:0;cursor:pointer;color:inherit;background:transparent;font:inherit;text-align:left;padding:0}
+:focus-visible{outline:2px solid white;outline-offset:3px}nav button{flex:1;display:flex;gap:14px;align-items:center;border-block:1px solid #34434a;padding:10px 0;color:#b2c4c6;font-weight:700}
+nav img{width:clamp(62px,6vw,94px);height:48px;object-fit:cover}nav button[aria-current=true],nav button:hover{border-color:var(--a);color:var(--a)}
+section{display:grid;grid-template-columns:2.35fr 1fr;gap:3vw;margin:28px 0}#window{display:block;width:100%;aspect-ratio:16/9;cursor:zoom-in;background:#101921;position:relative}
+#window img{display:block;width:100%}#window span{position:absolute;bottom:12px;right:12px;background:#111b20cc;padding:5px 12px}
+h1{font-size:clamp(38px,3.65vw,64px);letter-spacing:-.057em;line-height:1.03;margin:17px 0 22px;text-wrap:balance}p{margin:0 0 18px;color:#d3d9d9}article{display:flex;flex-direction:column;justify-content:center}article small{color:var(--a)}
+#move{border-left:3px solid var(--a);padding:0 0 0 15px;font-size:15px;color:#e9dbbe}
+.tools{margin-top:9px;justify-content:start}.tools button,header button{padding:11px 16px;border:1px solid #47575c;font-size:14px}.tools button:hover,header button:hover{border-color:var(--a)}#next{background:var(--a);color:#10151c;border-color:var(--a);font-weight:bold}#prev{font-size:18px;line-height:1.2}
+.track{position:relative;margin:12px 0 0}.track svg{display:block;width:100%;height:auto}#stops{display:flex;justify-content:space-between}#stops button{font:12px Log,monospace;letter-spacing:.4px;color:#96aaaf;text-transform:uppercase;width:33%;text-align:center;padding:4px}
+#stops button[aria-current=true]{color:var(--a)}details{border-block:1px solid #3c4a50}summary{cursor:pointer;padding:16px 0;color:#c3d2d3}#notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3vw}#notes p{font-size:15px}b{color:var(--a);display:block;margin-bottom:4px}
+footer{color:#97acb2;padding:20px 0}dialog{padding:0;background:#080c11;border:none;width:min(97vw,165vh);cursor:zoom-out}dialog::backdrop{background:#070c10f2}dialog img{display:block;width:100%}
+@media(max-width:960px){section{grid-template-columns:1fr;gap:22px}main{padding:20px}nav button{flex-direction:column;align-items:start;gap:6px;font-size:14px}nav img{width:100%;height:9vw}header span{display:none}nav{align-items:stretch}h1{margin:10px 0 16px}#notes{grid-template-columns:1fr}#stops button{font-size:10px}header button{padding:9px;font-size:13px}header strong{font-size:18px}section{margin:16px 0}#window span{font-size:9px}nav{gap:9px}}
+</style>
+<main>
+<header><div><strong>DRYWAKE</strong> <span>The inland sea &nbsp; / &nbsp; three expeditions</span></div><button id="sound">▷ &nbsp; Listen to this place</button></header>
+<nav aria-label="Expeditions"></nav>
+<section>
+<div><button id="window" aria-label="Enlarge concept render"><img id="shot" alt=""><span class="mono">⤢ &nbsp; Enlarge</span></button>
+<div class="track"><svg id="map" viewBox="0 0 900 90" aria-label="Route profile, schematic"></svg><div id="stops"></div></div></div>
+<article aria-live="polite"><small id="meta"></small><h1></h1><p id="story"></p><p id="move"></p><div class="tools"><button id="prev" aria-label="Previous scene">←</button><button id="next"></button></div></article>
+</section>
+<details><summary>Behind the route &nbsp; / &nbsp; design notes and spoilers</summary><div id="notes"></div></details>
+<footer class="mono">Blender concept views &nbsp; / &nbsp; 1152 × 648 &nbsp; · &nbsp; Use ← → to travel &nbsp; · &nbsp; Sound sketches on request</footer>
+</main>
+<dialog aria-label="Enlarged render. Click to close"><img alt=""></dialog>
+<script>
+const places=[
+{key:'street',name:'The Last Crossing',region:'Western gorge',color:'#ffa269',
+profile:'M0 50H150L210 79H295L361 36H450L566 23H750L790 12H900',levels:[50,36,23],stops:['Launch shelf','School lane','Far berth'],
+views:[
+['A street with no ground','The road ends at two red bumpers. Across the gorge, windows pass between the pillars. Then the washing comes into view. An entire street is travelling on the Belfry’s cables.',
+'Board at the low stop, or carry your speed off the shelf. Eject and feather the pack to land on a moving doorstep.','Make the crossing'],
+['Someone drew a way up','There’s a hopscotch grid in the lane. Its last square sits on a step. The next one is painted on a roof. Half a red mountain rises behind the school.',
+'Follow the chalk on foot. Hop between roofs and let the pack recharge on the awnings. Stay aboard as the cliff comes close.','Look past the school'],
+['The mountain fits','The other half of the painting slides into place on the dock. Look above it. Every opening in the cliff fits a house on this street. The families took their houses with them.',
+'Step off at the far berth. Find the lone lit room, then follow the maintenance road back below the cables. Look for the same foundation bolts at home.','Down to the Floodline']],
+notes:['Moving ground makes your ejection speed matter. A quiet boarding stop gives patient players the same destination.','A linked deck, rooms, collision and passengers must travel together. A catch shelf underneath keeps a miss playable.','A matching slab at the Belfry means you have been standing on an empty berth since the opening shot.']},
+{key:'harbour',name:'High Water Mark',region:'Floodline',color:'#63e2d0',
+profile:'M0 14H150L238 36H347L401 56H450L542 72H661L711 62H750L789 41H900',levels:[14,56,62],stops:['Overflow','Berth four','Behind the wall'],
+views:[
+['Why are there boats up here?','A spillway above the cistern swallows the road. The far end opens into a shaft so deep that lamps look like reflections. Four sets of docks cling to the same wall, each below the last.',
+'Take the descending road on wheels, or leave the car and drop from dock to dock. The tide staff is your landmark.','Descend the shaft'],
+['The one pipe that sweats','At berth four, the big mains end in dry mouths. Someone has patched a narrow copper line with scraps from every level. The only fresh drip is under that joint.',
+'Land on the service dock. Trace the small line past the pumps. Follow the leak, then cut through the salt at the bend.','Follow the water'],
+['The last fleet still bears fruit','Sunlight falls through a crack. The boats missing from the lowest pier are here, filled with soil. People stopped chasing the water down and brought the orchard to it.',
+'Climb the irrigation racks to the root shaft. Cut back out beside the reeds. From above, that same patch of green is a second entrance.','Out to the wind bowl']],
+notes:['The four harbours tell time vertically. Let drivers see a boat overhead before they understand the scale of the room.','Carve a traversable spiral into a raised rim. Reuse shallow brine, reliable landing shelves and ordinary voxel cuts.','The pipe and the reeds work in either direction. A curious player can stumble into the orchard first and deduce the drought on the way up.']},
+{key:'choir',name:'The Bone Choir',region:'Beyond the wind bowl',color:'#b5bdff',
+profile:'M0 63Q81 40 150 56T275 65L370 60L450 31H535L593 19L650 33L750 24Q838 47 900 32',levels:[56,31,24],stops:['The ribs','Wind chamber','Listening shelf'],
+views:[
+['Take your foot off the gas','The white arches hum as you pass beneath them. Slow down. Two notes carry across the flats, followed by a long gap. A row of blue posts runs the entire length of the bones.',
+'Coast through the ribs. Follow the posts to the skull and leave the car underneath. Take short flights between the service ledges.','Enter the skull'],
+['A breath is missing','Someone bolted three copper horns to the inside of this enormous skull. The wind moves through two. The third intake is plugged with crust. The posts outside repeat the same broken rhythm.',
+'Cross the catwalks and cut the blockage. Watch the three lights in order. Follow the completed chord to the shelf above the dunes.','Wait for the answer'],
+['The fourth note moves','The reply comes from below your boots. A saltback rolls out of the sand. A smaller shape follows it. Those horns were built so the ferrymen could call the herd ahead of a crossing.',
+'Follow the line of disturbed sand back toward the stranded ferry. The old channel makes sense now. Come back to the shelf after dark to watch the lights travel.','Back to the gorge']],
+notes:['A gap in a melody is the question. Pair every note with a light so a deaf player can make the same discovery.','Link a cuttable intake to the chord, lamp rhythm and a timed breach. Use an authored path for the saltbacks and their wakes.','Let the player move throughout the answer. A repeatable call gives a second chance to watch from a different spot.']}
+];
+const $=s=>document.querySelector(s), dialog=$('dialog');
+let site=0,step=0,audio,volume;
+function show(n){
+ n=(n+9)%9;site=Math.floor(n/3);step=n%3;
+ const p=places[site],v=p.views[step];
+ if(volume){volume.gain.setTargetAtTime(.0001,audio.currentTime,.05);volume=null}
+ $('#sound').textContent='▷  Listen to this place';
+ document.body.style.setProperty('--a',p.color);
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',i===site));
+ $('#shot').src=p.key+(step+1)+'.jpg';$('#shot').alt=p.name+' — '+v[0];$('dialog img').src=$('#shot').src;
+ $('#meta').textContent=p.region+'   /   0'+(step+1)+' of 03';$('h1').textContent=v[0];
+ $('#story').textContent=v[1];$('#move').textContent=v[2];$('#next').textContent=v[3]+'   →';
+ $('#map').innerHTML='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#334650" stroke-width="1"/></pattern></defs><path d="'+p.profile+'V90H0Z" fill="url(#hatch)"/><path d="'+p.profile+'" fill="none" stroke="#6a808b" stroke-width="2"/>'+p.levels.map((y,i)=>'<circle stroke="'+p.color+'" stroke-width="2" fill="'+(step===i?p.color:'#0d1419')+'" r="'+(step===i?9:6)+'" cx="'+(150+i*300)+'" cy="'+y+'"/>').join('');
+ $('#stops').replaceChildren(...p.stops.map((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(site*3+i);b.setAttribute('aria-current',step===i);return b}));
+ $('#notes').innerHTML=p.notes.map((s,i)=>'<p><b>'+['The hook','What needs building','On the way home'][i]+'</b>'+s+'</p>').join('');
+}
+places.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<img alt="" src="'+p.key+'1.jpg"><span>0'+(i+1)+' &nbsp; '+p.name+'</span>';b.onclick=()=>show(i*3);$('nav').append(b)});
+$('#next').onclick=()=>show(3*site+step+1);$('#prev').onclick=()=>show(3*site+step-1);
+$('#window').onclick=()=>dialog.showModal();dialog.onclick=()=>dialog.close();
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))show(site*3+step+(e.key==='ArrowLeft'?-1:1))};
+$('#sound').onclick=async()=>{
+ audio??=new AudioContext();await audio.resume();
+ if(volume)volume.gain.setTargetAtTime(.0001,audio.currentTime,.04);
+ let bus=volume=audio.createGain();bus.gain.value=.32;bus.connect(audio.destination);
+ const tone=(t,f,d,a,end=f,w='sine')=>{
+ const osc=audio.createOscillator(),env=audio.createGain(),start=audio.currentTime+.03+t;
+ osc.type=w;osc.frequency.setValueAtTime(f,start);osc.frequency.exponentialRampToValueAtTime(end,start+d);
+ env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(a,start+Math.min(d/5,.18));env.gain.exponentialRampToValueAtTime(.0001,start+d);
+ osc.connect(env);env.connect(bus);osc.start(start);osc.stop(start+d+.05)};
+ if(!site){tone(0,72,5,.32,49,'triangle');for(let i=0;i<14;i++)tone(i*.32,138,.2,.13,73,'triangle');[0,1.3,3.7].forEach(t=>[391,585,1176].forEach((f,i)=>tone(t,f,3,.14/(i+1))))}
+ if(site===1){tone(0,88,5,.19,66);[0,.54,1.76,1.92,3.1,3.94].forEach((t,i)=>{for(let n=0;n<4;n++)tone(t+n*.24,440+i*58,.47,.22/(n+1),896+i*48)})}
+ if(site===2){[147,196,110].slice(0,step===0?2:3).forEach((f,i)=>{for(let k=1;k<5;k++)tone(i*.92,k*f,2.6,.28/k,f*k*.98,'sine')});if(step===2){tone(3.85,79,4,.57,55,'triangle');tone(4.25,155,3,.3,110);tone(5.5,256,2,.13,343)}}
+ $('#sound').textContent='↻  Replay sound sketch';setTimeout(()=>bus.disconnect(),8600)
+};
+show(0);
+</script></html>
