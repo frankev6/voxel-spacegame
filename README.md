@@ -35,6 +35,8 @@ Take the east road to the wind bowl. A broken sand ferry lies on the inside bank
 
 Look for two more lockers near the Hanging Yard and in the side passage off the bore. At the crawler, jump the expanding ring or take cover behind the wreck. The slipway leads out to the Floodline. Try the shallow crossing on tyres and on Undertow’s lift pads. Follow the causeway into the breached cistern and take the inside stair to a lookout 24 metres above the water.
 
+For the longest climb, take the western gorge road. The lower bridge has a missing span. If you land on the floor, **G then 3** puts the stock ride back under you. Follow the rising shelf under the service gallery and turn back at the crest to reach the high bridge.
+
 ## Run locally
 
 Use Git LFS and the Unity version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). Open this checkout and press Play. The Editor and the native Mac player start in [Drywake.unity](Assets/Game/Scenes/Drywake.unity). The pre-baked procedural models are tracked. Blender is only needed to rebuild them.
