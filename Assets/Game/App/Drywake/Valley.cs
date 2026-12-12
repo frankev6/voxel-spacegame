@@ -13,14 +13,17 @@ namespace Game.App.Drywake
         internal readonly MotorPool[] Rides;
         internal readonly DriveSimulation Sim;
         internal int RecentCut;
+        readonly ModelLibrary library;
         readonly GroundSession session = new GroundSession();
         int cooldown;
 
         internal Valley(List<Fitting>[] plans,ModelLibrary art=null,Transform root=null,Material surface=null)
         {
+            library=art;
             Dunes = new Sand(root,surface);
             Rocks = new Badlands(root,surface,Dunes);
             Rocks.Populate();
+            Rocks.Detached=Detached;
             suit.Refit(new List<Fitting> { new Fitting(1,new int3(-1,0,-1),new int3(2,7,2)) });
             Rides = new MotorPool[plans.Length];
             for (int i=0;i<plans.Length;i++) Rides[i] = new MotorPool(i,plans[i],art);
@@ -124,7 +127,8 @@ namespace Game.App.Drywake
                 body.Position += margin;
                 body.Velocity = Vector3.ProjectOnPlane(body.Velocity,margin.normalized);
             }
-            if (!Rocks.Contact(body.Position,body.Rotation,rig.Shape.Blob,rig.Radius,ref n,ref depth)) return;
+            if (!rig.Hull.Blob.IsCreated ||
+                !Rocks.Contact(body.Position,body.Rotation,rig.Hull.Blob,rig.Radius,ref n,ref depth)) return;
             if (n.y > .61f && rig.Motion.Grounded) return;
             if (n.sqrMagnitude < .01f || depth<=0) return;
             n.Normalize();

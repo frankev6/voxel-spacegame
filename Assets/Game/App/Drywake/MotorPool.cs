@@ -10,7 +10,7 @@ namespace Game.App.Drywake
     /// <summary>One independent vehicle. Queries use committed grid space even when the view interpolates.</summary>
     internal sealed partial class MotorPool : IDisposable
     {
-        internal readonly VoxelShape Shape = new VoxelShape();
+        internal readonly VoxelShape Shape = new VoxelShape(), Hull = new VoxelShape();
         internal readonly List<Fitting> Parts = new List<Fitting>();
         internal readonly DriveBody Body = new DriveBody();
         internal readonly PersistentId Id;
@@ -95,6 +95,8 @@ namespace Game.App.Drywake
                 Radius = Mathf.Max(Radius,Mathf.CeilToInt(part.Center.magnitude + .125f*math.length((float3)part.Size)));
             var previous = Shape.Centre;
             Shape.Refit(Parts);
+            // A tyre's full swept fitting box is for construction. Do not ram curbs with it.
+            Hull.Refit(Parts.FindAll(p => !GarageDesigns.IsWheel(p.Type) && p.Type != GarageDesigns.Pad));
             Body.Velocity += Vector3.Cross(Body.AngularVelocity,Body.Rotation*(Shape.Centre-previous));
             Motion.Refit(Parts,Shape);
             Revision++;
@@ -118,6 +120,7 @@ namespace Game.App.Drywake
         public void Dispose()
         {
             Shape.Dispose();
+            Hull.Dispose();
             if (Root) UnityEngine.Object.Destroy(Root.gameObject);
         }
     }

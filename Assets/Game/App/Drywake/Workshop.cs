@@ -13,6 +13,21 @@ namespace Game.App.Drywake
             return math.all(span>=0) && math.csum(math.select(new int3(0),new int3(1),span==0))==1;
         }
 
+        internal Fitting MissingSocket(int type,Vector3 hit)
+        {
+            Fitting result=null;
+            float best=2.8f;
+            foreach (var p in original)
+            {
+                if (p.Type!=type || At(p.Min)!=null) continue;
+                float distance=Vector3.Distance(hit,p.Center);
+                if (distance>=best) continue;
+                result=new Fitting(type,p.Min,p.Size){ Turn=p.Turn, Paint=p.Paint };
+                best=distance;
+            }
+            return result;
+        }
+
         internal string Check(Fitting part)
         {
             if (Parts.Count>=original.Count+160 || math.any(math.abs(part.Min)>64)) return "Build limit";
@@ -25,6 +40,8 @@ namespace Game.App.Drywake
                 var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
                 var other=wheel==p?part:p;
                 var above=wheel.Min+new int3(0,wheel.Size.y,0);
+                if (!part.Structural && original.Exists(p=>p.Type==part.Type && math.all(p.Min==part.Min)) &&
+                    original.Exists(q=>q.Type==p.Type && math.all(q.Min==p.Min))) continue;
                 if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
                     math.all(other.Min+other.Size>above)) return "Wheel travel";
             }
@@ -136,6 +153,12 @@ namespace Game.App.Drywake
                     int3 size=GarageDesigns.Size(type,turn);
                     int3 min=cell+normal-math.select(new int3(0),size-1,normal<0);
                     var placed=new Fitting(type,min,size){ Turn=turn };
+                    // Empty sockets snap back to their original location, including a lost wheel.
+                    if (!placed.Structural)
+                    {
+                        var socket=ride.MissingSocket(type,ride.Body.Local(point));
+                        if (socket!=null) { placed=socket; min=socket.Min; size=socket.Size; }
+                    }
                     var issue=ride.Check(placed);
                     if (issue=="" && ride.Body.Velocity.sqrMagnitude>1) issue="Park before fitting";
                     for (int x=0;x<size.x && issue=="";x++)
@@ -184,7 +207,9 @@ namespace Game.App.Drywake
             var ride=at.Ride;
             bool ok;
             if (ride==null)
-                ok=at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
+                ok=action!=2 && at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
+            else if (!Sim.OnFoot || (at.Point-Sim.Diver.Position).sqrMagnitude>70 || ride.Body.Velocity.sqrMagnitude>1)
+                ok=false;
             else if (action==2 && ride.Revision==at.Revision)
             {
                 at.Prior.Health=at.Prior.Strength;
@@ -225,6 +250,19 @@ namespace Game.App.Drywake
                 piece.localPosition=p.Center-centre;
             }
             chunk.Radius=Mathf.Min(1.2f,chunk.Radius);
+            debris.Add(chunk);
+        }
+
+        void Detached(Vector3 centre,Vector3 size)
+        {
+            if (debris.Count>=32) DropChunk(0);
+            var chunk=new Chunk { Position=centre, Rotation=Quaternion.identity, Spin=new Vector3(.43f,.17f,.29f),
+                Velocity=Vector3.down, Radius=Mathf.Min(2,size.y*.5f) };
+            if (library!=null)
+            {
+                chunk.Root=library.Show("far0",null,centre,1);
+                chunk.Root.localScale=size*4;
+            }
             debris.Add(chunk);
         }
 

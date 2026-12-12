@@ -11,6 +11,7 @@ namespace Game.App.Drywake
     {
         public TextAsset Art;
         public Material Ochre, Sky, Dust;
+        DayCycle sky;
         Slipstream effects;
         MotorAudio motor;
         Transform ghost;
@@ -28,6 +29,7 @@ namespace Game.App.Drywake
         Placement pending;
         bool first, building, paused;
         DrywakeProof proof;
+        LightStudy study;
 
         void Start()
         {
@@ -47,18 +49,21 @@ namespace Game.App.Drywake
             eye.transform.SetParent(transform,false);
             lightSource.transform.SetParent(transform,false);
             eye.gameObject.AddComponent<AudioListener>();
+            sky = new DayCycle(lightSource,eye,Dust);
             models = new ModelLibrary(Art,Ochre);
             valley = new Valley(models.Plans,models,transform,Ochre);
             view = new RigView(valley,models,eye);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
             effects = new Slipstream(Dust);
+            study=LightStudy.Begin(Environment.GetCommandLineArgs());
+            if (study!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
-            if (proof == null) motor = gameObject.AddComponent<MotorAudio>();
+            if (proof == null && study==null) motor = gameObject.AddComponent<MotorAudio>();
             ghost = models.Show("0", transform,Vector3.zero,2);
             ghost.localScale = Vector3.one*.89f;
-            Lock(proof == null);
+            Lock(proof == null && study==null);
             Present(.016f);
             GameLog.Info(LogCategories.Boot,"DRYWAKE READY t="+Time.realtimeSinceStartup);
         }
@@ -102,6 +107,14 @@ namespace Game.App.Drywake
         void Update()
         {
             var sim=valley.Sim;
+            if (study!=null)
+            {
+                study.Advance(valley,sky);
+                pitch=yaw=0;
+                Present(1f/30f);
+                study.Lens(eye,sim);
+                return;
+            }
             if (proof!=null)
             {
                 proof.RunStep(valley,ref yaw,ref pitch,ref first);
@@ -132,6 +145,7 @@ namespace Game.App.Drywake
                 yaw=Mathf.LerpAngle(yaw,0,1-Mathf.Exp(-4*dt));
                 pitch=Mathf.Lerp(pitch,0,1-Mathf.Exp(-3*dt));
             }
+            if (keys.Pressed("n")) sky.Toggle((int)sim.Tick);
             if (keys.Pressed("h")) hud.Toggle();
             if (keys.Pressed("v")) { first=!first; building=false; }
             if (sim.OnFoot && keys.Pressed("b")) { building=!building; first=building; }
@@ -178,11 +192,12 @@ namespace Game.App.Drywake
 
         void Present(float dt)
         {
-            float blend=proof!=null ? 1 : accumulator/DriveSimulation.TickDelta;
+            float blend=proof!=null || study!=null ? 1 : accumulator/DriveSimulation.TickDelta;
             view.Present(first,building,yaw,pitch,dt,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced);
             if (motor) motor.Follow(valley,controls.Throttle,false);
+            sky.Render((int)valley.Sim.Tick);
             effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks);
             ghost.gameObject.SetActive(building && at.Found);
             if (!building || !at.Found) return;
@@ -196,6 +211,7 @@ namespace Game.App.Drywake
         void OnDestroy()
         {
             keys?.Dispose();
+            sky?.Dispose();
             effects?.Dispose();
             valley?.Dispose();
             models?.Dispose();

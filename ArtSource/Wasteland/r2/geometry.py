@@ -16,7 +16,10 @@ import crew
 import garage_fleet
 import bmesh
 
-palette = dict(zip(('coat','mark','trim','glass','dial','beacon'), looks['oxide']))
+# Mesh RGB stays in display space. Ochre decodes once on the GPU and uses
+# the independent surface byte for glass, enamel, exposed metal and lamps.
+settings = art.parents[2] / 'docs/design/wasteland/approved/settings/enamel.json'
+palette = {v['key']: v['hex'] for v in json.loads(settings.read_text())['palette'].values()}
 library = {}
 data = bytearray()
 
@@ -27,7 +30,7 @@ def write_mesh(key, rolled=True):
     start = len(data)
     for (pigment, bevel), (verts, faces) in parts.items():
         col = palette.get(pigment, pigment)
-        surface = 1 if col.startswith('+') else 2 if pigment == paint else 3 if pigment == glass else 4 if pigment in (nick, steel, brass) else 0
+        surface = 1 if pigment.startswith('+') or pigment in (beacon, dial) else 2 if pigment == paint else 3 if pigment == glass else 4 if pigment in (nick, steel, brass) else 0
         color = bytes.fromhex(col.lstrip('+'))
         raw = bpy.data.meshes.new('Drywake')
         raw.from_pydata(verts, [], faces)

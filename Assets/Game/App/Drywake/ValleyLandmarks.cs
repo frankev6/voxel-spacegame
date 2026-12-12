@@ -11,6 +11,7 @@ namespace Game.App.Drywake
         {
             dunes ??= ownedDunes;
             var beds = new RockBeds();
+            EastGate(beds);
             Vault(beds,8,65,6,26,32);
             Vault(beds,0,260,43,42,47);
             Mesa(beds,28,68,10,15,41);

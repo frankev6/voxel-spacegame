@@ -1,0 +1,87 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace Game.App.Drywake
+{
+    // Local comparison cameras use the approved Blender lens and camera bases. Live materials,
+    // wheel gear, terrain, pilot and time-of-day response all come from the ordinary player.
+    internal sealed class LightStudy
+    {
+        readonly string folder;
+        readonly bool movie;
+        int frame;
+        bool chase;
+        Vector3 mark;
+        internal LightStudy(string path,bool record)
+        {
+            folder=path;
+            Directory.CreateDirectory(path);
+            movie=record;
+            Application.runInBackground=true;
+        }
+
+        internal static LightStudy Begin(string[] args)
+        {
+            int i=Array.IndexOf(args,"-drywakeStudy");
+            return i>=0 && i+1<args.Length ? new LightStudy(args[i+1],Array.IndexOf(args,"-drywakeFilm")>=0) : null;
+        }
+
+        internal void Advance(Valley world,DayCycle cycle)
+        {
+            var sim=world.Sim;
+            var keel=sim.Rides[0];
+            frame++;
+            int span=movie ? 180 : 12;
+            int n=(frame-1)%span;
+            chase=frame>span;
+            mark=chase ? new Vector3(160,0,41) : new Vector3(153,0,70);
+            if (n==0)
+            {
+                var pos=mark+(chase?new Vector3(-.41f,.03f,.62f):new Vector3(-1.036f,.03f,-.13f));
+                keel.Place(new Pose(pos,Quaternion.Euler(0,chase?-168.2f:46.41f,0)));
+                sim.Diver.Position=mark+(chase?new Vector3(-.182f,3.65f,-2.148f):new Vector3(2.26f,.04f,1.675f));
+                sim.Diver.Yaw=chase?-225f:-34.95f;
+                sim.Diver.Rotation=Quaternion.Euler(0,sim.Diver.Yaw,0);
+                if (chase)
+                {
+                    var truck=sim.Rides[9];
+                    truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-14.253f),Quaternion.Euler(0,-176,0)));
+                    truck.Body.Velocity=Vector3.back*6;
+                    keel.Body.Velocity=Vector3.back*5;
+                    sim.Diver.Velocity=Vector3.up*4+Vector3.back*5;
+                }
+            }
+            float phase=movie ? n/(float)(span-1) : n<4 ? 0 : n<8 ? .229f : .5f;
+            cycle.SetTime(phase);
+            int steps=movie ? 2 : 1;
+            for (int i=0;i<steps;i++)
+                world.Step(new DriveInput {Yaw=sim.Diver.Yaw,Jump=chase});
+            if (movie) Snap((chase?"drive":"park")+n.ToString("D4"));
+            else if ((n&3)==3) Snap((n<4 ? "enamel" : n<8 ? "sundown" : "midnight")+(chase?"-chase":""));
+            if (frame>2*span+2) Application.Quit(0);
+        }
+
+        void Snap(string name)=>ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+
+        internal void Lens(Camera eye,DriveSimulation sim)
+        {
+            // Unity's local right points toward -X when looking down -Z. Reflect the stage once.
+            if (chase)
+            {
+                var forward=new Vector3(.128671f,-.137648f,-.982088f);
+                var up=new Vector3(-.027116f,.989462f,-.142234f);
+                var offset=movie?sim.Rides[0].Body.Position-new Vector3(-.41f,0,.62f):mark;
+                eye.transform.SetPositionAndRotation(offset+new Vector3(-1.04f,4.22f,10.51f),
+                    Quaternion.LookRotation(forward,up));
+                eye.fieldOfView=48.3414f;
+            }
+            else
+            {
+                eye.transform.SetPositionAndRotation(mark+new Vector3(0,1.82f,10),
+                    Quaternion.LookRotation(new Vector3(0,-.030985f,-.99952f)));
+                eye.fieldOfView=29.6841f;
+            }
+        }
+    }
+}
