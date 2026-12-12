@@ -72,7 +72,7 @@ namespace Game.App.Drywake
                 Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
                 Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0,
                 Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0,
-                Array.IndexOf(args,"-drywakeGorge")>=0);
+                Array.IndexOf(args,"-drywakeGorge")>=0, Array.IndexOf(args,"-drywakeFlow")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
@@ -264,7 +264,7 @@ namespace Game.App.Drywake
             if (motor) motor.Follow(valley,controls.Throttle,false);
             wires.Follow(valley.Rocks);
             sky.Render((int)valley.Sim.Tick);
-            effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks);
+            effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks,dt);
             ghost.gameObject.SetActive(building && at.Found);
             if (!building || !at.Found) return;
             ghost.SetPositionAndRotation(at.Free,at.Turn);

@@ -19,7 +19,6 @@ namespace Game.App.Drywake
         readonly ModelLibrary art;
         readonly Dictionary<Fitting, Suspension> springs = new Dictionary<Fitting, Suspension>();
         readonly Dictionary<Fitting, Transform> controls = new Dictionary<Fitting, Transform>();
-        readonly Dictionary<Fitting, Transform> flames = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting, Transform> gauges = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting,Transform> guards = new Dictionary<Fitting,Transform>();
         Transform screen;
@@ -74,15 +73,9 @@ namespace Game.App.Drywake
             }
             if (IsJet(part.Type))
             {
-                var flame = art.Show("flare", model, part.Type == Bell ? Vector3.down * .5f :
-                    Vector3.back * (part.Type == Jet ? .375f : .5f));
+                // TurbineTrail owns all luminous exhaust, including the throat.
                 if (part.Type == Bell)
-                {
-                    flame.localRotation = Quaternion.Euler(-90, 0, 0);
                     gauges.Add(part, art.Show("charge", model, new Vector3(0, .39f, -.31f)));
-                }
-                flame.gameObject.SetActive(false);
-                flames.Add(part, flame);
                 return;
             }
             if (part.Structural)
@@ -252,7 +245,6 @@ namespace Game.App.Drywake
             }
             guards.Remove(part);
             controls.Remove(part);
-            flames.Remove(part);
             gauges.Remove(part);
         }
 
@@ -303,11 +295,6 @@ namespace Game.App.Drywake
             }
             foreach (var entry in controls)
                 entry.Value.localRotation = SteeringRotation(entry.Key, motion.Steer);
-            foreach (var entry in flames)
-            {
-                bool on = entry.Key.Type == Bell ? motion.Jumping : motion.Boosting && !motion.Jumping;
-                if (entry.Value.gameObject.activeSelf != on) entry.Value.gameObject.SetActive(on);
-            }
             foreach (var entry in gauges)
                 entry.Value.localScale = new Vector3(motion.Boost * 2.7f, 1, 1);
         }

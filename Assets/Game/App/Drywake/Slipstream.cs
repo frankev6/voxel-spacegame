@@ -123,7 +123,7 @@ namespace Game.App.Drywake
             Shader.SetGlobalInteger("_TyresDown",n);
         }
 
-        internal void Render(DriveSimulation s,int tick,Badlands world)
+        internal void Render(DriveSimulation s,int tick,Badlands world,float frameTime)
         {
             GarageView.RoadLights(s.Active);
             var nose = s.Active ?? s.Rides[0];
@@ -145,7 +145,7 @@ namespace Game.App.Drywake
             lastTick = tick;
             var body = s.OnFoot ? s.Diver : s.Active.Body;
             float seconds = tick*DriveSimulation.TickDelta;
-            burners.Render(s,world,seconds);
+            burners.Render(s,world,seconds,frameTime);
             if (step > 0)
             {
                 motes.Simulate(step,false,false,false);
@@ -184,14 +184,17 @@ namespace Game.App.Drywake
                     else Puff(body.Position+Vector3.up*.09f,wind*.24f+Vector3.up*.34f,.39f,.43f,new Color32(209,159,103,74));
                 }
             }
-            if (s.Flying)
+            // Match the soft exhaust and dust to the same taper as the visible core.
+            float pressure = burners.PackPressure;
+            if (s.OnFoot && pressure > 0)
             {
                 for (int i = -1; i <= 1; i+=2)
                 {
                     Vector3 p = burners.Visible ? burners.Outlet(i) : body.Position+body.Rotation*new Vector3(i*.25f,1,-.334f);
-                    Puff(p,body.Rotation*Vector3.down*9+wind*.22f,.48f,.12f,new Color32(166,217,255,242));
+                    Puff(p,body.Rotation*Vector3.down*(5+4*pressure)+wind*.22f,.2f+.24f*pressure,.12f,
+                        new Color32(194,202,255,(byte)(150*pressure)));
                     if (world.Sample(p,3,out var ground))
-                        Puff(ground.Point+Vector3.up*.1f,wind*.44f+Vector3.right*i*3+Vector3.up,.88f,.67f,new Color32(229,163,96,104));
+                        Puff(ground.Point+Vector3.up*.1f,wind*.44f+Vector3.right*i*3+Vector3.up,.88f,.67f,new Color32(229,163,96,(byte)(104*pressure)));
                 }
             }
             if (s.Impact > 7)

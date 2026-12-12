@@ -9,14 +9,15 @@ namespace Game.App.Drywake
     /// end of the flame and ejected sparks are carried away by the slipstream.</summary>
     internal sealed class TurbineTrail : System.IDisposable
     {
-        // 12 sectors x 11 bands, three six-segment filaments and a crossed flash.
-        // The remaining 28 quads per port cover the entire live ember pool.
         const int Ports = 20, Spokes = 12;
+        // Up to 12 bands, 3 idle rings, 18 filament edges, 2 crossed flares
+        // and 14 crossed embers per outlet. Stay within the 16-bit mesh.
+        const int Quads = Ports*(Spokes*15+18+2+28);
         const float PackScale = .552f;
         struct Ember
         {
             internal Vector3 Origin, Velocity, Ejection, Drag, Side;
-            internal float Born, Life, Width, Span;
+            internal float Born, Life, Width, Span, Glow;
         }
 
         readonly Ember[] embers = new Ember[Ports*14];
@@ -29,12 +30,46 @@ namespace Game.App.Drywake
         readonly GameObject root;
         readonly Mesh mesh;
         readonly Material surface;
-        readonly List<Vector3> points = new List<Vector3>(Ports*720);
-        readonly List<Vector2> heat = new List<Vector2>(Ports*720);
-        readonly List<Color32> tones = new List<Color32>(Ports*720);
-        readonly List<int> faces = new List<int>(Ports*1080);
+        readonly List<Vector3> points = new List<Vector3>(Quads*4);
+        readonly List<Vector2> heat = new List<Vector2>(Quads*4);
+        readonly List<Color32> tones = new List<Color32>(Quads*4);
+        readonly List<int> faces = new List<int>(Quads*6);
         readonly Vector2[] circle = new Vector2[Spokes+1];
         int count;
+        float opacity;
+        readonly Plumes plumes = new Plumes();
+        internal float PackPressure => plumes.Pack;
+
+        // Only the rendering spools up. Thrust, charge and impacts keep their
+        // original tick. The two maps retain a fitting for at most one missed
+        // frame, even if the workshop replaces it in exactly the same socket.
+        internal sealed class Plumes
+        {
+            Dictionary<Fitting,float> previous = new(Ports), current = new(Ports);
+            float dt, pack;
+            internal float Pack => SmoothStep(0,1,pack);
+            internal bool Cooling => previous.Count!=0;
+
+            float Advance(float t,bool on) => MoveTowards(t,on ? 1 : 0,dt/(on ? .105f : .165f));
+
+            internal void Begin(float frameTime,bool flying)
+            {
+                // Give a hitch at least two intermediate images on ignition.
+                dt=Clamp(frameTime,0,.045f);
+                pack=Advance(pack,flying);
+                (previous,current)=(current,previous);
+                current.Clear();
+            }
+
+            internal float Pressure(Fitting part,bool on)
+            {
+                if (part.Health<=0) return 0;
+                previous.TryGetValue(part,out float t);
+                t=Advance(t,on);
+                if (t>0) current[part]=t;
+                return SmoothStep(0,1,t);
+            }
+        }
 
         internal TurbineTrail(Material dust,Transform jets)
         {
@@ -55,7 +90,7 @@ namespace Game.App.Drywake
         internal Vector3 Outlet(int sign) => pack.TransformPoint(new Vector3(.25f*sign,.823f,-.334f));
         internal bool Visible => pack && pack.gameObject.activeInHierarchy;
 
-        internal void Render(DriveSimulation sim,Badlands world,float seconds)
+        internal void Render(DriveSimulation sim,Badlands world,float seconds,float frameTime)
         {
             points.Clear();
             tones.Clear();
@@ -65,11 +100,14 @@ namespace Game.App.Drywake
             steps = (int)System.Math.Min(3u,sim.Tick-lastTick);
             lastTick = sim.Tick;
             var body = sim.OnFoot ? sim.Diver : sim.Active.Body;
-            if (Visible && sim.Flying && sim.OnFoot)
+            bool flying=sim.OnFoot && sim.Flying;
+            plumes.Begin(frameTime,flying);
+            if (Visible && sim.OnFoot && PackPressure>0)
             {
                 var wind = world.Wind(pack.position,seconds);
                 for (int side = -1; side <= 1; side += 2)
-                    Nozzle(Outlet(side),-pack.up,pack.right,wind,body.Velocity,PackScale,true,seconds);
+                    Nozzle(Outlet(side),-pack.up,pack.right,wind,body.Velocity,PackScale,
+                        PackPressure,flying,false,side*1.2f,seconds);
             }
             // Give the pilot priority even if a workshop build fills every slot.
             if (sim.Active != null) Vehicle(sim.Active,world,seconds);
@@ -79,6 +117,7 @@ namespace Game.App.Drywake
                 if (ride == sim.Active || (ride.Body.Position-body.Position).sqrMagnitude > 90*90) continue;
                 Vehicle(ride,world,seconds);
             }
+            opacity=1;
             DrawEmbers(seconds);
             mesh.Clear();
             if (points.Count == 0) return;
@@ -90,35 +129,39 @@ namespace Game.App.Drywake
 
         void Vehicle(MotorPool ride,Badlands world,float seconds)
         {
-            if (!ride.Root || ride.Design != GarageDesigns.Keel && !ride.Motion.Boosting) return;
+            bool pilotLight=ride.Design==GarageDesigns.Keel;
+            if (!ride.Root || !pilotLight && !ride.Motion.Boosting && !plumes.Cooling) return;
             var wind = world.Wind(ride.Body.Position,seconds);
             foreach (var part in ride.Parts)
             {
                 if (part.Health <= 0 || !GarageDesigns.IsJet(part.Type)) continue;
                 bool bell = part.Type == GarageDesigns.Bell;
                 bool on = bell ? ride.Motion.Jumping : ride.Motion.Boosting && !ride.Motion.Jumping;
-                if (!on && ride.Design != GarageDesigns.Keel) continue;
+                float pressure=plumes.Pressure(part,on);
+                if (!pilotLight && pressure<=0) continue;
                 Vector3 axis = -ride.Root.TransformDirection(GarageDesigns.ThrustAxis(part));
                 Vector3 right = ride.Root.TransformDirection(GarageDesigns.Orientation(part)*Vector3.right);
                 Vector3 p = ride.Root.TransformPoint(GarageDesigns.Nozzle(part));
                 // Include the local sweep of the tail around the centre of mass during a slide.
-                Nozzle(p+axis*.009f,axis,right,wind,ride.VelocityAt(p),bell ? 1.24f : 1f,on,seconds);
+                Nozzle(p+axis*.009f,axis,right,wind,ride.VelocityAt(p),bell ? 1.24f : 1f,
+                    pressure,on,pilotLight,(part.Id%29)*2.4f,seconds);
                 if (count == Ports) return;
             }
         }
 
         void Nozzle(Vector3 p,Vector3 axis,Vector3 right,Vector3 wind,Vector3 velocity,
-            float scale,bool firing,float seconds)
+            float scale,float pressure,bool firing,bool pilotLight,float phase,float seconds)
         {
-            float phase = count++*2.4f;
+            count++;
             var x = right*scale;
             var y = Vector3.Cross(axis,x);
             var white = new Color32(233,252,255,255);
             var aqua = new Color32(53,213,255,233);
             var blue = new Color32(18,98,239,0);
             var amber = new Color32(255,119,31,171);
-            if (!firing)
+            if (pilotLight && pressure<1)
             {
+                opacity=1-pressure;
                 for (int i = 0; i < Spokes; ++i)
                 {
                     Vector3 a = x*circle[i].x+y*circle[i].y;
@@ -127,14 +170,17 @@ namespace Game.App.Drywake
                     Band(p,p,a,b,0,.059f,white,white);
                     Band(p,p,a,b,.059f,.115f,amber,new Color32(255,98,12,0));
                 }
-                return;
             }
-
+            if (pressure<=0) return;
+            opacity=pressure;
+            float widthScale=.17f+.83f*Sqrt(pressure);
+            x*=widthScale;
+            y*=widthScale;
             var air = wind-velocity;
             float speed = Clamp01(velocity.magnitude/68f);
             float beat = .65f*Sin(seconds*33+phase)+.35f*Sin(seconds*56-phase);
-            float length = scale*(1.51f+.93f*speed+.10f*beat);
-            var bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(air,axis)*.022f,.8f)*scale;
+            float length = pressure*scale*(1.51f+.93f*speed+.10f*beat);
+            var bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(air,axis)*.022f,.8f)*(scale*pressure);
             var flow = axis*length;
             // Compressions brighten and expand into successive, weaker shock cells.
             // The luminous throat stays fixed. Cross-flow bends the downstream end.
@@ -147,11 +193,15 @@ namespace Game.App.Drywake
             widths[3]=.039f; widths[4]=.079f-.009f*beat; widths[5]=.028f; widths[6]=0;
             pigment[0]=white; pigment[1]=white; pigment[2]=aqua;
             pigment[3]=new Color32(197,250,255,239);
-            pigment[4]=new Color32(37,174,255,131);
-            pigment[5]=new Color32(131,232,255,154);
-            pigment[6]=blue;
-            var lip = new Color32(255,156,70,217);
-            var mantle = new Color32(49,181,255,92);
+            // A white/cyan core punches through the orange mantle. The last
+            // compressed cell glows red as it breaks up in the slipstream.
+            var red = new Color32(205,32,10,0);
+            pigment[4]=new Color32(65,178,255,177);
+            pigment[5]=new Color32(255,113,28,213);
+            pigment[6]=red;
+            var lip = new Color32(255,131,38,202);
+            var mantle = new Color32(245,62,14,90);
+            var tail = new Color32(230,41,11,58);
             var haze = new Color32(30,136,255,57);
             // Alpha-blended, double-sided mesh. Refract the background before
             // painting the hot centre, so the heat never erases the flame.
@@ -162,7 +212,8 @@ namespace Game.App.Drywake
                 Band(p,path[2],a,b,.18f,.25f,haze,haze,true);
                 Band(path[2],path[6]+flow*.23f+bend*.35f,a,b,.25f,.33f,haze,blue,true);
                 Band(p,path[2],a,b,.155f,.18f,lip,mantle);
-                Band(path[2],path[6],a,b,.18f,.025f,mantle,blue);
+                Band(path[2],path[4],a,b,.18f,.14f,mantle,tail);
+                Band(path[4],path[6],a,b,.14f,.025f,tail,red);
             }
             var flash = path[1]+flow*(.074f+.043f*beat);
             Band(p,flash,x,-x,.197f,0,amber,blue);
@@ -184,20 +235,23 @@ namespace Game.App.Drywake
                 var radial = x*Cos(angle)+y*Sin(angle);
                 var start = p+radial*.131f;
                 var offset = Vector3.Cross(axis,radial)*.018f;
-                var tint = new Color32(92,227,255,144);
+                var tint = new Color32(255,156,53,170);
                 for (int j = 1; j <= 6; ++j)
                 {
                     angle += .73f;
                     radial = x*Cos(angle)+y*Sin(angle);
                     var end = path[j]+radial*(.143f+.043f*Sin(angle)-.009f*j);
                     var edge = Vector3.Cross(axis,radial)*(.003f*(6-j));
-                    var next = new Color32(33,177,255,(byte)(24*(6-j)));
+                    var next = new Color32(255,(byte)(136-17*j),19,(byte)(30*(6-j)));
                     Quad(start+offset,start-offset,end-edge,end+edge,tint,next,false);
                     start = end;
                     offset = edge;
                     tint = next;
                 }
             }
+            // Cutting power stops new sparks immediately. Existing sparks
+            // drift on independently while the gas column contracts.
+            if (!firing) return;
             for (int i = 0; i < steps; ++i)
             {
                 // Backtrack the outlet when several fixed ticks share one frame.
@@ -226,6 +280,7 @@ namespace Game.App.Drywake
             embers[cursor] = new Ember {
                 Origin = p+side*.121f, Velocity = velocity+jet, Ejection = jet,
                 Drag = (air-jet)*(pilot ? 3.7f : 5f)+Vector3.down*11f, Side = side, Born = born,
+                Glow = opacity,
                 Life = pilot ? .18f+.023f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
                 Width = pilot ? .058f+.014f*pulse-.012f*scatter : .014f+.006f*pulse,
                 Span = pilot ? .009f+.006f*scatter : .009f
@@ -246,7 +301,7 @@ namespace Game.App.Drywake
                 var tail = head-streak;
                 var across = Vector3.Cross(streak.normalized,e.Side);
                 float width = e.Width*fade;
-                var glow = new Color32(255,182,65,(byte)(245*fade));
+                var glow = new Color32(255,(byte)(66+108*fade),35,(byte)(245*fade*e.Glow));
                 var ash = new Color32(255,61,9,0);
                 Band(head,tail,e.Side,-e.Side,width,0,glow,ash);
                 Band(head,tail,across,-across,width,0,glow,ash);
@@ -263,6 +318,8 @@ namespace Game.App.Drywake
         {
             int k = points.Count;
             points.Add(a); points.Add(b); points.Add(c); points.Add(d);
+            start.a=(byte)(start.a*opacity);
+            end.a=(byte)(end.a*opacity);
             tones.Add(start); tones.Add(start); tones.Add(end); tones.Add(end);
             var uv = distort ? Vector2.right : Vector2.zero;
             heat.Add(uv); heat.Add(uv); heat.Add(uv); heat.Add(uv);
