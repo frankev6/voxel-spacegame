@@ -430,7 +430,11 @@ Shader "Drywake/Ochre"
                     (1.-smoothstep(21.,28.,abs(i.pos.z+7.)))*(1.-smoothstep(8.,12.,i.pos.y));
                 col*=1.-(.65-.36*night)*cavern;
                 float warmth=night*.85+.28;
-                float pool=dot(i.pos.xz-_Underbody.xz,i.pos.xz-_Underbody.xz);
+                // Keep shade close to the chassis when crossing bridges.
+                // Let the directional shadow carry a jump.
+                float3 hull=i.pos-_Underbody;
+                float clearance=max(0.,abs(hull.y)-1.35);
+                float pool=dot(hull.xz,hull.xz)+clearance*clearance;
                 col+=pigment*(float3(1.2,.78,.39)*headlights(i.pos)*(.14+1.5*max(cavern,night))+
                     float3(.37,.159,.064)*warmth*workshop+
                     float3(.097,.048,.033)*night*exp(-.051*pool));
@@ -438,15 +442,15 @@ Shader "Drywake/Ochre"
                 {
                     // Local bounced light remains tied to the live body. Retain contact
                     // shadow beneath it, particularly across the transition at sunset.
-                    float nearby=exp(-.036*pool);
+                    float nearby=exp(-.056*pool);
                     float wash=smoothstep(.11,.53,ndl*shade);
                     float reflected=nearby*(.17+.83*wash);
                     float3 apricot=float3(1.08,.84,.406)*pigment;
                     float3 frost=float3(.012,.164,.327);
                     col+=reflected*(apricot*dusk+frost*night);
                     float3 spill=i.pos-_Underbody-3.34*_Bonnet;
-                    float deck=exp(-.038*dot(spill,spill));
-                    float flank=exp(-.057*pool);
+                    float deck=exp(-.061*dot(spill,spill));
+                    float flank=exp(-.082*pool);
                     float sunny=smoothstep(.08,.58,shade);
                     float throwLight=(.24+.76*sunny)*max(deck,flank);
                     col+=float3(.389,.244,.073)*dusk*throwLight*saturate(.25+pigment.r);
@@ -465,14 +469,13 @@ Shader "Drywake/Ochre"
                     col+=night*float3(.43,.012,.026)*exp(-.31*dot(tail,tail));
                     col+=night*float3(.006,.117,.239)*exp(-.06*pool);
                     // Preserve cool shadows beneath the vehicle through dusk.
-                    float shadePool=exp(-.154*pool);
+                    float shadePool=exp(-.154*pool-.94*clearance*clearance);
                     col*=1.-.84*shadePool;
                     col+=shadePool*float3(.013,.002,.022);
-                    col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
+                    col+=dusk*float3(.055,.052,.073)*(.19+.81*nearby);
                     // The opaque image cannot see through a far sill. Reduce
                     // ambient spill under the chassis while it sits on sand,
                     // releasing it as soon as the body lifts away.
-                    float3 hull=i.pos-_Underbody;
                     float ahead=dot(hull,_Bonnet);
                     float across=dot(hull,hull)-ahead*ahead;
                     float cover=exp(-.39*ahead*ahead-.98*across);
@@ -490,7 +493,7 @@ Shader "Drywake/Ochre"
                     bounce=lerp(bounce,float3(.036,.069,.192),night);
                     col+=bounce*cover*dry;
                     // Grazing sunset catches the dry grains beyond the back axle.
-                    float apron=dry*saturate(.68-.32*ahead)*max(0.,exp(-.026*pool)-exp(-.145*pool));
+                    float apron=dry*saturate(.68-.32*ahead)*max(0.,exp(-.047*pool)-exp(-.155*pool));
                     col+=apron*dusk*float3(.34,.193,.047);
                     // Retain grain in warm and blue light pools as well as
                     // in sunlit albedo. The dark side of a ripple stays cool.

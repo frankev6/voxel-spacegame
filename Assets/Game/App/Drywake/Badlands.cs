@@ -48,6 +48,10 @@ namespace Game.App.Drywake
         internal bool Solid(Vector3 p) => stone.Solid(p) || works.Solid(p) ||
             (dunes != null && !dunes.Converted(p.x,p.z) && p.y < dunes.Cap(p.x,p.z,out _));
 
+        // Seed surface probes from the cached sand triangles. Sample still
+        // resolves actual support after a cut, including materialised stone.
+        internal float UncutHeight(float x,float z) => (dunes ?? ownedDunes).Cap(x,z,out _);
+
         internal float CellSize(Vector3 p)
         {
             if (works.Solid(p)) return works.Cell;

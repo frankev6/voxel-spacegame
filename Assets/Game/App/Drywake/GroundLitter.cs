@@ -8,12 +8,13 @@ namespace Game.App.Drywake
     /// surface. Excavation retires their previous attachments before the next frame.</summary>
     internal sealed class GroundLitter : System.IDisposable
     {
-        const int Side = 7, Span = 16, Stones = 76;
+        const int Side = 7, Span = 16, Stones = 76, Chips = 684;
+        readonly bool[] detailed = new bool[Side*Side];
         readonly Mesh[] tiles = new Mesh[Side*Side];
         readonly int2[] keys = new int2[Side*Side];
-        readonly Vector3[] points = new Vector3[Stones*20];
-        readonly Color32[] colors = new Color32[Stones*20];
-        readonly int[] indices = new int[Stones*30];
+        readonly Vector3[] points = new Vector3[(Stones+Chips)*20];
+        readonly Color32[] colors = new Color32[(Stones+Chips)*20];
+        readonly int[] indices = new int[(Stones+Chips)*30];
         readonly GameObject root;
         uint previous;
         int2 tile = new int2(int.MinValue);
@@ -33,7 +34,7 @@ namespace Game.App.Drywake
                 renderer.sharedMaterial = material;
                 keys[i] = tile;
             }
-            for (int i=0; i<Stones*5; ++i)
+            for (int i=0; i<(Stones+Chips)*5; ++i)
             {
                 int k = i*6, j = i*4;
                 indices[k] = j;
@@ -55,9 +56,13 @@ namespace Game.App.Drywake
             {
                 int i = ((x%Side+Side)%Side)+Side*((z%Side+Side)%Side);
                 int2 key = new int2(x,z);
-                if (math.all(keys[i] == key) && previous == world.Revision) continue;
+                // Keep the coarse layer across the full ring. Only nine tiles need
+                // the extra two to three thumb-sized chips per square metre.
+                bool near = Abs(x-tile.x)<=1 && Abs(z-tile.y)<=1;
+                if (math.all(keys[i] == key) && previous == world.Revision && near == detailed[i]) continue;
+                detailed[i] = near;
                 keys[i] = key;
-                Rebuild(tiles[i],key,world);
+                Rebuild(tiles[i],key,world,near);
             }
             previous = world.Revision;
         }
@@ -75,29 +80,38 @@ namespace Game.App.Drywake
             }
         }
 
-        void Rebuild(Mesh mesh,int2 key,Badlands world)
+        void Rebuild(Mesh mesh,int2 key,Badlands world,bool near)
         {
             count = 0;
-            for (int i = 0; i < Stones; ++i)
+            int limit = near ? Stones+Chips : Stones;
+            for (int i = 0; i < limit; ++i)
             {
                 uint hash = Scatter(key,i);
                 float x = (key.x+(hash&1023u)/1024f)*Span;
                 float z = (key.y+((hash>>10)&1023u)/1024f)*Span;
-                var probe = new Vector3(x,Sand.Bed(x,z)+1.3f,z);
+                var probe = new Vector3(x,world.UncutHeight(x,z)+1.3f,z);
                 if (!world.Sample(probe,3,out var support) || world.Solid(support.Point+Vector3.up*.14f) ||
                     support.Surface == GroundSurface.Metal || support.Surface == GroundSurface.Brine) continue;
+                // The trafficked lane and the salt pan carry less loose grit.
+                bool salt = support.Surface == GroundSurface.Salt;
+                bool packed = support.Surface == GroundSurface.Hardpack;
+                if (i>=Stones && (salt || packed) && i%4!=1) continue;
                 float yaw = (hash>>23)*.0123f;
                 float size = (hash>>20 & 7u)/7f;
-                float scale = .016f+.131f*size*size;
-                bool salt = support.Surface == GroundSurface.Salt;
+                // Wind sorts the flakes into loose streaks. Keep the same seed,
+                // angle and footprint for distant rocks as a tile changes detail.
+                bool flake = i>=Stones;
+                float scour = .91f+.41f*Sin(3*x+1.84f*z+.6f*Sin(.66f*z));
+                float scale = flake ? scour*(.009f+.040f*size) : .016f+.131f*size*size;
                 if (salt) scale *= .53f;
-                if (support.Surface == GroundSurface.Hardpack) scale *= .7f;
+                if (packed) scale *= .7f;
                 Vector3 a = Vector3.ProjectOnPlane(new Vector3(Sin(yaw),0,Cos(yaw)),support.Normal).normalized*scale;
-                Vector3 b = Vector3.Cross(support.Normal,a)*.59f;
+                Vector3 b = Vector3.Cross(support.Normal,a)*(flake ? .84f : .59f);
                 Vector3 q = support.Point-support.Normal*(scale*.17f);
-                Vector3 r = q+support.Normal*(scale*.69f);
+                Vector3 r = q+support.Normal*(scale*(flake ? .87f : .69f));
                 Color32 tint = i%3 == 0 ? new Color32(186,83,48,6) :
                     i%3 == 1 ? new Color32(133,60,37,6) : new Color32(241,169,81,6);
+                if (flake && i%4==0) tint = new Color32(99,58,39,6);
                 if (salt) tint = i%3 == 0 ? new Color32(164,129,106,6) : new Color32(236,221,184,6);
                 Quad(r-a-b,r+a-b,r+a+b,r-a+b,tint);
                 Quad(q-a+b,r-a+b,r+a+b,q+a+b,tint);

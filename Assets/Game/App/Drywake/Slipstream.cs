@@ -254,7 +254,8 @@ namespace Game.App.Drywake
                         float fraction = (i+Next())/bursts;
                         var tangent = Vector3.ProjectOnPlane(c.Velocity,c.Normal);
                         var p = c.Point-tangent*(step*fraction)+side*(c.Width*(Next()-.5f));
-                        p += c.Normal*(.055f+.15f*Next());
+                        float height = .055f+.15f*Next();
+                        p += c.Normal*height;
                         float sweep = (Next()-.5f)*(2+slip*4+2*rush);
                         float kick = Mathf.Min(6,.14f*c.Impact+Next()*(1.5f+rush));
                         var velocity = gust*(.24f+.37f*Next())+c.Normal*kick-tangent*(.04f+.13f*Next())+side*sweep;
@@ -268,11 +269,19 @@ namespace Game.App.Drywake
                             // Release loose gravel where the tread leaves the patch.
                             // Reverse swaps the trailing edge without swapping the wheels.
                             var back=i<spray ? -tangent.normalized : Vector3.zero;
-                            var lip=p+back*(.37f*c.Radius);
+                            // Start outside the tyre arc at this chip’s height.
+                            float edge = Mathf.Sqrt(Mathf.Max(0f,height*(2*c.Radius-height)));
+                            var lip=p+back*(edge+.04f);
+                            // A tread shoulder sheds some grit outside the next
+                            // wheel's path. A centred bike scatters both ways.
+                            float offset = Vector3.Dot(c.Point-ride.Body.Position,side);
+                            float outboard = Mathf.Clamp(offset / Mathf.Max(.1f,c.Width),-1f,1f);
                             int chips = steel ? 1 : 2+(int)(Next()*(3+rush));
                             for (int j=0;j<chips;j++)
                             {
                                 var lift=c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*(i<spray ? 5 : 3);
+                                if (i<spray && (j&1)==0)
+                                    lift += side*(outboard*(1.4f+1.8f*rush));
                                 var throwSpeed=back*(Mathf.Min(8,speed*.88f)*(.51f+.49f*Next()));
                                 float width=(i<spray ? .051f : .038f)+Next()*.086f;
                                 var origin=lip+side*(c.Width*.22f*Mathf.Sin(lift.y*9));
