@@ -1,6 +1,6 @@
 # Handoff: start here if you're continuing the work
 
-**Drywake checkout · December 12.** Launch `Builds/Unity/Summit/Drywake.app` for the latest verified playground. Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
+**Drywake checkout · December 12.** Launch `Builds/Unity/Summit3/Drywake.app` for the latest verified playground. Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
 
 **Active correction (2026-11-06):** Frank rejected closing the performance goal on subsystem benchmarks. TST-011 resumes actual average FPS and end-to-end game loading optimization; the previous round's measured gains remain valid, but the requested integrated outcome is not complete.
 
@@ -35,7 +35,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **WLD branch only** · Summit (`366db4dc`) passed the build audit, 281 EditMode and 9 PlayMode tests. The Diver starts above ten rides with a single controlled seat. The three lockers unlock enamel for the session. Try the western climb after a missed landing, walk up the cistern and board a moving hauler. See `Builds/Unity/ValleyReview/index.html` for the films and six comparisons. The [run record](design/wasteland/playground/README.md) separates the staged starts, fixed inputs and actual owner feedback.
+- **WLD branch only** · Summit III (`20e05201`) passed the build audit, 284 EditMode and 9 PlayMode tests. The Diver starts above ten rides with a single controlled seat. The camera now clears the wind bowl crest and the gravel and shadows respond to tyre and chassis height. The three lockers unlock enamel for the session. Try the western climb after a missed landing, walk up the cistern and board a moving hauler. See `Builds/Unity/ValleyReview/index.html` for the films and six comparisons. The [run record](design/wasteland/playground/README.md) separates the staged starts, fixed inputs and actual owner feedback.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:

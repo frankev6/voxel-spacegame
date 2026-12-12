@@ -1,4 +1,4 @@
-EditMode 281 passed, 0 failed, 0 skipped
+EditMode 284 passed, 0 failed, 0 skipped
 PlayMode 9 passed, 0 failed, 0 skipped
 PASS Keel  reverse 10.5 m/s  turn 178.6 deg  exit 16.3 m/s
 PASS Vandal  peak 72.5 m/s  airborne 2.32 s  end (235.40, 6.78, 258.63)

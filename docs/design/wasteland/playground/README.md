@@ -1,6 +1,6 @@
 # The Belfry · Native playtest
 
-Open `Builds/Unity/Summit/Drywake.app` on the Mac. The December 12 player was built from `366db4dc` on `task/WLD-001-wasteland-buggies`. Open `Builds/Unity/ValleyReview/index.html` alongside it for the four longer films, the lighting comparisons and the ten ride views. The earlier Handling player is still available for comparison.
+Open `Builds/Unity/Summit3/Drywake.app` on the Mac. The December 12 player was built from `20e05201` on `task/WLD-001-wasteland-buggies`. Open `Builds/Unity/ValleyReview/index.html` alongside it for the four longer films, the lighting comparisons and the ten ride views. Handling, Valley Run and the first two Summit players are still available for comparison.
 
 [Controls](../../../../README.md#first-drive) · [Playtest commands](../../../../tools/playtest/README.md) · [Acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest)
 
@@ -31,7 +31,7 @@ The [baseline](baseline.tsv) uses the drive code from `f07c51d4`. The [current m
 | Splinter, final heading change with W alone in the bowl | +38.4° | −7.7° |
 | Vehicles still on a flank after three seconds | 4 | 0 |
 
-The wind bowl starts on a bank. Splinter tipped past horizontal on the earlier run. All ten stayed upright in the current six-second throttle-only run. Some drift downslope remains. The side trial drops a vehicle from just above a flat surface onto its left flank. All ten settled upright. On uneven terrain an overbalanced vehicle can settle on its roof. A driver still has to right it.
+The wind bowl starts on a bank. Splinter tipped past horizontal on the earlier run. All ten stayed upright in the current six-second throttle-only run. Some drift downslope remains. Under throttle alone, Splinter slid 15.84 m down the bank over 115.74 m of forward travel. On the Road trial its final offset was 4.34 m over 154.22 m, with the suspension still moving at the end of the run. The side trial drops a vehicle from just above a flat surface onto its left flank. All ten settled upright. On uneven terrain an overbalanced vehicle can settle on its roof. A driver still has to right it.
 
 The bike contact change is visible in the same six-second Road trial. Compared with [Handling](handling-preview.tsv), Needle ended 0.23 m off line instead of 6.50 m and Vandal ended 0.057 m off instead of 3.83 m under throttle alone. Full lock on the bank has a cost. Needle’s peak slip angle rose from 36.1° to 50.2° and its exit speed fell from 5.74 to 3.63 m/s. It stayed upright.
 
@@ -41,11 +41,15 @@ The [run summaries](results.txt) use the full simulation. The turn log samples e
 
 ## Final fixes
 
-Summit adds two corrections to the Valley Run preview. The chase camera pitches into a steep fall to keep the pilot in frame. A bridge edge can still skim the bottom of the tyre. In [the excavation view](cut.png), the sand mesh now closes against exposed half-metre cells at a freshly opened edge. A sloping patch used to leave a thin line of sky visible through that join. The tyre heights and materialised volumes are unchanged.
+Summit III keeps the chase lens above a steep bank after the suspension kicks. Four frames in the wind bowl showed sky below the sand in both earlier Summit builds. The correction only applies to the vehicle chase view. The new tests also cover an overhang and a freshly dug hole. Check the same instant at 52.4 seconds [before](crest-before.png) and [after](crest-after.png). Frames 526, 528, 1572 and 1573 are all clear in Summit III.
+
+Summit II added a layer of fine, wind-sorted chips close to the player, with fewer on hardpack and salt. The larger stones remain visible farther out. Loose gravel clears the trailing arc of the tyre and the shoulder flicks some of it sideways. Dusk light now fades sooner. The car’s contact shadow lifts off the ground in a jump, leaving the directional shadow to follow it across the slope. Compare **Before gravel** in the review, or watch the shelf in Crossing at 16 seconds.
+
+The first Summit added two corrections to the Valley Run preview. The chase camera pitches into a steep fall to keep the pilot in frame. A bridge edge can still skim the bottom of the tyre. In [the excavation view](cut.png), the sand mesh now closes against exposed half-metre cells at a freshly opened edge. A sloping patch used to leave a thin line of sky visible through that join. The tyre heights and materialised volumes are unchanged.
 
 ## Four longer drives
 
-The local comparison page plays silent 1280 × 720 captures at 30 fps. The simulation receives scripted inputs at 60 Hz. The first three drives start at the Belfry. The gorge ride starts on the lower bridge. Each film follows one continuous run. The log position follows the Diver, including the seat offset. Use the crossing chapter buttons to revisit the jump, cockpit view, seat swap and water.
+The local comparison page plays silent 1280 × 720 captures at 30 fps. The simulation receives scripted inputs at 60 Hz. The script varies throttle and steering continuously. A keyboard driver has to feather W to cross the sleepers at the recorded speed. The first three drives start at the Belfry. The gorge ride starts on the lower bridge. Each film follows one continuous run. The log position follows the Diver, including the seat offset. Use the crossing chapter buttons to revisit the jump, cockpit view, seat swap and water.
 
 | Drive | What the recording covers | Log |
 |---|---|---|
@@ -72,15 +76,15 @@ The parked and driving films each compress a ten-minute lighting cycle into six 
 
 ## Verification and limits
 
-Apple M5 Pro, Mac17,8, macOS 27, Metal, Unity 6000.6.5f1. Clean compile. 281 focused EditMode tests and 9 PlayMode tests passed, with no skips. PlayMode used a virtual keyboard and mouse through the ordinary Input System bindings in the opening scene, including movement, camera change, workshop rotation, removal and replacement of a steel cell, entering Needle, driving, ejecting and pausing. The four-second Vandal run reproduced fixed-step motion at simulated render rates of 10, 30, 120 and 144 Hz. These rates are test inputs.
+Apple M5 Pro, Mac17,8, macOS 27, Metal, Unity 6000.6.5f1. Clean compile. 284 focused EditMode tests and 9 PlayMode tests passed, with no skips. PlayMode used a virtual keyboard and mouse through the ordinary Input System bindings in the opening scene, including movement, camera change, workshop rotation, removal and replacement of a steel cell, entering a staged nearby Needle, driving, ejecting and pausing. The four-second Vandal run reproduced fixed-step motion at simulated render rates of 10, 30, 120 and 144 Hz. These rates are test inputs.
 
-| Cleanup measure | Before at a68885ec | At 366db4dc |
+| Cleanup measure | Before at a68885ec | At 20e05201 |
 |---|---:|---:|
 | Tracked paths under Assets | 7,447 | 2,146 |
 | C# sources | 2,649 | 896 |
 | Assembly definitions | 19 | 14 |
 | Working Assets, KiB | 210,700 | 90,916 |
 
-The content audit checked 2,827 removed GUIDs and 2,490 packed paths. The release player occupied 96,284 KiB. The warm build took 14.6 s. The earlier Salt Road development player occupied 215,112 KiB with a 22.85 s build under different options and caches. The earlier ground revision `c218f9c2` took 102.3 s for a clean import and build. There is no matched comparison for frame rate, hitches, initial import or time to control. Some shared voxel physics, damage, identity and replication types still have space names.
+The content audit checked 2,827 removed GUIDs and 2,490 packed paths. The release player occupied 96,284 KiB. The warm build took 15.3 s. The earlier Salt Road development player occupied 215,112 KiB with a 22.85 s build under different options and caches. The earlier ground revision `c218f9c2` took 102.3 s for a clean import and build. There is no matched comparison for frame rate, hitches, initial import or time to control. Some shared voxel physics, damage, identity and replication types still have space names.
 
-**Open observations.** Frank liked the look and handling of the previous Handling build. This release still needs an unbriefed player’s first choices, manual camera and steering impressions and a full human playthrough of the [acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest). The separate scripted runs cannot answer those questions. The game keeps a wider road and more visible sky behind Breakwater. The arch silhouette, softer pools of light, brighter cabin, brighter dusk sand and lower gravel density differ from the approved shots. Small glints and tread cuts can shimmer. The waterline is fixed over the cuttable bed and reflections fade near the screen edge. Finds and workshop changes are session-only.
+**Open observations.** Frank liked the look and handling of the previous Handling build. This release still needs an unbriefed player’s first choices, manual camera and steering impressions and a full human playthrough of the [acceptance route](../../../specs/SPEC-94-wasteland.md#11-references-and-final-playtest). The separate scripted runs cannot answer those questions. The game keeps a wider road and more visible sky behind Breakwater. The arch silhouette, softer pools of light, brighter cabin, brighter road behind the truck at dusk and night, and smaller loose rock differ from the approved shots. Small glints and tread cuts can shimmer. The waterline is fixed over the cuttable bed and reflections fade near the screen edge. Finds and workshop changes are session-only.
