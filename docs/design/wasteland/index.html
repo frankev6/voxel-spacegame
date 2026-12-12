@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRYWAKE · A wasteland field guide</title>
+<link rel="stylesheet" href="book.css">
+<script defer src="fleet.js"></script>
+<script defer src="book.js"></script>
+<script defer src="bench.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="badge" viewBox="0 0 52 38">
+<path fill="currentColor" d="M4 21a22 22 0 0 1 44 0H33l-8-10-6 10zm-4 3h19l6-7 7 7h20l-4 4H30l-5-5-4 5H4zm7 7h15l3-3 4 3h16l-6 4H12z"/>
+</symbol>
+<symbol id="logo" viewBox="0 0 515 100">
+<g transform="translate(21 2) skewX(-12)" fill="currentColor" fill-rule="evenodd">
+<path d="M0 0H46L59 14V80L44 95H0ZM23 18V77H32L36 73V22L32 18Z"/>
+<path d="M65 0H112L124 12V48L114 58 127 95H102L93 62H88V95H65ZM88 18V44H97L101 40V22L97 18Z"/>
+<path d="M123 0H148L157 35 167 0H191L169 57V95H145V57Z"/>
+<path d="M191 0H214L216 54 226 0H247L254 54 260 0H282L266 95H240L235 47 225 95H199Z"/>
+<path d="M296 0H329L345 95H320L318 77H302L299 95H274ZM312 20L305 60H317Z"/>
+<path d="M349 0H373V37L391 0H418L393 44 415 95H388L373 56V95H349Z"/>
+<path d="M420 0H474V19H444V37H470V56H444V76H475V95H420Z"/>
+</g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="tiles" viewBox="0 0 20 20"><path d="M1 1h7v7H1zM12 1h7v7h-7zM1 12h7v7H1zM12 12h7v7h-7z" fill="currentColor"/></symbol>
+</defs></svg>
+<header>
+<a class="brand" href="#top" aria-label="Drywake home"><svg class="badge"><use href="#badge"/></svg><svg><use href="#logo"/></svg></a>
+<nav aria-label="Chapters">
+<a href="#rigs">Vehicles</a><a href="#workshop">Voxel bench</a><a href="#crew">Crew</a><a href="#world">World</a><a href="#raid">Heist</a>
+</nav>
+<button id="gallery"><svg><use href="#tiles"/></svg> Gallery</button>
+</header>
+<main id="top">
+<section class="hero">
+<img id="hero" src="img/cover.jpg" alt="A scarlet off-road coupe flying over the salt flats beneath the first tidal ring">
+<div class="heroCopy">
+<div class="eyebrow"><i></i> CO-OP VOXEL HEIST &nbsp; / &nbsp; CONCEPT 01</div>
+<h1 aria-label="Drywake"><svg viewBox="0 0 515 100" aria-hidden="true"><use href="#logo"/></svg></h1>
+<p>That road in the sky used to be a shoreline.<br>Steal the parts to get up there.</p>
+<a class="action" href="#rigs">Compare the rigs <svg><use href="#arrow"/></svg></a>
+</div>
+<div class="switch"><div><b id="sceneName">The Salt Run</b><span id="counter">01 / 05</span></div>
+<button class="prev" aria-label="Previous scene"><svg><use href="#arrow"/></svg></button>
+<button class="next" aria-label="Next scene"><svg><use href="#arrow"/></svg></button></div>
+</section>
+
+<section class="wrap chapter" id="rigs">
+<div class="chapterTop"><div><div class="eyebrow">01 &nbsp; / &nbsp; ART DIRECTION</div>
+<h2>Three ways to build.</h2></div>
+<p>Take a wheel from a wreck. Bolt it to a rail. Keep the tread it had when you found it. Each choice below changes what you pick up and what’s left when you crash.</p></div>
+<div class="controls">
+<div class="pills" id="views"><button aria-pressed="true" data-value="">Assembled</button><button data-value="-split">Exploded</button><button data-value="-aft">Rear refit</button></div>
+<span class="micro">SAME SCALE &nbsp; / &nbsp; SELECT A RIG TO INSPECT</span>
+</div>
+<div class="tri models">
+<article>
+<button data-rig="keel" aria-label="Inspect Keel"><img src="img/keel.jpg" alt="Red and bone rally coupe with open wheels"><span>A</span></button>
+<h3>Keel <em>First pick</em></h3>
+<b>Shaped panels · 4×4</b>
+<p>A battered downhill racer with a white replacement cowl. Place a whole wing in one move. A scrape can shave off its lip and leave its supports. Big shapes read well at speed. Panel edges must still meet when you improvise.</p>
+</article>
+<article>
+<button data-rig="spar" aria-label="Inspect Spar"><img src="img/spar.jpg" alt="Ochre frame with an open cab and winch"><span>B</span></button>
+<h3>Spar</h3><b>Exposed frame · 4×4</b>
+<p>Follow a yellow brace from the seat to the shock. Build rails first, then hang everything off them. Almost no shell to hide a bad decision. Great for two builders who like tinkering, harder to repair in a hurry.</p>
+</article>
+<article>
+<button data-rig="mantle" aria-label="Inspect Mantle"><img src="img/mantle.jpg" alt="Green six-wheel crawler with overlapping louvred plates"><span>C</span></button>
+<h3>Mantle</h3><b>Overlapping plates · 6×6</b>
+<p>A quarry tug wearing its own spare parts. Peel a shingle off the left bank to patch a gap on the right. Strong on broken rock. The deep sides hide wheel damage and make it hard to judge the edge of a ledge.</p>
+</article>
+</div>
+<details><summary>Why move away from the half-metre cube?</summary>
+<div class="tri history">
+<figure><img data-plate="step2" loading="lazy" alt="The half-metre build before adding the roof"><figcaption>The old ramp spans two cells. It still makes an excellent ramp.</figcaption></figure>
+<figure><img data-plate="step3" loading="lazy" alt="The discarded strict half-metre body"><figcaption>But at seat height that repeating seam takes over the whole silhouette.</figcaption></figure>
+<figure><img data-plate="wreck" loading="lazy" alt="A missing wheel and seven missing placements"><figcaption>Keep this consequence. Losing the corner costs a lamp, a wheel and steering authority.</figcaption></figure>
+</div>
+<p>These are earlier trials using the <a href="../lookbook/index.html">ship study’s</a> cube, wedge, hip and long slope. My proposal keeps the shared grid. Give each salvaged part its own outline and a few obvious mounting faces. Show the fine cells where something breaks or where the builder points.</p></details>
+</section>
+
+<div class="night">
+<section class="wrap chapter" id="workshop">
+<div class="chapterTop"><div><div class="eyebrow">02 &nbsp; / &nbsp; INTERACTIVE MODEL</div><h2>Pull it apart.</h2></div>
+<p>Strip to the frame and rebuild it one part at a time. Switch to <strong>Chip</strong> to cut through a tyre. These are occupied voxels sampled from the three Blender models. The experiment uses 6.25 cm cells inside parts.</p></div>
+<div class="bench">
+<div class="benchmain">
+<div id="variants" class="pills"><button data-value="keel" aria-pressed="true">A · Keel</button><button data-value="spar">B · Spar</button><button data-value="mantle">C · Mantle</button></div>
+<canvas width="1050" height="660" id="model" aria-label="Voxel model. Drag to orbit. Use the neighbouring part selector to edit with a keyboard."></canvas>
+<div class="legend micro"><span id="part">DRAG TO ORBIT</span><span id="count"></span></div>
+</div>
+<div class="tools">
+<h3 id="rigName">Keel</h3>
+<div class="pills" id="tool"><button data-value="remove" aria-pressed="true">Unbolt</button><button data-value="chip">Chip</button><button data-value="patch">Patch</button></div>
+<p id="hint">Tap a part to take it off. Choose a removed part below to fit it back.</p>
+<label for="partList">Salvage rack</label>
+<select id="partList"></select>
+<button class="action" id="fit">Remove part</button>
+<div class="pair sequence"><button id="bare">Strip to frame</button><button id="nextPart">Fit next</button></div>
+<div class="pair"><label for="height">Cutaway</label><output for="height" id="layer"></output></div>
+<input type="range" id="height" min="6" max="50" value="50">
+<div class="pair"><button id="rotate">Rotate 90°</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+<div id="feedback" role="status"></div>
+</div>
+</div>
+<p class="foot">Concept viewer · Parts snap back to their original positions. No gravity, joint failure or multiplayer simulation. Switching rigs resets the study.</p>
+<div class="kit">
+<figure><img data-plate="wheel" alt="Wheel with a segmented tread"><figcaption>01 / Wheel</figcaption><p>Read remaining grip in the tread. Torn lugs spit rubber.</p></figure>
+<figure><img data-plate="seat" alt="Strapped bucket seat"><figcaption>02 / Seat</figcaption><p>One seat, one rider. A friend can climb into any empty seat.</p></figure>
+<figure><img data-plate="cargo" alt="Caged yellow cargo unit"><figcaption>03 / Cage</figcaption><p>Carry a prize intact. Load high and feel the body roll.</p></figure>
+<figure><img data-plate="fan" alt="Sea-green sprint thruster"><figcaption>04 / Sprint jet</figcaption><p>Angle a salvaged pair downward to cushion a landing.</p></figure>
+<figure><img data-plate="magnet" alt="A luminous horseshoe tow magnet"><figcaption>05 / Magnet</figcaption><p>Tow a wreck. Its swing can drag you into the ditch.</p></figure>
+<figure><img data-plate="pulse" alt="Red fictional pulse turret"><figcaption>06 / Pulse</figcaption><p>A compact arcade turret. Its glow gives you away in fog.</p></figure>
+</div>
+</section></div>
+
+<section class="wrap chapter" id="crew">
+<div class="chapterTop"><div><div class="eyebrow">03 &nbsp; / &nbsp; THE CREW</div><h2>You’re the diver.</h2></div>
+<p>Walk out of the garage in third person. Drop into first person to build or squeeze through a wreck. Whatever you’re driving keeps moving when you leave it.</p></div>
+<div class="duo">
+<figure><img data-plate="crew" alt="Front and rear studies of two helmeted divers"><figcaption>Saltproof work suits · 1.86 m</figcaption><p>A sealed visor, heavy boots and a split scarf that trails into the wind. Your partner can always see your two exhausts and tell when you’re about to jump.</p></figure>
+<figure><img data-plate="bike" alt="Needle trail motorcycle"><figcaption>Needle · one saddle</figcaption><p>Ride a pipe where a four-wheel rig would fall through. A single saddle means your friend needs their own ride. You can abandon the bike on a gantry and jet down to them.</p></figure>
+</div>
+<div class="loadout">
+<img id="packImg" data-plate="packmix" alt="The diver with a jet and a cargo cage fitted to the pack">
+<div>
+<div class="eyebrow">CO-OP &nbsp; / &nbsp; FIT YOUR FRIEND</div><h3>Two sockets. Their back.</h3>
+<p>A horizontal 2×1 jetpack sits between the shoulders. Only another player can attach blocks. Two outer faces, one layer deep, 24 kg including cargo. The wearer can always drop the lot.</p>
+<div class="pills" id="loads"><button data-value="pack">Bare</button><button data-value="packmix" aria-pressed="true">Mixed</button><button data-value="packjets">Twin jets</button><button data-value="packcargo">Hauler</button><button data-value="packsentry">Turret</button></div>
+<div class="numbers" aria-live="polite"><span>Added load<strong id="kg"></strong></span><span>Run speed<strong id="speed"></strong></span><span>Lift height<strong id="lift"></strong></span></div>
+<p id="effect"></p><small>Illustrative tuning targets. The base pack can make the truck jump solo.</small>
+</div></div>
+</section>
+
+<div class="night">
+<section id="world" class="wrap chapter">
+<div class="chapterTop"><div><div class="eyebrow">04 &nbsp; / &nbsp; THE OLD WATERLINE</div><h2>Follow the rings.</h2></div>
+<p>The power company built a chain of turbines when this valley was a sea. Now they’re roads, homes and landmarks. Climb a service stair inside any rim and you can usually spot the next one.</p></div>
+<div class="pills" id="routes"><button data-value="home" aria-pressed="true">The Belfry</button><button data-value="roof">Lookout</button><button data-value="fen">Glass Fen</button><button data-value="cover">Salt Run</button><button data-value="pass">Blue Teeth</button></div>
+<figure class="wide"><img id="worldImg" data-plate="home" alt="A walkable ferry landing in a tidal turbine"><div class="pins" id="pins"></div></figure>
+<div class="story"><h3 id="place"></h3><p id="routeCopy" aria-live="polite"></p></div>
+<div class="tri short">
+<article><b>On the ground</b><p>Deep suspension takes a moment to settle. Brake into a bend to load the nose, then feed in power as the rear drifts wide. A heavy cage behind the axle makes that swing longer.</p></article>
+<article><b>In the air</b><p>Preload on the lip, let the springs kick, feather the jets to trim pitch. The horizon stays level as the chassis rolls. Tyre noise drops out. Listen for gravel ticking back onto the roof.</p></article>
+<article><b>When it goes wrong</b><p>Land flat and hear four short impacts. Catch a shoulder and the wing rips along the mount. A three-wheeler pulls to one side. Limp home, leave it marked or tow it back with a friend.</p></article>
+</div></section></div>
+
+<section id="raid" class="wrap chapter">
+<div class="chapterTop"><div><div class="eyebrow">05 &nbsp; / &nbsp; THE FIRST JOB</div><h2>Rob the Breakwater.</h2></div>
+<p>From the Belfry you can see a snow gallery across a broken span. You’re one good jump short. The Toll Union’s eight-wheel pump train carries spare sprint jets on its stern.</p></div>
+<figure class="wide shot"><img id="raidImg" data-plate="ride" alt="Third-person chase camera on the trail of the pump train"><div id="hud" aria-hidden="true"></div></figure>
+<div id="beats" class="steps"><button data-value="ride" aria-pressed="true">01 <b>Pursue</b></button><button data-value="board">02 <b>Eject</b></button><button data-value="deck">03 <b>Lift</b></button><button data-value="build">04 <b>Refit</b></button><button data-value="pass">05 <b>Cross</b></button></div>
+<div class="story"><h3 id="beatTitle"></h3><p id="beatBody" aria-live="polite"></p></div>
+<div class="duo hauler">
+<img data-plate="rig" alt="Eight-wheel pump train beside Keel and a diver at the same scale">
+<div><div class="eyebrow">MOVING LANDMARK &nbsp; / &nbsp; 26 M</div><h3>A heist with a second chance.</h3>
+<p>Solo, leave the car at the toll bend and drop from the old bridge. The truck loops back under it. Roll the prize off the stern on the next pass and glide back to your car.</p>
+<p>Miss the deck? Grab the rear ladder or follow its tracks to the pumping stop. Lose your car? Take a one-seat yard bike home. The wreck stays on your map with whatever you left in it.</p>
+<p>The hard part is the transfer. If stepping onto a turning deck feels like slipping on ice, the whole job fails. That’s the first thing I’d put in a playable build.</p></div>
+</div>
+</section>
+
+<footer><div class="wrap">
+<div class="eyebrow">06 &nbsp; / &nbsp; FIELD NOTES</div>
+<h2>What I’d carry forward.</h2>
+<div class="tri short">
+<article><h3>Warm machinery</h3><p>Bone ceramic on protected faces, oxide along the edges, light through a slit. Keep the ribbed steel and sodium lamps from the ships. Put grit in the joins. Leave broad surfaces quiet enough to see a missing part.</p>
+<div class="swatches"><i></i><i></i><i></i><i></i><i></i></div></article>
+<article><h3>Weather you can read</h3><p>Low red spray shows wheelspin. White flakes shear sideways at a dangerous crosswind. Fine pollen rises in a warm shaft a diver can ride. Save the bright turquoise double bar for a working connector.</p></article>
+<article><h3>What I’d cut</h3><p>Leave the galaxy map and the job-selection gate behind. The visible gap is the reason to raid. Keep the board as a place to pin routes, photos and missing parts. Let a player discover a job by climbing first.</p></article>
+</div>
+<details><summary>Four games that shaped this pitch</summary>
+<p><a href="https://store.steampowered.com/app/1167630/Teardown/">Teardown</a> lets you reshape a heist route. Here, a missing rail on the truck can become the next boarding point.</p>
+<p><a href="https://store.steampowered.com/app/1458140/Pacific_Drive/">Pacific Drive</a> makes the garage a reason to get back alive. I’d keep the mismatched panel you stole visible on every trip.</p>
+<p><a href="https://store.steampowered.com/app/681280/Descenders/">Descenders</a> gives the rider control in the air. In Drywake, the crew decides how much landing control to trade for cargo before leaving.</p>
+<p><a href="https://store.steampowered.com/app/585420/Trailmakers/">Trailmakers</a> lets physical builds change handling. I’d push that into the friendship. The person who clips the extra crate to your back has to catch it if you fall short.</p>
+</details>
+<div class="end"><span>DRYWAKE &nbsp; / &nbsp; WLD-001</span><span>Procedural Blender studies and HUD mockups · Pre-production</span><a href="#top">Back to top ↑</a></div>
+</div></footer>
+</main>
+<dialog id="viewer"><div class="bar"><span id="plateName">Gallery</span><button id="close" aria-label="Close gallery">Close ×</button></div>
+<div id="sheets"></div>
+<div id="single" hidden><img id="large" alt=""><div class="bar"><button id="previous">← Prev</button><button id="all">All plates</button><button id="next">Next →</button></div></div></dialog>
+</body></html>

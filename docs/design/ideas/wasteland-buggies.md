@@ -1,6 +1,6 @@
 # Idea: wasteland buggies
 
-Status: future idea from Frank (2026-12-11). Not scheduled; don't start work on it until Frank asks.
+Frank's original idea from 2026-12-11. The 2026-12-12 branch experiment starts with the [Drywake look book](../wasteland/index.html). [ADR-0126](../../decisions/ADR-0126-wasteland-study.md) records the proposals. The player is a person, terrain varies and the vehicles include bikes and heavy crawlers. No runtime change yet.
 
 ## The idea
 

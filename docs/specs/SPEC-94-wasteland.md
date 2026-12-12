@@ -15,7 +15,7 @@ Let Frank judge the ground game at eye level before committing to a Unity rework
 A separate offline HTML look book and procedural Blender scenes. Leave main, NOCTURNE, the ship studies and runtime alone.
 
 ## 3. Decisions
-Frank, 2026-12-12, “THIS is STEP 1 after the branching.” Explore as a person who can leave any moving vehicle, build with a friend and steal working parts. Record major proposals in a branch ADR.
+Frank, 2026-12-12, “THIS is STEP 1 after the branching.” Explore as a person who can leave any moving vehicle, build with a friend and steal working parts. See [ADR-0126](../decisions/ADR-0126-wasteland-study.md) for the proposed direction and limits.
 
 ## 4. Data model
 The illustrations and interactive examples use illustrative values only. No game data changes.
@@ -45,7 +45,7 @@ No runtime or benchmarking work.
 ## 10. Open questions
 | # | Question | Default | Decider |
 |---|---|---|---|
-| 1 | Which direction should go to a driving and boarding prototype? | First option in the book, pending review | Owner |
+| 1 | Which direction should go to a driving and boarding prototype? | [Keel](../design/wasteland/index.html#rigs) first, then Spar or Mantle, pending review | Owner |
 
 ## 11. References
 [Original idea](../design/ideas/wasteland-buggies.md) · [Spaceship look book](../design/lookbook/index.html) · [Design guide](../design/DESIGN-GUIDE.md)
