@@ -18,6 +18,8 @@ namespace Game.App.Drywake
             folder=path;
             Directory.CreateDirectory(path);
             movie=record;
+            // The first launch on macOS can still be at the saved desktop size.
+            Screen.SetResolution(record?1280:2048,record?720:1200,FullScreenMode.Windowed);
             Application.runInBackground=true;
         }
 
