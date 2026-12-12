@@ -22,6 +22,9 @@ settings = art.parents[2] / 'docs/design/wasteland/approved/settings/enamel.json
 palette = {v['key']: v['hex'] for v in json.loads(settings.read_text())['palette'].values()}
 library = {}
 data = bytearray()
+# Treatment scenes index their worn bevels as a second, exposed nickel
+# material. Keep that distinction when the player recolours a fitted plate.
+nickel = bytes.fromhex(palette[nick])
 
 def write_mesh(key, rolled=True):
     """Each vertex is signed millimetres, snorm8 normal, RGB, surface and three pad bytes."""
@@ -37,16 +40,19 @@ def write_mesh(key, rolled=True):
         if rolled and bevel >= .009:
             bm = bmesh.new()
             bm.from_mesh(raw)
-            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=1, affect='EDGES', clamp_overlap=True)
+            exposed = bevel <= .016 and pigment in (paint, accent, trim, steel, iron, rust)
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=1,
+                            affect='EDGES', clamp_overlap=True, material=1 if exposed else -1)
             bm.to_mesh(raw)
             bm.free()
         raw.update()
         raw.calc_loop_triangles()
         for t in raw.loop_triangles:
+            exposed = raw.polygons[t.polygon_index].material_index == 1
             n = tuple(round(k*127) for k in t.normal)
             for i in t.vertices:
                 p = tuple(round(k*1000) for k in raw.vertices[i].co)
-                v = struct.pack('<3h3b3sB3x', *p, *n, color, surface)
+                v = struct.pack('<3h3b3sB3x', *p, *n, nickel if exposed else color, 4 if exposed else surface)
                 if v not in vertices:
                     vertices[v] = len(vertices)
                     data.extend(v)
@@ -65,6 +71,7 @@ for i in range(6):
         kits.block(k,i,far=True)
         write_mesh('far' + str(i+9*k), False)
 wheel()
+garage_fleet.wheel_trim()
 write_mesh('6')
 with at((0,0,-.75)):
     chair()
@@ -87,8 +94,15 @@ def workwear(key):
                     rod((s*.183,-.226,z),(s*.183,-.242,z),.008,brass,6)
                 for j in range(3):
                     box((s*.174,-.258,.008-j*.022),(.025,.008,.01),dial)
+                # Machined ports have a dark gasket, a nickel throat and
+                # a bright, recessed blue centre in the approved mask.
+                ring((s*.126,-.254,-.118),(0,1,0),.036,.006,steel,18)
+                rod((s*.126,-.251,-.118),(s*.126,-.265,-.118),.022,beacon,18)
             for j in range(5):
                 box((-.051+j*.025,-.238,-.145),(.008,.014,.062),nick)
+            box((0,-.273,.132),(.349,.009,.008),steel)
+            for x,w in ((-.119,.032),(-.081,.019),(.091,.046)):
+                box((x,-.274,.149),(w,.009,.009),'a98c73',0,(0,-.086,0))
             for x,z in ((-.072,.177),(-.064,.17),(.127,.175)):
                 box((x,-.201,z),(.033,.006,.006),steel,0,(0,-.47,0))
     elif key == 'chest':
@@ -98,12 +112,28 @@ def workwear(key):
             rod((s*.134,-.21,1.332),(s*.134,-.223,1.332),.01,nick,6)
         for j in range(4):
             box((-.084+j*.056,-.242,1.193),(.032,.015,.013),brass)
+        # A pair of worn keeper straps on the belt.
+        for s in (-1,1):
+            box((s*.102,-.233,1.009),(.016,.009,.056),nick)
+            for z in (1.144,1.307):
+                rod((s*.147,-.205,z),(s*.147,-.218,z),.012,iron,6)
     elif key.startswith('cap'):
         s = -1 if key.endswith('-1') else 1
         with at((s*.298,0,1.342),(0,s*.17,0)):
             for x,z,length in ((-.042,.028,.039),(-.026,.003,.064),(-.021,-.018,.037)):
                 box((s*x,-.154,z),(length,.005,.009),steel,0,(0,-.5*s,0))
             rod((s*.051,-.149,-.03),(s*.051,-.16,-.03),.013,brass,6)
+            for i in range(3):
+                box((s*(.046-i*.018),-.154,.016),(.009,.006,.066),brass,0,(0,-s*.14,0))
+    elif key.startswith('boot'):
+        s = -1 if key.endswith('-1') else 1
+        with at((s*.173,s*.155,.153),(0,0,s*.19)):
+            # The toe plate sits above the rubber sole, so the detail
+            # follows foot placement without changing the contact height.
+            box((0,-.237,-.049),(.166,.009,.02),iron)
+            for x in (-.067,.067):
+                rod((x,-.231,-.011),(x,-.247,-.011),.01,nick,6)
+            box((s*.024,-.235,.031),(.086,.009,.011),accent,0,(0,s*.14,0))
     elif key.startswith('knee'):
         s = -1 if key.endswith('-1') else 1
         with at((s*.141,-.105+s*.118,.546)):

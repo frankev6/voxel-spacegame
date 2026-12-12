@@ -248,10 +248,61 @@ def plans():
             splinter, trail_bike(False), trail_bike(True), undertow(), breakwater()]
 
 
+def wheel_trim(detail=True):
+    """Machined rims and moulded markings, in the spinning wheel's own space."""
+    from math import pi, cos, sin
+    from studio import accent, at, box, iron, mesh, nick, rod, steel
+
+    # Faceted concentric shoulders catch the low light. Build the annuli
+    # directly so each ridge costs two triangles per segment and side.
+    def lip(x, radius, width, rise, face, back):
+        for k, pigment in enumerate((face, back)):
+            vertices = []
+            for i in range(48):
+                theta = i * pi / 24
+                for j in (k, k+1):
+                    r = radius + width*(j-1)
+                    vertices.append((x + (rise if j == 1 else 0), r*cos(theta), r*sin(theta)))
+            mesh(vertices, [(a,a+1,(a+3)%96,(a+2)%96) for a in range(0,96,2)], pigment)
+    lip(.234, .587, .009, .005, '5a5362', iron)
+    lip(.234, .508, .006, .005, '57505a', '242336')
+    lip(.238, .402, .009, .012, '595364', iron)
+    lip(.239, .326, .009, .011, nick, steel)
+    lip(.280, .103, .010, .008, nick, steel)
+    for i in range(12):
+        with at(rot=(i*pi/6,0,0)):
+            # One bare edge on each pressed spoke, recessed bolt seats and
+            # a pin on each nut make the wheel readable through the dust.
+            with at((.244,0,.219),(.276,0,0)):
+                box((.022,.012,0),(.006,.012,.187),nick)
+            rod((.266,0,.116),(.284,0,.116),.014,nick,6)
+            rod((.270,0,.37),(.279,0,.37),.012,accent,6)
+    # Five mould index marks from the parked study. The ink turns with the
+    # contact patch. Neither the marks nor the scuffs extend the tyre radius.
+    for a in (0,.114,.19,2.43,2.56):
+        with at(rot=(a,0,0)):
+            box((.237,0,.533),(.008,.018,.043),accent)
+    count = 40 if detail else 24
+    for i in range(count):
+        with at(rot=(2*pi*i/count,0,0)):
+            for side in (-1,1):
+                # Chipped leading edge and a shorter bruise on alternating
+                # blocks, seated just inside the two rows of raised lugs.
+                with at((side*.109,-.013*side,.704),(0,0,.266*side)):
+                    length=.065+.014*((i*7+side)%8)
+                    box((.019*side,-.025 if detail else -.046,.038),
+                        (length,.014,.008),'82645a' if (i+side)%7==0 else '655659')
+                    if i%3==1:
+                        box((.052*side,.014,.038),(.028,.023,.008),'342d39')
+            if i%5==2:
+                box((.237,0,.561),(.008,.032,.026),'706568')
+
+
 def bake(write_mesh):
     """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
     import kits
+    from math import cos, sin, pi
     from studio import (accent, at, beacon, beam, box, brass, cable, dial, glass, hose, rust,
                         iron, mesh, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
@@ -261,6 +312,7 @@ def bake(write_mesh):
         write_mesh(str(part))
     with at(scale=2.67):
         wheel(detail=False)
+        wheel_trim(False)
         ring((.254, 0, 0), (1, 0, 0), .371, .021, 'de3918', 48)
         for i in range(12):
             with at(rot=(i * .5235987756, 0, 0)):
@@ -407,6 +459,10 @@ def bake(write_mesh):
         box((0, side*.292, -.173), (.372,.011,.042), paint, .003)
         for x in (-.267,.267):
             rod((x,side*.253,-.165),(x,side*.288,-.165),.023,brass,6)
+        # Keep a short rolled metal edge on the bottom of the cast lip.
+        box((0,side*.277,-.253),(.684,.014,.016),nick)
+        for x, length in ((-.276,.067),(-.207,.024),(.234,.109)):
+            box((x,side*.279,-.093),(length,.006,.011),steel,0,(0,.16,0))
     write_mesh('keelGuard')
     # A bridge section keeps every transverse rail over the swept tread.
     # Only the outboard flanges descend below the crown of the tyre.
@@ -424,6 +480,9 @@ def bake(write_mesh):
         rod((-.326,side*.235,-.065),(.326,-side*.235,-.065),.019,steel,10)
     for i in range(9):
         box(((i-4)*.074,0,-.022),(.045,.517,.032),paint,.004)
+    for side in (-1,1):
+        for z in (-.226,-.037):
+            box((0,side*.294,z+.017),(.607,.012,.011),nick)
     write_mesh('keelTruss')
     for side in (-1,1):
         box((side*.084,0,-.086), (.047,.234,.09), steel, .009)
@@ -464,6 +523,12 @@ def bake(write_mesh):
         for side in (-1,1):
             box((side*.194,0,.076),(.012,.547,.007),nick)
             box((side*.235,0,-.032),(.082,.61,.036),iron,.008)
+        # Pressed lip and a shallow ridge over the intake mouth.
+        box((0,-.332,.061),(.366,.034,.012),nick)
+        for side in (-1,1):
+            box((side*.159,-.002,.075),(.023,.429,.009),steel)
+            for y in (-.241,.248):
+                rod((side*.157,y,.07),(side*.157,y,.084),.013,brass,6)
     write_mesh('bonnet')
     # Low, slotted hot-side cover and paired brass return lines.
     for side in (-1,1):
@@ -475,21 +540,25 @@ def bake(write_mesh):
               (side*.404,.783,.166),(side*.454,.853,.057)],.019,brass)
     write_mesh('radiator')
 
-    # A replaceable lower skirt shields the hauler's service cases. Split it
-    # at the centreline and let the two clearance loops hang below the deck.
+    # The flexible loops hang in front of the split apron, clear of the
+    # two banks of bogies. The running lights are recessed in armoured slots.
     for side in (-1,1):
-        box((side*1.075,.043,.375),(2.143,.146,1.85),iron,.033)
-        box((side*1.073,.122,.38),(2.051,.048,1.73),'24253a',.017)
-        box((side*1.778,.155,1.055),(.91,.102,.209),soot,.019)
-        box((side*1.778,.218,1.055),(.811,.067,.117),tail,.011)
+        box((side*1.126,.043,.373),(2.249,.146,1.916),iron,.033)
+        box((side*1.128,.122,.38),(2.16,.048,1.76),'24253a',.017)
+        box((side*1.724,.155,1.088),(1.034,.102,.216),soot,.019)
+        for j in range(4):
+            box((side*(1.384+.228*j),.218,1.088),(.207,.067,.123),tail,.011)
         for j in range(6):
-            x = side*(.293+j*.293)
-            box((x,.162,-.221),(.176,.043,.379),accent,.01,(0,-.368,0))
-            rod((x,.14,.782),(x,.183,.782),.024,nick,6)
-        cable((side*1.886,.151,1.611),(side*.217,.154,1.598),.591,.044,iron)
-        for x in (.217,1.886):
-            box((x*side,.095,1.507),(.152,.231,.228),steel,.013)
-            rod((x*side,.186,1.483),(x*side,.239,1.483),.043,brass,6)
+            x = side*(.375+j*.333)
+            box((x,.164,-.236),(.174,.05,.44),accent,.012,(0,-.368,0))
+        for x in (.147,1.099,2.106):
+            for z in (.812,-.421):
+                rod((side*x,.14,z),(side*x,.164,z),.024,steel,6)
+        cable((side*2.167,.257,1.589),(side*.303,.266,1.544),.534,.052,soot)
+        for x,z in ((.303,1.544),(2.167,1.589)):
+            box((side*x,.125,z),(.164,.243,.22),steel,.014)
+            rod((side*x,.21,z),(side*x,.297,z),.076,iron,12)
+            rod((side*x,.28,z),(side*x,.31,z),.041,brass,6)
     write_mesh('apron')
 
     for n in range(7):
@@ -511,29 +580,41 @@ def bake(write_mesh):
         box((s * .413, 0, 0), (.052, .36, .31), paint, .018)
     write_mesh('winch')
 
-    # Armoured service plug, guard and vent strips. Each ornament is carried
-    # by one of the castings at the stern, never by a free-floating deck.
-    for j in range(9):
-        z = (j-4)*.245
-        box((0,.015,z), (3.417,.066,.236), '224453', .012)
-        box((0,.053,z-.102), (3.426,.026,.022), iron)
-    for x in (-1.174, 1.174):
-        box((x,.06,0),(.093,.146,2.499),iron,.01)
-    for r, y, c in ((.59, .08, iron), (.49, .121, paint), (.41, .129, brass),
-                    (.343, .162, steel), (.303, .184, soot), (.237, .197, beacon)):
-        rod((0, 0, 0), (0, y, 0), r, c, 36)
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            rod((sx*.36,.072,sz*.39),(sx*.98,.072,sz*1.17),.075,accent)
-            for a,b in ((.417, .207), (.207, .417)):
-                rod((sx*a, .121, sz*b), (sx*a, .157, sz*b), .041, brass, 6)
-    ring((0, .179, 0), (0, 1, 0), .293, .023, nick, 32)
-    write_mesh('hatch')
-    box((0, .009, 0), (.67, .056, 1.97), iron, .021)
+    # The stern relief follows the approved chase hatch, compressed in
+    # depth against the existing rear wall. A rotary collar overlaps the
+    # shutter blades. Each vent and its lamp bank stay on a separate post.
+    box((0,.055,0),(2.434,.154,2.442),iron,.039)
     for j in range(8):
-        box((0,.06,(j-3.5)*.237),(.69,.12,.087),brass,.012)
+        z=(j-3.5)*.261
+        box((0,.141,z),(2.306,.052,.224),trim,.018)
+        box((0,.17,z-.083),(2.297,.038,.032),steel)
+    for sx in (-1,1):
+        rod((sx*1.219,.101,-1.178),(sx*1.219,.101,1.187),.068,iron,14)
+        for sz in (-1,1):
+            beam((sx*.578,.19,sz*.411),(sx*1.108,.19,sz*1.167),
+                 .143,accent,.166,.022)
+            for x,z in ((.641,.503),(1.051,1.082)):
+                rod((sx*x,.235,sz*z),(sx*x,.288,sz*z),.032,steel,6)
+    rod((0,.132,0),(0,.264,0),.768,iron,20)
+    for radius,wire,finish in ((.694,.041,steel),(.592,.055,paint),
+                               (.469,.051,nick),(.294,.038,accent)):
+        ring((0,.277,0),(0,1,0),radius,wire,finish,24)
+    for i in range(10):
+        x,z=.589*cos(i*pi/5),.589*sin(i*pi/5)
+        rod((x,.247,z),(x,.349,z),.053,brass,8)
+    rod((0,.26,0),(0,.291,0),.218,beacon,20)
+    write_mesh('hatch')
+
+    # Local +X is outboard on either mirrored post.
+    box((-.267,.071,.12),(1.17,.198,2.342),paint,.058)
+    box((-.254,.174,.12),(.969,.122,1.922),iron,.043)
+    for j in range(7):
+        box((-.253,.263,.12+(j-3)*.252),(.831,.139,.124),nick,.021,(-.37,0,0))
     for j in range(3):
-        box((.303,.079,(j-1)*.65),(.112,.15,.519),tail,.014)
+        box((.219,.253,.12+(j-1)*.617),(.093,.117,.485),tail,.016)
+    for z in (-.932,1.178):
+        for x in (-.707,.158):
+            rod((x,.151,z),(x,.194,z),.033,steel,6)
     # Service stacks rise behind the two rear corners.
     rod((-.164,-.67,-.62),(-.164,-.67,1.887),.115,iron,20)
     for z in (.38,.95,1.66,1.879):
@@ -549,6 +630,9 @@ def bake(write_mesh):
     # missing section leaves a complete gap in the service lines.
     for j in range(3):
         ring((0, .319, (j - 1) * .418), (0, 1, 0), .145, .024, iron, 16)
+        for x in (-.148,.148):
+            box((x,.319,(j-1)*.418),(.079,.097,.119),steel,.012)
+            rod((x,.319,(j-1)*.418),(x*1.31,.319,(j-1)*.418),.037,nick,6)
     rod((0, .319, -.418), (0, .319, 1.021), .046, iron, 12)
     rod((0, -.75, 1.021), (0, .75, 1.021), .035, iron, 12)
     for x in (-.158, .158):
