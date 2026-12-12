@@ -100,8 +100,13 @@ Shader "Drywake/Spindrift"
             float distanceAt(int2 p)
             {
                 uint2 q=(uint2)clamp(p, int2(0,0), (int2)_ScaledScreenParams.xy-1);
+                // The 64-bit HDR target carries view distance in alpha. A resolved
+                // MSAA pixel on the boundary has the coverage-weighted distance.
+                // 32-bit colour targets return one here and use the depth copy.
+                float encoded=LOAD_TEXTURE2D_X(_PlateColor,q).a;
+                if (encoded>0. && encoded<.9999) return 192.*encoded;
                 float z=LOAD_TEXTURE2D_X(_PlateDepth,q).r;
-                return LinearEyeDepth(z>0. ? z : LoadSceneDepth(q),_ZBufferParams);
+                return min(192.,LinearEyeDepth(z>0. ? z : LoadSceneDepth(q),_ZBufferParams));
             }
 
             float3 paperAt(float2 uv)
@@ -117,7 +122,9 @@ Shader "Drywake/Spindrift"
                 float d=distanceAt(p);
                 float l=distanceAt(p-ex),r=distanceAt(p+ex);
                 float b=distanceAt(p-ey),t=distanceAt(p+ey);
-                float px=max(.00005,2.*d/(_ScaledScreenParams.y*abs(UNITY_MATRIX_P._m11)));
+                // Half-float depth has a one-in-1024 mantissa. Resolve folds
+                // above that floor to suppress stippling on continuous slopes.
+                float px=max(.00148*d,2.*d/(_ScaledScreenParams.y*abs(UNITY_MATRIX_P._m11)));
 
                 // One-pixel joints. Subtract the shallower continuous gradient so a
                 // receding road, even nearly edge-on, never becomes a black plane.
@@ -127,14 +134,15 @@ Shader "Drywake/Spindrift"
                 float jump=max(abs(l+r-2.*d),abs(b+t-2.*d));
                 float2 slope=min(abs(float2(l,b)-d),abs(float2(r,t)-d));
                 float continuous=max(slope.x,slope.y);
-                float crease=max(0.,jump-.25*continuous);
-                float fold=max(.61*turn,.72*smoothstep(.026,.42,crease));
+                float crease=max(0.,jump-.22*continuous-.00162*d);
+                float fold=max(.54*turn*smoothstep(.00089,.0028,jump/max(d,.01)),
+                    .73*smoothstep(.021,.39,crease));
                 float nearSide=min(d,min(min(l,r),min(b,t)));
 
                 // Ink goes OUTSIDE a nearby solid form. Reject single specks by
                 // requiring the neighbour behind the stroke to be foreground too.
                 int radius=clamp((int)round(_ScaledScreenParams.y/315.),2,6);
-                int inner=max(1,radius-2);
+                int inner=radius+2;
                 int corner=max(1,(int)round(.71*radius));
                 float foreground=min(
                     min(max(distanceAt(p-ex*radius),distanceAt(p-ex*inner)),
@@ -144,8 +152,11 @@ Shader "Drywake/Spindrift"
                 float oblique=min(min(distanceAt(p+(ex+ey)*corner),distanceAt(p-(ex+ey)*corner)),
                     min(distanceAt(p+(ex-ey)*corner),distanceAt(p-(ex-ey)*corner)));
                 foreground=min(foreground,max(oblique,nearSide));
-                float profile=smoothstep(.46,1.72,d-foreground-radius*continuous);
-                float solid=1.-smoothstep(13.,54.,foreground);
+                // A point on the background has greater eye depth than either
+                // foreground tap. Never paint over the foreground silhouette.
+                float delta=d-foreground-min(.034*d,radius*continuous);
+                float profile=smoothstep(.49,1.77,delta);
+                float solid=1.-smoothstep(15.,54.,foreground);
                 float thread=1.-smoothstep(41.,167.,nearSide);
                 float ink=max(profile*solid,fold*thread);
                 float2 uv=position.xy/_ScaledScreenParams.xy;
@@ -161,10 +172,10 @@ Shader "Drywake/Spindrift"
                 float contrast=smoothstep(.034,.33,max(dot(cx,cx),dot(cy,cy)));
                 float reflective=saturate(dot(tint,float3(.28,.55,.17)));
                 float creaseInk=contrast*(.82-.48*reflective);
-                float pigmentReach=nearSide>1500. ? .84 : .14+.46*thread;
+                float pigmentReach=.13+.45*thread;
                 ink=max(ink,creaseInk*pigmentReach);
                 float glow=smoothstep(.92,1.65,dot(paper,float3(.38,.49,.13)));
-                float3 navy=lerp(float3(.006,.002,.021),float3(.001,.0007,.009),_Almanac.x);
+                float3 navy=lerp(float3(.009,.004,.024),float3(.001,.0007,.009),_Almanac.x);
                 return half4(navy,ink*(1.-glow*.97));
             }
             ENDHLSL

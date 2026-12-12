@@ -339,7 +339,9 @@ Shader "Drywake/Ochre"
                     col+=float3(.003,.105,.123)*night*throwLight;
                     col*=lerp(float3(1.,1.,1.),float3(.71,.86,.94),flank*(1.-sunny)*.64);
                     col+=dusk*float3(.274,.129,.026)*flank*(.36+.64*saturate(pigment.r));
-                    float scatter=exp(-.46*dot(spill,spill));
+                    float scatter=exp(-.24*dot(spill,spill));
+                    col*=1.-float3(.052,.187,.235)*scatter;
+                    col+=dusk*float3(.136,.062,.003)*flank;
                     col+=night*float3(.272,.019,.028)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
@@ -372,7 +374,22 @@ Shader "Drywake/Ochre"
                     float lip=1.-smoothstep(.035,.19,saturate(dot(n,v)));
                     float shadeWeight=1.-smoothstep(.026,.228,dot(col,float3(.27,.62,.11)));
                     col*=1.-float3(.14,.32,.21)*shadeWeight*night;
-                    if (kind==3) col*=float3(.43,.29,.37);
+                    if (kind==3)
+                    {
+                        // Laminated glass remains navy under the cool sky reflection.
+                        col=col*float3(.13,.085,.197)+float3(.001,.001,.018);
+                    }
+                    float rubber=1.-smoothstep(.139,.281,max(paint.r,max(paint.g,paint.b)));
+                    float facing=saturate(dot(n,normalize(float3(.73,.24,.52))));
+                    float warmRim=smoothstep(.44,.98,facing);
+                    col+=float3(.045,.016,.021)*rubber*(.15+warmRim)*(.3+.77*dusk+.54*night);
+                    if (kind==4)
+                    {
+                        float metallic=smoothstep(.1,.48,max(paint.r,paint.b));
+                        col+=float3(.155,.055,.029)*metallic*facing*night;
+                        col+=float3(.003,.082,.092)*metallic*night*(1.-facing)*saturate(n.y+.35);
+                    }
+                    col+=float3(.018,.018,.026)*rubber*(.25+.75*saturate(n.y))*(1.-.65*night);
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
@@ -401,7 +418,10 @@ Shader "Drywake/Ochre"
                     float3 tool=_Swatch<5.5 ? float3(.026,.917,.57) : float3(1.,.034,.13);
                     col=lerp(col,tool,.61+.19*rim);
                 }
-                return half4(col,1);
+                // Opaque alpha is private until the contour pass. Pack positive
+                // linear eye depth, reserving one for sky and distant silhouettes.
+                float eyeDepth=-TransformWorldToView(i.pos).z;
+                return half4(col,saturate(eyeDepth/192.));
             }
             ENDHLSL
         }
