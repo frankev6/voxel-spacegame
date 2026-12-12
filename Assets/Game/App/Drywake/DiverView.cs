@@ -90,7 +90,7 @@ namespace Game.App.Drywake
             root.SetPositionAndRotation(position,rotation);
             var pelvisAt=origin+Vector3.up*(seated?0:bob-.035f);
             lean=Mathf.Lerp(lean,seated ? (bike?26:5) : sim.Flying?24:walk*10+bend*18,t);
-            float steer=seated ? ride.Motion.Steer : 0;
+            float steer=sim.Driver ? ride.Motion.Steer : 0;
             var twist=Quaternion.Euler(lean, -stride*8+steer*8, -steer*6-stride*3);
             Pivot(chest,origin,pelvisAt,twist);
             Pivot(pelvis,origin,pelvisAt,Quaternion.Euler(0,stride*9,0));
@@ -125,12 +125,14 @@ namespace Game.App.Drywake
                 Pivot(limb.Boot,limb.Foot,foot,Quaternion.Euler(lift*24+(sim.Flying?32:0),0,0));
                 var shoulder=pelvisAt+twist*(limb.Shoulder-origin);
                 Vector3 hand=new Vector3(.398f*s,.889f+bob,.095f-stride*.27f*s);
-                if (seated)
+                if (sim.Driver)
                 {
                     var controls=Quaternion.Inverse(orient)*(GarageDesigns.Controls(sim.Seat)-local);
-                    hand=origin+controls+Quaternion.Euler(0,bike?steer*18:0,bike?0:-steer*36)*
+                    hand=origin+controls+GarageView.SteeringRotation(sim.Seat,steer)*
                         new Vector3((bike?.39f:.19f)*s,0,0);
                 }
+                else if (seated)
+                    hand=knee+new Vector3(.02f*s,.132f,-.085f);
                 else if (sim.Flying || !sim.DiverGrounded)
                     hand=new Vector3(s*.54f,1.11f,.34f);
                 else if (build || first)

@@ -263,6 +263,11 @@ namespace Game.App.Drywake
             link.localScale = new Vector3(scale, v.magnitude, scale);
         }
 
+        // Both gloves and the control mesh turn around the grip's local axis.
+        internal static Quaternion SteeringRotation(Fitting seat, float steer) =>
+            Saddle(seat) ? Quaternion.Euler(0, steer * 18f, 0) :
+            Quaternion.AngleAxis(steer * 36f, new Vector3(0, .55f, -1));
+
         internal void Pose(DriveSuspension motion, float blend, bool cockpit = false)
         {
             if (screen)
@@ -297,8 +302,7 @@ namespace Game.App.Drywake
                 guard.Value.localPosition=anchor;
             }
             foreach (var entry in controls)
-                entry.Value.localRotation = Saddle(entry.Key) ? Quaternion.Euler(0, motion.Steer * 18, 0) :
-                    Quaternion.AngleAxis(motion.Steer * 36f, new Vector3(0, .55f, -1));
+                entry.Value.localRotation = SteeringRotation(entry.Key, motion.Steer);
             foreach (var entry in flames)
             {
                 bool on = entry.Key.Type == Bell ? motion.Jumping : motion.Boosting && !motion.Jumping;
