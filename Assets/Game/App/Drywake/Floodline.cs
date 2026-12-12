@@ -112,6 +112,8 @@ namespace Game.App.Drywake
         {
             seconds=now;
             Shader.SetGlobalVector("_FloodWind",wind);
+            Shader.SetGlobalVector("_RushFocus",new Vector4(centre.x,centre.z,
+                FloodlineRushes.FullRange,1f/(FloodlineRushes.FadeEnd-FloodlineRushes.FullRange)));
             grass?.Update(world,centre);
         }
 

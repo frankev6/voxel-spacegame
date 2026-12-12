@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.App.Drywake;
 using NUnit.Framework;
 using UnityEngine;
@@ -77,42 +78,96 @@ namespace Game.Tests.EditMode.App
             using var rocks = new Badlands(sand:sand);
             var owner = new GameObject("Shore test");
             var rushes = new FloodlineRushes(owner.transform,null);
-            var mesh = owner.GetComponentInChildren<MeshFilter>().sharedMesh;
             try
             {
                 Vector3 here = new Vector3(-60,1,453);
                 rushes.Update(rocks,here);
                 rushes.Flush();
-                var vertices = mesh.vertices;
-                // Each tuft has three tapered leaves. Find a tall one on dry soil.
-                for (int j = 0; j < vertices.Length; j+=15)
-                {
-                    Vector3 root = (vertices[j]+vertices[j+1])*.5f;
-                    if (root.y<.05f || vertices[j+14].y-root.y<.85f || Sand.Rushes(root.x,root.z)<.7f) continue;
-                    var patch = root+Vector3.forward*.19f;
-                    Assert.That(rushes.Bend(patch,Vector3.zero,1,.05f),Is.False);
-                    Assert.That(rushes.Bend(patch,Vector3.forward*14,1,.05f));
-                    rushes.Flush();
-                    Assert.That(mesh.vertices[j+14].y-root.y,Is.LessThan(.24f));
-                    rushes.Update(rocks,new Vector3(630,12,0));
-                    rushes.Flush();
-                    Assert.That(mesh.vertexCount,Is.Zero);
-                    rushes.Update(rocks,here);
-                    rushes.Flush();
-                    Assert.That(mesh.vertices[j+14].y-root.y,Is.LessThan(.24f));
-                    Assert.That(rocks.Cut(root,1.75f),Is.Positive);
-                    rushes.Update(rocks,here);
-                    rushes.Flush();
-                    Assert.That(mesh.vertexCount,Is.LessThan(vertices.Length));
-                    return;
-                }
-                Assert.Fail("No tall saltgrass on the southern bank");
+                var tuft=FindTuft(owner,here);
+                var root=tuft.root;
+                Assert.That(tuft.height,Is.GreaterThan(.85f));
+                Assert.That(rushes.Bend(root,Vector3.zero,1,.05f),Is.False);
+                Assert.That(rushes.Bend(root,Vector3.forward*14,1,.05f));
+                rushes.Flush();
+                Assert.That(FindTuft(owner,root,true).height,Is.InRange(.01f,.24f));
+                rushes.Update(rocks,new Vector3(630,12,0));
+                rushes.Flush();
+                foreach (var tile in owner.GetComponentsInChildren<MeshFilter>())
+                    Assert.That(tile.sharedMesh.vertexCount,Is.Zero);
+                rushes.Update(rocks,here);
+                rushes.Flush();
+                Assert.That(FindTuft(owner,root,true).height,Is.InRange(.01f,.24f));
+                Assert.That(rocks.Cut(root,1.75f),Is.Positive);
+                rushes.Update(rocks,here);
+                rushes.Flush();
+                Assert.That(FindTuft(owner,root,true).height,Is.Zero);
             }
-            finally
+            finally { ClearRushes(owner); }
+        }
+
+        static (Vector3 root,float height) FindTuft(GameObject owner,Vector3 p,bool exact=false)
+        {
+            var uv=new List<Vector4>();
+            foreach (var tile in owner.GetComponentsInChildren<MeshFilter>())
             {
-                Object.DestroyImmediate(mesh);
-                Object.DestroyImmediate(owner);
+                var mesh=tile.sharedMesh;
+                if (mesh.vertexCount==0 || mesh.bounds.SqrDistance(p)>400) continue;
+                mesh.GetUVs(0,uv);
+                for (int j=0;j<uv.Count;j+=15)
+                {
+                    var root=new Vector3(uv[j].z,uv[j].y,uv[j].w);
+                    if (exact ? root.x!=p.x || root.z!=p.z :
+                        root.y<.05f || uv[j+14].x<.86f || Sand.Rushes(root.x,root.z)<.7f) continue;
+                    return (root,uv[j+14].x);
+                }
             }
+            return default;
+        }
+
+        static void ClearRushes(GameObject owner)
+        {
+            foreach (var tile in owner.GetComponentsInChildren<MeshFilter>())
+                Object.DestroyImmediate(tile.sharedMesh);
+            Object.DestroyImmediate(owner);
+        }
+
+        [Test]
+        public void BankApproach_StreamsOnlyBeyondTheFade_AndKeepsOneAnchorPerTuft()
+        {
+            using var sand=new Sand();
+            using var rocks=new Badlands(sand:sand);
+            var owner=new GameObject("Rushes on approach");
+            var rushes=new FloodlineRushes(owner.transform,null);
+            try
+            {
+                var uv=new List<Vector4>();
+                var first=new Vector3(-60,1,453);
+                rushes.Update(rocks,first);
+                rushes.Flush();
+                var anchor=FindTuft(owner,first).root;
+                Assert.That(anchor,Is.Not.EqualTo(Vector3.zero));
+                Assert.That(FloodlineRushes.FullRange,Is.GreaterThan(70));
+                Assert.That(FloodlineRushes.FadeEnd-FloodlineRushes.FullRange,Is.GreaterThan(50));
+                // Start on dry land. Every 3.9 m sample inside the entire fade
+                // must already contain this exact tuft, even across tile changes.
+                for (float d=215;d>=0;d-=3.9f)
+                {
+                    rushes.Update(rocks,anchor-Vector3.forward*d);
+                    rushes.Flush();
+                    var tuft=FindTuft(owner,anchor,true);
+                    if (d>FloodlineRushes.FadeEnd+40) Assert.That(tuft.height,Is.Zero);
+                    if (d<FloodlineRushes.FadeEnd) Assert.That(tuft.height,Is.GreaterThan(.85f),$"missing at {d} m");
+                }
+                foreach (var tile in owner.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (tile.sharedMesh.vertexCount==0) continue;
+                    tile.sharedMesh.GetUVs(0,uv);
+                    for (int i=1;i<15;i++)
+                        Assert.That(new Vector3(uv[i].y,uv[i].z,uv[i].w),
+                            Is.EqualTo(new Vector3(uv[0].y,uv[0].z,uv[0].w)));
+                }
+            }
+            finally { ClearRushes(owner); }
         }
 
         [Test]

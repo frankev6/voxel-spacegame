@@ -9,11 +9,18 @@ Shader "Drywake/Ochre"
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
         HLSLINCLUDE
-        float4 _Almanac, _FloodWind;
-        float3 BendReed(float3 p,float4 c,float2 uv)
+        float4 _Almanac, _FloodWind, _RushFocus;
+        float3 BendReed(float3 p,float4 c,float4 uv)
         {
             if (abs(c.a*255.-9.)<.3)
+            {
+                // Every vertex of a tuft carries the same soil anchor. Grow it
+                // continuously out of the ground well before the driver arrives.
+                // Use the driver's focus for both the light and the eye passes.
+                float t=saturate((distance(uv.zw,_RushFocus.xy)-_RushFocus.z)*_RushFocus.w);
                 p.xz+=_FloodWind.xz*(.026+.014*sin(dot(p.xz,float2(.94,.33))-_Almanac.z*3.6))*uv.x;
+                p=lerp(p,uv.zyw,t*t*(3.-2.*t));
+            }
             return p;
         }
         ENDHLSL
@@ -39,7 +46,7 @@ Shader "Drywake/Ochre"
                 float4 color : TEXCOORD2;
                 float3 local : TEXCOORD3;
             };
-            Varying Vert(float3 p:POSITION, float3 n:NORMAL, float4 c:COLOR,float2 uv:TEXCOORD0)
+            Varying Vert(float3 p:POSITION, float3 n:NORMAL, float4 c:COLOR,float4 uv:TEXCOORD0)
             {
                 Varying o;
                 p=BendReed(p,c,uv);
@@ -646,7 +653,7 @@ Shader "Drywake/Ochre"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 Vert(float3 p:POSITION,float4 c:COLOR,float2 uv:TEXCOORD0):SV_POSITION
+            float4 Vert(float3 p:POSITION,float4 c:COLOR,float4 uv:TEXCOORD0):SV_POSITION
             { return TransformObjectToHClip(BendReed(p,c,uv)); }
             half Frag(float4 p:SV_POSITION):SV_Target { return p.z; }
             ENDHLSL
@@ -661,7 +668,7 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
-            float4 Vert(float3 p:POSITION, float3 n:NORMAL,float4 c:COLOR,float2 uv:TEXCOORD0):SV_POSITION
+            float4 Vert(float3 p:POSITION, float3 n:NORMAL,float4 c:COLOR,float4 uv:TEXCOORD0):SV_POSITION
             {
                 p=BendReed(p,c,uv);
                 return TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(p), TransformObjectToWorldNormal(n), _LightDirection));
