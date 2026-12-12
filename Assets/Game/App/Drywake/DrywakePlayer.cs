@@ -46,6 +46,9 @@ namespace Game.App.Drywake
 
         void Start()
         {
+            // A missing LFS bake should stop here with one actionable error, before creating the world.
+            try { models = new ModelLibrary(Art,Ochre); }
+            catch (System.IO.InvalidDataException) { enabled = false; throw; }
             Application.targetFrameRate = 90;
             RenderSettings.skybox = Sky;
             var lightSource = new GameObject("Late sun").AddComponent<Light>();
@@ -63,7 +66,6 @@ namespace Game.App.Drywake
             lightSource.transform.SetParent(transform,false);
             eye.gameObject.AddComponent<AudioListener>();
             sky = new DayCycle(lightSource,eye,Dust);
-            models = new ModelLibrary(Art,Ochre);
             valley = new Valley(models.Plans,models,transform,Ochre);
             wardens = new WardenView(transform,eye.transform,models,Dust);
             wires = new RoadWires(transform,Ochre);
