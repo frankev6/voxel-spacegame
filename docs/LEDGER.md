@@ -18,7 +18,7 @@
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
 | M4 | 14 | 14 | 0 | 0 | 91 | 1 | 120 | 7 |
-| A0 | 4 | 2 | 0 | 0 | 11 | 0 | 17 | 0 |
+| A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
@@ -630,7 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
-| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Branch-only look book |
+| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | review | codex (gpt-6) | 2026-12-12 | 580aa1b0 | [Drywake](design/wasteland/index.html) ready for direction choice, Q504. Branch only. |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |
@@ -1220,6 +1220,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 501 | 2026-10-16 | SPEC-91 §10 | Eight hit-force and hazard questions (feel targets, drift, who triggers mines, visibility, chain reactions, guest fire prediction, AI avoidance, debris pushes) | The defaults in SPEC-91 §10 | Owner (1–5), tech lead (6–8) | Owner approved the defaults, 2026-10-16 **Answered 2026-10-16:** the SPEC-91 §10 defaults. Q1 (feel targets): owner flew the hit force 2026-10-17, "feels right". |
 | 502 | 2026-10-16 | SPEC-92 §10 | Eight racing questions (planar crossings, respawn and hulks, weapons, laps and players, AI racers, names, track location, ramming) | The defaults in SPEC-92 §10 | Owner | Owner approved the defaults, 2026-10-16 **Answered 2026-10-16:** the SPEC-92 §10 defaults, except Q5 (AI racers), superseded 2026-10-17 by the owner asking for AI racers (RACE-017), and Q6, answered 2026-10-17: the track is **Battle Graveyard**. |
 | 503 | 2026-11-08 | SPEC-21 Q71, WPN-019 | Charge beam: does releasing the trigger cancel a charge; a HUD warning and sound for the targeted player; the values (1.5 s charge, 3 s burn, 30°/s track, 36,000 damage, 8 s cycle); should AI ships carry it? | Sequence commits once triggered; in-world lock ring only; values as SPEC-21 §4.6d; no AI ship carries it | Owner | |
+| 504 | 2026-12-12 | SPEC-94 §10, WLD-001 | Which vehicle construction direction should reach a prototype? | [Keel](design/wasteland/index.html#rigs) first, with Spar and Mantle as alternatives | Owner | Open. Frank specified “you can use a new form of "blocks" as long as they are voxels and recognizable.” |
 
 ## Measurements
 
@@ -1332,6 +1333,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-001 · Drywake visual proposal (codex, gpt-6)
+
+- Frank, verbatim, “Make it on a new branch cut from main (task/WLD-001-wasteland-buggies); main stays as it is.” Also “THIS is STEP 1 after the branching.” Base `6aad4a30`, separate worktree, no merge or push.
+- Frank on the first concept, “this doesn't look like voxel system where a player can place blocks and build it out.” On scope, “and also when I said buggy, i didn't necessarily mean buggy, I just mean vehicle that works in hard terrains, we won't just be doing dunes either btw”. On the cube study, “now it looks like lego, i don't want to hinder you, you can use a new form of "blocks" as long as they are voxels and recognizable. dont be limited or tied to the old ways” and “give me options”.
+- [Book](design/wasteland/index.html) at `580aa1b0` with 37 procedural Blender plates, three sampled voxel rigs, five pack fits, mixed terrain, ferry home and a boarding heist. [ADR-0126](decisions/ADR-0126-wasteland-study.md) is a proposal. Direction remains open at Q504. No production art or Unity changes.
+- spec-required: 1, extra: 0. Browser walkthrough over loopback at 1280 and 390 px. Checked assembly, removal, chip and undo, exploded views, pack, route, job and gallery controls. Validated script syntax, sampled coordinates and assembly indices. [Portable export](../ArtSource/Wasteland/README.md) generated with font notices. Direct file navigation is unavailable in the in-app browser.
+- Documentation check on both this branch and base reports the same missing DMG-020 dependency in ABL-006 and orphan warning. No Unity compile, tests, build or benchmark for this visual study. Handling and networked play remain untested.
 
 ### 2026-12-01 — DEV-034: the district map (claude, claude-opus-5-5)
 - Daniel, 2026-12-01: "Can we make a warframe style map where you can choose to teleport between different playable levels/districts? it should be usable when you click M, for now it should just instantly spawn you in the relevant scene/map when you click and confirm you want to teleport to it, selecting an option should show you a blurb of information about the map, such as what lifeform owns the area, what type of location it is ... Each type of base should be able to sit on Large Asteroids (on the surface), Large Spaceships, Giant Asteroids (interior), (not sure what to call it but a base that sits above a planet), etc. These locations can all be empty for now". Asked three things: M → "M everywhere, move Galaxy Map"; districts → "Places in the one World"; empty districts → "Plain marker only". ADR-0125.

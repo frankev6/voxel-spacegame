@@ -32,7 +32,10 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 - **Ship lines follow Starsector's depth without copying it.** Approved 2D silhouettes come before any 3D build. Form follows function. Use asymmetry with a reason, and refit variants. Human hulls are blocky, alien hulls smooth. Factions come from the existing lore in `Import/Legacy/content/Factions` and the DESIGN-GUIDE faction section.
 - **Look-book ships are concepts, not final designs**, and the 2D ship lines are not approved yet.
 
-## 2. Where things stand (2026-12-11)
+## 2. Where things stand (2026-12-12)
+
+- **This worktree only** · WLD-001 is the [Drywake concept book](design/wasteland/index.html) on `task/WLD-001-wasteland-buggies` from local main `6aad4a30`. Frank wants options before the redesign. Compare Keel, Spar and Mantle, then try the voxel bench. See [Q504 and the log](LEDGER.md#log), [render source](../ArtSource/Wasteland/README.md) and [proposed ADR-0126](decisions/ADR-0126-wasteland-study.md). No game changes. Main and the separate performance checkout stay untouched.
+
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
   - **FLT-017, 3D flight for every ship, on by default** (ADR-0123 amendment 1). One world switch, `Flight3DMode`. AI climbs and dives toward its target's height. Co-op stays planar. Cruise is refused while the mode is on, so by default nobody can cruise. Release builds can't turn it off (ADR-0123 open question 2, Owner).
@@ -45,7 +48,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
   - the lead's source-only batch, none of it compiled or tested: split camera/shadow draws, VSync paced to the 60 Hz sim, sun-swept shadow culling, ray early reject, and double-buffered meshing;
   - the register checked against code, in [VERIFIED-2026-11-10](performance/VERIFIED-2026-11-10.md).
   - `tools/playtest/BENCHMARK_HOLD` blocks benchmark runs until Frank allows them. Astra's uncommitted TST-011 prep files stay uncommitted in the main checkout.
-- **Future idea (not scheduled):** [wasteland buggies](design/ideas/wasteland-buggies.md).
+- [Original ground-game idea](design/ideas/wasteland-buggies.md) predates the branch study.
 
 - **The extraction loop (SPEC-93, ADR-0124), built overnight 2026-11-10 on Frank's word** ("proceed with building it onto the game, write the systems first ... be autonomous and test on your own as well"). Built on `task/EXT-008-den`, merged to `main` and pushed. The den and heist design drafts are in `ArtSource/DenHeist/`, `docs/design/den-heist/` and `docs/design/places/den_*`:
   - the systems (EXT-002–006, 008): the magnet tow, the cargo rule and stowing, the station core on tethers with district blackouts, transponders, watchers, suspicion and Wanted, the alarm director, the den's socket and power;
@@ -83,6 +86,8 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 - **Uncommitted on purpose:** the URP global settings asset that Unity rewrites on open.
 
 ## 3. Next
+
+**On WLD-001** · Frank reviews the [three options](design/wasteland/index.html#rigs). The recommended first playable test after a direction choice is a moving-deck transfer. Keep it separate from the mainline work below. Do not merge this experiment to main.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 
