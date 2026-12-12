@@ -1,0 +1,64 @@
+using Game.App.Drywake;
+using NUnit.Framework;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Game.Tests.EditMode.App
+{
+    [Category("Drywake")]
+    public sealed class DrywakeWorkshopTests
+    {
+        [Test]
+        public void KeelWindow_RejectsSolidArmourButAcceptsOpenTrestle()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var keel=valley.Rides[GarageDesigns.Keel];
+            var eye=new Vector3(2.6f,1.625f,.125f);
+            valley.Sim.Diver.Position=eye-Vector3.up*1.56f;
+            var ray=new Ray(eye,Vector3.left);
+            var solid=valley.Pick(ray,0,0);
+            Assert.That(solid.Ride,Is.SameAs(keel));
+            Assert.That(solid.Issue,Is.EqualTo("Seat blocked"));
+            solid.Issue="";
+            valley.Edit(solid,1);
+            Assert.That(keel.Revision,Is.EqualTo(solid.Revision));
+
+            var frame=valley.Pick(ray,9,0);
+            Assert.That(frame.Issue,Is.Empty);
+            valley.Edit(frame,1);
+            Assert.That(keel.Parts,Does.Contain(frame.Next));
+            Assert.That(valley.Sim.FindSeat(ray,out var selected,out var seat));
+            Assert.That(selected,Is.SameAs(keel));
+            Assert.That(GarageDesigns.Driver(seat));
+        }
+
+        [TestCase(0)]
+        [TestCase(9)]
+        public void Saddle_ReservesTheRidersVolumeEvenForAnOpenFrame(int type)
+        {
+            using var bike=DrywakeHandlingTests.Create(GarageDesigns.Needle);
+            var part=new Fitting(type,new int3(0,5,0),new int3(1));
+            Assert.That(bike.Check(part),Is.EqualTo("Seat blocked"));
+            Assert.That(bike.Change(bike.Revision,null,part,null),Is.False);
+        }
+
+        [Test]
+        public void Plate_CornerOccupiedAfterPreviewBlocksTheWholeCommit()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var keel=valley.Rides[GarageDesigns.Keel];
+            var away=new Vector3(-2.5f,.02f,0);
+            valley.Sim.Diver.Position=away;
+            var plate=valley.Pick(new Ray(new Vector3(.125f,4,.125f),Vector3.down),5,0);
+            Assert.That(plate.Ride,Is.SameAs(keel));
+            Assert.That(plate.Issue,Is.Empty);
+            // The middle of this 4x4 plate is still clear of the pilot.
+            valley.Sim.Diver.Position=plate.Free+new Vector3(.7f,-.88f,.7f);
+            valley.Edit(plate,1);
+            Assert.That(keel.Revision,Is.EqualTo(plate.Revision));
+            valley.Sim.Diver.Position=away;
+            valley.Edit(plate,1);
+            Assert.That(keel.Parts,Does.Contain(plate.Next));
+        }
+    }
+}

@@ -28,19 +28,45 @@ namespace Game.App.Drywake
             return result;
         }
 
+        // Reserve the seated Diver's torso and helmet, including the forward
+        // lean on a saddle. Open Trestle can span a sight line outside the suit.
+        bool BlocksSeat(Fitting seat,Fitting part)
+        {
+            var bounds=new Bounds(part.Center,(float3)part.Size*VoxelShape.Cell);
+            var socket=GarageDesigns.Seat(seat);
+            var facing=GarageDesigns.Orientation(seat);
+            var head=socket+facing*(GarageDesigns.Saddle(seat)
+                ? new Vector3(0,.695f,.38f) : new Vector3(0,.765f,.035f));
+            var suit=new Bounds(head,Vector3.one*.36f);
+            suit.Encapsulate(new Bounds(socket+Vector3.up*.18f,Vector3.one*.36f));
+            if (suit.Intersects(bounds)) return true;
+            if (part.Structural && part.Type>=9) return false;
+
+            // Keep the opening to the boarding socket clear from the aisle.
+            // The hauler boards from its aft deck, paired cabs from either side.
+            var axis=Design==GarageDesigns.Breakwater ? Vector3.back :
+                seat.Center.x<0 ? Vector3.left : Vector3.right;
+            var opening=new Bounds(socket+Vector3.up*.41f,Vector3.one*.30f);
+            opening.Encapsulate(opening.center+facing*axis*3.1f);
+            return opening.Intersects(bounds);
+        }
+
         internal string Check(Fitting part)
         {
             if (Parts.Count>=original.Count+160 || math.any(math.abs(part.Min)>64)) return "Build limit";
+            bool factory=original.Exists(q=>q.Type==part.Type && math.all(q.Min==part.Min) &&
+                math.all(q.Size==part.Size) && q.Turn==part.Turn);
             bool attached=false;
             foreach (var p in Parts)
             {
                 if (Touching(p,part,out bool overlap)) attached=true;
                 if (overlap) return "Occupied";
+                if (!factory && GarageDesigns.IsSeat(p.Type) && BlocksSeat(p,part)) return "Seat blocked";
                 if (!GarageDesigns.IsWheel(p.Type) && !GarageDesigns.IsWheel(part.Type)) continue;
                 var wheel=GarageDesigns.IsWheel(p.Type)?p:part;
                 var other=wheel==p?part:p;
                 var above=wheel.Min+new int3(0,wheel.Size.y,0);
-                if (!part.Structural && original.Exists(p=>p.Type==part.Type && math.all(p.Min==part.Min)) &&
+                if (!part.Structural && factory &&
                     original.Exists(q=>q.Type==p.Type && math.all(q.Min==p.Min))) continue;
                 if (math.all(other.Min<above+new int3(wheel.Size.x,1,wheel.Size.z)) &&
                     math.all(other.Min+other.Size>above)) return "Wheel travel";
@@ -173,14 +199,7 @@ namespace Game.App.Drywake
                     }
                     var issue=ride.Check(placed);
                     if (issue=="" && ride.Body.Velocity.sqrMagnitude>1) issue="Park before fitting";
-                    for (int x=0;x<size.x && issue=="";x++)
-                    for (int y=0;y<size.y && issue=="";y++)
-                    for (int z=0;z<size.z && issue=="";z++)
-                    {
-                        Vector3 probe=((float3)(min+new int3(x,y,z))+.5f)*.25f;
-                        Vector3 centre=ride.Body.Transform(probe);
-                        if (Occupied(centre,ride) || Rocks.Solid(centre)) issue="Blocked";
-                    }
+                    if (issue=="" && Blocked(ride,placed)) issue="Blocked";
                     return new Placement { Ride=ride, Revision=ride.Revision, Prior=part, Next=placed,
                         Point=point, Free=ride.Body.Transform(placed.Center), Size=(float3)size*.25f,
                         Turn=ride.Body.Rotation, Issue=issue, Found=true };
@@ -204,6 +223,21 @@ namespace Game.App.Drywake
 
         static int3 Cell(Vector3 p,float size)=>(int3)math.floor((float3)p/size);
 
+        // The pilot or another rig can move into a corner of a multi-cell
+        // preview before the next fixed tick. Test the whole fitting again.
+        bool Blocked(MotorPool ride,Fitting part)
+        {
+            for (int x=0;x<part.Size.x;x++)
+            for (int y=0;y<part.Size.y;y++)
+            for (int z=0;z<part.Size.z;z++)
+            {
+                Vector3 probe=((float3)(part.Min+new int3(x,y,z))+.5f)*VoxelShape.Cell;
+                Vector3 centre=ride.Body.Transform(probe);
+                if (Occupied(centre,ride) || Rocks.Solid(centre)) return true;
+            }
+            return false;
+        }
+
         bool Occupied(Vector3 p,MotorPool ignore)
         {
             var delta=math.abs((float3)(p-Sim.Diver.Position-Vector3.up*.88f));
@@ -222,7 +256,7 @@ namespace Game.App.Drywake
             int? stock=null;
             bool ok;
             if (!Sim.OnFoot || (at.Point-Sim.Diver.Position).sqrMagnitude>70 ||
-                (action==1 && Occupied(at.Free,ride)))
+                (action==1 && (Occupied(at.Free,ride) || ride!=null && Blocked(ride,at.Next))))
                 ok=false;
             else if (ride==null)
             {
