@@ -20,11 +20,11 @@ namespace Game.App.Drywake
         internal string Hint { get; private set; }
         internal string Inscription { get; private set; }
         internal int Calls { get; private set; }
-        int rest;
+        int rest, horns;
 
         internal float Voice(int i)
         {
-            if (i==2 && !Open) return 0;
+            if ((horns & (1<<i))==0 || (i==2 && !Open)) return 0;
             int t=Beat-i*72;
             return t<=0 ? 0 : Clamp01(t/9f)*Clamp01((118-t)/85f);
         }
@@ -51,19 +51,26 @@ namespace Game.App.Drywake
             if (rest>0) --rest;
             Beat=(int)(sim.Tick%Measure);
             Water=(p-HighWaterMark.Leak).sqrMagnitude<100*100 && rocks.Solid(HighWaterMark.Leak);
+            horns=0;
             Open=false;
             if ((p-BoneChoir.Stage).sqrMagnitude<180*180)
             {
+                // Probe each bell at its grille, behind the sacrificial plug.
+                // The lit mouth and note disappear together when the throat is lost.
+                for (int i=0;i<3;i++)
+                    if (rocks.Solid(BoneChoir.Horn(i)+Vector3.forward*3.625f)) horns|=1<<i;
                 Vector3 plug=BoneChoir.Plug;
                 Open=!rocks.Solid(plug) && !rocks.Solid(plug+Vector3.up*.75f)
                     && !rocks.Solid(plug-Vector3.up*.75f);
                 bool listening=sim.OnFoot && (p-BoneChoir.Shelf).sqrMagnitude<8*8 && p.y>=BoneChoir.Shelf.y-1;
-                if (listening && Open && Beat==216 && Answer<0 && rest==0)
+                if (listening && horns==7 && Open && Beat==216 && Answer<0 && rest==0)
                 {
                     Answer=0;
                     Calls++;
                 }
-                if (listening) Hint=Open ? (Answer<0 ? "Listen past the third note" : null) : "Two voices   /   One silent horn below";
+                if (horns!=7 && (p-plug).sqrMagnitude<32*32)
+                    Hint="Horn damaged   /   Reset playground to restore";
+                else if (listening) Hint=Open ? (Answer<0 ? "Listen past the third note" : null) : "Two voices   /   One silent horn below";
                 else if ((p-plug).sqrMagnitude<24*24)
                     Hint=Open ? "Three voices   /   Follow the blue lamps up" : "X   Cut the salt from the silent horn";
                 else if ((p-Ribs).sqrMagnitude<58*58) Hint="Bone Choir   /   Follow the wind posts";

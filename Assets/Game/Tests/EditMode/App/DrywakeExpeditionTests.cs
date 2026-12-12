@@ -44,6 +44,14 @@ namespace Game.Tests.EditMode.App
             Assert.That(j.Calls,Is.EqualTo(1));
             for (int i=0;i<Expeditions.Measure*2 && j.Calls==1;i++) world.Step(default);
             Assert.That(j.Calls,Is.EqualTo(2));
+            // Drilling through the grille must silence the source and cancel later replies.
+            world.Rocks.Cut(BoneChoir.Horn(1)+Vector3.forward*3.625f,1.6f);
+            for (int i=0;i<Expeditions.Passage+2*Expeditions.Measure;i++)
+            {
+                world.Step(default);
+                Assert.That(j.Voice(1),Is.Zero);
+            }
+            Assert.That(j.Calls,Is.EqualTo(2));
         }
 
         [Test]

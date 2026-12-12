@@ -657,7 +657,7 @@ Shader "Drywake/Ochre"
                         float leaves=smoothstep(.035,.08,i.color.g-i.color.r)*step(i.color.b*1.6,i.color.g);
                         float fruit=step(1.45*i.color.g,i.color.r)*step(2.35*i.color.b,i.color.g);
                         float mottling=hash(floor(q*9.))*.12+noise(q*3.6)*.47;
-                        float3 chlorophyll=pow(i.color.rgb,2.2)*float3(1.18,1.42,.76);
+                        float3 chlorophyll=pow(max(0.,i.color.rgb),2.2)*float3(1.18,1.42,.76);
                         col=lerp(col,chlorophyll*(.55+mottling+.25*n.y+.14*shade)+.01,grotto*leaves);
                         col+=grotto*fruit*float3(.76,.29,.008)*smoothstep(2.4,3.2,i.pos.y);
                     }
