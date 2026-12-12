@@ -630,7 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
-| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6) | 2026-12-12 | b8a673a5 | Drywake third study. Combine Foundry and Trestle and explore the desert routes, fleet and two co-op sites. No runtime work. |
+| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6), drive (gpt-6.3-astra) | 2026-12-12 | 8b911100 | Third study, shared kit and first playable drive in parallel, per Frank. |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |
@@ -1335,6 +1335,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-001 · Owner opens the driving experiment
+
+- Frank, verbatim, “while you do ideation can you have 1 6.3 astra subagent start implementing the new designs, mechanics, and blocks and world we've agreed upon. from now on you and me are pretty much adding features and content, but im happy with our core and i wanna start driving already hahah”. Codex continues the field guide while drive (GPT-6.3 Astra) takes the first playable slice on this branch.
+- On construction, “the trestle blocks being lighter and weaker so if speed is more important, you might skimp on some block health.” On the third kit, “the moult blocks however, remove that completely, it doesnt fit the vision at all.” On terrain, “I love the new verticality in the environment you made, lets keep it in as a biome in the game because its good.” Also “i don't. know why you're so intent in adding big cogs in the background, looks good but doesn't fit unfortunately”.
 
 ### 2026-12-12 — WLD-001 · Drywake II (codex, gpt-6)
 
