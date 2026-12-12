@@ -41,7 +41,7 @@ Shader "Drywake/Sirocco"
                 float night=_Almanac.x,dusk=_Almanac.y;
                 float altitude=saturate(dir.y*1.23);
                 float3 sand=lerp(float3(.302,.741,.811),float3(.988,.158,.043),dusk);
-                float3 zenith=lerp(float3(.017,.199,.543),float3(.073,.004,.117),dusk);
+                float3 zenith=lerp(float3(.017,.199,.543),float3(.062,.002,.091),dusk);
                 float3 color=lerp(sand,zenith,pow(saturate(altitude*(3.37+1.43*dusk)),.66));
                 float3 dark=lerp(float3(.038,.053,.249),float3(.003,.004,.046),pow(saturate(altitude*4.18),.49));
                 color=lerp(color,dark,night);
@@ -58,7 +58,7 @@ Shader "Drywake/Sirocco"
                 // Low sun catches the underside of high cirrus long after the shadow
                 // line has crossed the road. Retain clear intervals around the disc.
                 float strand=smoothstep(.44,.87,cirrus)*smoothstep(.48,1.06,filaments);
-                color+=dusk*float3(.293,.045,.018)*strand*(1.-night);
+                color+=dusk*float3(.18,.022,.011)*strand*(1.-night);
                 color+=night*float3(.009,.008,.029)*strand;
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;
                 float sparkle=seed(floor(chart));
@@ -69,7 +69,7 @@ Shader "Drywake/Sirocco"
                 float3 disc=lerp(float3(1.,.76,.448),float3(.093,.202,.349),night);
                 float radius=lerp(.060+.02*dusk,.032,night);
                 float edge=cos(radius);
-                color+=disc*(.027*pow(s,6.)+.235*pow(s,114.))*float3(1.,1.-.37*dusk,1.-.36*dusk);
+                color+=disc*(.027*pow(s,6.)+.235*pow(s,114.))*float3(1.,1.-.59*dusk,1.-.56*dusk);
                 color+=night*float3(.04,.913,.799)*pow(s,357.);
                 float3 solar=lerp(float3(.921,.938,.637),float3(1.,.703,.336),dusk);
                 color=lerp(color,lerp(solar,float3(1.,.961,.728),night),smoothstep(edge-.00004,edge,s));

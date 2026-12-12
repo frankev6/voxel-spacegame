@@ -3,6 +3,8 @@ Shader "Drywake/Spindrift"
     Properties
     {
         _Print ("Contour pass", Float) = 0
+        [HideInInspector] _PlateDepth ("Driver depth", 2D) = "black" {}
+        [HideInInspector] _PlateColor ("Driver colour", 2D) = "black" {}
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZMode ("Depth test", Float) = 4
     }
     SubShader
@@ -87,6 +89,9 @@ Shader "Drywake/Spindrift"
             CBUFFER_END
             float4 _Almanac;
 
+            TEXTURE2D_X_FLOAT(_PlateDepth);
+            TEXTURE2D_X(_PlateColor);
+
             float4 FullScreen(uint vertexID : SV_VertexID) : SV_POSITION
             {
                 return GetFullScreenTriangleVertexPosition(vertexID);
@@ -95,7 +100,14 @@ Shader "Drywake/Spindrift"
             float distanceAt(int2 p)
             {
                 uint2 q=(uint2)clamp(p, int2(0,0), (int2)_ScaledScreenParams.xy-1);
-                return LinearEyeDepth(LoadSceneDepth(q),_ZBufferParams);
+                float z=LOAD_TEXTURE2D_X(_PlateDepth,q).r;
+                return LinearEyeDepth(z>0. ? z : LoadSceneDepth(q),_ZBufferParams);
+            }
+
+            float3 paperAt(float2 uv)
+            {
+                float3 pigment=SAMPLE_TEXTURE2D_X_LOD(_PlateColor,sampler_LinearClamp,uv,0).rgb;
+                return any(pigment>0.) ? pigment : SampleSceneColor(uv);
             }
 
             half4 Outline(float4 position : SV_POSITION) : SV_Target
@@ -137,7 +149,20 @@ Shader "Drywake/Spindrift"
                 float thread=1.-smoothstep(41.,167.,nearSide);
                 float ink=max(profile*solid,fold*thread);
                 float2 uv=position.xy/_ScaledScreenParams.xy;
-                float3 paper=SampleSceneColor(uv);
+                float3 paper=paperAt(uv);
+                // A narrower printed line between two neighbouring pigments also
+                // picks up coplanar hinges, seals and rubbing strips on the body.
+                float2 stepUV=1.25/_ScaledScreenParams.xy;
+                float3 tint=sqrt(max(0.,paper));
+                float3 cx=sqrt(max(0.,paperAt(uv+float2(stepUV.x,0.))))-
+                          sqrt(max(0.,paperAt(uv-float2(stepUV.x,0.))));
+                float3 cy=sqrt(max(0.,paperAt(uv+float2(0.,stepUV.y))))-
+                          sqrt(max(0.,paperAt(uv-float2(0.,stepUV.y))));
+                float contrast=smoothstep(.034,.33,max(dot(cx,cx),dot(cy,cy)));
+                float reflective=saturate(dot(tint,float3(.28,.55,.17)));
+                float creaseInk=contrast*(.82-.48*reflective);
+                float pigmentReach=nearSide>1500. ? .84 : .14+.46*thread;
+                ink=max(ink,creaseInk*pigmentReach);
                 float glow=smoothstep(.92,1.65,dot(paper,float3(.38,.49,.13)));
                 float3 navy=lerp(float3(.006,.002,.021),float3(.001,.0007,.009),_Almanac.x);
                 return half4(navy,ink*(1.-glow*.97));

@@ -217,6 +217,7 @@ Shader "Drywake/Ochre"
                 float3 key=lerp(float3(1.22,1.04,.82),float3(1.74,.562,.245),dusk);
                 sky=lerp(sky,sky*float3(1.3,.73,1.12),dusk);
                 float3 pigment=pow(max(0.,paint),2.2);
+                float reflective=smoothstep(.092,.51,max(paint.r,max(paint.g,paint.b)));
                 // Fine directional wear, with the same hard breaks under moonlight.
                 if (kind<5 && kind!=1)
                 {
@@ -264,9 +265,9 @@ Shader "Drywake/Ochre"
                     nightColor+=pigment*float3(.03,.25,.32)*top;
                     nightColor+=float3(.002,.047,.076)*pow(saturate(dot(n,normalize(float3(-.7,.52,-.48)))),5.);
                     float side=saturate(dot(n,normalize(float3(-.83,.132,-.43))));
-                    nightColor+=float3(.006,.21,.277)*smoothstep(.74,.97,side)*(.07+.93*top);
+                    nightColor+=float3(.006,.189,.265)*smoothstep(.74,.97,side)*(.07+.93*top)*reflective;
                     nightColor*=1.-.36*(1.-top)*(1.-red);
-                    nightColor+=float3(.071,.021,.015)*pow(amber,6.);
+                    nightColor+=float3(.063,.012,.017)*pow(amber,6.)*(.29+.71*reflective);
                 }
                 if (kind==5 || kind==6)
                 {
@@ -303,9 +304,9 @@ Shader "Drywake/Ochre"
                         float3 reflectedDir=reflect(-v,n);
                         float copper=smoothstep(.73,.984,dot(reflectedDir,normalize(float3(.71,.19,.68))));
                         float blue=smoothstep(.762,.988,dot(reflectedDir,normalize(float3(-.87,.34,-.27))));
-                        float alloy=saturate(.23+1.27*paint.b);
+                        float alloy=saturate(.167+1.11*paint.b)*(.093+.907*reflective);
                         col+=alloy*float3(.177,.072,.023)*copper*(.81+.28*dusk);
-                        col+=alloy*lerp(float3(.017,.073,.119),float3(.017,.277,.379),night)*blue;
+                        col+=alloy*lerp(float3(.017,.073,.119),float3(.014,.193,.274),night)*blue;
                     }
                 }
                 float haze=1.-exp2(-.00018*max(0.,d-14.)*pow(d,.35)-.33*smoothstep(15.,150.,d));
@@ -337,12 +338,13 @@ Shader "Drywake/Ochre"
                     col+=float3(.389,.244,.073)*dusk*throwLight*saturate(.25+pigment.r);
                     col+=float3(.003,.105,.123)*night*throwLight;
                     col*=lerp(float3(1.,1.,1.),float3(.71,.86,.94),flank*(1.-sunny)*.64);
+                    col+=dusk*float3(.274,.129,.026)*flank*(.36+.64*saturate(pigment.r));
                     float scatter=exp(-.46*dot(spill,spill));
                     col+=night*float3(.272,.019,.028)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
                     col+=night*float3(.012,.162,.293)*exp(-.06*pool);
-                    col*=1.-.55*exp(-.29*pool);
+                    col*=1.-.72*exp(-.237*pool);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
                     // Warm spill along the freight road fades at the foot of each lamp.
                     float row=round((i.pos.z-12.)*.25);
@@ -367,7 +369,10 @@ Shader "Drywake/Ochre"
                 if (kind!=1 && kind<5)
                 {
                     // A narrow navy lip at grazing angles complements the screen contours.
-                    float lip=1.-smoothstep(.035,.215,saturate(dot(n,v)));
+                    float lip=1.-smoothstep(.035,.19,saturate(dot(n,v)));
+                    float shadeWeight=1.-smoothstep(.026,.228,dot(col,float3(.27,.62,.11)));
+                    col*=1.-float3(.14,.32,.21)*shadeWeight*night;
+                    if (kind==3) col*=float3(.43,.29,.37);
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
@@ -375,9 +380,9 @@ Shader "Drywake/Ochre"
                 col=lerp(col,horizon,saturate(haze));
                 if (kind==6)
                 {
-                    float3 lineColor=lerp(float3(.061,.016,.031),float3(.009,.007,.065),night);
+                    float3 lineColor=lerp(float3(.061,.016,.031),float3(.005,.004,.047),night);
                     float lineFade=1.-smoothstep(57.,143.,d);
-                    col=lerp(col,lineColor,sedimentInk*lineFade*(.37+.26*night));
+                    col=lerp(col,lineColor,sedimentInk*lineFade*(.48+.25*night));
                 }
                 // Subtle screen-space printed stipple, locked to physical pixels.
                 float2 pixel=i.clip.xy;
