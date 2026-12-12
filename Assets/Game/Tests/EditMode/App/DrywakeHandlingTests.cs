@@ -104,9 +104,9 @@ namespace Game.Tests.EditMode.App
         public void Steering_BankedBowlKeepsItsLineUntilCommandedToTurn(int design, bool turn)
         {
             using var ride = Create(design);
-            using var road = new Badlands();
-            Assert.That(road.Sample(new Vector3(456, 48, 64), 64, out var surface));
-            ride.Place(new Pose(surface.Point, Quaternion.identity));
+            using var sand = new Sand();
+            using var road = new Badlands(sand: sand);
+            ride.Place(new Pose(new Vector3(456, sand.Height(456, 64), 64), Quaternion.identity));
             float peak = 0;
             for (int tick = 0; tick < (turn ? 150 : 360); tick++)
             {
