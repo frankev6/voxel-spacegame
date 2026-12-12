@@ -204,6 +204,10 @@ The Keel should be quick to understand and rewarding to correct. Give the driver
 
 Use the [arch](../design/wasteland/r2/img/arch.jpg), [breach](../design/wasteland/r2/img/cut-2.jpg), [launch](../design/wasteland/r2/img/launch.jpg) and [high road](../design/wasteland/r2/img/summit.jpg) as composition, scale and material references. Match them in Unity from the player's height. Keep layers of worn stone, fracture, mineral streaks, sun-bleached ledges, dark cavities, grit in tread, latches, salt bloom and edges polished by use. Avoid toy proportions, smooth polygonal cliffs, uniform stacked cubes, visible texture tiling and a single orange wash.
 
+**Day and night.** Frank chose **Ink & Iron** in daylight and **Midnight Run Ink** after dark. Keep the same paint, fabric, exposed metal, wear and panel markings as the light changes. The reference Keel and Diver use scarlet enamel, cream accents and blue steel. Keep their colours identifiable under cobalt moonlight and warm running lights. Use heavier outlines on silhouettes, fine lines at joints and subtle dithering at full resolution. Check the Diver’s shoulder plates and the Keel’s front guard through the transition.
+
+The [Blender study](../../ArtSource/Wasteland/treatments/study.py) uses `enamel`, `sundown` and `midnight` for the matched shots. Add `--chase` for the second camera or use `cycle` for a time-lapse. The earlier `noir` study used different paint. The lighting transition is a visual reference for Unity.
+
 **One wind direction ties the scene together.** Sample a shared wind field for crest trails, near-ground streamers, airborne grit, scarf, exhaust drift and old hanging cables. Let gusts cross the valley in patches. Sheltered faces, doorways and tunnels attenuate the wind. Give the player clean intervals to read the terrain.
 
 | Moment | Visual response | Sound and camera response |
@@ -416,7 +420,7 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | # | Question | Default | Decider |
 |---|---|---|---|
 | 1 | Which structural kit? | Resolved. Foundry and lighter, weaker Trestle share a grid. See ledger 505. | Owner |
-| 2 | Which palette and finish? | Keep Oxide as the comparison baseline pending Frank’s art review. Match worn surfaces, varied material and clear silhouettes across lighting. The [five style studies](../../ArtSource/Wasteland/treatments/study.py) remain comparisons. No new art style has been approved by this spec. See ledger 506. | Owner |
+| 2 | Which palette and finish? | Resolved on December 12. Frank chose Ink & Iron by day and Midnight Run Ink by night, with the same vehicle and character materials throughout. See §5.4 and ledger 506. | Owner |
 | 3 | What scale makes the valley feel open? | Test the §3.2 travel times, multiple exits and sight lines first. Treat the suggested area as provisional. | Lead |
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
 

@@ -1233,7 +1233,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 503 | 2026-11-08 | SPEC-21 Q71, WPN-019 | Charge beam: does releasing the trigger cancel a charge; a HUD warning and sound for the targeted player; the values (1.5 s charge, 3 s burn, 30°/s track, 36,000 damage, 8 s cycle); should AI ships carry it? | Sequence commits once triggered; in-world lock ring only; values as SPEC-21 §4.6d; no AI ship carries it | Owner | |
 | 504 | 2026-12-12 | SPEC-94 §10, WLD-001 | Which vehicle construction direction should reach a prototype? | [Keel](design/wasteland/index.html#rigs) first | Owner | Reframed by Frank, “the three vehicles are all great and actually fit within the same world which is great. what I meant when i said "give me options" was referring to the voxel/block types” |
 | 505 | 2026-12-12 | SPEC-94 §10 Q1, WLD-001 | Which kit should define vehicle and world construction? | [Foundry](design/wasteland/r2/index.html#kits) with Trestle on one grid | Owner | Frank chose “we will ultimately add both kits to the game and make them work together, the trestle blocks being lighter and weaker so if speed is more important, you might skimp on some block health.” Also “the moult blocks however, remove that completely, it doesnt fit the vision at all.” |
-| 506 | 2026-12-12 | SPEC-94 §10 Q2, WLD-001 | Which palette should define the valley? | [Oxide](design/wasteland/r2/index.html#paint), with Fjord and Bruise alternatives | Owner | Open. Frank said “i don't like the "cutesy/calm" color palette chosen, give me options” |
+| 506 | 2026-12-12 | SPEC-94 §10 Q2, WLD-001 | Which palette should define the valley? | [Ink & Iron to Midnight Run Ink](specs/SPEC-94-wasteland.md#54-the-environment-must-feel-finished-at-walking-speed-and-at-full-throttle) with consistent character and vehicle materials | Owner | Resolved. Frank chose “my final winners 03 ink and iron and midnight run ink” and requested continuity across the cycle. |
 | 507 | 2026-12-12 | SPEC-94 §10 Q3 | How large should the open playground be? | Approximately 2 × 2 km initially, judge travel times and route choice | Lead | Open tuning default. Frank said “the current one does not feel like an open world and doesn't have variety”. |
 | 508 | 2026-12-12 | SPEC-94 §10 Q4 | How much handling assistance should the first pass give? | Low-speed bike balance, progressive steering and manual recovery | Lead | Open tuning default. Frank said “great suspension and vehicle physics”. |
 | 509 | 2026-12-12 | SPEC-94 §§1–3, ADR-0127 | What takes priority in the first slice? | Solo exploration, driving, the Diver, breakage, environment and ship cleanup | Owner | Resolved. Frank said “no need for the heist aspects yet, i want to nail the feeling and the day to day of the game before the full gameplay loop.” |
@@ -1349,6 +1349,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-001 · Day and night direction
+
+- `003a1cba` · Frank selected Ink & Iron and Midnight Run Ink. Recorded the decision in SPEC-94 §5.4 and question 506. The night reference now lights the daylight paint and wear under a cobalt sky. Sunset is a proposed transition.
+- Compared the Blender shader nodes, parameter values, ramps and links across all three times in both shots. The 32 materials matched in each shot. Verified four new 2048 × 1200 stills. The [lighting sequence](../ArtSource/Wasteland/treatments/cycle.py) reuses one set of meshes and materials. All 49 frames rendered and the encoded clip decoded successfully. Unity implementation remains separate.
+- Blender reported one 64 KiB allocation at process exit. The docs check still reports the pre-existing ABL-006 dependency on DMG-020.
 
 ### 2026-12-12 — WLD-003 and WLD-004 · Ground inputs (Astra A and B)
 - Integrated ec6b715a and 9ef635e5. Validated connected plans with Blender 5.2.2. Baked 6,622,541 bytes, including articulated Diver. Integrated B’s 9bae0639. Further changes to these producers will be recorded with the first playable. Editor tests for this batch still pending the corresponding consumers.
