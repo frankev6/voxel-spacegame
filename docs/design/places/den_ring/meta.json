@@ -1,0 +1,390 @@
+{
+ "key": "den_ring",
+ "cell": 4.0,
+ "bounds": [
+  [
+   -520,
+   -176,
+   -520
+  ],
+  [
+   520,
+   176,
+   520
+  ]
+ ],
+ "shots": [
+  {
+   "name": "overview",
+   "kind": "overview",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/overview.jpg",
+   "eye": [
+    780.0,
+    -988.0,
+    572.0
+   ],
+   "target": [
+    0.0,
+    0.0,
+    -52.0
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "Arrival",
+   "rot": 0
+  },
+  {
+   "name": "plan0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/plan0.jpg",
+   "eye": [
+    0.0,
+    0.0,
+    1020
+   ],
+   "target": [
+    0.0,
+    0.001,
+    -520
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    1200,
+    406
+   ],
+   "cut": [
+    "z",
+    10
+   ],
+   "caption": "Plan: the Hearth and the side halls (cut at +10 m)",
+   "rot": 0
+  },
+  {
+   "name": "plan1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/plan1.jpg",
+   "eye": [
+    0.0,
+    0.0,
+    1020
+   ],
+   "target": [
+    0.0,
+    0.001,
+    -520
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    1200,
+    406
+   ],
+   "cut": [
+    "z",
+    -420
+   ],
+   "caption": "Plan: the Sump (cut at -420 m)",
+   "rot": 0
+  },
+  {
+   "name": "section0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/section0.jpg",
+   "eye": [
+    0.0,
+    2000,
+    0.0
+   ],
+   "target": [
+    0.0,
+    0,
+    0.0
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    1200,
+    1200
+   ],
+   "cut": [
+    "y",
+    0
+   ],
+   "caption": "Section: the ring face: Circuit, rooms, Knot and spokes",
+   "rot": 0
+  },
+  {
+   "name": "section1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/section1.jpg",
+   "eye": [
+    2000,
+    0.0,
+    0.0
+   ],
+   "target": [
+    0,
+    0.0,
+    0.0
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    406,
+    1200
+   ],
+   "cut": [
+    "x",
+    0
+   ],
+   "caption": "Section: edge-on through the Knot, the Lookout and the Sump",
+   "rot": 0
+  },
+  {
+   "name": "poi01",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi01.jpg",
+   "eye": [
+    190,
+    -230,
+    90
+   ],
+   "target": [
+    0,
+    0,
+    20
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "1  The Knot",
+   "rot": 0
+  },
+  {
+   "name": "poi02",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi02.jpg",
+   "eye": [
+    150,
+    -60,
+    40
+   ],
+   "target": [
+    -70.70663706551932,
+    -84.26488874308758,
+    6
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "2  The Hearth",
+   "rot": 0
+  },
+  {
+   "name": "poi03",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi03.jpg",
+   "eye": [
+    370.8379890007493,
+    0.0,
+    -197.1780563700742
+   ],
+   "target": [
+    234.8610194577137,
+    0.0,
+    -348.1957804731175
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "3  The Circuit",
+   "rot": 0
+  },
+  {
+   "name": "poi04",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi04.jpg",
+   "eye": [
+    70,
+    -70,
+    -360
+   ],
+   "target": [
+    0,
+    0,
+    -440
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "4  The Sump",
+   "rot": 0
+  },
+  {
+   "name": "poi05",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi05.jpg",
+   "eye": [
+    -340,
+    -60,
+    40
+   ],
+   "target": [
+    -440,
+    10,
+    -10
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "5  Trade hall",
+   "rot": 0
+  },
+  {
+   "name": "poi06",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi06.jpg",
+   "eye": [
+    350,
+    -60,
+    40
+   ],
+   "target": [
+    440,
+    20,
+    -10
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "6  Foundry",
+   "rot": 0
+  },
+  {
+   "name": "poi07",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi07.jpg",
+   "eye": [
+    560,
+    -380,
+    520
+   ],
+   "target": [
+    321.7386661099708,
+    0.0,
+    269.97079606834654
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "7  The break",
+   "rot": 0
+  },
+  {
+   "name": "poi08",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi08.jpg",
+   "eye": [
+    0,
+    -30,
+    404
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "8  The Lookout",
+   "rot": 0
+  },
+  {
+   "name": "poi09",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi09.jpg",
+   "eye": [
+    0,
+    -380,
+    160
+   ],
+   "target": [
+    -260,
+    -900,
+    120
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "9  Gate yard",
+   "rot": 0
+  },
+  {
+   "name": "view00",
+   "kind": "view",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/view00.jpg",
+   "eye": [
+    700,
+    -1300,
+    300
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "Arrival: the Old Ring, two thirds awake",
+   "rot": 0
+  }
+ ]
+}

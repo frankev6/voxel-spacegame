@@ -1,0 +1,404 @@
+{
+ "key": "den_hulk",
+ "cell": 8.0,
+ "bounds": [
+  [
+   -176,
+   -520,
+   -128
+  ],
+  [
+   176,
+   520,
+   200
+  ]
+ ],
+ "shots": [
+  {
+   "name": "overview",
+   "kind": "overview",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/overview.jpg",
+   "eye": [
+    780.0,
+    -988.0,
+    608.0
+   ],
+   "target": [
+    0.0,
+    0.0,
+    -16.0
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "Arrival"
+  },
+  {
+   "name": "plan0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/plan0.jpg",
+   "eye": [
+    0.0,
+    0.0,
+    700
+   ],
+   "target": [
+    0.0,
+    0.001,
+    -128
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    473,
+    1400
+   ],
+   "cut": [
+    "z",
+    -8
+   ],
+   "caption": "Plan: Hearth deck (cut at -8 m)"
+  },
+  {
+   "name": "plan1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/plan1.jpg",
+   "eye": [
+    0.0,
+    0.0,
+    700
+   ],
+   "target": [
+    0.0,
+    0.001,
+    -128
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    473,
+    1400
+   ],
+   "cut": [
+    "z",
+    64
+   ],
+   "caption": "Plan: Spine (cut at +64 m)"
+  },
+  {
+   "name": "plan2",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/plan2.jpg",
+   "eye": [
+    0.0,
+    0.0,
+    700
+   ],
+   "target": [
+    0.0,
+    0.001,
+    -128
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    473,
+    1400
+   ],
+   "cut": [
+    "z",
+    160
+   ],
+   "caption": "Plan: Bridge (cut at +160 m)"
+  },
+  {
+   "name": "section0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/section0.jpg",
+   "eye": [
+    2000,
+    0.0,
+    36.0
+   ],
+   "target": [
+    0,
+    0.0,
+    36.0
+   ],
+   "fov": 50.0,
+   "ortho": 1040,
+   "size": [
+    1400,
+    441
+   ],
+   "cut": [
+    "x",
+    0
+   ],
+   "caption": "Section: along the keel"
+  },
+  {
+   "name": "section1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/section1.jpg",
+   "eye": [
+    0.0,
+    2010,
+    36.0
+   ],
+   "target": [
+    0.0,
+    10,
+    36.0
+   ],
+   "fov": 50.0,
+   "ortho": 352,
+   "size": [
+    1400,
+    1304
+   ],
+   "cut": [
+    "y",
+    10
+   ],
+   "caption": "Section: across the Hearth"
+  },
+  {
+   "name": "poi01",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi01.jpg",
+   "eye": [
+    360,
+    -120,
+    40
+   ],
+   "target": [
+    100,
+    10,
+    0
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "1  Hangar mouth"
+  },
+  {
+   "name": "poi02",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi02.jpg",
+   "eye": [
+    76,
+    -104,
+    14
+   ],
+   "target": [
+    0,
+    22,
+    -18
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "2  The Hearth"
+  },
+  {
+   "name": "poi03",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi03.jpg",
+   "eye": [
+    0,
+    150,
+    60
+   ],
+   "target": [
+    0,
+    -200,
+    48
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "3  The Spine"
+  },
+  {
+   "name": "poi04",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi04.jpg",
+   "eye": [
+    56,
+    -330,
+    28
+   ],
+   "target": [
+    0,
+    -440,
+    -6
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "4  The Breaker"
+  },
+  {
+   "name": "poi05",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi05.jpg",
+   "eye": [
+    90,
+    150,
+    150
+   ],
+   "target": [
+    0,
+    262,
+    40
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "5  Trade dock"
+  },
+  {
+   "name": "poi06",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi06.jpg",
+   "eye": [
+    44,
+    330,
+    -12
+   ],
+   "target": [
+    -24,
+    384,
+    -34
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "6  Foundry"
+  },
+  {
+   "name": "poi07",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi07.jpg",
+   "eye": [
+    -40,
+    -292,
+    142
+   ],
+   "target": [
+    -40,
+    200,
+    120
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "7  The Bridge"
+  },
+  {
+   "name": "poi08",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi08.jpg",
+   "eye": [
+    40,
+    560,
+    80
+   ],
+   "target": [
+    -120,
+    1000,
+    40
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "8  Gate yard"
+  },
+  {
+   "name": "poi09",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/poi09.jpg",
+   "eye": [
+    -340,
+    20,
+    50
+   ],
+   "target": [
+    -110,
+    54,
+    14
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": null,
+   "caption": "9  The breach"
+  },
+  {
+   "name": "view00",
+   "kind": "view",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_hulk/img/view00.jpg",
+   "eye": [
+    0,
+    -40,
+    1500
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1280,
+    720
+   ],
+   "cut": [
+    "z",
+    60
+   ],
+   "caption": "Top-down, the hull lid off"
+  }
+ ]
+}

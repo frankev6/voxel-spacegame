@@ -1,0 +1,441 @@
+{
+ "key": "den_rift",
+ "cell": 4.0,
+ "bounds": [
+  [
+   -260,
+   -760,
+   -180
+  ],
+  [
+   300,
+   760,
+   260
+  ]
+ ],
+ "shots": [
+  {
+   "name": "overview",
+   "kind": "overview",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/overview.jpg",
+   "eye": [
+    1160.0,
+    -1444.0,
+    876.0000000000001
+   ],
+   "target": [
+    20.0,
+    0.0,
+    -36.0
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "Arrival",
+   "rot": 0
+  },
+  {
+   "name": "plan0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan0.jpg",
+   "eye": [
+    20.0,
+    0.0,
+    760
+   ],
+   "target": [
+    20.0,
+    0.001,
+    -180
+   ],
+   "fov": 50.0,
+   "ortho": 1520,
+   "size": [
+    1200,
+    442
+   ],
+   "cut": [
+    "z",
+    30
+   ],
+   "caption": "Plan: the Rift at the Table (cut at +30 m)",
+   "rot": 90
+  },
+  {
+   "name": "plan1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan1.jpg",
+   "eye": [
+    20.0,
+    0.0,
+    760
+   ],
+   "target": [
+    20.0,
+    0.001,
+    -180
+   ],
+   "fov": 50.0,
+   "ortho": 1520,
+   "size": [
+    1200,
+    442
+   ],
+   "cut": [
+    "z",
+    -40
+   ],
+   "caption": "Plan: the lower decks (cut at -40 m)",
+   "rot": 90
+  },
+  {
+   "name": "plan2",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan2.jpg",
+   "eye": [
+    20.0,
+    0.0,
+    760
+   ],
+   "target": [
+    20.0,
+    0.001,
+    -180
+   ],
+   "fov": 50.0,
+   "ortho": 1520,
+   "size": [
+    1200,
+    442
+   ],
+   "cut": [
+    "z",
+    200
+   ],
+   "caption": "Plan: the bridge tower (cut at +200 m)",
+   "rot": 90
+  },
+  {
+   "name": "section0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/section0.jpg",
+   "eye": [
+    2020,
+    0.0,
+    40.0
+   ],
+   "target": [
+    20,
+    0.0,
+    40.0
+   ],
+   "fov": 50.0,
+   "ortho": 1520,
+   "size": [
+    1200,
+    347
+   ],
+   "cut": [
+    "x",
+    20
+   ],
+   "caption": "Section: along the ship, through the Rift",
+   "rot": 0
+  },
+  {
+   "name": "section1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/section1.jpg",
+   "eye": [
+    20.0,
+    1850,
+    40.0
+   ],
+   "target": [
+    20.0,
+    -150,
+    40.0
+   ],
+   "fov": 50.0,
+   "ortho": 560,
+   "size": [
+    1200,
+    942
+   ],
+   "cut": [
+    "y",
+    -150
+   ],
+   "caption": "Section: the aft half's open face, decks and berths",
+   "rot": 0
+  },
+  {
+   "name": "poi01",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi01.jpg",
+   "eye": [
+    -210,
+    10,
+    70
+   ],
+   "target": [
+    40,
+    12,
+    40
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "1  The Rift",
+   "rot": 0
+  },
+  {
+   "name": "poi02",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi02.jpg",
+   "eye": [
+    96,
+    -40,
+    70
+   ],
+   "target": [
+    10,
+    30,
+    40
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "2  The Table",
+   "rot": 0
+  },
+  {
+   "name": "poi03",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi03.jpg",
+   "eye": [
+    40,
+    -40,
+    30
+   ],
+   "target": [
+    -40,
+    -160,
+    10
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "3  Aft face berths",
+   "rot": 0
+  },
+  {
+   "name": "poi04",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi04.jpg",
+   "eye": [
+    -60,
+    -150,
+    -10
+   ],
+   "target": [
+    40,
+    -420,
+    -20
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "4  Into the decks",
+   "rot": 0
+  },
+  {
+   "name": "poi05",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi05.jpg",
+   "eye": [
+    0,
+    -830,
+    30
+   ],
+   "target": [
+    0,
+    -640,
+    6
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "5  The Breaker",
+   "rot": 0
+  },
+  {
+   "name": "poi06",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi06.jpg",
+   "eye": [
+    -30,
+    -460,
+    180
+   ],
+   "target": [
+    60,
+    200,
+    100
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "6  Bridge tower",
+   "rot": 0
+  },
+  {
+   "name": "poi07",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi07.jpg",
+   "eye": [
+    289.6470588235294,
+    260,
+    118.94117647058823
+   ],
+   "target": [
+    109.64705882352942,
+    340,
+    78.94117647058823
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "7  Trade dock",
+   "rot": 0
+  },
+  {
+   "name": "poi08",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi08.jpg",
+   "eye": [
+    48.85714285714286,
+    530,
+    60.14285714285714
+   ],
+   "target": [
+    2.8571428571428577,
+    590,
+    40.14285714285714
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "8  Bow foundry",
+   "rot": 0
+  },
+  {
+   "name": "poi09",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi09.jpg",
+   "eye": [
+    -300,
+    -60,
+    140
+   ],
+   "target": [
+    -720,
+    200,
+    80
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "9  Gate yard",
+   "rot": 0
+  },
+  {
+   "name": "view00",
+   "kind": "view",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/view00.jpg",
+   "eye": [
+    180,
+    20,
+    60
+   ],
+   "target": [
+    -20,
+    -140,
+    20
+   ],
+   "fov": 55,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "The fracture face: decks like a doll's house",
+   "rot": 0
+  },
+  {
+   "name": "view01",
+   "kind": "view",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/view01.jpg",
+   "eye": [
+    240,
+    -60,
+    420
+   ],
+   "target": [
+    20,
+    12,
+    30
+   ],
+   "fov": 50,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "Over the Rift from above",
+   "rot": 0
+  }
+ ]
+}

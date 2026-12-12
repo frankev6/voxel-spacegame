@@ -1,0 +1,369 @@
+{
+ "key": "den_geode",
+ "cell": 8.0,
+ "bounds": [
+  [
+   -416,
+   -448,
+   -400
+  ],
+  [
+   416,
+   416,
+   424
+  ]
+ ],
+ "shots": [
+  {
+   "name": "overview",
+   "kind": "overview",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/overview.jpg",
+   "eye": [
+    648.0,
+    -836.8,
+    487.20000000000005
+   ],
+   "target": [
+    0.0,
+    -16.0,
+    -31.200000000000003
+   ],
+   "fov": 40,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "Arrival",
+   "rot": 0
+  },
+  {
+   "name": "plan0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/plan0.jpg",
+   "eye": [
+    0.0,
+    -16.0,
+    924
+   ],
+   "target": [
+    0.0,
+    -15.999,
+    -400
+   ],
+   "fov": 50.0,
+   "ortho": 864,
+   "size": [
+    1155,
+    1200
+   ],
+   "cut": [
+    "z",
+    60
+   ],
+   "caption": "Plan: the Well at the market's height (cut at +60 m)",
+   "rot": 0
+  },
+  {
+   "name": "plan1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/plan1.jpg",
+   "eye": [
+    0.0,
+    -16.0,
+    924
+   ],
+   "target": [
+    0.0,
+    -15.999,
+    -400
+   ],
+   "fov": 50.0,
+   "ortho": 864,
+   "size": [
+    1155,
+    1200
+   ],
+   "cut": [
+    "z",
+    -120
+   ],
+   "caption": "Plan: the Well at the foundry's height (cut at -120 m)",
+   "rot": 0
+  },
+  {
+   "name": "plan2",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/plan2.jpg",
+   "eye": [
+    0.0,
+    -16.0,
+    924
+   ],
+   "target": [
+    0.0,
+    -15.999,
+    -400
+   ],
+   "fov": 50.0,
+   "ortho": 864,
+   "size": [
+    1155,
+    1200
+   ],
+   "cut": [
+    "z",
+    -270
+   ],
+   "caption": "Plan: the breaker floor (cut at -270 m)",
+   "rot": 0
+  },
+  {
+   "name": "section0",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/section0.jpg",
+   "eye": [
+    0.0,
+    2000,
+    12.0
+   ],
+   "target": [
+    0.0,
+    0,
+    12.0
+   ],
+   "fov": 50.0,
+   "ortho": 832,
+   "size": [
+    1200,
+    1188
+   ],
+   "cut": [
+    "y",
+    0
+   ],
+   "caption": "Section: through the Well, east to west",
+   "rot": 0
+  },
+  {
+   "name": "section1",
+   "kind": "plans",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/section1.jpg",
+   "eye": [
+    2000,
+    -16.0,
+    12.0
+   ],
+   "target": [
+    0,
+    -16.0,
+    12.0
+   ],
+   "fov": 50.0,
+   "ortho": 864,
+   "size": [
+    1200,
+    1144
+   ],
+   "cut": [
+    "x",
+    0
+   ],
+   "caption": "Section: through the Throat, south to north",
+   "rot": 0
+  },
+  {
+   "name": "poi01",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi01.jpg",
+   "eye": [
+    300,
+    -260,
+    560
+   ],
+   "target": [
+    0,
+    0,
+    330
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "1  The Crown",
+   "rot": 0
+  },
+  {
+   "name": "poi02",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi02.jpg",
+   "eye": [
+    70,
+    -96,
+    -40
+   ],
+   "target": [
+    -30,
+    40,
+    90
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "2  The Well",
+   "rot": 0
+  },
+  {
+   "name": "poi03",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi03.jpg",
+   "eye": [
+    28.353142970386564,
+    -73.46666218300807,
+    54
+   ],
+   "target": [
+    -38.82285676537812,
+    -144.88887394336024,
+    24
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "3  A niche",
+   "rot": 0
+  },
+  {
+   "name": "poi04",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi04.jpg",
+   "eye": [
+    90,
+    -90,
+    -220
+   ],
+   "target": [
+    0,
+    0,
+    -296
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "4  The Breaker",
+   "rot": 0
+  },
+  {
+   "name": "poi05",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi05.jpg",
+   "eye": [
+    0,
+    -420,
+    -150
+   ],
+   "target": [
+    0,
+    -150,
+    -250
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "5  The Throat",
+   "rot": 0
+  },
+  {
+   "name": "poi06",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi06.jpg",
+   "eye": [
+    200,
+    -50,
+    66
+   ],
+   "target": [
+    296,
+    30,
+    30
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "6  Market cavern",
+   "rot": 0
+  },
+  {
+   "name": "poi07",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi07.jpg",
+   "eye": [
+    -196,
+    -14,
+    -118
+   ],
+   "target": [
+    -290,
+    34,
+    -146
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "7  Foundry",
+   "rot": 0
+  },
+  {
+   "name": "poi08",
+   "kind": "inside",
+   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_geode/img/poi08.jpg",
+   "eye": [
+    80,
+    -480,
+    40
+   ],
+   "target": [
+    40,
+    -1050,
+    -100
+   ],
+   "fov": 58,
+   "ortho": null,
+   "size": [
+    1024,
+    576
+   ],
+   "cut": null,
+   "caption": "8  Gate yard",
+   "rot": 0
+  }
+ ]
+}
