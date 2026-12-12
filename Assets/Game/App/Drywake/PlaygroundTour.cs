@@ -84,7 +84,7 @@ namespace Game.App.Drywake
             {
                 sky.SetTime(.138f);
                 ride = sim.Rides[GarageDesigns.Keel];
-                ride.Place(new Pose(new Vector3(-130, .04f, 284), Quaternion.Euler(0, -90, 0)));
+                ride.Place(new Pose(new Vector3(-174, .04f, 284), Quaternion.Euler(0, -90, 0)));
                 world.Step(default);
                 var seat = ride.Parts.Find(GarageDesigns.Driver);
                 var request = new SeatRequest(sim.Tick, sim.Tick, new PersistentId(1), ride, seat);
@@ -107,7 +107,8 @@ namespace Game.App.Drywake
                 float speed = ride.Motion.Speed;
                 peak = Mathf.Max(peak, -speed);
                 if (arc > 135) shot = 1;
-                float pedal = frame < 10 ? 0 : shot == 0 ? -1 : 1;
+                // Ease off on the runout before the rock shoulder.
+                float pedal = frame < 10 || frame >= 144 ? 0 : shot == 0 ? -1 : 1;
                 float steer = frame < 49 ? 0 : shot == 0 ? 1 : speed < -1 || arc > 170 ? 0 : -1;
                 if (k == 0 && frame % 3 == 0)
                     File.AppendAllText(Path.Combine(folder, "turn.tsv"),
