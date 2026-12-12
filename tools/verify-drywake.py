@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Run a bounded capture in the actual Unity player, writing only to the requested proof folder."""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+root = pathlib.Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--app', type=pathlib.Path, default=root / 'Builds/Unity/Drywake.app')
+parser.add_argument('--output', type=pathlib.Path, default=root / 'Logs/wld/player-proof')
+args = parser.parse_args()
+out = args.output.resolve()
+out.mkdir(parents=True, exist_ok=True)
+exe = args.app.resolve() / 'Contents/MacOS/Drywake'
+result = out / 'result.txt'
+log = out / 'player.log'
+result.unlink(missing_ok=True)
+plates = ['start', 'keel', 'arch', 'flight', 'tunnel', 'eject', 'basalt-before', 'basalt-after']
+for plate in plates:
+    (out / (plate + '.png')).unlink(missing_ok=True)
+with (out / 'stdout').open('w') as stdout:
+    run = subprocess.run([str(exe), '-screen-fullscreen', '0', '-screen-width', '1280',
+                          '-screen-height', '720', '-logFile', str(log), '-drywakeProof', str(out)],
+                         stdout=stdout, stderr=subprocess.STDOUT, timeout=90)
+summary = result.read_text() if result.exists() else 'No result'
+print(summary, out)
+errors = [line for line in log.read_text(errors='replace').splitlines()
+          if 'Exception:' in line or 'Assertion failed' in line] if log.exists() else ['No player log']
+missing = [plate for plate in plates if not (out / (plate + '.png')).is_file()]
+if run.returncode or errors or missing or not summary.startswith('PASS '):
+    print('Errors', errors[:5], 'Missing captures', missing, file=sys.stderr)
+    sys.exit(1)

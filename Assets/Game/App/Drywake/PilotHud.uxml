@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PilotHud.uss" />
+    <ui:VisualElement name="cockpit" picking-mode="Ignore">
+        <ui:VisualElement class="strap">
+            <ui:Label class="stamp" text="DRYWAKE    /    01" />
+            <ui:Label name="mission" text="Board the Breakwater" />
+            <ui:Label name="range" />
+        </ui:VisualElement>
+        <ui:VisualElement class="dial">
+            <ui:Label name="rig" class="stamp" />
+            <ui:Label name="reading" />
+            <ui:Label name="fuel" />
+        </ui:VisualElement>
+        <ui:Label name="notice" />
+        <ui:Label name="keys" />
+        <ui:Label name="aim" text="+" />
+    </ui:VisualElement>
+</ui:UXML>

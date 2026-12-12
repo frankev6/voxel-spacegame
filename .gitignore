@@ -50,3 +50,7 @@ __pycache__/
 # Mono/Unity crash dumps
 mono_crash.*
 *.mem.*.blob
+
+# Generated Drywake player scene and procedural mesh bake
+/Assets/DrywakeBake/
+/Assets/DrywakeBake.meta

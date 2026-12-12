@@ -17,6 +17,10 @@ namespace Game.App.Boot
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         internal static void Boot()
         {
+#if !DRYWAKE_PLAYER
+#if UNITY_EDITOR
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == "Assets/DrywakeBake/Drywake.unity") return;
+#endif
             if (GameRoot.Instance != null) return;
             if (World.DefaultGameObjectInjectionWorld == null) DefaultWorldInitialization.Initialize(WorldName, false);
             var prefab = Resources.Load<GameRoot>("GameRoot");                 // the one allowed Resources.Load (conventions §3.2)
@@ -28,6 +32,7 @@ namespace Game.App.Boot
             var root = Object.Instantiate(prefab);
             root.name = "GameRoot";
             Object.DontDestroyOnLoad(root.gameObject);
+#endif
         }
     }
 }

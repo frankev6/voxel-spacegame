@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Game.App.Drywake
+{
+    /// <summary>SPEC-94. Shared procedural metalwork, millimetre positions and vertex pigment from the book.</summary>
+    internal sealed class ModelLibrary : IDisposable
+    {
+        readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
+        readonly Material material;
+        internal readonly List<Fitting> Keel = new List<Fitting>(), Workshop = new List<Fitting>();
+
+        internal ModelLibrary(TextAsset library, Material surface)
+        {
+            material = surface;
+            using var input = new BinaryReader(new MemoryStream(library.bytes));
+            if (input.ReadUInt32() != 0x31305744) throw new InvalidDataException("Drywake bake version mismatch.");
+            int count = input.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                string key = input.ReadString();
+                int n = input.ReadInt32(), m = input.ReadInt32();
+                var points = new Vector3[n];
+                var normals = new Vector3[n];
+                var pigments = new Color32[n];
+                var indices = new int[m];
+                for (int v = 0; v < n; v++)
+                {
+                    int x = input.ReadInt16(), y = input.ReadInt16(), z = input.ReadInt16();
+                    points[v] = new Vector3(x,z,-y) * .001f;
+                    int u = input.ReadSByte(), w = input.ReadSByte(), t = input.ReadSByte();
+                    normals[v] = new Vector3(u,t,-w) / 127;
+                    pigments[v] = new Color32(input.ReadByte(), input.ReadByte(), input.ReadByte(), input.ReadByte());
+                    input.BaseStream.Position += 3;
+                }
+                // (X, Z, -Y) is a rotation. Reversing the winding would expose the backs of the panels.
+                for (int j = 0; j < m; j++) indices[j] = input.ReadInt32();
+                var mesh = new Mesh { name = key, indexFormat = IndexFormat.UInt32,
+                    vertices = points, normals = normals, colors32 = pigments, triangles = indices };
+                meshes.Add(key, mesh);
+            }
+            foreach (var plan in new[] { Keel, Workshop })
+                for (int i = input.ReadInt32(); i > 0; --i) plan.Add(Fitting.Read(input));
+        }
+
+        internal Transform Show(string key, Transform parent, Vector3 local, int paint = 0)
+        {
+            var obj = new GameObject(key);
+            obj.transform.SetParent(parent, false);
+            obj.transform.localPosition = local;
+            obj.AddComponent<MeshFilter>().sharedMesh = meshes[key];
+            var renderer = obj.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            if (paint != 0)
+            {
+                var properties = new MaterialPropertyBlock();
+                properties.SetFloat("_Swatch", paint);
+                renderer.SetPropertyBlock(properties);
+            }
+            return obj.transform;
+        }
+
+        public void Dispose()
+        {
+            foreach (var mesh in meshes.Values) UnityEngine.Object.Destroy(mesh);
+        }
+    }
+}
