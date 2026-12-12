@@ -9,7 +9,7 @@
 | **Milestone** | A0, owner-directed branch experiment |
 
 ## 1. Purpose
-Let Frank judge the ground game at eye level before committing to a Unity rework.
+Let Frank judge the ground game at eye level in a native Unity player.
 
 ## 2. Scope
 A separate offline HTML look book and procedural Blender scenes. Frank authorised a first playable drive on 2026-12-12. Leave main, NOCTURNE and the ship studies alone.
@@ -30,7 +30,7 @@ None.
 Show solo play, lost vehicles, missed jumps, seat limits and the cost of a heavy pack.
 
 ## 8. Performance
-No runtime or benchmarking work.
+No benchmark gate. The dedicated scene lives under Game.App.Drywake. It consumes SPEC-10 masks and SPEC-12 collision and mass functions without changing those APIs. See ADR-0126.
 
 ## 9. Tasks
 ### WLD-001 — Wasteland buggies visual proposal
@@ -42,7 +42,7 @@ No runtime or benchmarking work.
 - **Acceptance criteria:** Inspect a humanoid with a horizontal two-cell pack, buggy, motorcycle, eight-wheel hauler, walkable base, reachable landmarks, voxel kit, driving and building views. Show co-op choices and how salvage changes exploration.
 - **Round 2 acceptance:** Compare three construction kits independently of paint on one chassis, with reusable structural blocks and detailed functional parts. Show three palettes, editable and damaged home, four pack mounts, the Diver and two new characters, Needle and a late bike, rare hover travel, a flagless hauler and terrain with vertical routes. Preserve the first study.
 - **Round 3 acceptance:** Keep the gorge as a separate biome. Show high traversable dunes, a rock jump, natural arches and a wide mountain shortcut. Retain Keel. Show three specialists, additional functional blocks and two co-op sites with distinct challenges and rewards. Mix Foundry and lighter, weaker Trestle on one grid. Retire the third kit and the giant background wheels.
-- **First drive:** Give Frank a locally playable terrain vehicle with a clear entry point. Prioritise responsive driving and jumps, a character who can board and leave, terrain and reusable parts. Record what is actually implemented separately from the content proposals.
+- **First drive:** Give Frank a locally playable Unity terrain vehicle with a clear entry point. Prioritise responsive driving and jumps, a character who can board and leave, terrain and reusable parts. Record what is actually implemented separately from the content proposals.
 - **Tests:** Focused runtime validation and a playable build for the first drive. One browser walkthrough of the rendered book and interactions, including narrow layout. Run the documentation checker separately.
 
 ## 10. Open questions
