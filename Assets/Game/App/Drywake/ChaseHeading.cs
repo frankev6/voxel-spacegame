@@ -6,17 +6,26 @@ namespace Game.App.Drywake
     internal struct ChaseHeading
     {
         float angle, rate, target, oppositeTime;
+        internal float Drop { get; private set; }
         internal float Upright { get; private set; }
 
         internal void Reset(float nose)
         {
             Upright=angle=target=nose;
-            rate=oppositeTime=0;
+            rate=oppositeTime=Drop=0;
         }
 
         internal float Advance(float nose,Vector3 velocity,bool flying,bool reduced,float dt)
         {
             float speedSquared=velocity.x*velocity.x+velocity.z*velocity.z;
+            // In a near-vertical fall the usual arm would pass behind the
+            // lip, then shorten into the back wheel. Look down the fall line
+            // before the lip catches it. A fast, shallow jump keeps its horizon.
+            float horizontal=Mathf.Sqrt(speedSquared);
+            float steep=flying ? Mathf.InverseLerp(Mathf.Max(2,horizontal*.74f),
+                Mathf.Max(6,horizontal*1.52f),-velocity.y) : 0;
+            Drop=Mathf.Lerp(Drop,Mathf.SmoothStep(0,1,steep),1-Mathf.Exp(-(steep>Drop?10:5)*dt));
+            if (Drop<.001f) Drop=0;
             float travel=Mathf.Atan2(velocity.x,velocity.z)*Mathf.Rad2Deg;
             // V may switch to a level cockpit mid-sweep. It follows the seat,
             // except in flight where the landing must stay visible through rolls.

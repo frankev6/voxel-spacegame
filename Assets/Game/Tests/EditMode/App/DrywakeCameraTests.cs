@@ -77,6 +77,26 @@ namespace Game.Tests.EditMode.App
             Assert.That(camera.Advance(-42,Vector3.zero,false,true,Dt),Is.EqualTo(-42).Within(.01));
         }
 
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void BridgeMiss_LooksIntoTheDropAndEasesOutOnTouchdown(int fps)
+        {
+            var camera=new ChaseHeading();
+            camera.Reset(90);
+            float dt=1f/fps;
+            for (int i=0;i<fps;i++) camera.Advance(90,new Vector3(27,-12,0),true,false,dt);
+            Assert.That(camera.Drop,Is.Zero,"Keep the horizon over ordinary jumps");
+            for (int i=0;i<fps/2;i++) camera.Advance(90,new Vector3(4,-i*dt*19.1f,0),true,false,dt);
+            Assert.That(camera.Drop,Is.GreaterThan(.86f));
+            Assert.That(camera.Advance(90,Vector3.zero,false,false,dt),Is.EqualTo(90).Within(.01));
+            Assert.That(camera.Drop,Is.GreaterThan(.65f));
+            for (int i=0;i<fps;i++) camera.Advance(90,Vector3.right*3,false,false,dt);
+            Assert.That(camera.Drop,Is.LessThan(.01f));
+            camera.Reset(0);
+            Assert.That(camera.Drop,Is.Zero);
+        }
+
         [Test]
         public void AFlipOrVerticalApexDoesNotOrbitAwayFromTheLanding()
         {

@@ -93,6 +93,13 @@ namespace Game.App.Drywake
                 var pivot=foot ? pos+Vector3.up*1.45f : pos+Vector3.up*(truck?5.8f:bike?1.44f:1.94f);
                 float distance=foot?3.86f: (truck?19:bike?5.9f:8.15f)+(Reduced?0:speed*1.18f);
                 if (!foot && !Reduced) pivot.y-=speed*(truck?.72f:bike?.29f:.39f);
+                if (!foot && chase.Drop>0)
+                {
+                    float dive=chase.Drop*(1-Mathf.SmoothStep(0,1,Mathf.Abs(pitch)/42));
+                    float tilt=Mathf.Min(Reduced ? 38 : 52,55-pitch);
+                    look*=Quaternion.Euler(dive*tilt,0,0);
+                    pivot=Vector3.Lerp(pivot,pos+rotation*ride.Shape.Centre,dive*.64f);
+                }
                 Vector3 back=look*Quaternion.Euler(foot?10:14,0,0)*Vector3.back;
                 float safe;
                 if (foot)
