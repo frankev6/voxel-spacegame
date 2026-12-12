@@ -175,8 +175,11 @@ Shader "Drywake/Spindrift"
                     if (i.uv.x>.5)
                     {
                         float2 uv=i.p.xy/_ScaledScreenParams.xy;
-                        float2 warp=sin(i.p.yx*.165+float2(11.,24.)*_Almanac.z)*3.;
-                        glow=lerp(SampleSceneColor(uv+warp/_ScaledScreenParams.xy),glow,.25);
+                        // Hot air only distorts the plate. A tint here painted
+                        // the outline of the entire cone over dark ground.
+                        float2 wave=i.p.yx*.165+float2(11.,24.)*_Almanac.z;
+                        float2 warp=sin(wave+sin(wave.yx*.57))*3.;
+                        glow=SampleSceneColor(uv+warp/_ScaledScreenParams.xy);
                     }
                     return half4(glow,i.c.a);
                 }

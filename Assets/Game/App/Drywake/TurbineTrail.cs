@@ -47,15 +47,20 @@ namespace Game.App.Drywake
         {
             Dictionary<Fitting,float> previous = new(Ports), current = new(Ports);
             float dt, pack;
+            Vector3 lastOrigin;
             internal float Pack => SmoothStep(0,1,pack);
             internal bool Cooling => previous.Count!=0;
 
             float Advance(float t,bool on) => MoveTowards(t,on ? 1 : 0,dt/(on ? .105f : .165f));
 
-            internal void Begin(float frameTime,bool flying)
+            internal void Begin(float frameTime,bool flying,Vector3 origin=default)
             {
                 // Give a hitch at least two intermediate images on ignition.
                 dt=Clamp(frameTime,0,.045f);
+                // Even a fast ejection travels less than this in one update.
+                // A return to the Belfry must leave the afterglow behind.
+                if ((origin-lastOrigin).sqrMagnitude>16*16) pack=0;
+                lastOrigin=origin;
                 pack=Advance(pack,flying);
                 (previous,current)=(current,previous);
                 current.Clear();
@@ -101,7 +106,7 @@ namespace Game.App.Drywake
             lastTick = sim.Tick;
             var body = sim.OnFoot ? sim.Diver : sim.Active.Body;
             bool flying=sim.OnFoot && sim.Flying;
-            plumes.Begin(frameTime,flying);
+            plumes.Begin(frameTime,flying,body.Position);
             if (Visible && sim.OnFoot && PackPressure>0)
             {
                 var wind = world.Wind(pack.position,seconds);
@@ -157,7 +162,6 @@ namespace Game.App.Drywake
             var y = Vector3.Cross(axis,x);
             var white = new Color32(233,252,255,255);
             var aqua = new Color32(53,213,255,233);
-            var blue = new Color32(18,98,239,0);
             var amber = new Color32(255,119,31,171);
             if (pilotLight && pressure<1)
             {
@@ -195,14 +199,14 @@ namespace Game.App.Drywake
             pigment[3]=new Color32(197,250,255,239);
             // A white/cyan core punches through the orange mantle. The last
             // compressed cell glows red as it breaks up in the slipstream.
-            var red = new Color32(205,32,10,0);
+            var red = new Color32(211,30,6,0);
             pigment[4]=new Color32(65,178,255,177);
-            pigment[5]=new Color32(255,113,28,213);
+            pigment[5]=new Color32(255,93,12,233);
             pigment[6]=red;
-            var lip = new Color32(255,131,38,202);
-            var mantle = new Color32(245,62,14,90);
-            var tail = new Color32(230,41,11,58);
-            var haze = new Color32(30,136,255,57);
+            var lip = new Color32(255,126,20,202);
+            var mantle = new Color32(255,74,8,126);
+            var tail = new Color32(230,38,5,89);
+            var haze = new Color32(0,0,0,52);
             // Alpha-blended, double-sided mesh. Refract the background before
             // painting the hot centre, so the heat never erases the flame.
             for (int i = 0; i < Spokes; ++i)
@@ -210,14 +214,28 @@ namespace Game.App.Drywake
                 Vector3 a = x*circle[i].x+y*circle[i].y;
                 Vector3 b = x*circle[i+1].x+y*circle[i+1].y;
                 Band(p,path[2],a,b,.18f,.25f,haze,haze,true);
-                Band(path[2],path[6]+flow*.23f+bend*.35f,a,b,.25f,.33f,haze,blue,true);
-                Band(p,path[2],a,b,.155f,.18f,lip,mantle);
-                Band(path[2],path[4],a,b,.18f,.14f,mantle,tail);
-                Band(path[4],path[6],a,b,.14f,.025f,tail,red);
+                Band(path[2],path[6]+flow*.23f+bend*.35f,a,b,.25f,.33f,haze,default,true);
+            }
+            // Roll the outer edge around the shock cells. Adjacent faces
+            // share their corners so there are no gaps as the plume turns.
+            float swirl=phase-seconds*13;
+            for (int i = 0; i < Spokes; ++i)
+            {
+                Vector3 a = x*circle[i].x+y*circle[i].y;
+                Vector3 b = x*circle[i+1].x+y*circle[i+1].y;
+                float wa=Sin(swirl+i*(6*PI/Spokes)), wb=Sin(swirl+(i+1)*(6*PI/Spokes));
+                var a2=path[2]+a*(.17f+.018f*wa);
+                var b2=path[2]+b*(.17f+.018f*wb);
+                var a4=path[4]+a*(.126f-.025f*wa);
+                var b4=path[4]+b*(.126f-.025f*wb);
+                Quad(p+a*.155f,p+b*.155f,b2,a2,lip,mantle,false);
+                Quad(a2,b2,b4,a4,mantle,tail,false);
+                Quad(a4,b4,path[6]+b*.032f+flow*(wb*.083f),
+                    path[6]+a*.032f+flow*(wa*.083f),tail,red,false);
             }
             var flash = path[1]+flow*(.074f+.043f*beat);
-            Band(p,flash,x,-x,.197f,0,amber,blue);
-            Band(p,flash,y,-y,.197f,0,amber,blue);
+            Band(p,flash,x,-x,.197f,0,amber,red);
+            Band(p,flash,y,-y,.197f,0,amber,red);
             for (int i = 0; i < Spokes; ++i)
             {
                 Vector3 a = x*circle[i].x+y*circle[i].y;

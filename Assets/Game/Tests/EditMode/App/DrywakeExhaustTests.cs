@@ -43,6 +43,18 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void PackAfterglowDoesNotJumpBackToTheBelfry()
+        {
+            var plumes=new TurbineTrail.Plumes();
+            var position=UnityEngine.Vector3.forward*160;
+            for (int i=0;i<6;i++) plumes.Begin(1f/30,true,position);
+            plumes.Begin(1f/30,false,position+UnityEngine.Vector3.forward*3);
+            Assert.That(plumes.Pack,Is.GreaterThan(.8f));
+            plumes.Begin(1f/30,false,Belfry.Spawn);
+            Assert.That(plumes.Pack,Is.Zero);
+        }
+
+        [Test]
         public void RetapReversesDecayWithoutAFlashEvenAfterAHitch()
         {
             var plumes=new TurbineTrail.Plumes();
