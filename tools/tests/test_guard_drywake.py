@@ -26,6 +26,21 @@ class GuardTests(unittest.TestCase):
         code, report = self.run_guard('raise SystemExit(7)')
         self.assertEqual(code, 7, report)
 
+    def test_only_the_known_editmode_fixtures_defer_to_nunit(self):
+        import runpy
+        watch = runpy.run_path(str(GUARD))['Watch']
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'test-editmode.log'
+            editor, ordinary = watch(path, True), watch(path)
+            path.write_text('InvalidOperationException: boom\nArgumentException: bad slot\n')
+            self.assertTrue(editor.check())
+            with self.assertRaises(ValueError):
+                ordinary.check()
+            with path.open('a') as stream:
+                stream.write('InvalidOperationException: boom on a different path\n')
+            with self.assertRaises(ValueError):
+                editor.check()
+
     def test_failure_in_final_output_overrides_zero(self):
         code, report = self.run_guard('print("Shader error in Drywake/Sky")')
         self.assertEqual(code, 1, report)

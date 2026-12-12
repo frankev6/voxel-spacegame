@@ -42,6 +42,18 @@ Build the candidate and run the [asset audit and player proof](08-tools.md#4-bui
 
 Use the [capture guide](../tools/playtest/README.md) for exact flags and the [playground record](design/wasteland/playground/README.md) for previous results. Track outstanding manual and visual checks explicitly. A `PASS` applies to the assertions in that run.
 
+### Evidence to leave for the next worker
+
+Copy this short record into the ledger log or link to it from there. Keep the files together for the build you actually tested. Store durable review media under `docs/design/wasteland/playground/` with LFS and keep raw runs outside the Unity import tree.
+
+| Field | Include |
+|---|---|
+| Candidate | Source hash, dirty paths if any, platform, Editor revision, app path |
+| Reproduction | Original input sequence, camera and weather, setup, staging and any skipped travel |
+| Checks | Commands, exit status, named test filters, fresh XML counts including skips, log and outcome files |
+| Evidence | Build link, stills or movie with relevant timestamps, state changes at the same ticks, baseline and recapture |
+| Assessment | Visible improvement, outstanding defect, remaining human checks and who made each decision |
+
 ## 4. Definition of Done (every task)
 
 - [ ] Functional acceptance criteria are checked. Required tests and relevant existing regressions pass. The compatible code batch compiles with zero errors and no new `Game.*` warnings.

@@ -40,6 +40,8 @@ python3 tools/guard-drywake.py --log "$run/edit.log" \
   -- tools/test.sh editmode DrywakeRepairTests &
 ```
 
+The plain EditMode suite can be quiet for minutes. For that run set `--timeout 600 --stall 300`. While watching `test-editmode.log` for `tools/test.sh editmode`, the guard leaves the exact expected log messages from EventBusTests, GameLogTests and the failing save fixtures to NUnit. Every other exception still stops the job. Check the fresh XML, even on exit 0.
+
 Use `playmode` in the command and watched names for runtime tests. Use a fresh guard log and preserve each `Logs/test-results/<mode>.xml` before that mode runs again. [The testing guide](05-testing.md#1-choose-a-check) lists filters. `perf` runs Performance in both modes and summarizes measurements. `soak` selects LongRunning in PlayMode. Both are opt-in.
 
 | Editor state | Action |
