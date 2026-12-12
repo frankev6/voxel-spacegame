@@ -218,7 +218,12 @@ namespace Game.App.Drywake
                 controls.Yaw=foot ? yaw : sim.Active.Body.Yaw+yaw;
                 controls.Pitch=pitch;
                 controls.Aim=Aim();
-                if (action!=0) { if (building) valley.Edit(pending,action); action=0; }
+                if (action!=0)
+                {
+                    if (building && valley.Edit(pending,action) is int stock)
+                        block=Array.IndexOf(PilotHud.Types,stock);
+                    action=0;
+                }
                 valley.Step(controls);
                 if (controls.Recovery==4 || foot && controls.Recover) { yaw=0; pitch=12; }
                 else if (foot!=sim.OnFoot)

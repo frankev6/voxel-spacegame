@@ -132,6 +132,18 @@ namespace Game.App.Drywake
         internal bool Found;
     }
 
+    internal sealed partial class Badlands
+    {
+        // The works bank uses the same quarter-metre cell as the rig. Only
+        // structural stock added by Edit and its unpainted equivalent match.
+        internal int? StockAt(Vector3 point) => works.TintAt(point) switch
+        {
+            0 or Belfry.Steel => 0,
+            Belfry.Iron => 9,
+            _ => null
+        };
+    }
+
     internal sealed partial class Valley
     {
         internal Placement Pick(Ray ray,int type,int turn)
@@ -201,16 +213,22 @@ namespace Game.App.Drywake
             return false;
         }
 
-        internal void Edit(Placement at,int action)
+        // A successful hall pull selects the same cell in free stock.
+        // Return no selection for other edits, invalid previews or stale hits.
+        internal int? Edit(Placement at,int action)
         {
-            if (!at.Found || (action==1 && at.Issue!="")) { Sim.Say(at.Issue); return; }
+            if (!at.Found || (action==1 && at.Issue!="")) { Sim.Say(at.Issue); return null; }
             var ride=at.Ride;
+            int? stock=null;
             bool ok;
             if (!Sim.OnFoot || (at.Point-Sim.Diver.Position).sqrMagnitude>70 ||
                 (action==1 && Occupied(at.Free,ride)))
                 ok=false;
             else if (ride==null)
+            {
+                if (action<0) stock=Rocks.StockAt(at.Point);
                 ok=action!=2 && at.Revision==Rocks.Revision && Rocks.Edit(action<0 ? at.Point : at.Free,action<0 ? -1 : at.Next.Type);
+            }
             else if (ride.Body.Velocity.sqrMagnitude>1)
                 ok=false;
             else if (action==2 && ride.Revision==at.Revision)
@@ -222,6 +240,7 @@ namespace Game.App.Drywake
             else ok=ride.Change(at.Revision,at.Prior,action<0?null:at.Next,this);
             Sim.Say(!ok ? "Edit refused" : ride==null ? "Surface updated" :
                 ride.Name+"    /    "+Mathf.RoundToInt(ride.Shape.Mass)+" kg");
+            return ok ? stock : null;
         }
 
         sealed class Chunk

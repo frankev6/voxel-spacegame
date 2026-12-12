@@ -64,6 +64,41 @@ namespace Game.Tests.EditMode.App
             Assert.AreEqual(revision,valley.Rocks.Revision);
         }
 
+        [TestCase(0,2.72f)]
+        [TestCase(9,1.02f)]
+        public void PullingHallStockSelectsTheSameCellForARealKeelRefit(int type,float kilograms)
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var deck=new Ray(new Vector3(1.125f,6,-12.125f),Vector3.down);
+            var put=valley.Pick(deck,type,0);
+            Assert.That(put.Found && put.Ride==null && put.Issue=="");
+            Assert.That(valley.Edit(put,1),Is.Null);
+            Assert.That(valley.Rocks.Solid(put.Free));
+
+            // Pull from the side with a different item selected. A stale click
+            // must neither change the active item nor remove the hall cell.
+            var pull=valley.Pick(new Ray(put.Free+Vector3.right,Vector3.left),GarageDesigns.Wheel,0);
+            var stale=pull;
+            stale.Revision--;
+            Assert.That(valley.Edit(stale,-1),Is.Null);
+            Assert.That(valley.Rocks.Solid(put.Free));
+            var selected=valley.Edit(pull,-1);
+            Assert.That(selected,Is.EqualTo(type));
+            Assert.That(valley.Rocks.Solid(put.Free),Is.False);
+            Assert.That(PilotHud.Types,Does.Contain(selected.Value));
+
+            var keel=valley.Rides[GarageDesigns.Keel];
+            valley.Sim.Diver.Position=new Vector3(-2.5f,.02f,0);
+            var roof=new Ray(new Vector3(.125f,4,.125f),Vector3.down);
+            var add=valley.Pick(roof,selected.Value,0);
+            Assert.That(add.Ride,Is.SameAs(keel));
+            Assert.That(add.Issue,Is.Empty);
+            float before=keel.Shape.Mass;
+            Assert.That(valley.Edit(add,1),Is.Null);
+            Assert.That(keel.At(add.Next.Min),Is.SameAs(add.Next));
+            Assert.That(keel.Shape.Mass-before,Is.EqualTo(kilograms).Within(.01f));
+        }
+
         [Test]
         public void DetachedSectionInheritsMotionAndLeavesTheCollisionShape()
         {

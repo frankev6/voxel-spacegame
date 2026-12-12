@@ -50,6 +50,15 @@ namespace Game.App.Drywake
         internal bool Solid(int3 p) => bricks.TryGetValue(VoxelShape.Brick(p),out var b) && b.Mask.Get(VoxelShape.Index(p));
         internal bool Solid(Vector3 point) => Solid(CellOf(point));
 
+        internal byte? TintAt(Vector3 point)
+        {
+            int3 p = CellOf(point);
+            if (!bricks.TryGetValue(VoxelShape.Brick(p),out var brick)) return null;
+            int index = VoxelShape.Index(p);
+            if (!brick.Mask.Get(index)) return null;
+            return brick.Tints == null ? (byte)0 : brick.Tints[index];
+        }
+
         internal void Box(float x0,float y0,float z0,float x1,float y1,float z1,byte tint = 0)
         {
             int bottom = RoundToInt(y0*scale), top = RoundToInt(y1*scale);
