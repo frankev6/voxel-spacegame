@@ -7,12 +7,14 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using InputButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 
 namespace Game.Tests.PlayMode.App
 {
     public sealed class DrywakeBootTests
     {
         Keyboard keyboard;
+        Mouse mouse;
         Scene yard;
         InputSettings.EditorInputBehaviorInPlayMode oldRouting;
         InputSettings.BackgroundBehavior oldFocus;
@@ -26,6 +28,7 @@ namespace Game.Tests.PlayMode.App
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             keyboard = InputSystem.AddDevice<Keyboard>();
+            mouse = InputSystem.AddDevice<Mouse>();
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0),Is.EqualTo("Assets/Game/Scenes/Drywake.unity"));
             yield return SceneManager.LoadSceneAsync(0,LoadSceneMode.Additive);
             yard = SceneManager.GetSceneByBuildIndex(0);
@@ -58,6 +61,33 @@ namespace Game.Tests.PlayMode.App
             yield return null;
             Assert.That(player.InWorkshop && player.FirstPerson);
             Assert.That(notice.text,Does.Not.Contain("Belfry"));
+
+            // Aim down at the two-layer mezzanine. Removing one cell moves
+            // the face preview down by exactly one course. Pulling steel must
+            // select the matching stock before the left button replaces it.
+            sim.Diver.Position=new Vector3(1.125f,5.01f,-15.16f);
+            sim.Diver.Velocity=Vector3.zero;
+            sim.Diver.Save();
+            InputSystem.QueueStateEvent(mouse,new MouseState { delta=Vector2.down*600 });
+            yield return KeysFor(4,Key.Digit4,Key.Q);
+            var panel=player.GetComponent<UIDocument>().rootVisualElement;
+            Assert.That(panel.Q<Label>("rig").text,Does.Contain("90°"));
+            Assert.That(panel.Q<Label>("reading").text,Is.EqualTo("Slab"));
+            var preview=player.transform.Find("0");
+            Assert.That(preview.gameObject.activeSelf);
+            var above=preview.position;
+            Assert.That(above.y,Is.EqualTo(5.125f).Within(.001f));
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(InputButton.Right));
+            yield return KeysFor(3);
+            Assert.That(sim.Message,Is.EqualTo("Surface updated"));
+            Assert.That(panel.Q<Label>("reading").text,Is.EqualTo("Cast key"));
+            Assert.That(preview.position,Is.EqualTo(above-Vector3.up*.25f));
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(InputButton.Left));
+            yield return KeysFor(3);
+            Assert.That(preview.position,Is.EqualTo(above),sim.Message);
+            InputSystem.QueueStateEvent(mouse,new MouseState { delta=Vector2.up*600 });
+            yield return KeysFor(2);
+
             // Stage a clear aisle on the right side of a saddle. The actual
             // camera and Input System must select it, drive it and release it.
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
@@ -110,6 +140,7 @@ namespace Game.Tests.PlayMode.App
             InputSystem.settings.editorInputBehaviorInPlayMode=oldRouting;
             InputSystem.settings.backgroundBehavior=oldFocus;
             if (keyboard!=null) InputSystem.RemoveDevice(keyboard);
+            if (mouse!=null) InputSystem.RemoveDevice(mouse);
             if (yard.IsValid() && yard.isLoaded) yield return SceneManager.UnloadSceneAsync(yard);
         }
     }
