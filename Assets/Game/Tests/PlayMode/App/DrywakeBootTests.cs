@@ -13,10 +13,17 @@ namespace Game.Tests.PlayMode.App
     {
         Keyboard keyboard;
         Scene yard;
+        InputSettings.EditorInputBehaviorInPlayMode oldRouting;
+        InputSettings.BackgroundBehavior oldFocus;
 
         [UnityTest]
         public IEnumerator FirstSceneOpensOnFootAndRespondsToThePlayerBindings()
         {
+            // The batch runner has no focused Game window. Route this test keyboard through the normal action map.
+            oldRouting=InputSystem.settings.editorInputBehaviorInPlayMode;
+            oldFocus=InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
             keyboard = InputSystem.AddDevice<Keyboard>();
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0),Is.EqualTo("Assets/Game/Scenes/Drywake.unity"));
             yield return SceneManager.LoadSceneAsync(0,LoadSceneMode.Additive);
@@ -34,7 +41,9 @@ namespace Game.Tests.PlayMode.App
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.V));
             uint tick=sim.Tick;
             for (int i=0;i<300 && sim.Tick-tick<15;i++) yield return null;
-            Assert.That(player.FirstPerson);
+            Assert.That(sim.Tick-tick,Is.GreaterThanOrEqualTo(15),"game clock stalled");
+            Assert.That(keyboard.wKey.isPressed, "keyboard did not receive queued input");
+            Assert.That(player.FirstPerson, "V did not change the view");
             Assert.That(sim.Diver.Position.z,Is.GreaterThan(start.z+.15f));
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.B));
             yield return null;
@@ -51,6 +60,8 @@ namespace Game.Tests.PlayMode.App
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            InputSystem.settings.editorInputBehaviorInPlayMode=oldRouting;
+            InputSystem.settings.backgroundBehavior=oldFocus;
             if (keyboard!=null) InputSystem.RemoveDevice(keyboard);
             if (yard.IsValid() && yard.isLoaded) yield return SceneManager.UnloadSceneAsync(yard);
         }

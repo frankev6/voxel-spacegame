@@ -20,7 +20,7 @@ MonoBehaviour:
   rarity: 0
   basePrice: 8
   maxStack: 999
-  icon: {fileID: 0}
+  icon: {fileID: -660197830, guid: f8a50dec0611c624ca8569633b602306, type: 3}
   kind: 0
   shape: 3
   cells:

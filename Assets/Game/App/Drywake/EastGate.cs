@@ -14,8 +14,8 @@ namespace Game.App.Drywake
                 float side=i*.5f;
                 float edge=Abs(j)*.5f+Sin(side*.48f)+Noise(i>>2,j>>2);
                 float bend=side+.53f*Sin(j*.4f);
-                float apex=15.5f+1.6f*Cos(side*.22f)+3.1f*Sin(side*.134f)+Noise(i>>2,j>>2)*2;
-                float vault=10.4f+1.2f*Cos(side*.12f)+Noise(i>>1,j>>2)*.68f;
+                float apex=13.3f+.8f*Cos(side*.22f)+1.2f*Sin(side*.134f)+Noise(i>>2,j>>2)*1.7f;
+                float vault=9.35f+.85f*Cos(side*.12f)+Noise(i>>1,j>>2)*.68f;
                 if (Abs(bend)>11) vault-=Pow(Abs(bend)-11,1.56f);
                 if (Abs(bend)>15) vault=-9;
                 if (side>22) apex=Min(apex,2+(47-side)*.62f);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run tests in the open Editor with project ownership and exact result-inventory validation. EditMode goes through Pipeline's
-run_tests; PlayMode goes through Unity's TestRunnerApi (Game.DevTools.Editor.Tests.LiveTestRun, DEV-026), because Pipeline entered
+run_tests; PlayMode goes through Unity's TestRunnerApi (Game.Editor.Tests.LiveTestRun, DEV-026), because Pipeline entered
 Play before the runner's first task and every live PlayMode run failed ("This cannot be used during play mode")."""
 from collections import Counter
 import json
@@ -160,7 +160,7 @@ def run_direct(root, mode, name_filter, category, output, call, log):
     status_path.unlink(missing_ok=True)
     pathlib.Path(output).unlink(missing_ok=True)
     request = dict(mode=mode, nameFilter=name_filter, category=category, inventory=sorted(expected.elements()), runner='TestRunnerApi')
-    started = call('eval', f'return Game.DevTools.Editor.Tests.LiveTestRun.Start("{mode}", "{names}", "{pathlib.Path(output).resolve()}");')
+    started = call('eval', f'return Game.Editor.Tests.LiveTestRun.Start("{mode}", "{names}", "{pathlib.Path(output).resolve()}");')
     if isinstance(started, dict):
         started = started.get('result')
     log.write_text(json.dumps(dict(request=request, receipt=started), indent=2) + '\n')

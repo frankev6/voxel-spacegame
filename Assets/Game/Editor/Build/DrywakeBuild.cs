@@ -49,7 +49,7 @@ namespace Game.Editor.Build
                 scenes = new[] { Scene },
                 target = BuildTarget.StandaloneOSX,
                 locationPathName = Path.GetFullPath("Builds/Unity/Stage/Drywake.app"),
-                options = BuildOptions.Development
+                options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Drywake build " + report.summary.result);

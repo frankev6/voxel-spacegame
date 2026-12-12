@@ -4,7 +4,8 @@
     "references": [
         "Game.Core",
         "Game.Data",
-        "Game.Input",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner",
         "Game.Persistence",
         "Game.Voxel",
         "Game.Simulation",
