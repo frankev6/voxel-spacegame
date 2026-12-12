@@ -139,7 +139,15 @@ namespace Game.App.Drywake
                 bed = Min(bed,Lerp(1,.12f,pier));
                 h = Lerp(h,Max(WaterLevel-MaxDepth,bed),shore);
             }
-            return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
+            float rim=108+16*crest+11*swell;
+            // A saddle in the far southern wall leaves a wedge of daylight
+            // under the freight arch. The grade still turns back above the lap.
+            if (z< -858 && x>96 && x<440)
+            {
+                float saddle=Ease(96,198,x)*(1-Ease(338,440,x));
+                rim=Lerp(rim,Max(38,68+7*crest+5*swell-h),saddle);
+            }
+            return h+rim*Ease(858,1018,edge);
         }
 
         static float Foundation(float x,float z)
