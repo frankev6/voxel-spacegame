@@ -74,6 +74,73 @@ namespace Game.Tests.EditMode.App
             Assert.That((bike.Body.Rotation * Vector3.up).y, Is.GreaterThan(.97f));
         }
 
+        [TestCase(GarageDesigns.Keel, 83)]
+        [TestCase(GarageDesigns.Spar, 80)]
+        [TestCase(GarageDesigns.Kite, 78)]
+        [TestCase(GarageDesigns.Splinter, 65)]
+        [TestCase(GarageDesigns.Needle, 80)]
+        [TestCase(GarageDesigns.Vandal, 72)]
+        public void Steering_HeldLockTurnsUnderPowerWithoutSpinningOrTipping(int design, int minimum)
+        {
+            using var ride = Create(design);
+            var road = new Road();
+            Advance(ride, road, 60, 1);
+            float turn = 0;
+            for (int tick = 0; tick < 90; tick++)
+            {
+                float before = ride.Body.Yaw;
+                Advance(ride, road, 1, 1, 1);
+                turn += Mathf.DeltaAngle(before, ride.Body.Yaw);
+                Assert.That((ride.Body.Rotation * Vector3.up).y, Is.GreaterThan(.78f), ride.Name);
+            }
+            Assert.That(turn, Is.InRange((float)minimum, 130f), ride.Name);
+            Assert.That(ride.Motion.Speed, Is.GreaterThan(10f), ride.Name);
+        }
+
+        [TestCase(GarageDesigns.Splinter, false)]
+        [TestCase(GarageDesigns.Undertow, false)]
+        [TestCase(GarageDesigns.Kite, true)]
+        [TestCase(GarageDesigns.Splinter, true)]
+        public void Steering_BankedBowlKeepsItsLineUntilCommandedToTurn(int design, bool turn)
+        {
+            using var ride = Create(design);
+            using var road = new Badlands();
+            Assert.That(road.Sample(new Vector3(456, 48, 64), 64, out var surface));
+            ride.Place(new Pose(surface.Point, Quaternion.identity));
+            float peak = 0;
+            for (int tick = 0; tick < (turn ? 150 : 360); tick++)
+            {
+                float steer = turn && tick >= 60 ? 1 : 0;
+                ride.Motion.Step(ride.Body, new DriveInput { Throttle = 1, Steer = steer,
+                    AirControl = new Vector3(1, 0, -steer) }, road);
+                peak = Mathf.Max(peak, Mathf.Abs(ride.Body.Yaw));
+                Assert.That((ride.Body.Rotation * Vector3.up).y, Is.GreaterThan(.72f), ride.Name);
+            }
+            if (turn) Assert.That(ride.Body.Yaw, Is.InRange(25f, 120f), ride.Name);
+            else Assert.That(peak, Is.LessThan(17f), ride.Name);
+            Assert.That(ride.Motion.Speed, Is.GreaterThan(7f), ride.Name);
+        }
+
+        [Test]
+        public void Steering_KeelCarriesMomentumFromReverseThroughTheSlideIntoForwardDrive()
+        {
+            using var ride = Create(GarageDesigns.Keel);
+            var road = new Road();
+            Advance(ride, road, 90, -1);
+            Assert.That(ride.Motion.Speed, Is.LessThan(-8f));
+            float arc = 0;
+            for (int tick = 0; tick < 165; tick++)
+            {
+                float before = ride.Body.Yaw;
+                Advance(ride, road, 1, tick < 90 ? -1 : 1, tick < 90 ? 1 : 0);
+                arc += Mathf.DeltaAngle(before, ride.Body.Yaw);
+                Assert.That(ride.Body.Velocity.magnitude, Is.GreaterThan(4f));
+            }
+            Assert.That(arc, Is.InRange(-210f, -145f));
+            Assert.That(ride.Motion.Speed, Is.GreaterThan(10f));
+            Assert.That(ride.Body.Velocity.z, Is.LessThan(-8f));
+        }
+
         [Test]
         public void Tyres_Airborne_DoNotDriveOrSteer()
         {

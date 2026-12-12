@@ -39,7 +39,7 @@ namespace Game.App.Drywake
         readonly List<Vector3> hull = new List<Vector3>();
         internal readonly List<WheelContact> Contacts = new List<WheelContact>();
         VoxelShape shape;
-        float referenceMass, supportedMass, throttle, boostPulse;
+        float referenceMass, supportedMass, throttle, boostPulse, slide;
         Vector3 stockCentre, axleCentre;
         float axleVariance;
         int stockJets, stockBells, stockSupports;
@@ -147,8 +147,15 @@ namespace Game.App.Drywake
             bool braking = command * Speed < -.25f;
             throttle = braking || command == 0f ? 0f : Mathf.MoveTowards(throttle, command, Dt * 5.8f);
             Steer = Mathf.MoveTowards(Steer, Mathf.Clamp(input.Steer, -1f, 1f), Dt *
-                (design == GarageDesigns.Breakwater ? 1.4f : Bike ? 5.8f : 4.2f));
+                (design == GarageDesigns.Breakwater ? 1.4f : Bike ? 7f : 5.4f));
             float angle = SteeringAngle();
+            // Once the tyres break away in a hard turn, sliding friction is
+            // lower. Carry world momentum through the turn until they bite again.
+            float sideways = Mathf.Abs(Vector3.Dot(body.Velocity, body.Rotation * Vector3.right));
+            float spinRate = Mathf.Abs(Vector3.Dot(body.AngularVelocity, body.Rotation * Vector3.up));
+            slide = Bike || design == GarageDesigns.Undertow ? 0 :
+                Mathf.Clamp01((sideways - Mathf.Abs(Speed) * .36f) * .45f) *
+                Mathf.Clamp01(2f * Mathf.Max(Mathf.Abs(Steer), spinRate));
             Slip = Impact = 0;
             Grounded = false;
             float rise = 0;
@@ -165,7 +172,8 @@ namespace Game.App.Drywake
             BoostThrust(input, body, ref velocity);
             Vector3 drag = -body.Velocity * ((Grounded ? .0025f : .00052f) * body.Velocity.magnitude);
             velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
-            if (Bike && Grounded && Contacts.Count > 1) Balance(body, principal, ref velocity);
+            if (Grounded && Contacts.Count > 1)
+                Stabilise(body, principal, ref velocity, input.Brake || braking, piloted);
             if (piloted) FlightInput(input, body, principal, ref velocity);
             bool onHull = false;
             // The tyres cannot catch an overturned rig or carry a missing corner.
@@ -204,17 +212,19 @@ namespace Game.App.Drywake
         {
             float low = design switch
             {
-                GarageDesigns.Spar => 36, GarageDesigns.Needle => 35, GarageDesigns.Vandal => 23,
-                GarageDesigns.Breakwater => 39, GarageDesigns.Undertow => 37, _ => 31
+                GarageDesigns.Spar => 42, GarageDesigns.Needle => 39, GarageDesigns.Vandal => 38,
+                GarageDesigns.Breakwater => 44, GarageDesigns.Undertow => 37, _ => 39
             };
             float scale = design switch
             {
-                GarageDesigns.Breakwater => 23f, GarageDesigns.Needle => 9.8f,
-                GarageDesigns.Spar => 10.5f, GarageDesigns.Vandal => 12.4f,
-                GarageDesigns.Kite => 8.4f, GarageDesigns.Splinter => 5.55f,
-                GarageDesigns.Mantle => 11.5f, _ => 13.8f
+                GarageDesigns.Breakwater => 23f, GarageDesigns.Needle => 11.6f,
+                GarageDesigns.Spar => 12.5f, GarageDesigns.Vandal => 13.5f,
+                GarageDesigns.Kite => 11.3f, GarageDesigns.Splinter => 13.5f,
+                GarageDesigns.Mantle => 13.5f, _ => 13.8f
             };
-            return Steer * low / (1f + math.square(Speed / scale));
+            // Reverse lock can throw the nose around a rolling rear axle.
+            float reverse = 1f + (Bike ? -.16f : .25f) * Mathf.Clamp01(-Speed / 8f);
+            return Steer * low * reverse / (1f + math.square(Speed / scale));
         }
 
         Vector3 Contact(WheelContact c, DriveBody body, IGroundWorld world, Vector3 centre, float angle,
@@ -381,8 +391,13 @@ namespace Game.App.Drywake
             drive -= Mathf.Clamp(along * 4.8f, -drag, drag);
             float stiffness = c.Hover ? 2.1f : 22f / (1f + Mathf.Abs(along) * .031f);
             float scrub = Mathf.Abs(across);
-            if (design == GarageDesigns.Splinter && c.Powered)
-                drive *= 1f - Mathf.Abs(Steer) * .5f;
+            if (!brake && !lockRear && throttle > 0 && c.Powered)
+            {
+                // Ease rear drive on full lock. Sharing the traction budget
+                // keeps the front tyre loaded as the rider leans into the turn.
+                float trim = Bike ? .59f : design == GarageDesigns.Splinter ? .42f : .12f;
+                drive *= 1f - Mathf.Abs(Steer) * trim;
+            }
             if (!lockRear && !brake && c.Mount.Hub.z < 0f)
             {
                 // Wide-open rear-drive sprints need some lateral headroom.
@@ -399,6 +414,7 @@ namespace Game.App.Drywake
                 drive=Mathf.Clamp(drive,-support*.73f,support*.73f);
             }
             float adhesion = grip * support * (1f - .22f * Mathf.Clamp01((scrub - 2f) * .15f));
+            adhesion *= 1f - .8f * slide;
             var force = Vector2.ClampMagnitude(new Vector2(drive, -across * stiffness), adhesion);
             float spinSlip = c.Hover ? 0f : (drive - force.x) * .24f;
             c.Slip = Mathf.Sqrt(across * across + spinSlip * spinSlip);
@@ -410,18 +426,57 @@ namespace Game.App.Drywake
             return force;
         }
 
-        void Balance(DriveBody body, quaternion principal, ref PhysicsVelocity velocity)
+        void Stabilise(DriveBody body, quaternion principal, ref PhysicsVelocity velocity, bool braking, bool piloted)
         {
-            // Rider torque replaces only the contact-induced roll moment. At
-            // speed the rider leans into the corner. No correction in flight.
+            var up = body.Rotation * Vector3.up;
+            if (up.y < .5f) return;
+            bool trike = design == GarageDesigns.Splinter;
+            bool hover = design == GarageDesigns.Undertow;
+            int count = 0;
+            bool steeringContact = false;
+            foreach (var c in Contacts)
+            {
+                if (!c.Grounded) continue;
+                count++;
+                steeringContact |= c.Mount.Steering > 0f;
+            }
+            // Resist unrequested yaw from an uneven landing or bank. Leave
+            // room for natural steering and release the assist in a slide.
+            if (piloted && !braking)
+            {
+                float contact = Mathf.Clamp01((float)count / stockSupports);
+                float free = Mathf.Clamp01(Mathf.Abs(Steer) * 2);
+                var yawAxis = math.rotate(math.inverse(principal), up);
+                float yaw = math.dot(yawAxis, velocity.Angular);
+                float damping = hover || trike ? 56f : 22f;
+                float cap = Mathf.Min(1.82f, (Bike ? 15f : 19f) / Mathf.Max(Mathf.Abs(Speed), 1));
+                if (Speed < 0 && !Bike && !hover) cap += 1.7f * Mathf.Clamp01(-Speed * .24f) * free;
+                float delta = (Mathf.Clamp(yaw, -cap, cap) * free - yaw) *
+                    (1f - Mathf.Exp(-damping * Dt)) * (1f - slide);
+                // A single lightly loaded fork or a drifting hover pad has
+                // little steering authority. Assist only while it has contact.
+                if ((trike || hover) && steeringContact)
+                {
+                    float target = Steer * Mathf.Clamp(Speed * .18f, -cap, cap);
+                    delta += (target - yaw) * Mathf.Abs(Steer) * (1f - Mathf.Exp(-Dt * 5f)) * (1f - slide);
+                }
+                velocity.ApplyAngularImpulse(shape.DynamicMass, yawAxis * (float3)shape.Inertia * (delta * contact));
+            }
+
+            // The rider leans into a corner. Wider rigs keep the spring roll
+            // and receive increasing anti-roll torque near inside wheel lift.
+            if (!Bike && !trike && count < 2) return;
             var forward = body.Rotation * Vector3.forward;
             float angle = Mathf.Asin(Mathf.Clamp((body.Rotation * Vector3.right).y, -1, 1));
-            float target = -Steer * Mathf.Clamp01(Mathf.Abs(Speed) / 12f) * (design == GarageDesigns.Needle ? .54f : .44f);
+            float lean = design == GarageDesigns.Needle ? .54f : Bike ? .44f : trike ? .1f : 0;
+            float targetRoll = -Steer * Mathf.Clamp01(Mathf.Abs(Speed) / 12f) * lean;
             float rate = Vector3.Dot(body.AngularVelocity, forward);
-            float desired = rate + Dt * ((target - angle) * 92f - rate * 15f);
+            float desired = rate + Dt * ((targetRoll - angle) * 92f - rate * 15f);
             var axis = math.rotate(math.inverse(principal), forward);
-            float delta = Mathf.Clamp(desired - math.dot(axis, velocity.Angular), -1.8f, 1.8f);
-            velocity.ApplyAngularImpulse(shape.DynamicMass, axis * (float3)shape.Inertia * delta);
+            float assist = Mathf.Clamp(desired - math.dot(axis, velocity.Angular), -1.8f, 1.8f);
+            if (!Bike && !trike)
+                assist *= Mathf.Lerp(.18f, .82f, (Mathf.Abs(angle) - .08f) * 5f);
+            velocity.ApplyAngularImpulse(shape.DynamicMass, axis * (float3)shape.Inertia * assist);
         }
 
         // The accelerator and steering also control pitch and roll. A key held
