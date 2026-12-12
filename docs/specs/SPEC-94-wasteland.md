@@ -1,76 +1,442 @@
-# SPEC-94 — Wasteland buggies
+# SPEC-94 — Drywake · The Belfry playground
 
 | | |
 |---|---|
-| **Status** | Visual study and first drive on task/WLD-001-wasteland-buggies only |
+| **Status** | First Unity drive delivered. Playground specified on 2026-12-12. Implementation pending. |
 | **Area code** | WLD |
-| **Module(s)** | ArtSource, design documentation and isolated playable slice |
-| **Depends on specs** | — |
-| **Milestone** | A0, owner-directed branch experiment |
+| **Module(s)** | Game.App, Game.Simulation, Game.Voxel, Game.Presentation, Game.Input, Game.UI and their existing content, Editor and test paths |
+| **Depends on specs** | SPEC-02 fixed tick, SPEC-04 block data, SPEC-10–13 voxel structures, rendering, physics and destruction. Preserve SPEC-90 replication boundaries. |
+| **Milestone** | A0, owner-directed WLD branch experiment |
+
+**Start here after a handoff.** [ADR-0127](../decisions/ADR-0127-drywake-playground.md) records Frank’s change of priority. This replaces the eight-build roadmap proposed in chat. The [initial idea](../design/ideas/wasteland-buggies.md) explains the longer-term game. The [field guide](../design/wasteland/r2/index.html#routes) supplies design references. The [ledger](../LEDGER.md) records what actually works.
+
+[Playground](#1-purpose) · [Scope](#2-scope) · [Fleet](#31-the-fleet) · [Map](#32-the-valley) · [Simulation](#4-data-model) · [Feel](#5-systems-services-and-flow) · [Cleanup](#8-performance-and-removing-the-space-game) · [Assignments](#9-tasks) · [Playtest](#11-references-and-final-playtest)
 
 ## 1. Purpose
-Let Frank judge the ground game at eye level in a native Unity player.
+
+**Would you do another lap if the game gave you nothing for it?**
+
+You start on the service deck above a yard full of machines. You can see a high dune through the open doors, hear sand rattling across the roof and watch dust coming off the crest. Take the steps to the Keel or hop the rail and feather the pack down beside Needle. Pick a landmark and go.
+
+On the way back, a bad landing tears off a guard. Leave the damaged car where it stopped. Climb to the roof, take a bike through the gallery, then come back in the crawler to see the same drop from below. The car, its missing plate and the hole in the wall are still there. Nothing assigned this outing. That freedom is the first slice.
+
+**The next playable build** starts on foot with two genuinely different rides, a yard you can explore vertically, an inviting way out in at least three directions, and a short return to the other ride. It already has credible tyre contact, wind, dust, camera and landing feedback. The full slice adds the rest of the retained fleet and valley to that standard.
 
 ## 2. Scope
-A separate offline HTML look book and procedural Blender scenes. Frank authorised a first playable drive on 2026-12-12. Leave main, NOCTURNE and the ship studies alone.
+
+| Deliver in this slice | Defer until the playground feels right |
+|---|---|
+| A native Unity Mac player and Drywake as the normal Editor Play path | Browser runtime work, platform ports and launch packaging |
+| One continuous, varied basin with a large walkable and driveable hideout. Free route choice from spawn. | A campaign map, separate level loads, faction territory or procedural world scale for its own sake |
+| The Diver, first and third person, pack flight, physical boarding, moving ejection, riding and landing | Additional playable suits, online sessions, matchmaking and remote prediction tuning |
+| All ten retained machines physically available, with distinct handling, working seats and visible damage | Unlocks, rarity, purchasing, heists, AI pursuit, a job board, extraction, loot or combat balance |
+| Edit, break, test, leave, return and repair during one session. Unlimited workshop parts. | Crafting, permanent inventory, cross-session saves, a complete blueprint editor and campaign progression |
+| Remove ship-only code and content. Keep the shared DOTS simulation and replication path usable. | A wholesale engine rewrite or a multiplayer milestone disguised as cleanup |
+
+### What exists today
+
+The reference is the [Salt Road Unity player source](../../Assets/Game/App/Drywake) at `6d6133e8`. Keep its runnable build during the transition. The JavaScript sketch is frozen. Report an engine or licensing blocker to Frank immediately.
+
+| Existing shortcut | Required change |
+|---|---|
+| `DriveSimulation` owns a single Car, Diver and scripted Truck. `Valley` answers mass, wheels and power for one car. | A pilot occupies a seat on one of many independent bodies. Every control and query resolves the actual body. |
+| `DriveSuspension` samples four fixed offsets and applies a common drive model. | Per-fitting support, tyre slip, suspension and mass response. Bikes, trikes, hover and multi-axle vehicles must work on their own terms. |
+| `RigView` swaps suit poses and bobs a rigid body. | Articulated locomotion, planted feet, seated hands and believable transitions at walking speed and at speed over ground. |
+| `MotorPool` permits single structural cells. `VoxelShape` builds private compounds. Removing a plate changes mass. | Placed parts own their footprints, functionality and support. Damage can change contact, propulsion, control and structure. |
+| `Sand` uses a height lattice. `Badlands` uses half-metre masks with a local support check. | Solid, editable terrain including cuts, ceilings and supports. Smooth tyre contacts across voxel seams. Eliminate invisible floors and detached rock suspended beyond the local cut window. |
+| `Slipstream` emits wheel and jet puffs. The test road and HUD lead to a truck. | Ground-specific trails, wind across the landscape at rest, believable speed cues and navigable landmarks without a mission. |
+| The build switches off ship boot and temporarily parks GameRoot. | Drywake owns normal Play and build. Remove ship-only sources, import roots and boot dependencies from the branch. |
 
 ## 3. Decisions
-Frank, 2026-12-12, “THIS is STEP 1 after the branching.” Explore as a person who can leave any moving vehicle, build with a friend and steal working parts. See [ADR-0126](../decisions/ADR-0126-wasteland-study.md) for the proposed direction and limits.
+
+The following are slice requirements. Layout dimensions, vehicle tuning, key bindings and route names are working defaults for playtesting. The lead counts the earlier Spar and Mantle and the eight-wheel Breakwater among the selectable designs. That interpretation gives ten choices. The original art rules still apply. Use original procedural or owned art, SIL OFL fonts and approval for each AI-generated asset. No borrowed game art. Judge progress from matching native captures and playable builds.
+
+### 3.1 The fleet
+
+Every retained design is a physical, immediately usable machine. The nine smaller rides and the Breakwater have fixed home pitches. Keep [Keel, Spar and Mantle](../design/wasteland/index.html#rigs), [the specialists](../design/wasteland/r2/index.html#fleet), [both bikes and the skiff](../design/wasteland/r2/index.html#road) and [the hauler](../design/wasteland/r2/index.html#raid). Build the earlier silhouettes with Foundry and Trestle. Retire the rejected shell kit completely. Paint variants and kit comparisons do not count as extra vehicles.
+
+| Parked at | Machine | Why pick it | What the driver should feel or see |
+|---|---|---|---|
+| Central repair apron | **Keel**, two-seat 4×4 | The reference for mixed ground | Predictable brake turn, progressive rear slip and an easy recovery. Carries a useful line on every main route. |
+| Open frame hoist | **Spar**, light 4×4 | See the front tyres and place them precisely | Quick direction changes and clean sight lines between braces. Skips sideways sooner in deep ruts. |
+| Quarry steps | **Mantle**, 6×6 crawler | Crawl over broken ledges | Low gearing and independent articulation. Stays planted with a wheel hanging, gives up speed on salt. |
+| Freight shed | **Ballast**, six flotation tyres | Keep moving on soft sand under load | Wide tyre print and long braking distance. Rolls more slowly onto its outside springs than Mantle. |
+| Launch rail | **Kite**, short jump rig | Clear a missing span from a short approach | Paired vertical bells give one legible impulse. A visible recharge, no sustained flight. Losing one bell biases the kick. |
+| Side gate | **Splinter**, narrow trike | Carry speed through a slot | Fast sprint and precise front placement. Unload the inside wheel on a hard turn and feel the limit. |
+| Catwalk ramp | **Needle**, trail bike | Ride the service path and narrow shelf | Light steering, easy low-speed balance, visible lean. Forgives a correction that Vandal would punish. |
+| Raised sprint bay | **Vandal**, late-game bike | Chase top speed on a long straight | A stretched wheelbase, planted rear and hard jet surge. Needs space to turn. Available immediately here. |
+| Brine slipway | **Undertow**, four lift pads | Cross the shallows and slide across salt | No wheel contacts. Each pad follows available ground within its lift range. Dips over voids, lists on a lost pad, throws spray. |
+| Outer through-bay | **Breakwater**, eight-wheel hauler | Drive a moving landmark or practise boarding | Wide turning sweep, delayed load transfer, axle-by-axle impacts and an accessible cab. Starts parked. An optional local circuit can carry the Diver on its deck. No prize or timer. |
+
+**Pickup rule.** Walk to a particular seat or saddle, look at it and use the same action on every machine. A menu may locate a machine or recover a wreck. It cannot stand in for the physical fleet. First show Keel and Needle together. A second four-wheel reskin would hide the hardest transition.
+
+### 3.2 The valley
+
+Build the Belfry into a disused cable interchange on the edge of a salt basin. A shaded repair hall opens directly onto three kinds of ground. The hanging service decks climb into the gorge. From the starting rail the skyline reads left to right as a broken viaduct, a pale salt pan and a red arch. A moving windsock and cables show the wind. Keep giant decorative gears and flag forests out.
+
+The sketch shows connections, independent of scale. Each line goes both ways or has a nearby rideable return. The north and south rims wrap around outside the yard. Driving through the hideout is optional.
+
+```text
+                THE CUT ─── high bridge ─── rock shelf ─── DUNE SEA
+                   │   ╲                      │       ╲       │
+             switchbacks     upper path    launch lip   natural arch
+                   │         ╲                │              │
+           HANGING YARD ─────── BELFRY ═══ fast apron ═══ wind bowl
+                   │             ║     ╲                     │
+              quarry steps       ║      ╲             mountain bore
+                   │             ║       ╲               ╱   │
+              FLOODLINE ═════ SALT PAN ═══ brine shelf ═══ canyon bypass
+```
+
+**Scale by time behind the wheel.** Start with a roughly 2 × 2 km playable envelope, expanding only where the landmarks and travel justify it. Aim for 10–20 seconds to the first interesting choice in a Keel, 30–60 seconds between major landmarks and a 2–4 minute outer lap. Measure those trips at normal throttle. If they feel empty, fix the route, sight line or spacing first. A player must be able to turn off the marked track and discover a useful line.
+
+| Place | What draws you out | Terrain, alternative and payoff |
+|---|---|---|
+| Dune Sea | Sand streaming off tall, asymmetric crests | A shallow windward face into a blind drop, a banked bowl and a ridge run. Cross diagonally for grip or square up for air. The low trough rejoins without a reset. |
+| Arch and rock shelf | A wedge of daylight above the road | Two driveable lines under layered sandstone. A rock ramp climbs over traffic. A long landing face catches modest jumps. A side scramble reaches the crown on foot. |
+| Mountain bore | A second mouth visible through the first | A broad vaulted shortcut, room to pass the hauler, a fork with a daylight shaft and a destructible side chamber. The longer outside bypass has a faster exit. |
+| The Cut | Cool shade, exposed strata and high bridges | A distinct vertical gorge with rim, mid-shelf and floor. A heavy vehicle can take switchbacks. Bikes use the narrower gallery. Broken spans have lower routes. |
+| Salt pan and Floodline | Pale open horizon, low mirage and strips of water | A long acceleration run, hard crust, shallow brine and the old cistern. Feel the transition at the tyres. A pier and dry service causeway reward different machines. |
+| Hanging Yard | Freight platforms and a suspended service walk | Reach the upper deck by traversing, jetting or taking the quarry ramp. Drop into a rough articulation course. Reuse the site as a place, with its co-op puzzle and rewards deferred. |
+
+Require an outer loop, two shorter intersecting loops, cross-country cuts and multiple approaches to each landmark. Never make all roads funnel through the arch. Keep the sun and major landmarks consistent when crossing regions. Surfaces blend across a shared landscape. A change of colour alone does not define a biome. Use cliffs, increasing slope, water and visible return lines to lead the player back before any technical boundary.
+
+### 3.3 The Belfry is a playground in its own right
+
+- **First view.** Place the Diver at the open edge of the mezzanine, already controllable. Show at least two contrasting rides, a choice of routes and a moving environmental detail in the first frame. A quick drop to Keel or Needle takes about ten seconds on foot. Every pitch is reachable without jet fuel.
+- **Ground floor.** A drive-through workshop, open repair pits with side ramps, parts racks and a turning apron big enough for the hauler. A bike can cross the hall on a narrow service line. A car can drift a complete loop past the workbenches without reversing. Give the hauler its own straight entry and room to turn outside.
+- **Upper works.** Stairs, a hoist, a roof runway, recessed cable galleries, a broken span and a route down into the gorge. Climb to scout a landing, drop into a seat or use the roof as a takeoff. Use lighting, wear, tyre paths and exposed structure to guide movement.
+- **Practice at home.** A one-wheel step, uneven sleepers, a compression dip, a slalom under the deck, a small jump and a sacrificial wall belong to the industrial yard. Leave no abstract test cubes or floating race gates in the normal view.
+- **Change it.** The inhabited floor, walls, supports, ramps and decks are voxel structures. Cut a new door, steal a slab for a wheel guard, extend a ramp, undermine a platform, drive through the result. Keep these changes when leaving and returning during the session. Decorative cables, lights and decals lose their attachment when their supporting cells disappear.
+- **Recover without friction.** Offer separate actions to right the current body, recover a particular vehicle to a free pitch, restore that vehicle, or reset the whole playground. Recovery preserves damage and edits. Restoration rebuilds only the selected design. Label the destructive full reset distinctly. Provide a safe fallback for a collapsed spawn deck or every pitch being occupied.
 
 ## 4. Data model
-A cell on the Keel and the garage measures 25 cm. Foundry uses 2.72 kg per cell and 68 HP per intact fitting. Trestle uses 1.02 kg per cell and 26 HP per fitting. Both use the same integer coordinates. Cliff cells measure 50 cm. Sand stores heights on a metre lattice with quarter-metre edits. Values stay local to the experiment.
 
-## 5. Systems
-Show the same journey through traversal, boarding, extraction, damage and a shared refit. The first Unity build is solo. A 60 Hz driver samples four wheel positions. Game.Voxel builds private Unity Physics compounds and derives mass from the occupied cells. Rebuild changed sandstone surfaces, discard their stale collider blobs and rebuild those colliders on demand. Prune detached outcrops at generation. For cuts, test support in the edited volume plus a three-cell margin. Connections beyond this window count as supported.
+### 4.1 Ground simulation and ownership
 
-### Play the local build
+Use the existing Unity 6.6 ECS/DOTS voxel architecture. [Architecture §§3, 5, 6 and 8](../01-architecture.md), [SPEC-10](SPEC-10-voxel-data-model.md), [SPEC-11](SPEC-11-voxel-rendering.md), [SPEC-12](SPEC-12-voxel-physics.md), [SPEC-13](SPEC-13-damage-destruction.md) and [SPEC-90](SPEC-90-coop-prototype.md) govern reused code. Preserve a single fixed 60 Hz authority. The scene, input and camera may never be alternate simulation writers.
 
-Hold W from the garage to pass the arch, launch off the dune and enter the mountain. The Breakwater starts on the left. Match its speed, eject, then jet onto the rear roof. F retrieves a lift pad there. Bring it back to the garage for extra lift while boosting. G cannot bank a carried pad.
+This table specifies information and ownership. Field names below are descriptive, internal to the experiment. Reuse equivalent existing definitions. No new public API, network packet or assembly reference is ratified here.
 
-| Input | Driving | Walking |
+| Record | Minimum information | Sole responsibility |
 |---|---|---|
-| WASD and mouse | Drive and look | Walk and look |
-| Space / Shift | Slide / boost | Jetpack / run |
-| F | Eject with momentum | Board or recover a pad |
-| V / H | View / HUD | View / HUD |
-| X | Cut rock or sand | Cut outside build mode |
-| B, 1 or 2, mouse buttons | | Enter build view, pick Foundry or Trestle, place or pull |
-| R / G | Turn around / garage repair | Return to the car / garage repair |
-| Esc | Pause | Pause |
+| Vehicle design | Stable content ID, voxel blueprint, functional block instances with local attachment poses, axes and tuning, default home pitch | Content defines the original. A spawned grid owns its changes. |
+| Vehicle instance | Grid PersistentId, active seat references, per-contact compression, slip and powered state, hover or boost state, last accepted input tick | Ground motion computes requests. Existing grid mass, collider and physics writers own the resulting body. |
+| Pilot and seat | Stable pilot identity, locomotion state, grid identity plus seat instance, local seat anchor, support identity, held and edge inputs, pack charge | One authority resolves occupancy and transfer in a single tick. Derive both views of occupancy from that decision. |
+| Environment | Stable region and brick coordinates, grid cell size, material or surface ID, occupancy and edit revision, anchor information | World generation provides the starting volume. One edit path resolves mutations and invalidates dependent caches. |
+| Interaction | Tick, actor, sequence, target identity, operation, local cell or fitting, orientation, expected relevant revision | Validate at consumption, apply once, return success or a reason. Never identify a target by a scene name, array order or camera position alone. |
+| Presentation | Previous and current poses, suspension travel, wheel rotation, impact energy, ground material, slip, jet and wind samples | Read-only animation, camera, sound, UI and particles. Losing a frame or culling dust cannot change grip. |
 
-The garage and Keel accept single structural cells and allow intact structural pieces to be pulled. Functional fittings are fixed. Repairs reset the Keel. Loss of a structural part changes mass and collision. This slice has no save, network play or truck disassembly. Specialist builds, the full hideout and co-op jobs are guide proposals.
+Use the existing 16³ brick representation, stable definition IDs and legal block orientations. A cell is part of a grid, never an individual GameObject. The starting placement cell is 25 cm on rigs and the Belfry, 50 cm on hard terrain. A placement can span several cells. The horizontal **2 × 1 jetpack** has two 50 cm socket positions across, with **two top and two rear** attachment faces. Its physical representation and the construction grid must agree. Keep all four accessible. Future friend-only edits, a bounded load and weight penalties remain design constraints. The solo playground must work with the stock pack and no companion.
 
-### Reproduce
+### 4.2 One tick, multiple machines
 
-Run `tools/build-drywake.sh` in the background on macOS with this checkout closed in the Editor. It generates a disposable scene in `Assets/DrywakeBake`, parks the ship Resources prefab outside Resources just for the batch build and restores it in a finally block. The player uses a separate bundle ID. Check the reported output path if an existing app is running. Run `python3 tools/verify-drywake.py --app Builds/Unity/Drywake.app` in the background with that output path. It captures eight views, including a fixed camera before and after excavation. The drive uses scripted inputs. Run `tools/test.sh editmode Drywake` for the focused tests. Keep C# unchanged during all Editor operations.
+```mermaid
+flowchart LR
+    A[Sample input] --> B[Resolve pilot and seat for this tick]
+    B --> C[Read supports, contacts and fitted parts]
+    C --> D[Submit forces and impulses]
+    D --> E[Unity Physics]
+    E --> F[Resolve impacts, voxel edits and support changes]
+    F --> G[Publish authoritative results]
+    G --> H[Camera, sound, HUD and particles]
+    G --> I[Next tick and replica data]
+```
 
-## 6. Public API
-None.
+This is the flow of information. Use the actual group ordering and installation deadlines of the shared engine. Read committed geometry for the tick. Apply structural changes through the existing request streams and command buffers at their owning stages. A collision can invalidate a seat after a command was accepted. Resolve the invalidation once before the next driver command. Keep the last safe pose for recovery.
 
-## 7. Edge cases
-Show solo play, lost vehicles, missed jumps, seat limits and the cost of a heavy pack.
+1. Sample edge actions once across catch-up ticks. Preserve them across render frames with no tick. Solve input in pilot space on foot, in the occupied vehicle’s local frame while driving.
+2. Evaluate occupied and moving unattended vehicles. Let settled bodies sleep. Wake them for contact, a valid edit, a new pilot or loss of support. Seat release removes control input and leaves physical velocity intact.
+3. Apply tyre, lift and pack effects at their actual points of application. Follow existing impulse ownership, including `ImpulseRequest` where required. Preserve lateral, vertical and angular motion. Resolve gravity for the ground path explicitly. Avoid applying both space constraints and a ground solver to one body.
+4. Resolve damage, restored cells and detached structures through the shared writers. Re-evaluate lost supports, active devices and drivers before applying further thrust. Do not double-emit detached cells as both physical pieces and debris.
+5. Animate from the results. Interpolate presentation, never feed smoothed camera movement or particles back into simulation.
 
-## 8. Performance
-No benchmark gate. The dedicated scene lives under Game.App.Drywake. It consumes SPEC-10 masks and SPEC-12 collision and mass functions without changing those APIs. See ADR-0126.
+### 4.3 Networking guardrails for a solo build
+
+- Run locally with `SimRole` Solo. Leave shared authority and data paths usable by Host. Keep transport idle. [ADR-0116](../decisions/ADR-0116-coop-prototype-host-authority.md) and SPEC-90 remain the reference for host decisions, snapshots, cell deltas, splits and replica application.
+- Use grid `PersistentId` and the existing chunk identity convention. A seat is part of a grid and can move on a split. Revalidate its identity after a rebuild. Never send a Unity object reference, raw ECS entity index or a transient selection index as persistent identity.
+- Resolve simultaneous seat requests against one previous state in a deterministic tick and actor order. A duplicate edge cannot board and then immediately eject. Reject stale edits without partial occupancy. A lost seat leaves exactly one Diver in a safe pose with inherited motion.
+- Keep existing `Game.Net`, `ReplicaVoxelApi`, replica readers and tests working while removing space dependencies. Exercise identity and replay with recorded local inputs and an offline fixture with two synthetic actors. No lobby, sockets, second client or new wire protocol is required for this slice.
+
+## 5. Systems, services and flow
+
+### 5.1 Handling is the first feel test
+
+The Keel should be quick to understand and rewarding to correct. Give the driver a visible warning before grip goes, a way to bring the back end around and a clear moment when the tyres bite again. Resist the temptation to hide physics problems with camera shake or a permanent upright constraint.
+
+| Situation | Required response | How to judge it in the yard |
+|---|---|---|
+| Pull away, crawl, brake, reverse | Smooth torque at low input. Brake through forward motion before reversing. Pitch builds under braking, settles on release. | Ease onto the inspection ramp, stop halfway, back off without a launch or rapid direction toggles. |
+| One wheel rises | Each wheel samples its own surface, compression, travel rate, available load and steering axis. Droop, compression stop and damping remain bounded. | Crawl diagonally over the sleepers. The first tyre climbs while the opposite stays planted. Film from the side. |
+| Corner and slide | Speed-sensitive steering, progressive slip, combined cornering and braking grip, controllable rear breakaway. Recover by easing off and countersteering. | Slalom on hardpack, then repeat on sand. A novice can stay straight. An intentional slide can finish pointing down the exit. |
+| Crest and land | Keep takeoff velocity and pitch. An unloaded wheel cannot steer or drive through air. Allow a natural roll or bad landing. Compress then settle without pogoing or clipping. | Drive the lip slow, fast and diagonally. Compare clean four-wheel, one-corner and nose-first landings. |
+| Contact or rollover | Glancing hits scrape and redirect. Square impacts transfer impulse and break exposed cells. A rollover has weight and a deliberate recovery. | Clip a post with one corner, hit the same post square, then slide the roof down a bank. |
+| Refit | Derive mass, centre, inertia, drive, spring loads and active contact count from fitted cells and devices. Adding weight high up changes roll. | Compare the same Keel with a low cast load, the same mass on its roof, then a lighter frame over the exact same route. |
+
+**Wheel model.** Derive contact positions, radius, rest length, travel, steering, drive, braking and tread from the fitted modules. Prefer a swept footprint over a single ray at sharp edges. A spring reacts to compression and relative hub speed along its axis. Clamp extension forces so tyres cannot pull the ground. Compute slip relative to the contacted surface, including moving supports. Limit the combined tyre force by normal load and surface grip. Use the contact lever arm for weight transfer. Never multiply the complete rig by a single grip factor when a single tyre is lost.
+
+**Special cases.** Assist a bike at walking pace and blend into turn-dependent lean as speed builds. A trike can lift its inside wheel. Six and eight wheelers resolve intermediate axles even when the ends hang free. Hover pads apply bounded lift and damping independently, with lateral drift and finite recovery. A missing pad produces a real moment. Tune suspension per supported mass and use separate compression and rebound behaviour where it earns its complexity.
+
+**Surface response.** Hardpack gives predictable grip. Deep sand builds rolling resistance and a bow of thrown grains. Broken sandstone gives sharp individual hits. Salt permits long fast runs and a less forgiving slide. Shallow brine produces drag, spray and a different tyre sound. Surface identity comes from the same contact the tyre is using. Changing the shader alone fails this test.
+
+### 5.2 The Diver is the player
+
+- **Locomotion.** Accelerate into a walk or sprint, turn on planted feet, step over modest block edges and slide down slopes too steep to stand on. Include a forgiving jump buffer, a brief grounded grace period, tunable air steering, a small mantle and landing recovery proportional to impact. A low step cannot strand a player out of fuel.
+- **Animation.** The helmet, scarf, harness, heavy boots and pack keep the [Diver silhouette](../design/wasteland/r2/img/diver.jpg). Animate pelvis, torso, arms, knees, feet and head independently. Match stride to actual speed and ground, plant feet on uneven surfaces and hands on controls. Show takeoff, fall, brace, slide, steering, bike lean and dismount. Swapping two rigid statues or bobbing a static mesh fails.
+- **Pack.** Jump once on a tap. Holding continues into thrust with a clear ignition, steerable acceleration, conserved horizontal momentum, fuel feedback and a soft cutoff. Let the pilot feather the descent and recover fuel on safe support, including a moving deck. Avoid infinite thrust from grazing walls. Exhaust moves grit only near the surface.
+- **Perspective.** V swaps between first and third person on foot and in a seat. Preserve orientation, aim and control through the swap. In first person show hands, tool or bars, dashboard and useful sight lines. Keep the pack, face, visor and seat mesh clear of the camera. The chase camera retracts under an arch, then returns smoothly. Provide restrained motion and shake settings.
+- **Interaction.** F targets a visible, reachable seat with an unobstructed approach. Show machine, seat and action near the target. Driver, passenger, saddle and exposed controls have distinct anchors. Resolve ambiguous targets by aim and distance with a stable tie-break. Never board through a wall. Occupying a passenger seat grants no steering.
+- **Exit at speed.** Test the preferred side, alternate side and safe roof clearance. If all fail, remain seated and explain why. On exit inherit the velocity of the actual seat point, including rotation, then add the eject impulse. The released rig continues to roll, collide, tumble or settle. Jet input may continue immediately. Transfer onto moving decks in their local frame and inherit the correct point velocity on departure.
+
+### 5.3 Breakage you can drive through
+
+**Foundry and Trestle share a grid.** Retain the current comparison values as a starting point. Foundry weighs 2.72 kg per occupied cell with 68 HP per intact fitting. Trestle weighs 1.02 kg per cell with 26 HP per fitting. A 3 × 2 × 1 swap therefore trades 16.32 kg for 6.12 kg. Vary the footprint and orientation. A builder can protect a wheel with ordinary plates or extend a walkway with those same parts. No mandatory left-door or bumper parts.
+
+- B on foot opens first-person construction. Offer immediate add, pull, rotate, repair and an occupied-volume preview. Show invalid overlap, missing support, blocked access or wheel travel before committing. Structural blocks and the ride-critical fittings are replaceable in the bay. Use free stock. This is a way to change how a machine feels within a minute.
+- Apply damage near the actual point of contact using relative speed, effective mass, direction and material. A glancing scrape, a flat landing and a nose-first impact have different outcomes. The same repeatable impact should discriminate between exposed Trestle and a protective cast plate. Keep light bumps playable.
+- Losing a steered wheel changes steering, a torn jet changes thrust, a broken seat releases its rider and a detached load lightens its parent. Separate an unsupported assembly into a body with inherited point and angular velocity where the shared engine supports it. Small chips can be cosmetic. Keep meaningful chunks physical and avoid permanent debris buildup.
+- Use breakable volume for cliffs, cave ceilings, ramps, bridges, workshop floors and load-bearing props. A material seam can cross many cells. Surface wear and finer relief must follow newly exposed interiors. Sand may interpolate the tyre surface over its editable volume. A height-only sheet cannot close an excavated tunnel, bridge a cut invisibly or carry a tyre over a void.
+- Resolve support across brick and region boundaries, including the final supporting cell. Bedrock and deliberate foundation anchors may hold a bridge. A cut-window boundary cannot act as glue. Open a passage wide enough for Keel, drive through at speed, inspect the fresh wall on foot and revisit it after leaving the area. Repairing a hole must restore collision too.
+
+### 5.4 The environment must feel finished at walking speed and at full throttle
+
+Use the [arch](../design/wasteland/r2/img/arch.jpg), [breach](../design/wasteland/r2/img/cut-2.jpg), [launch](../design/wasteland/r2/img/launch.jpg) and [high road](../design/wasteland/r2/img/summit.jpg) as composition, scale and material references. Match them in Unity from the player's height. Keep layers of worn stone, fracture, mineral streaks, sun-bleached ledges, dark cavities, grit in tread, latches, salt bloom and edges polished by use. Avoid toy proportions, smooth polygonal cliffs, uniform stacked cubes, visible texture tiling and a single orange wash.
+
+**One wind direction ties the scene together.** Sample a shared wind field for crest trails, near-ground streamers, airborne grit, scarf, exhaust drift and old hanging cables. Let gusts cross the valley in patches. Sheltered faces, doorways and tunnels attenuate the wind. Give the player clean intervals to read the terrain.
+
+| Moment | Visual response | Sound and camera response |
+|---|---|---|
+| Parked at the rim | Fine sand skips over the lip. A thin plume peels off the high ridge against the sky. A shaded recess stays quiet. | Wind rises at a gap and falls inside the workshop. Idle vibration belongs to the machine. |
+| Wheel starts spinning | Dust starts exactly at the loaded contact. Slip and tread set direction and density. A powered wheel throws coarse ballistic grains under a softer trail. | Hear rubber scrub, sand hiss or stone chatter under engine load. No dirt emission from a wheel in air. |
+| Braking, carving and crossing water | Outside tyres load up, lateral spray follows the slide, ruts follow the real path, brine throws a fan then drips away. Dust hangs in the world after the car leaves. | Scrub follows lateral slip. Throttle, revs and speed sound distinct. The wake fades with distance. |
+| Boosting into open ground | Low foreground detail, tyre tracks and roadside posts give parallax. Heat distortion stays near active exhaust. Preserve the distant landing silhouette. | Ease the chase arm back and widen the field slightly with speed. Introduce wind pressure, loaded motor sound and a brief boost accent. Avoid a permanent blur, speed lines or a shaking horizon. |
+| Leaving a lip and landing | Suspension extends. Existing dust falls away behind. The first loaded corner kicks up a short plume and stones. | Tyre roar drops out in flight. Let the camera follow the arc with a stable horizon. A single damped compression, spring rebound and cabin rattle sell the landing. |
+| Entering the bore | Distant glare frames the exit. The headlights pick up cut strata and suspended motes. No sunlit dust blowing through solid ceilings. | Occlude the exterior, shorten wind and introduce tunnel reflections. Adapt exposure in time to see the fork. |
+| Cutting rock or losing a panel | Fragments leave the actual exposed face, inherit motion and settle. Loose material reveals a differently weathered interior. | A crack, secondary impacts and short dust decay. Avoid repeating an impact every contact tick. |
+
+Scale effects by distance, visibility and a pooled budget. Preserve the wheel contact and landing cue first. A driver following another car must be able to see a hazard. Provide a reduced-motion setting that retains tyre, sound and world cues. Turn the HUD off for one entire lap. If speed, grip loss, the jump or a landmark becomes unreadable, fix the world or feedback.
+
+### 5.5 Everyday controls
+
+Keep useful muscle memory from the first drive. Actions go through input bindings. Defaults are provisional.
+
+| Action | On foot | In a vehicle |
+|---|---|---|
+| WASD, mouse | Move and look | Throttle, brake, reverse, steer and look |
+| Shift, Space | Sprint, tap to jump or hold for pack | Boost if fitted, slide or handbrake where appropriate |
+| F, V | Use aimed seat, change view | Exit or eject, change view |
+| B, number keys, pointer | Build, choose part, place or remove. Show the rotation binding. | Leave the seat for build mode |
+| X | Excavate with an aimed tool outside construction | Keep the existing playground cut shortcut while evaluating terrain |
+| R, G | Recover or return using explicit actions | Right the rig or open recovery choices |
+| H, Esc | Toggle HUD, pause solo or release pointer | Same |
+
+Display speed, useful contact or boost feedback, pack reserve, a nearby interaction and the selected fitting when relevant. Keep the centre clear. Remove the permanent boarding objective, pad count, mission compass and long control strip. Short contextual prompts fade after use. Only show directions home or to parked rides when requested.
+
+## 6. Public API and handoffs
+
+No public contract changes in this document. Before migration, the lead records which existing request paths can support each operation. For a missing shared capability, document the exact types, dependencies, writer and lifetime in an ADR for acceptance. Continue work against local fixtures where possible.
+
+| Producer | Consumer | Minimum information and failure behaviour |
+|---|---|---|
+| Pilot and seat authority | Vehicle motion | Tick, valid driver, target grid, analogue inputs and one-shot edges. Missing driver yields neutral controls. Old throttle never transfers to the next vehicle. |
+| World contact query | Suspension, pack, walking | Point, normal, clearance, surface, support identity, point velocity and revision. Void means no support. Bridge and cave floor can share horizontal coordinates. |
+| Fitting or damage resolver | Vehicle motion and presentation | Committed revision, remaining contact and propulsion instances with their actual poses, mass and centre. Invalidate removed instances before another use. |
+| Vehicle motion | Effects, camera, sound | Per-contact load, travel, slip, point velocity, material, plus speed, boost, airborne state and individual impacts. Views never invent support or apply damage. |
+| World placement and streaming | Pilot, recovery and parked bodies | Occupied bounds, valid approach, stable pitch and safe return point. Never replace a modified parked body with a fresh default on reload. |
+
+## 7. Edge cases and failure behaviour
+
+| Reproduction | Required result |
+|---|---|
+| Eject beside a wall, under a low ceiling or while rolling | Safe exit or a clear refusal. Never lose the pilot, duplicate it or force it into geometry. |
+| Switch from a rolling bike to a truck with boost held | One driver. The bike keeps its speed, the truck waits for its own valid inputs. |
+| Drive under a bridge, then over the same position | Tyres, pack, foot support, camera and shadows use the correct layer both times. |
+| Cut a tunnel across a region seam and immediately cross it | Respect the collider installation deadline. Communicate pending removal if necessary. Never show a clear road through stale permanent collision. |
+| Lose the last supported contact or an occupied seat | Fall, slide, coast or safely eject. No phantom drive force, hover or controls. |
+| Return to a destroyed pitch while a second rig occupies the fallback | Choose a safe free location or refuse with an explanation. Preserve other machines and edits. |
+| Abandon a damaged car, travel far away, then return | Same body identity, orientation, damage and parts. Sleep is allowed. Respawn is explicit. |
+| Miss a jump, empty the pack, fall below a ledge or reach the edge | A readable route out or quick recovery. Keep the player in control and preserve unrelated changes. |
+
+## 8. Performance and removing the space game
+
+**The branch should become a Drywake project.** A smaller player alone does not prove faster Editor startup. Measure the separate costs of import, compilation, scene startup and play. Record the initial state before the first removal.
+
+| Keep and exercise | Separate before removing callers | Retire from the active Unity project after the replacement works |
+|---|---|---|
+| Fixed clock, input routing, content IDs, shared geometry, block definitions, structural storage, damage streams, split logic, Unity Physics compounds and tests | Grid roles named for ships, planar assumptions, space death rules, propulsion ownership, editor placement helpers, generic hazards and useful developer tools | Star map, navigation and lane-gate flows, galactic travel, orbital cameras, old spacecraft flight controls and space-only AI |
+| Replica application, transport boundaries, grid identity, structural updates, shared save foundations and diagnostics | Game.Net’s Galaxy dependency, boot services, mixed assemblies, UI layers, audio catalogue, salvageable block and technology definitions | Ship menus and HUD, campaign or station flow, jobs and extraction UI, ship-specific scenes, prefabs, catalogues, preview tooling, obsolete tests and imported assets with no ground consumer |
+
+1. **Inventory.** Trace scene and prefab GUIDs, assembly references, Resources, ScriptableObjects, runtime initialization, reflection, generated data, tooling, test fixtures and import roots. Mark each candidate keep, split or remove with its remaining consumers. Treat names as clues only. Keep the old design references outside the active import path. Preserve original work in Git.
+2. **Own boot.** Make ordinary Editor Play and the standalone build open the same playground. Eliminate the temporary GameRoot move, ship scene fallback, stale preview launchers and reliance on the old shell. Move the shared Blender export out of the frozen browser tool directory before retiring that path. Keep only needed asset references. Preserve licence checks.
+3. **Cut by dependency.** Separate reusable services and definitions before deleting their callers. Migrate any surviving tests to the retained behaviour. Remove unused source, assets and paired metadata from the WLD branch, including Editor-only imports and startup hooks. Never delete an entire assembly by folder name. Respect assembly guards and accepted contracts. Commit each reversible group separately. Keep main, other checkouts and unrelated changes untouched.
+4. **Prove the cut.** Compare the asset and assembly inventories, clean compilation, missing scripts and GUIDs, default boot, player build contents and focused tests. Demonstrate one normal Play without the ship bootstrap and one build without moving a tracked prefab. Retaining dead code behind a define is an incomplete cut.
+5. **Measure honestly.** On the same machine and settings, separate first import, warm Editor open, script recompilation, Play to first steerable frame, player startup, build size, frame time and hitches at the busy yard, crest and first collapse. Use ordinary logs and a short native route. Keep the scene, camera and inputs comparable. Record unavailable comparisons and regressions. No claimed saving without a measurement. Follow [ADR-0042](../decisions/ADR-0042-advisory-performance-targets.md) and [ADR-0070](../decisions/ADR-0070-focused-validation.md) on tuning and test volume.
 
 ## 9. Tasks
+
+### Who owns what
+
+The implementation team is the lead and **two GPT-6.3 Astra subagents**. These assignments describe the next implementation session. For each agent, supply Frank’s latest scope, this spec, its ledger task, the current integrated commit, the other agent’s ownership and the current Editor state. Ask for the local commit, tests, evidence, integration dependencies and known defects at handoff. Consult the ledger for live claims. The M4 label permits dependencies on the existing engine and networking work. It does not bring the spaceship roadmap into the playground.
+
+| Owner | Owns | Handoff |
+|---|---|---|
+| Lead | Branch and ledger, shared contracts, Drywake boot, input, pilot, seats, camera, HUD, voxel damage integration, cleanup, assembly and network boundaries, build tools and all Unity runs | Publish the narrow interfaces in §6, review both deliveries, resolve cross-system defects and produce one playable Mac build at each checkpoint. |
+| Astra A · Vehicles | Drive dynamics, suspension, wheel and lift modules, vehicle-specific tuning, physical fleet definitions, wheel and chassis presentation, vehicle fixtures and tests | Give the lead poses and actual active devices. Give B contact and motion outputs. Keep terrain generation, effects rendering and seat authority outside this work. |
+| Astra B · World | World layout, Belfry geometry and pitches, terrain queries, sand and rock generation, material response, landmark art, atmospheric and contact effects, world fixtures and tests | Give A a measured mixed-surface strip and support data. Give the lead stable pitches, exits, support anchors and dirty-region notifications. Read slip and load directly from A. |
+
+Start isolated task branches from the current integrated WLD checkout. Use the existing first drive as the baseline for 002–004, which are independent preparation tasks. Keep the ledger’s Ready column authoritative for the rest. Bring deliveries back to **the WLD branch only**. Shared files, including `DriveSimulation.cs`, `Valley.cs`, `DrywakePlayer.cs`, `RigView.cs`, bake entry points, build scripts and the ledger, have one integrator. Extract task-specific code before crossing ownership. A owns `DriveSuspension.cs`. B owns `Sand.cs`, `Badlands.cs`, `RockBeds.cs`, `Slipstream.cs` and their terrain shaders. No agent removes a dependency another still uses.
+
+The lead claims ready rows and coordinates a C# freeze across both workers before any Editor compile, tests or build. Wait for acknowledgements, run in the background with a deadline and exception checks, and release the freeze only after the Editor run exits. Agents may inspect evidence or work on documentation during the freeze. Use focused checks once per compatible batch. No pushes. Report engine blockers immediately. Escalate a genuine preference fork with 2–4 options, recommendation first.
+
+### Playable checkpoints
+
+| When | Lead | Astra A | Astra B | Show Frank |
+|---|---|---|---|---|
+| Establish the shared baseline | 002 | 003 | 004 | Existing drive kept runnable. Identify what each team member is replacing. |
+| First exchange | 005 | 006 | 007 | Walk down to Keel, drive out and return, get off and ride Needle up a different path. Show suspension, wind and trails in the player. |
+| Full playground | 008 | 009 | 010 | All machines at home. Drive, alter, break, eject, walk, switch and rediscover the changes across the basin. |
+| Remove remaining ship code and prove the result | 011 and 012 | Recheck the fleet against real damage | Walk and drive the routes after the cut | A clean native boot, same world, no objectives. Matched before/after measurements and a playable build. |
+
+Start pruning verified dead dependencies in 002. Do not save all deletion for 011. Integrate often within each checkpoint. A broken landing or an unreadable fork gets fixed while its author is still working on it. The lead records the delivered commit, run results, captures and open feel issues per checkpoint. Keep previous playable builds available while testing a replacement.
+
 ### WLD-001 — Wasteland visual study and Unity first drive
 - **Milestone:** A0
 - **Tier:** frontier
 - **Depends on:** —
-- **Do:** Render and present an original direction with alternatives and a concrete first heist.
-- **Files:** ArtSource/Wasteland, docs/design/wasteland, branch notes, prototype runtime and its tests and build tools
-- **Acceptance criteria:** Inspect a humanoid with a horizontal two-cell pack, buggy, motorcycle, eight-wheel hauler, walkable base, reachable landmarks, voxel kit, driving and building views. Show co-op choices and how salvage changes exploration.
-- **Round 2 acceptance:** Compare three construction kits independently of paint on one chassis, with reusable structural blocks and detailed functional parts. Show three palettes, editable and damaged home, four pack mounts, the Diver and two new characters, Needle and a late bike, rare hover travel, a flagless hauler and terrain with vertical routes. Preserve the first study.
-- **Round 3 acceptance:** Keep the gorge as a separate biome. Show high traversable dunes, a rock jump, natural arches and a wide mountain shortcut. Retain Keel. Show three specialists, additional functional blocks and two co-op sites with distinct challenges and rewards. Mix Foundry and lighter, weaker Trestle on one grid. Retire the third kit and the giant background wheels.
-- **First drive:** Give Frank a locally playable Unity terrain vehicle with a clear entry point. Prioritise responsive driving and jumps, a character who can board and leave, terrain and reusable parts. Record what is actually implemented separately from the content proposals.
-- **Tests:** Focused runtime validation and a playable build for the first drive. One browser walkthrough of the rendered book and interactions, including narrow layout. Run the documentation checker separately.
+- **Do:** Preserve the three studies, first native drive and owner-directed playground specification. The original pitch and early working controls are in the [first drive record](#first-drive-record).
+- **Files:** ArtSource/Wasteland, docs/design/wasteland, original prototype runtime, SPEC-94 and branch notes
+- **Acceptance criteria:** Retain the visual evolution and existing Unity evidence, distinguish proposed work from delivery and document Frank's change of scope.
+- **Tests:** Historical evidence in the ledger. Check the specification, links and task graph. No runtime edit in this revision.
+
+### WLD-002 — Trace the ship dependencies and establish ground ownership
+- **Milestone:** M4
+- **Tier:** frontier — composition, ownership and dependency cuts
+- **Depends on:** `VOX-013`, `PHY-013`, `NET-003`, `NET-013`, `NET-014`
+- **Do:** Lead. Use the integrated Salt Road checkout. Map the §6 handoffs to actual writers, take §8 baseline observations, isolate ground boot and remove the first verified dead ship-only group.
+- **Files:** Game.App boot and composition, Game.Editor build path, tooling and traced callers
+- **Acceptance criteria:** Shared services have named owners, the old player remains runnable and the first cut has dependency evidence and a rollback commit.
+- **Tests:** DrywakeBootTests plus AssemblyRulesTests, ProjectSettingsGuardTests and a native boot.
+
+### WLD-003 — Describe contact points from real vehicle fittings
+- **Milestone:** M4
+- **Tier:** frontier — mixed vehicle topology
+- **Depends on:** `VOX-005`, `PHY-005`, `PHY-006`
+- **Do:** A. Extract wheel, steering, lift, drive, thruster and seat anchors for the ten designs. Build Keel and Needle fixtures first. Use frame and casting parts on every rig.
+- **Files:** Vehicle definition sources, per-vehicle bake data and fitting tests
+- **Acceptance criteria:** Each design has a legal footprint, explicit seats and a variable number of actual supports. Removing one invalidates that support alone.
+- **Tests:** DrywakeFittingTests covering all support counts, turned footprints and asymmetric removal.
+
+### WLD-004 — Lay out the valley and a mixed-surface proving route
+- **Milestone:** M4
+- **Tier:** frontier — layered terrain and driveable scale
+- **Depends on:** `VOX-012`, `PHY-005`
+- **Do:** B. Place the main landmarks, return routes, ten parking envelopes and the §5.1 test features. Supply layered contact queries and sample both sides of surface boundaries.
+- **Files:** Ground generation, contact fixtures, site layouts and route tests
+- **Acceptance criteria:** One sample route covers a step, slope, lip, bypass, tunnel, bridge above the tunnel and a surface transition. Review key views from foot and seat heights.
+- **Tests:** DrywakeSurfaceTests for upper and lower support, voids, slopes and material transitions.
+
+### WLD-005 — Put the Diver in control of independent seats
+- **Milestone:** M4
+- **Tier:** frontier — input, motion and authority
+- **Depends on:** `WLD-002`, `WLD-003`, `WLD-004`
+- **Do:** Lead. Replace the single-car assumption with pilot, seat and body identity. Implement §5.2 movement, animation, views, ejection and recovery. Remove mission and extraction dependencies from normal play.
+- **Files:** Pilot, seat and interaction logic, Game.Input, camera, suit poses, HUD and tests
+- **Acceptance criteria:** Start on foot. Board, swap views, eject, land, walk to another machine and leave the first rolling. No doubled pilot, lost input, gratuitous respawn or mission state.
+- **Tests:** DrywakePilotTests for blocked exits, deck-relative velocity, pack exhaustion and same-tick seat contention. Record a continuous transfer.
+
+### WLD-006 — Tune Keel and Needle together
+- **Milestone:** M4
+- **Tier:** frontier — physical handling and rider balance
+- **Depends on:** `WLD-002`, `WLD-003`, `WLD-004`, `DMG-019`
+- **Do:** A. Implement the wheel and suspension behaviours in §5.1 with the lead's approved force path. Publish contact telemetry. Tune the reference car and trail bike on the same route.
+- **Files:** Drive dynamics, per-device contact sampling, pose outputs and handling tests
+- **Acceptance criteria:** Show independent travel, controlled slides, landing recovery and convincing bike balance. Moving the same load changes roll without changing mass.
+- **Tests:** DrywakeHandlingTests for single-wheel step, coasting, steering, traction in flight, brake transition, asymmetric landing and recorded tick replay.
+
+### WLD-007 — Make the Belfry playable from the first frame
+- **Milestone:** M4
+- **Tier:** frontier — voxel architecture and scene composition
+- **Depends on:** `WLD-002`, `WLD-003`, `WLD-004`
+- **Do:** B. Complete the traversable hideout, three exits, short local loop and initial wind, dust and contact presentation. Furnish the space at humanoid scale.
+- **Files:** Belfry geometry, terrain, surface shaders, effects and site tests
+- **Acceptance criteria:** Frame the first two rides at spawn. Reach every pitch on foot. Exit the hall in a heavy rig. Climb the roof and find an alternate return by sight.
+- **Tests:** DrywakeYardTests for occupied pitch bounds, aisle clearance and safe spawn. Review a HUD-free walk, bike run and return.
+
+### WLD-008 — Make damage, refitting and terrain edits change play
+- **Milestone:** M4
+- **Tier:** frontier — cross-brick connectivity and authority
+- **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`, `PHY-011`, `PHY-022`, `DMG-010`, `DMG-011`, `DMG-019`
+- **Do:** Lead. Wire §5.3 through the shared voxel systems. Resolve damaged seats and devices, support, collision, bounded debris and in-session edits. B supplies terrain rebuilds and A consumes changed supports through §6.
+- **Files:** Voxel integration, garage, interaction and damage tests
+- **Acceptance criteria:** Lose a working wheel, refit it, alter handling with armour, open a route and collapse a supported deck. No ghost collision or reset on switching.
+- **Tests:** DrywakeBreakageTests across a brick boundary, functional loss, detached motion, restoration, self-overlap rejection and a revisit after leaving the region.
+
+### WLD-009 — Park and tune the full fleet
+- **Milestone:** M4
+- **Tier:** frontier — multiple locomotion models
+- **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`
+- **Do:** A. Bring every §3.1 design to the yard including the controllable hauler. Hook up per-device presentation, hover, leaning, axle articulation and the alternate moving-deck mode.
+- **Files:** Vehicle definitions, dynamics, rig-specific views and fleet tests
+- **Acceptance criteria:** Drive all ten from their seats. Show a reason to pick each on the same map. No chassis selection screen, hidden unlock or global car reset.
+- **Tests:** DrywakeFleetTests iterate the ten real designs, enter, drive, coast, leave, revisit and test an impaired device on each family.
+
+### WLD-010 — Finish the routes, wind, surface detail and speed feedback
+- **Milestone:** M4
+- **Tier:** frontier — environment and motion readability
+- **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`
+- **Do:** B. Complete §3.2 and §5.4. Coordinate speed, audio and camera signals with the lead. Use destructible geometry for every playable route and support.
+- **Files:** World content and generation, effects, materials, sound presentation and route tests
+- **Acceptance criteria:** The outer and local loops connect. Each region reads in motion. Wind crosses a stationary view. Distinct wheel, water, flight, landing and hover effects follow the physical contacts.
+- **Tests:** DrywakeRouteTests and a native route with HUD hidden, including a missed landing, covered tunnel, a sand-to-salt transition and return from the gorge.
+
+### WLD-011 — Retire remaining space-only runtime and Editor imports
+- **Milestone:** M4
+- **Tier:** frontier — remove dependencies without losing shared tech
+- **Depends on:** `WLD-008`, `WLD-009`, `WLD-010`, `NET-007`, `NET-008`
+- **Do:** Lead. Finish the staged §8 cuts. Resolve mixed dependencies explicitly and record any retained space-named code with an actual consumer.
+- **Files:** Traced Unity modules, assets, boot, Editor, import and build tooling
+- **Acceptance criteria:** Clean checkout builds and starts directly in the yard. No dormant ship boot, prefab shuffle or unrelated importer runs. Document before and after measurements and remaining dependencies.
+- **Tests:** Assembly and project guards, existing affected voxel and replica fixtures, missing-reference scan, normal Play and native build with its content report.
+
+### WLD-012 — Verify the complete solo playground
+- **Milestone:** M4
+- **Tier:** frontier — integrated playability
+- **Depends on:** `WLD-011`
+- **Do:** Lead with both agents. Replace the old straight-drive acceptance run with §11. Retain a short handling regression. Record live defects separately from future game ideas.
+- **Files:** Player verification, playtest fixtures, branch handoff and ledger
+- **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly.
+- **Tests:** DrywakePlaygroundTests, fixed-input replay at varied render rates, the §11 manual drive and focused branch regression checks. No multiplayer or benchmark gate.
 
 ## 10. Open questions
+
+Use these defaults while working. Only an actual change of direction needs a decision. The retained fleet, solo priority, Unity and absence of heists are settled for this slice.
+
 | # | Question | Default | Decider |
 |---|---|---|---|
-| 1 | Which structural kit should shape the whole world? | [Foundry](../design/wasteland/r2/index.html#kits) and lighter, weaker Trestle share a grid, per Frank on 2026-12-12. All three vehicle families remain. | Owner |
-| 2 | Which palette should define the valley? | [Oxide](../design/wasteland/r2/index.html#paint). Compare Fjord and Bruise at the same camera. | Owner |
+| 1 | Which structural kit? | Resolved. Foundry and lighter, weaker Trestle share a grid. See ledger 505. | Owner |
+| 2 | Which palette and finish? | Keep Oxide as the comparison baseline pending Frank’s art review. Match worn surfaces, varied material and clear silhouettes across lighting. The [five style studies](../../ArtSource/Wasteland/treatments/study.py) remain comparisons. No new art style has been approved by this spec. See ledger 506. | Owner |
+| 3 | What scale makes the valley feel open? | Test the §3.2 travel times, multiple exits and sight lines first. Treat the suggested area as provisional. | Lead |
+| 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
 
-## 11. References
-[Original idea](../design/ideas/wasteland-buggies.md) · [Spaceship look book](../design/lookbook/index.html) · [Design guide](../design/DESIGN-GUIDE.md)
+## 11. References and final playtest
+
+### A continuous acceptance drive
+
+The following is a playtest route for the team. Never turn it into a quest or require this order in the game.
+
+1. **Stand still.** Start in the Belfry as the Diver. Find the dune, gorge and salt exits without arrows. Watch the breeze move sand outside while the workshop stays sheltered. Walk upstairs, drop off the deck, arrest the fall and land beside a seat.
+2. **Pick a line.** Enter Keel, cross the sleepers at walking speed, then accelerate through the arch. Turn off the obvious path, drift the bowl, launch from the shelf and take the bore home. Repeat one section in first person. Inspect tyre load, camera stability, material changes and the landing.
+3. **Change machines.** Park off the apron. Get out, walk to Needle, take the high route and look down at the car you just left. Miss a gap on purpose. Return without a full reset. Compare a heavy machine on the same broken ground and cross the brine on Undertow.
+4. **Change the world.** Pull a plate from the hall, fit it to a rig and compare the handling. Break a critical part. Open a route through rock or a wall and pass through it. Bring another vehicle through from the opposite side. Revisit the damaged rig and make it driveable again.
+5. **Change support.** Drive the hauler, park it, then set it moving on its optional circuit. Leave a moving ride, jet onto the deck, walk across it and step off. No loot prompt, job state or completion screen may intervene.
+6. **Let go.** Give a fresh player the controls with no briefing. Observe the first choice, missed interactions, places they slow down, places they try to reach and what they voluntarily repeat. Record their comments on steering, weight, speed, camera, on-foot comfort and visual quality separately from automated checks.
+
+**Delivery evidence.** A runnable native player, a short uncut foot → vehicle → foot → different vehicle sequence, matched driver-height and third-person views of the same landing, the arch before and after a cut, and a fleet checklist with all ten actual seats exercised. Include the build commit, machine, input device, run log, focused test results, measured cleanup change and known rough edges. Verify normal input as well as scripted runs. A straight-line automated pass cannot establish handling quality.
+
+### First drive record
+
+[Drywake III](../design/wasteland/r2/index.html), [original studies](../design/wasteland/index.html), [art sources](../../ArtSource/Wasteland/README.md), [original branch decision](../decisions/ADR-0126-wasteland-study.md) and [playground decision](../decisions/ADR-0127-drywake-playground.md).
+
+At `6d6133e8` the player started seated. W went straight through the arch, jump and tunnel. F ejected or took a pad from the moving roof. Space fired the pack on foot. G repaired the Keel. Those behaviours describe the earlier build. Keep its jump and tunnel as a regression sample. The old pad objective, straight-only proof and automatic repair do not define the playground.
+
+From the branch root, the existing Mac build command is `tools/build-drywake.sh`. Verify the actual reported path with `python3 tools/verify-drywake.py --app Builds/Unity/Drywake.app`, substituting that path as needed. `tools/compile.sh` and `tools/test.sh editmode Drywake` cover compilation and focused tests. Run in the background as in §9. The latest first-drive copy on Frank’s machine is `Builds/Unity/SaltRoad/Drywake.app`.

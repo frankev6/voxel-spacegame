@@ -2,6 +2,8 @@
 
 **Status** — Accepted for the branch experiment, 2026-12-12. This experiment only applies on `task/WLD-001-wasteland-buggies`. The [visual comparison](../design/wasteland/r2/index.html#kits) is the decision surface. The ship guide, vision and runtime contracts are unchanged.
 
+> [ADR-0127](ADR-0127-drywake-playground.md) sets the next slice. Keep the fleet and construction direction. The first drive’s pad objective and temporary boot path are historical.
+
 ## Context
 
 Frank wants to explore hard terrain on foot and in vehicles, then climb aboard moving targets. The first smooth body hid what the player could build. Repeating the ship kit at seat height made the next car look like a toy. See [the earlier trial](../design/wasteland/index.html#rigs) and ledger question 504.

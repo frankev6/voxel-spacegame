@@ -34,7 +34,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **This worktree only** · WLD-001 [Drywake III](design/wasteland/r2/index.html#routes) on `task/WLD-001-wasteland-buggies`, from local main `6aad4a30`. [SPEC-94](specs/SPEC-94-wasteland.md), [ADR-0126](decisions/ADR-0126-wasteland-study.md), [render source](../ArtSource/Wasteland/README.md). Play the Unity Mac build at `Builds/Unity/SaltRoad/Drywake.app` on Frank’s machine. This is the revision with supported rock beds. The earlier player in `Builds/Unity/Drywake.app` was running at handoff. `Builds/Drywake/` and `Builds/Drywake.app` are superseded JavaScript prototypes. Flag any Unity blocker to Frank immediately. Keep all playable development in Unity.
+- **WLD branch only** · Frank accepted Salt Road as a rough Unity drive. The next slice is the [Belfry playground](specs/SPEC-94-wasteland.md), per [ADR-0127](decisions/ADR-0127-drywake-playground.md). Start on foot, choose among ten parked vehicles, feel the suspension and speed, break things and explore by sight. No heist or live co-op work in this slice. [Guide](design/wasteland/r2/index.html#routes) · last first-drive player at `Builds/Unity/SaltRoad/Drywake.app`.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
@@ -87,7 +87,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 3. Next
 
-**On WLD-001** · Ready for Frank’s driving feedback. Use `tools/build-drywake.sh` and `tools/verify-drywake.py` in the background, with the paths in SPEC-94. Keep C# edits out of Editor runs. Vehicle and garage fitting is local. Truck, pack and team authority, large-scale fracture, persistence and the specialist vehicles remain open. Leave the performance checkout and main alone. No merge or push.
+**On the WLD branch** · [SPEC-94 §9](specs/SPEC-94-wasteland.md#9-tasks) and the [ledger](LEDGER.md) govern future implementation. Lead takes WLD-002, GPT-6.3 Astra A takes 003 and GPT-6.3 Astra B takes 004. First playable checkpoint is the Keel to Needle swap. Remove ship-only dependencies in stages, preserving ECS voxel and replica paths. Unity only. Flag blockers immediately. Lead runs Editor work in the background with all C# edits frozen. Integrate only into `task/WLD-001-wasteland-buggies`. Leave main and other worktrees untouched. No push.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 

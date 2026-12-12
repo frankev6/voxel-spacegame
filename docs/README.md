@@ -25,4 +25,6 @@ Continuing someone's work? Start with [HANDOFF.md](HANDOFF.md). Otherwise read i
 
 ## Spec list
 
+On the WLD branch start with [SPEC-94 · The Belfry playground](specs/SPEC-94-wasteland.md) and [ADR-0127](decisions/ADR-0127-drywake-playground.md). These set the solo slice, assignments and acceptance drive.
+
 See [01-architecture.md §10](01-architecture.md#10-spec-map-and-area-codes) for the full map of specs, area codes and modules.
