@@ -86,38 +86,40 @@ namespace Game.Tests.EditMode.App
                 Assert.That(sim.Exit(false));
             }
 
-            int centre = Mathf.RoundToInt(Basin.Gorge(-277));
-            Stage(new Vector3(centre - 24, -2.44f, -277));
-            float fall = 0;
-            for (int i = 0; i < 550; i++)
+            var run = new GorgeCircuit(design);
+            int restored = 0;
+            bool beneathSpan = false;
+            float distance = 0;
+            while (!run.Finished)
             {
-                float throttle = ride.Motion.Speed < 4 && body.Position.x < centre - 4 ? 1 : 0;
-                world.Step(new DriveInput { Throttle = throttle, Brake = body.Position.y < -3,
-                    AirControl = Vector3.right * throttle });
-                fall = Mathf.Max(fall, ride.Motion.AirTime);
-                if (body.Position.y < -18 && (ride.Motion.Grounded || body.Velocity.y >= -1)) break;
+                var input = run.Next(world);
+                if (run.Finished) break;
+                if (input.Recovery == 3)
+                {
+                    restored++;
+                    Assert.That(ride.Parts.Count, Is.LessThan(ride.FactoryParts.Count));
+                    Assert.That(body.Position.y, Is.LessThan(-18));
+                }
+                else if (input.Recovery != 0 || input.Recover || input.Cut) Assert.Fail(run.Stage);
+                world.Step(input);
+                if (restored == 0 || input.Recovery != 0) continue;
+                var p = body.Position;
+                var step = (p - body.Previous).magnitude;
+                if (step > 1) Assert.Fail($"Discontinuous motion at {sim.Tick}, {p}");
+                distance += step;
+                if (Mathf.Abs(p.z + 380) < 1 && p.y < 0) beneathSpan = true;
             }
-            TestContext.WriteLine($"{ride.Name} fall {fall:F2}s to {body.Position}, aboard {sim.Active == ride}, loss {ride.FactoryParts.Count - ride.Parts.Count}.");
-            Assert.That(fall, Is.GreaterThan(.6f));
-            Assert.That(body.Position.y, Is.LessThan(-18), body.Position.ToString());
-            Assert.That(Mathf.Abs(body.Position.x - centre), Is.LessThan(20));
-            Assert.That(sim.Active, Is.SameAs(ride));
-
-            // Restore at the bottom of the gorge using the ordinary recovery
-            // command. Leave the yard out of it and drive away under power.
-            uint damaged = ride.Revision;
-            world.Step(new DriveInput { Recovery = 3 });
-            Assert.That(ride.Revision, Is.GreaterThan(damaged), sim.Message);
+            TestContext.WriteLine($"{run.Summary} Drove {distance:F1} m after recovery.");
+            Assert.That(run.Passed, Is.True, run.Summary);
+            Assert.That(restored, Is.EqualTo(1));
             Assert.That(ride.Parts.Count, Is.EqualTo(ride.FactoryParts.Count));
-            Assert.That(body.Position.y, Is.LessThan(-18));
-            Vector3 restored = body.Position;
-            for (int i = 0; i < 90; i++)
-                world.Step(new DriveInput { Throttle = 1, AirControl = Vector3.right });
-            float distance = Vector3.ProjectOnPlane(body.Position - restored, Vector3.up).magnitude;
-            TestContext.WriteLine($"Restored at {restored}, drove {distance:F1}m on the gorge floor.");
-            Assert.That(distance, Is.GreaterThan(4));
-            Assert.That(ride.Motion.Speed, Is.GreaterThan(4));
             Assert.That(sim.Active == ride && sim.Driver);
+            if (design == GarageDesigns.Needle)
+            {
+                Assert.That(beneathSpan && body.Position.y > 34);
+                Assert.That(distance, Is.GreaterThan(270));
+            }
+            else Assert.That(distance, Is.GreaterThan(4));
         }
     }
 }
