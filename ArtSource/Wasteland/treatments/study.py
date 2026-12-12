@@ -4,6 +4,8 @@ blender -b --factory-startup --python-exit-code 1 -P ArtSource/Wasteland/treatme
 Repeat with --chase for the second camera. Add --draft for previews.
 For the second round use moon (Midnight Run), noir (outlined Midnight Run),
 enamel (ink on worn steel), or rally, lagoon and flare (daylight inks).
+For the selected look, render enamel, sundown and midnight in order.
+Use cycle for a 49-frame lighting study at 1024 x 600 (5 frames with --draft).
 The original pixel-art study remains available as pixels.
 """
 
@@ -27,6 +29,9 @@ cli.add_argument(
         "moon",
         "noir",
         "enamel",
+        "sundown",
+        "midnight",
+        "cycle",
         "rally",
         "lagoon",
         "flare",

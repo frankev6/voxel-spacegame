@@ -5,7 +5,6 @@ import studio as s
 from studio import (
     lamp,
     area,
-    light,
     spark,
     beacon,
     dial,
@@ -350,7 +349,7 @@ def arcade_mat(key):
     return m
 
 
-def retro(scene, chasing):
+def moonlight(scene):
     sky(
         scene,
         "4e498f",
@@ -376,6 +375,10 @@ def retro(scene, chasing):
     practical((1.35, -0.41, 0.52), "36c3ff", 33, 0.27)
     practical((6.29, 7, 2.6), "ff6344", 175, 0.22)
     practical((-2.28, 13.78, 3.0), "ff6344", 176, 0.31)
+
+
+def retro(scene, chasing):
+    moonlight(scene)
     legacy = mode == "pixels"
     scene.cycles.samples = (8 if legacy else 18) if final else 5
     scene.cycles.max_bounces = 2
@@ -397,6 +400,13 @@ def retro(scene, chasing):
     c = mix(c, "4769a9", mul(f, 1.17))
     c = glow(c, 0.45, 0.14, 0.86)
     c = glow(c, 0.16, 0.38, 1.55)
+    result = indexed_colors(c, final, legacy)
+    if mode == "noir":
+        result = mix(result, "06051d", contours(r, final))
+    out(result)
+
+
+def indexed_colors(c, final, legacy=False):
     # The first study used a 512x300 colour buffer. The new night
     # treatments keep both geometry and shading at full film resolution.
     block = 1
@@ -449,7 +459,4 @@ def retro(scene, chasing):
     )
     mint = index(brightness, "0b0a22 141333 1f2e55 20557b 238899 29b4bb 61ebdc b8fff2 ffffe1")
     result = mix(mix(mix(cool, rose, violet), mint, frost), orange, hot)
-    result = mix(result, "fffae4", gt(lum(c), 1.45))
-    if mode == "noir":
-        result = mix(result, "06051d", contours(r, final))
-    out(result)
+    return mix(result, "fffae4", gt(lum(c), 1.45))

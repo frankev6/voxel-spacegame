@@ -42,7 +42,6 @@ from graph import (
     vop,
 )
 from studio import (
-    rgb,
     parts,
     iron,
     paint,
@@ -62,7 +61,6 @@ from studio import (
     cloth,
     rubber,
     hide,
-    area,
     lamp,
     spark,
 )
@@ -184,7 +182,7 @@ def sky(
     skycol = plus(skycol, sun, mul(power(inv(remap(dist, 0, 0.26)), 3), 0.58))
     if night:
         star = gt(noise(vmul(coord, 500), 1, 0), 0.799)
-        skycol = plus(skycol, "a2eeff", star)
+        skycol = plus(skycol, "a2eeff", star if night is True else mul(star, night))
     h = node("Background")
     feed(skycol, h.inputs[0])
     w = node("Background")
@@ -359,9 +357,14 @@ def finish(sc, style, isfinal, path, chasing):
     sc.render.image_settings.color_mode = "RGB"
     sc.render.image_settings.compression = 30
     sc.render.filepath = str(path)
+    if mode == "cycle":
+        from cycle import sequence
+
+        sequence(sc, path, chasing, final)
+        return
     if mode in ("ink", "cel"):
         toon(sc)
-    elif mode in ("enamel", "rally", "lagoon", "flare"):
+    elif mode in ("midnight", "sundown", "enamel", "rally", "lagoon", "flare"):
         from daylight import illustrate
 
         illustrate(sc, mode, final, chasing)

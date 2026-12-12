@@ -36,7 +36,7 @@ enamel = palette("""FF4019 FFF0BC 4C93A4 35415A 78A3BB FFD794 FEA932 A93219 3031
   FFF1C0 FF1722 FFC438 50FFFF FFD66F""")
 
 
-def light_metal(sc, final, chasing):
+def light_metal(sc, chasing):
     sky(
         sc,
         "a5f1eb",
@@ -56,6 +56,9 @@ def light_metal(sc, final, chasing):
     area((-3.6, -1.47, 3.66), (-1.82, -1.64, 1.5), 225, 3.5, "ffce9e")
     if chasing:
         area((-2.1, 1.1, 9.6), (-6.7, 6.0, 3.0), 2513, 5.4, "a8e7ff")
+
+
+def enamel_model(sc, final):
     sc.cycles.samples = 24 if final else 6
     sc.cycles.max_bounces = 3
     sc.view_settings.view_transform = "Khronos PBR Neutral"
@@ -79,24 +82,37 @@ def illustrate(sc, name, final, chasing):
     remove_lights(sc)
     layer = sc.view_layers[0]
     layer.use_pass_z = layer.use_pass_normal = layer.use_pass_emit = True
-    if name == "enamel":
-        light_metal(sc, final, chasing)
-        r = compositor(sc)
-        image, depth = r["Image"], r["Depth"]
-        grain, dots = paper(image, final)
-        # Keep the casting wear in the sun and let the print show in shadow.
-        shadow = inv(remap(lum(image), 0.03, 0.36))
-        color = plus(image, "282580", mul(shadow, 0.23))
-        color = mix(color, "251b42", mul(mul(dots, shadow), 0.4))
-        color = mix(color, "171226", mul(contours(r, final), 0.982))
-        far = power(remap(depth, 13.4, 72), 0.82)
-        fog = mul(far, gt(211, depth))
-        color = mix(color, "ffbc88", mul(fog, 0.72))
-        color = prod(color, add(0.89, mul(grain, 0.22)))
-        color = glow(color, 0.14, 0.23, 1.96)
+    if name in ("enamel", "sundown", "midnight"):
+        if name == "enamel":
+            light_metal(sc, chasing)
+        elif name == "sundown":
+            sunset(sc, chasing)
+        else:
+            after_dark(sc, chasing)
+        enamel_model(sc, final)
+        if name == "midnight":
+            _, color = night_print(sc, final)
+        else:
+            color = day_print(compositor(sc), final, "ff7852" if name == "sundown" else "ffbc88")
         out(color)
     else:
         printed(sc, name, final)
+
+
+def day_print(r, final, haze):
+    image, depth = r["Image"], r["Depth"]
+    grain, dots = paper(image, final)
+    # Keep the casting wear in the sun and let the print show in shadow.
+    shadow = inv(remap(lum(image), 0.03, 0.36))
+    color = plus(image, "282580", mul(shadow, 0.23))
+    color = mix(color, "251b42", mul(mul(dots, shadow), 0.4))
+    color = mix(color, "171226", mul(contours(r, final), 0.982))
+    far = power(remap(depth, 13.4, 72), 0.82)
+    fog = mul(far, gt(211, depth))
+    color = mix(color, haze, mul(fog, 0.72))
+    color = prod(color, add(0.89, mul(grain, 0.22)))
+    color = glow(color, 0.14, 0.23, 1.96)
+    return color
 
 
 # Keep the three ink studies identical in geometry, print scale and edge
@@ -163,3 +179,89 @@ def printed(sc, name, final):
     color = mix(color, pen, mul(mul(dots, distant), 0.24))
     color = prod(color, add(0.884, mul(grain, 0.236)))
     out(glow(color, 0.11, 0.21, 1.2))
+
+
+def after_dark(sc, chasing):
+    from surfaces import moonlight, practical
+
+    moonlight(sc)
+    # Warm pool from the running lights and a cool rim from the far side.
+    practical((-1.25, -1.3, 0.88), "ff4b1c", 35, 0.32)
+    practical((2.2, -0.22, 1.0), "55dfff", 72, 0.63)
+    practical((1.3, -2.12, 0.74), "ff452e", 21, 0.14)
+    area((0.9, 3.02, 4.71), (0.96, 0.64, 1.34), 423, 1.8, "34faff")
+    area((-1.17, -3.96, 3.64), (-2.26, -1.6, 1.65), 85, 2.7, "fffcec")
+    area((-4.2, 0.6, 2.75), (-2.15, -1.7, 1.4), 192, 1.65, "1396ff")
+    area((-3.03, -3.55, 0.6), (-2.25, -1.61, 1.2), 23, 2.02, "ff6228")
+    area((-1.8, -4.8, 3.7), (0, 0, 1.2), 153, 3.7, "d4d8ff")
+    area((4.1, -2.6, 4.7), (1, 0, 1.1), 177, 4.5, "61aeff")
+    if chasing:
+        area((-2.1, 1.1, 9.6), (-6.7, 6.0, 3.0), 1115, 4.51, "29eaff")
+        area((-2.4, 4.8, 2.3), (-7, 5, 2.05), 232, 4.15, "ff6e4d")
+        area((1.8, 8.55, 10.21), (0, 3, 4), 637, 4.01, "60ecff")
+
+
+def night_print(sc, final):
+    from looks import rocks, sand
+    from surfaces import indexed_colors
+    from graph import blur, node, feed
+
+    # The cobalt print is for the valley. Don't force scarlet and cream
+    # through the old orange ramp or turn the blue steel purple.
+    terrain = set(rocks + sand + ["63392a"])
+    for obj in sc.objects:
+        if obj.type == "MESH":
+            obj.pass_index = int(obj.data.materials[0].name not in terrain)
+    sc.view_layers[0].use_pass_object_index = True
+    sc.view_layers[0].use_pass_diffuse_direct = True
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = 0
+    r = compositor(sc)
+    image, depth = r["Image"], r["Depth"]
+    grain, dots = paper(image, final)
+    fog = mul(gt(245, depth), power(remap(depth, 14, 79), 0.92))
+    # Reuse the direct pass for the sand to keep orange sand scattering
+    # from overwriting the blue pool of light under the car.
+    filter_light = node("@Denoise")
+    feed(r["Diffuse Direct"], filter_light.inputs["Image"])
+    light = filter_light.outputs[0]
+    valley = mix(prod(light, "655e91"), prod(image, "6360df"), 0.41)
+    sky_and_valley = mix(valley, "4769a9", mul(fog, 1.17))
+    sky_and_valley = mix(sky_and_valley, image, gt(depth, 245))
+    sky_and_valley = glow(sky_and_valley, 0.45, 0.14, 0.86)
+    sky_and_valley = glow(sky_and_valley, 0.16, 0.38, 1.55)
+    world = indexed_colors(sky_and_valley, final)
+    shadow = inv(remap(lum(image), 0.01, 0.22))
+    lit = prod(image, mix("a8c8ff", "e1eeff", remap(lum(image), 0.01, 0.22)))
+    punch = add(0.245, mul(remap(lum(image), 0.015, 0.31), 0.847))
+    painted = plus(prod(lit, punch), "171757", mul(shadow, 0.37))
+    painted = prod(painted, inv(mul(0.42, remap(lum(image), 0.43, 1.21))))
+    painted = mix(painted, "0e0d2d", mul(mul(dots, shadow), 0.28))
+    painted = mix(painted, "4769a9", mul(fog, 1.17))
+    painted = prod(painted, add(0.93, mul(grain, 0.14)))
+    color = mix(world, painted, blur(r["Object Index"], 1.5))
+    color = mix(color, "06051d", contours(r, final))
+    return r, glow(color, 0.275, 0.21, 1.4)
+
+
+def sunset(sc, chasing):
+    sky(
+        sc,
+        "ff6b29",
+        "282266",
+        "fff6af",
+        "f97058",
+        "8a94ef",
+        0.64,
+        disc=4,
+        where=(-0.113, 1, 0.106),
+        rad=0.080,
+        block=False,
+    )
+    lamp((-0.74, 0.65, 0.175), "ff8039", 7.8, 0.074)
+    lamp((0.24, -0.60, 0.39), "9699fa", 1.07, 0.15)
+    area((1.18, -4.3, 3.2), (0.2, 0.4, 0.9), 424, 4.8, "ffd2a6")
+    area((-3.98, 0, 3.21), (-1.89, -1.4, 1.3), 352, 3.1, "ff914b")
+    area((4.1, -2.8, 4.5), (1.56, 0.35, 1.2), 345, 4.3, "84c5ff")
+    if chasing:
+        area((-2.1, 1.1, 9.6), (-6.7, 6.0, 3.0), 1598, 5.4, "efb992")
