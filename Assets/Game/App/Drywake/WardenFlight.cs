@@ -247,9 +247,9 @@ namespace Game.App.Drywake
                 if (near==null && (Charging || Burning || Age==1 || type==Tempest && Age is 5 or 9) && world.Trace(aim.origin,aim.direction,Reach,out var wall,ride)) goal=wall;
                 var want=(goal-pivot).normalized;
                 if (want.sqrMagnitude>.5f)
-                    Direction=Vector3.RotateTowards(Direction,want,(type==Rift && Age>1?.5f:7f)*Mathf.Deg2Rad,0);
+                    Direction=Vector3.RotateTowards(Direction,want,((Charging || Burning) && Age>1 ? .5f : 7f)*Mathf.Deg2Rad,0);
             }
-            Origin=pivot+Quaternion.LookRotation(Direction)*Port(type);
+            Origin=pivot+Quaternion.LookRotation(Direction,ride.Body.Rotation*Vector3.up)*Port(type);
             if (Age==0 || released) return;
             if (type==Tempest && (Age==1 || Age==5 || Age==9))
             {

@@ -130,8 +130,8 @@ namespace Game.App.Drywake
             foreach (var shot in f.Shots)
             {
                 if (shot.Ticks==0) continue;
-                var p=shot.Position+shot.Step*blend;
-                Light(p-shot.Step,p,.125f,amber);
+                var p=shot.Ticks==49 ? shot.Position : shot.Position-shot.Step*(1-blend);
+                if (shot.Ticks<49) Light(p-shot.Step,p,.125f,amber);
                 Light(p-lens.right*.17f,p+lens.right*.17f,.12f,amber);
             }
             if (f.Hit>0) Sparks(f.Impact,1-f.Hit/9f,.51f);
