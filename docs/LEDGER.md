@@ -19,13 +19,15 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 19 | 0 | 0 | 103 | 1 | 137 | 7 |
+| M4 | 14 | 16 | 0 | 0 | 106 | 1 | 137 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
 
 ## Owner gates
+
+Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved six views](design/wasteland/approved/README.md). The table below records superseded spaceship gates.
 
 | Gate | Spec | Status | Approved on | Notes |
 |---|---|---|---|---|
@@ -630,9 +632,9 @@
 | WLD-013 | Preview the selected workshop fitting | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | e0afbb85 | All 23 preview models through four turns, vehicle trim, hub sign, socket orientation and real mouse and keyboard checks passed. See the native Summit V views. |
 | WLD-014 | Park a stopped ride on a slope | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-009 | yes | done | drive (gpt-6.3-astra) | 2026-12-12 | cbb3cab4 | All ten rides held a stopped exit on 15°. Keel held at 49.9° and slid at 50° and 51°. Reboard, impact, carrier, excavation and moving exit checks passed. |
 | WLD-015 | Repair the current build for this session | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-008, WLD-009 | yes | done | codex (gpt-6) | 2026-12-12 | 265646d9 | Edited build survives damage and G then 3, including custom sockets, rotation, paint and intentional pulls. Native fit, loss and repair passed with the final clearance checks at 0a1a175a. |
-| WLD-016 | Fit vehicle turrets and challenge the wardens | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
-| WLD-017 | Make Drywake the contributor and QA baseline | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
-| WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ground game promotion with drive and world on guides, fittings on model integration. |
+| WLD-016 | Fit vehicle turrets and challenge the wardens | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 59b65247 | Three interchangeable mounts and repeatable wardens. Native player 43cdcd16, six defeats and five return hits. See Summit VI. |
+| WLD-017 | Make Drywake the contributor and QA baseline | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 33f59e69 | Ground guides, background guard, evidence checker, chaptered review and new QA fixtures. See 9f27b7d7, c9cfc963 and 13b45ef2. |
+| WLD-018 | Promote Drywake to main | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011, WLD-015 | yes | done | codex (gpt-6) | 2026-12-12 | 2e18f371 | Summit VI promotion to main, with both prior histories retained. See main succession. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1358,10 +1360,22 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ## Log
 
+### 2026-12-12 — WLD-016 and WLD-017 · Summit VI
+
+- WLD-016 began at `887fdfe9`. The Tempest on Ballast, Echo on Kite and Convergence on Splinter use the expedition models. Echo moved onto the roof for clearance. The driver can call a flight with T, move out of a warning, lose a fitting, repair, leave or recall the survivors. A repeated charge uses the fitting’s own cooldown. Optional wardens, simplified drone health and one selected mount are implementation choices. No autonomous patrols, loot or heist progression.
+- `62dbc0f4` matched the presentation to committed motion. `59b65247` changed the Rift mass from 18 to 8 kg after the first build reduced banked exit speed to 5.108 m/s with 20.22° slip. The same trial now exits at 9.946 m/s with 2.67° slip. Other seven vehicles’ 105 measured rows were unchanged. No timing optimization pass.
+- WLD-017 guides at `9f27b7d7`, guard and fixtures at `58af7e56`, validator at `33f59e69` and local review chapters at `c9cfc963`. Initial broad run stopped on EventBusTests’ expected exception. Scope those exact known fixture messages to the EditMode runner and check fresh XML. All 15 Python tests passed. A later full run found two stale references to deleted Hollow blueprints. Replaced them with generated, valid multi-brick inputs. No old runtime assets reinstated.
+- `43cdcd16` clears the previous seat notice between staged starts. Clean compile and Apple Silicon Mac build. Asset audit checked 2,827 retired GUIDs and 2,495 packed paths. See the [Summit VI player evidence](design/wasteland/playground/README.md) and [patrol samples](design/wasteland/playground/wardens.tsv). Six defeats, five return hits, 35 emissions. Native transfer, cut, workshop, seat tour and lighting studies are separate from human acceptance. WLD-010 and WLD-012 remain open.
+- WLD-016 spec-required: 9, extra: 5. Eight encounter cases and one input case plus five fitting and preview cases. WLD-017 spec-required: 0, extra: 9 Python cases across the guard and recording checker. WLD-018 spec-required: 0, extra: 0 new cases. All three use the [native proof](design/wasteland/playground/README.md) and release checks below.
+- Clean `tools/compile.sh`. Standard `tools/test.sh editmode` passed 790/790 including 178 Drywake cases (`Logs/wld/editmode47.xml`). After the test-only compressed payload assertion at `13b45ef2`, the focused rerun passed 3/3 (`editmode48.xml`). Standard headless PlayMode passed 14 and skipped 14 graphics cases (`playmode43.xml`).
+- The first Metal supplement passed 15 and failed two (`gpu48.xml`). The prop fixture lacked a steady blink channel. The flat REN-013 reference predated the plated material and had the same 341,662 foreground pixels. `82e97c3a` supplies UV1 and refreshes that engine baseline. No tolerance changed. Fresh Metal rerun passed 3/3 with zero frame, foreground and tile error (`gpu49.xml`). `2e18f371` adds the [GPU replay](08-tools.md#replaying-the-standard-playmode-cases-on-metal) and makes 138 archived image paths portable.
+- Final Metal PlayMode replay (`Logs/wld/gpu50.xml`, guard exit 0 after 188.7 s) passed all 28 standard cases, zero skips. Exact case inventory matched the headless run. The earlier BrickLit texture warnings did not recur. The shared 2,500-brick fixture recorded 4,085 native GPU samples, median 5.270 ms and p95 8.107 ms. This measures the renderer fixture only. No optimization passes.
+
 ### 2026-12-12 — WLD-016 to WLD-018 · main succession
 
 - Frank requested “make sure the guns daniel added to the game are usable too” and “rework the docs so we QA this way even if another worker is implementing.”
 - Release instruction “once docs are improved, make the work in this branch main, and push remote, this takes over the old spaceship game entirely, its much much better!” See [ADR-0129](decisions/ADR-0129-drywake-main.md). Preserve both ancestors and verify the published SHA.
+- The release candidate includes `2e18f371` and this final guide and ledger update. Preserved local `6aad4a30` and published `a7e3b4a4` as ancestors. LFS object and pointer checks passed, upload reported 398/398. The current guides passed a 314-link check. Native player and review page remain local. Promote by normal fast-forward and compare the server’s HEAD and main with the complete local commit ID.
 
 ### 2026-12-12 — WLD-010, WLD-012 to WLD-015 · Summit V · workshop, parking and exhaust
 

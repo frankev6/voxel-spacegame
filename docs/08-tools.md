@@ -42,7 +42,7 @@ python3 tools/guard-drywake.py --log "$run/edit.log" \
 
 The plain EditMode suite can be quiet for minutes. For that run set `--timeout 600 --stall 300`. While watching `test-editmode.log` for `tools/test.sh editmode`, the guard leaves the exact expected log messages from EventBusTests, GameLogTests and the failing save fixtures to NUnit. Every other exception still stops the job. Check the fresh XML, even on exit 0.
 
-Use `playmode` in the command and watched names for runtime tests. Use a fresh guard log and preserve each `Logs/test-results/<mode>.xml` before that mode runs again. [The testing guide](05-testing.md#1-choose-a-check) lists filters. `perf` runs Performance in both modes and summarizes measurements. `soak` selects LongRunning in PlayMode. Both are opt-in. Batch `-nographics` skips graphics-only PlayMode cases. Report those explicitly. For the retained voxel shaders, run the graphics fixtures in a GPU-backed Editor through the same test wrapper. The legacy 2,500-brick timing case also needs multithreaded graphics, Frame Timing Stats and Xcode Instruments with the Metal System Trace template. It is a separate advisory measurement.
+Use `playmode` in the command and watched names for runtime tests. Use a fresh guard log and preserve each `Logs/test-results/<mode>.xml` before that mode runs again. [The testing guide](05-testing.md#1-choose-a-check) lists filters. `perf` runs Performance in both modes and summarizes measurements. `soak` selects LongRunning in PlayMode. Both are opt-in. Batch `-nographics` skips graphics-only PlayMode cases. Report those explicitly. For the retained voxel shaders, run the graphics fixtures in a GPU-backed Editor through the same test wrapper. The standard selection also includes the legacy 2,500-brick timing case, `Idle2500_UnderBudget`. It needs multithreaded graphics, an Editor with `FrameTimingManager.IsFeatureEnabled()` and Xcode Instruments with the Metal System Trace template. Report its timing measurements separately as advisory.
 
 | Editor state | Action |
 |---|---|
@@ -64,7 +64,7 @@ names = [t.attrib["fullname"] for t in ET.parse(sys.argv[1]).iter("test-case")]
 print(";".join(names))' "$run/headless.xml")
 if [[ -n "$cases" ]]; then
   python3 tools/guard-drywake.py --log "$run/gpu-guard.log" \
-    --watch "$run/gpu.log" --timeout 360 -- python3 tools/unity_tool_lock.py "$PWD" -- \
+    --watch "$run/gpu.log" --watch Logs/rendering --stall 240 --timeout 420 -- python3 tools/unity_tool_lock.py "$PWD" -- \
     "$(unity_editor)" -batchmode -force-gfx-mt -projectPath "$PWD" -runTests \
     -testPlatform PlayMode -testFilter "$cases" -testResults "$run/gpu.xml" \
     -logFile "$run/gpu.log" &
