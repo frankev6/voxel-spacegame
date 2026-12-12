@@ -106,7 +106,7 @@ namespace Game.App.Drywake
                     ?? ride.Parts.Find(GarageDesigns.Driver);
                 ride.HitDelay=0;
             }
-            ride.Place(free);
+            ride.Place(free,keepCharge:!restore);
             Say(ride.Name + (option==3 ? "   /   Restored" : "   /   Recovered"));
         }
     }

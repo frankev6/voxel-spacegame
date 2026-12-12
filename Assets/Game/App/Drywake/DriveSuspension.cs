@@ -106,12 +106,18 @@ namespace Game.App.Drywake
             BuildSkids(parts);
         }
 
-        internal void Reset()
+        internal void Reset(bool keepCharge)
         {
             Speed = Steer = AirTime = Slip = LastJump = Impact = throttle = boostPulse = 0f;
-            bellCharge = jetCharge = 1f;
+            // Righting a tipped ride cancels the impulse. It is neither a
+            // recharge nor a fresh press of the lift control.
+            if (!keepCharge)
+            {
+                bellCharge = jetCharge = 1f;
+                boostHeld = false;
+            }
             controlledAxes = 0;
-            Grounded = Boosting = boostHeld = holdNose = false;
+            Grounded = Boosting = holdNose = false;
             for (int i = 0; i < Contacts.Count; ++i)
             {
                 var c = Contacts[i];

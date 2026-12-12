@@ -23,6 +23,23 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void RightingKite_CancelsThePulseWithoutRefuellingOrRetriggeringLift()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            var kite=valley.Rides[GarageDesigns.Kite];
+            valley.Step(default);
+            var seat=kite.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),kite,seat),kite,seat));
+            valley.Step(new DriveInput {Boost=true});
+            Assert.That(kite.Motion.Jumping);
+            valley.Step(new DriveInput {Recover=true,Boost=true});
+            Assert.That(sim.Message,Does.Contain("Recovered"));
+            Assert.That(kite.Motion.Jumping,Is.False);
+            Assert.That(kite.Motion.Boost,Is.InRange(.001f,.01f));
+        }
+
+        [Test]
         public void Vandal_LocalRestoreOnStepsAndFailedRestoreWithoutGround()
         {
             using var valley=new Valley(DrywakeFittingTests.ReadDesigns());

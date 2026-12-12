@@ -52,14 +52,14 @@ namespace Game.App.Drywake
             Place(Belfry.Pitch(design));
         }
 
-        internal void Place(Pose pose)
+        internal void Place(Pose pose,bool keepCharge=false)
         {
             Body.Position = pose.position;
             Body.Rotation = pose.rotation;
             Body.Yaw = pose.rotation.eulerAngles.y;
             Body.Velocity = Body.AngularVelocity = Vector3.zero;
             Body.Save();
-            Motion.Reset();
+            Motion.Reset(keepCharge);
             Wake();
         }
 
