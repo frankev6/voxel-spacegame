@@ -226,6 +226,11 @@ def plans():
     # Lift the guards a cell above the rotating tread. In the presentation
     # studies they sat flush on the parked tyres and had no bump travel.
     keel = layout.blend(layout.keel(0))
+    # Bridge the central grating to each roll hoop with breakable shoulders.
+    # The seat reserves a full six cells of headroom under both roof halves.
+    for x in (-4, 2):
+        for y in (-2, 0):
+            fleet.place(keel)(1, x, y, 9)
     for plan, height, limit in ((keel, 6, 4), (ballast, 7, 4), (kite, 6, 2), (splinter, 4, 1)):
         for part in plan:
             i, x, _, z, w = part[:5]
@@ -320,8 +325,8 @@ def bake(write_mesh):
     kits.lampbar()
     write_mesh('lamp')
     box((0, 0, 0), (.404, .128, .116), iron, .013)
-    for x in (-.131, 0, .131):
-        box((x, .066, 0), (.107, .024, .054), tail, .008)
+    for x in (-.129, 0, .129):
+        box((x, .066, 0), (.12, .024, .077), tail, .008)
     write_mesh('tail')
 
     # Open roll hoop with twin side cables.
@@ -360,7 +365,11 @@ def bake(write_mesh):
     for sx in (-1, 1):
         for sz in (-1, 1):
             rod((sx*.36,.072,sz*.39),(sx*.98,.072,sz*1.17),.075,accent)
+            for a,b in ((.417, .207), (.207, .417)):
+                rod((sx*a, .121, sz*b), (sx*a, .157, sz*b), .041, brass, 6)
+    ring((0, .179, 0), (0, 1, 0), .293, .023, nick, 32)
     write_mesh('hatch')
+    box((0, .009, 0), (.67, .056, 1.97), iron, .021)
     for j in range(8):
         box((0,.06,(j-3.5)*.237),(.69,.12,.087),brass,.012)
     for j in range(3):
@@ -371,6 +380,12 @@ def bake(write_mesh):
     write_mesh('chevron')
     for j in range(3):
         rod((0,-.75,(j-1)*.418),(0,.75,(j-1)*.418),.143,rust,16)
+    # Keep clamps and handrails with each six-cell truss section so a
+    # missing section leaves a complete gap in the service lines.
+    for j in range(3):
+        ring((0, .319, (j - 1) * .418), (0, 1, 0), .145, .024, iron, 16)
+    rod((0, .319, -.418), (0, .319, 1.021), .046, iron, 12)
+    rod((0, -.75, 1.021), (0, .75, 1.021), .035, iron, 12)
     write_mesh('pipes')
 
     # A visible pulse and charge scale at the actual nozzle. Never bake a
