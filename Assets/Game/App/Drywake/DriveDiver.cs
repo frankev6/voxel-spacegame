@@ -66,6 +66,25 @@ namespace Game.App.Drywake
             else Say("Look at a seat within reach");
         }
 
+        // A gap between axles is free now but a rolling tyre can sweep through
+        // it as the Diver slows. Project the fitted wheels and upright suit onto
+        // the chosen horizontal exit direction, including bank and diagonal yaw.
+        static float TyreClearance(MotorPool ride, Vector3 socket, Vector3 axis)
+        {
+            var local = Quaternion.Inverse(ride.Body.Rotation)*axis;
+            float suit = VoxelShape.Cell*(Mathf.Abs(axis.x)+Mathf.Abs(axis.z));
+            float distance = 0;
+            foreach (var part in ride.Parts)
+            {
+                if (!GarageDesigns.IsWheel(part.Type)) continue;
+                float radius = .5f*VoxelShape.Cell*(Mathf.Abs(local.x)*part.Size.x +
+                    Mathf.Abs(local.y)*part.Size.y + Mathf.Abs(local.z)*part.Size.z);
+                float centre = Vector3.Dot(ride.Body.Transform(part.Center)-socket,axis);
+                distance = Mathf.Max(distance,centre+radius+suit+.04f);
+            }
+            return distance;
+        }
+
         internal bool Exit(bool forced)
         {
             var ride = Active;
@@ -74,19 +93,23 @@ namespace Game.App.Drywake
             bool fast = body.Velocity.sqrMagnitude > 36;
             var right = Quaternion.Euler(0,body.Yaw,0)*Vector3.right *
                 (Seat.Center.x < 0 ? -1 : 1);
-            Vector3 position = default;
+            Vector3 position = default, kick = default;
             bool clear = false;
             for (int pass = 0; pass < 3 && !clear; pass++)
             {
                 var axis = pass == 2 ? Vector3.up : pass == 0 ? right : -right;
+                float clearance = pass < 2 && body.Velocity.sqrMagnitude > .0225f
+                    ? TyreClearance(ride,socket,axis) : 0;
                 for (float distance = .65f; distance <= (ride.Design==9 ? 6 : 3.8f); distance+=.25f)
                 {
                     var test = socket + distance*axis;
                     if (world.Rocks.Solid(test + Vector3.up*.42f)) break;
+                    if (distance < clearance) continue;
                     if (pass < 2 && !fast && world.Floor(test+Vector3.up*.4f,2.2f,out var floor,out _))
                         test.y = Mathf.Min(test.y,floor.Point.y+.04f);
                     if (!world.Free(test)) continue;
                     position = test;
+                    if (pass < 2) kick = axis;
                     clear = true;
                     break;
                 }
@@ -97,7 +120,7 @@ namespace Game.App.Drywake
             if (!clear) { ReturnHome(); Say("Seat lost   /   Returned to safety"); return true; }
             Diver.Position = position;
             Diver.Velocity = ride.VelocityAt(socket);
-            if (fast) Diver.Velocity += Vector3.up*6.9f + right*1.45f;
+            if (fast) Diver.Velocity += Vector3.up*6.9f + kick*1.45f;
             Diver.Yaw = body.Yaw;
             Diver.Rotation = Quaternion.Euler(0,body.Yaw,0);
             Diver.Save();

@@ -335,6 +335,45 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void RollingKeel_ExitClearsTheTyreAsItCoastsPastTheDiver()
+        {
+            using var world=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=world.Sim;
+            var ride=sim.Rides[GarageDesigns.Keel];
+            world.Step(default);
+            var seat=ride.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,1,new PersistentId(1),ride,seat),ride,seat));
+            ride.Body.Velocity=Vector3.forward*5;
+            world.Step(new DriveInput {Interact=true});
+            Assert.That(sim.OnFoot);
+            Assert.That(ride.Body.Local(sim.Diver.Position).x,Is.GreaterThan(1.75f));
+            for (int i=0;i<60;i++)
+            {
+                Assert.That(world.Free(sim.Diver.Position),Is.True,$"Wheel overlap at tick {sim.Tick}");
+                world.Step(default);
+            }
+            Assert.That(ride.Body.Local(sim.Diver.Position).z,Is.LessThan(-2.5f));
+        }
+
+        [Test]
+        public void FastKeel_WithRightExitBlocked_KicksAwayFromTheLeftSide()
+        {
+            using var world=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=world.Sim;
+            var ride=sim.Rides[GarageDesigns.Keel];
+            world.Step(default);
+            var seat=ride.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,1,new PersistentId(1),ride,seat),ride,seat));
+            for (int z=-1;z<=1;z++) world.Rocks.Column(4,z,0,7);
+            ride.Body.Velocity=Vector3.forward*12;
+            Assert.That(sim.Exit(false));
+            Assert.That(ride.Body.Local(sim.Diver.Position).x,Is.LessThan(-1.75f));
+            Assert.That(sim.Diver.Velocity.x,Is.LessThan(-1));
+            Assert.That(sim.Diver.Velocity.y,Is.Positive);
+            Assert.That(world.Free(sim.Diver.Position));
+        }
+
+        [Test]
         public void SeatLossEjectsOnceAndRejectsAStaleSameTickHandoff()
         {
             using var world=new Valley(DrywakeFittingTests.ReadDesigns());
