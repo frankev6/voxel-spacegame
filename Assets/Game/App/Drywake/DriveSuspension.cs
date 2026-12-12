@@ -23,7 +23,7 @@ namespace Game.App.Drywake
         internal GroundSurface Surface;
         internal ulong Support;
         internal uint Revision;
-        internal float SupportedMass;
+        internal float SupportedMass, SpinRate;
         internal WheelContact(SupportMount mount) { Mount = mount; }
     }
 
@@ -42,7 +42,8 @@ namespace Game.App.Drywake
         float referenceMass, supportedMass, throttle, boostPulse;
         Vector3 stockCentre, axleCentre;
         float axleVariance;
-        int stockJets, stockSupports;
+        int stockJets, stockBells, stockSupports;
+        bool hasBell;
         bool boostHeld;
         internal float Speed, Steer, Slip, AirTime, LastJump, Impact;
         internal float Boost = 1f;
@@ -58,15 +59,26 @@ namespace Game.App.Drywake
             shape = current;
             GarageDesigns.ReadSupports(design, parts, mounts);
             jets.Clear();
+            hasBell = false;
             foreach (var p in parts)
-                if (p.Health > 0 && GarageDesigns.IsJet(p.Type)) jets.Add(p);
+            {
+                if (p.Health <= 0 || !GarageDesigns.IsJet(p.Type)) continue;
+                hasBell |= p.Type == GarageDesigns.Bell;
+                jets.Add(p);
+            }
             // Keep factory spring ratings and drive torque after a refit. Moving or
             // removing a device must not silently move its load onto another mount.
             if (referenceMass <= 0 && current.Mass > 0)
             {
                 referenceMass = current.Mass;
                 stockCentre = current.Centre;
-                stockJets = Mathf.Max(1, jets.Count);
+                foreach (var jet in jets)
+                {
+                    if (jet.Type == GarageDesigns.Bell) stockBells++;
+                    else stockJets++;
+                }
+                stockBells = Mathf.Max(2, stockBells);
+                stockJets = Mathf.Max(1, stockJets);
                 stockSupports = mounts.Count;
                 supportedMass = referenceMass / Mathf.Max(1, mounts.Count);
                 foreach (var m in mounts) axleCentre += m.Hub;
@@ -116,7 +128,7 @@ namespace Game.App.Drywake
             Speed = Vector3.Dot(body.Velocity, forward);
             float command = Mathf.Clamp(input.Throttle, -1f, 1f);
             bool braking = command * Speed < -.25f;
-            throttle = Mathf.MoveTowards(throttle, braking ? 0f : command, Dt * (braking ? 12f : 5.8f));
+            throttle = braking || command == 0f ? 0f : Mathf.MoveTowards(throttle, command, Dt * 5.8f);
             Steer = Mathf.MoveTowards(Steer, Mathf.Clamp(input.Steer, -1f, 1f), Dt *
                 (design == GarageDesigns.Breakwater ? 1.4f : Bike ? 5.8f : 4.2f));
             float angle = SteeringAngle();
@@ -165,8 +177,9 @@ namespace Game.App.Drywake
             float scale = design switch
             {
                 GarageDesigns.Breakwater => 23f, GarageDesigns.Needle => 9.8f,
-                GarageDesigns.Spar => 11.2f, GarageDesigns.Vandal => 12.4f,
-                GarageDesigns.Kite => 9.75f, GarageDesigns.Splinter => 7.3f, _ => 13.8f
+                GarageDesigns.Spar => 10.5f, GarageDesigns.Vandal => 12.4f,
+                GarageDesigns.Kite => 8.4f, GarageDesigns.Splinter => 5.55f,
+                GarageDesigns.Mantle => 11.5f, _ => 13.8f
             };
             return Steer * low / (1f + math.square(Speed / scale));
         }
@@ -178,6 +191,8 @@ namespace Game.App.Drywake
             c.PreviousTravel = c.Travel;
             c.PreviousSpin = c.Spin;
             c.PreviousSteer = c.Steer;
+            c.SpinRate = Mathf.MoveTowards(c.SpinRate, 0f, 165f * Dt);
+            c.Spin = Mathf.Repeat(c.Spin + c.SpinRate * Dt, 360f);
             c.Grounded = false;
             c.Load = c.Slip = c.Impact = 0f;
             c.Steer = angle * c.Mount.Steering;
@@ -204,7 +219,7 @@ namespace Game.App.Drywake
             float spring = c.Hover ? 52 : design switch
             {
                 GarageDesigns.Ballast => 88, GarageDesigns.Breakwater => 79,
-                GarageDesigns.Mantle => 122, GarageDesigns.Spar => 157, _ => 146
+                GarageDesigns.Mantle => 122, GarageDesigns.Spar => 157, GarageDesigns.Splinter => 243, _ => 146
             };
             float damping = Mathf.Sqrt(spring) * (closing > 0 ? 1.31f : 1.59f);
             float stop = Mathf.Max(0, displacement - c.Mount.Bump);
@@ -273,7 +288,7 @@ namespace Game.App.Drywake
             float motor = design switch
             {
                 GarageDesigns.Spar => 16f, GarageDesigns.Mantle => 10f, GarageDesigns.Ballast => 8f,
-                GarageDesigns.Splinter => 25f, GarageDesigns.Needle => 27f, GarageDesigns.Vandal => 33f,
+                GarageDesigns.Splinter => 25f, GarageDesigns.Needle => 27f, GarageDesigns.Vandal => 20.8f,
                 GarageDesigns.Undertow => 12f, GarageDesigns.Breakwater => 5.4f, _ => 14f
             };
             float top = design switch
@@ -294,13 +309,26 @@ namespace Game.App.Drywake
             drive -= Mathf.Clamp(along * 4.8f, -drag, drag);
             float stiffness = c.Hover ? 2.1f : 22f / (1f + Mathf.Abs(along) * .031f);
             float scrub = Mathf.Abs(across);
+            if (design == GarageDesigns.Splinter && c.Powered)
+                drive *= 1f - Mathf.Abs(Steer) * .5f;
+            if (!lockRear && !brake && c.Mount.Hub.z < 0f)
+            {
+                // Wide-open rear-drive sprints need some lateral headroom.
+                // Keep a little torque in reserve when the slip angle grows.
+                if (design == GarageDesigns.Splinter || design == GarageDesigns.Spar)
+                    drive *= 1f - .46f * Mathf.Clamp01(scrub * .93f);
+                stiffness *= 1.09f;
+            }
             if (lockRear) { grip *= .42f; stiffness *= .22f; }
             float adhesion = grip * support * (1f - .22f * Mathf.Clamp01((scrub - 2f) * .15f));
             var force = Vector2.ClampMagnitude(new Vector2(drive, -across * stiffness), adhesion);
             float spinSlip = c.Hover ? 0f : (drive - force.x) * .24f;
             c.Slip = Mathf.Sqrt(across * across + spinSlip * spinSlip);
             if (!c.Hover)
-                c.Spin = Mathf.Repeat(c.Spin + (lockRear ? 0f : along + spinSlip) * Dt * Mathf.Rad2Deg / c.Radius, 360f);
+            {
+                c.SpinRate = (lockRear ? 0f : along + spinSlip) * Mathf.Rad2Deg / c.Radius;
+                c.Spin = Mathf.Repeat(c.PreviousSpin + c.SpinRate * Dt, 360f);
+            }
             return force;
         }
 
@@ -320,7 +348,7 @@ namespace Game.App.Drywake
 
         void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
         {
-            bool jump = design == GarageDesigns.Kite;
+            bool jump = hasBell;
             bool fire = input.Boost && Grounded && jets.Count > 0 && Contacts.Count > 0 &&
                 (jump ? !boostHeld && Boost >= .999f : input.Throttle > 0f && Boost > 0f);
             boostHeld = input.Boost;
@@ -334,7 +362,7 @@ namespace Game.App.Drywake
                     float impulse = bell ? 11.5f : Dt * (jet.Type == GarageDesigns.Sprint ? 24f : 17f);
                     var axis = body.Rotation * GarageDesigns.ThrustAxis(jet);
                     velocity.ApplyImpulse(shape.DynamicMass, body.Position, body.Rotation,
-                        axis * (impulse * referenceMass / stockJets), body.Position + body.Rotation * jet.Center);
+                        axis * (impulse * referenceMass / (bell ? stockBells : stockJets)), body.Position + body.Rotation * jet.Center);
                 }
                 if (jump) boostPulse = .22f;
             }

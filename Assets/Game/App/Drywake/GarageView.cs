@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Mathematics;
 using static Game.App.Drywake.GarageDesigns;
 
 namespace Game.App.Drywake
@@ -10,7 +11,6 @@ namespace Game.App.Drywake
         sealed class Suspension
         {
             internal Transform Wheel, Coil, Link;
-            internal Vector3 Upper, Inner;
             internal float Scale;
         }
 
@@ -49,7 +49,7 @@ namespace Game.App.Drywake
                 {
                     Wheel = model, Coil = art.Show("coil", root, anchor),
                     Link = art.Show(centreline && p.z > 0 ? "coil" : "strut", root, inner),
-                    Upper = anchor, Inner = inner, Scale = scale
+                    Scale = scale
                 });
                 return;
             }
@@ -66,6 +66,16 @@ namespace Game.App.Drywake
                 flames.Add(part, flame);
                 return;
             }
+            if (part.Structural)
+            {
+                AddTrim(part, model);
+                return;
+            }
+            if (design == Breakwater && part.Type == Locker && p.y > 6f)
+            {
+                var flues = art.Show("stacks", model, Vector3.up * .345f);
+                flues.localScale = new Vector3(1.09f, 1.97f, 1.12f);
+            }
             if (!IsSeat(part.Type) || !Driver(part)) return;
             bool bars = Saddle(part);
             Vector3 grip = Quaternion.Inverse(Orientation(part)) * (Controls(part) - p);
@@ -74,26 +84,103 @@ namespace Game.App.Drywake
             if (bars) art.Show("gearbox", model, new Vector3(0, -.36f, .21f));
             if (part.Turn != 0) return;
             float width = design == Kite ? .43f : design == Spar ? .64f : design == Breakwater ? 1.96f : .79f;
-            float front = design switch
-            {
-                Keel => 2.77f, Spar => 2.79f, Mantle => 3.28f, Ballast => 3.78f, Kite => 2.29f,
-                Splinter => 1.55f, Needle => 1.03f, Vandal => 1.53f, Undertow => 2.78f, _ => 11.57f
-            };
-            float height = design switch
-            {
-                Breakwater => 4.53f, Ballast or Undertow => 1.65f,
-                Needle or Vandal => 1.4f, Splinter => 1.15f, _ => 1.19f
-            };
-            if (bars) art.Show("lamp", model, new Vector3(0, height, front) - p);
-            else
-            {
+            if (!bars)
                 for (int sign = -1; sign <= 1; sign += 2)
-                {
                     art.Show("hoop", model, new Vector3(sign * width, p.y - .21f, p.z) - p);
-                    art.Show("lamp", model, new Vector3(sign * width, height, front) - p);
-                }
+        }
+
+        // Centre of the forward face of the actual mounting plate in each plan.
+        // The seat, light and exhaust all have independent lifetimes.
+        static Vector3 Head(int index) => index switch
+        {
+            Keel => new Vector3(.625f, .875f, 2.75f),
+            Spar => new Vector3(.523f, .875f, 2.75f),
+            Mantle => new Vector3(.486f, 1.125f, 3.25f),
+            Ballast => new Vector3(.625f, 1.125f, 3.75f),
+            Kite => new Vector3(.25f, 1.375f, 2.25f),
+            Splinter => new Vector3(0, .605f, 1.5f),
+            Needle => new Vector3(0, 1.375f, 1f),
+            Vandal => new Vector3(0, 1.35f, 1.5f),
+            Undertow => new Vector3(.5f, 1.356f, 2.75f),
+            _ => new Vector3(1.75f, 4.125f, 11.5f)
+        };
+
+        static int3 CellAt(Vector3 p) => (int3)math.floor((float3)p / VoxelShape.Cell);
+
+        void AddTrim(Fitting part, Transform model)
+        {
+            void Attach(string key, Vector3 position, Vector3 inward)
+            {
+                if (!part.Contains(CellAt(position + inward * .035f))) return;
+                var inverse = Quaternion.Inverse(Orientation(part));
+                var trim = art.Show(key, model, inverse * (position - part.Center));
+                trim.localRotation = inverse;
             }
-            if (design == Spar) art.Show("winch", model, new Vector3(0, .98f, 2.6f) - p);
+            var front = Head(design);
+            var rear = design switch
+            {
+                Keel => new Vector3(.75f, 1.32f, -2.5f),
+                Spar => new Vector3(.75f, .75f, -2.25f),
+                Mantle => new Vector3(1.25f, 1.82f, -3f),
+                Ballast => new Vector3(.75f, 1.875f, -2.75f),
+                Kite => new Vector3(.25f, 1.34f, -1.75f),
+                Splinter => new Vector3(.50f, 1.375f, -1.5f),
+                Needle => new Vector3(0, 1.375f, -1f),
+                Vandal => new Vector3(.5f, 1.375f, -1.75f),
+                Undertow => new Vector3(.5f, 1.125f, -2f),
+                _ => new Vector3(1.625f, 4.125f, -10.5f)
+            };
+            for (int sign = 1; sign >= -1; sign -= 2)
+            {
+                if (sign > 0 || front.x != 0) Attach("lamp", front, Vector3.back);
+                if (sign > 0 || rear.x != 0) Attach("tail", rear, Vector3.forward);
+                front.x = -front.x;
+                rear.x = -rear.x;
+            }
+            if (design == Spar)
+                Attach("winch", new Vector3(0, 1.093f, 2.5f), Vector3.back);
+            if (design == Breakwater)
+            {
+                Attach("hatch", new Vector3(0, 5.5f, -10.5f), Vector3.forward);
+                var p = part.Center;
+                if (p.z < -10 && part.Type == 2 && Mathf.Abs(p.x) > 2f && p.y == 5.375f)
+                {
+                    var vents = art.Show("vents", model, Vector3.back * .25f);
+                    vents.localScale = new Vector3(Mathf.Sign(p.x), 1, 1);
+                }
+                if (p.z == -10 && part.Type == 5 && p.y == 2.375f && Mathf.Abs(p.x) == 1.5f)
+                    art.Show("chevron", model, Vector3.back * .51f);
+                if (p.z < -10 && p.y == 6.625f && part.Type == 2)
+                {
+                    var running = art.Show("lamp", model, new Vector3(0, .135f, -.24f));
+                    running.localRotation = Quaternion.Euler(0, 180, 0);
+                }
+                if (Mathf.Abs(p.x) == 2.25f && part.Type == 12 && p.y == 6f && p.z < 0)
+                    art.Show("pipes", model, new Vector3(Mathf.Sign(p.x) * .38f, -.44f, 0));
+            }
+            if (design == Mantle && part.Type == 3 && Mathf.Abs(part.Center.x) > 1f)
+            {
+                var slats = art.Show("louvres", model, Vector3.up * .115f);
+                slats.localRotation = Quaternion.Euler(17f, 0, 0);
+            }
+        }
+
+        internal static void RoadLights(MotorPool ride)
+        {
+            Vector4 source = Vector4.zero, direction = Vector4.zero;
+            if (ride != null && ride.Root)
+            {
+                Vector3 right = Head(ride.Design), left = right;
+                left.x = -right.x;
+                bool a = ride.At(CellAt(right + Vector3.back * .035f))?.Structural == true;
+                bool b = ride.At(CellAt(left + Vector3.back * .035f))?.Structural == true;
+                Vector3 origin = ride.Root.TransformPoint(a && b ? (right + left) * .5f : a ? right : left);
+                Vector3 aim = ride.Root.forward;
+                source = new Vector4(origin.x, origin.y, origin.z, a && b ? 1f : a || b ? .56f : 0f);
+                direction = new Vector4(aim.x, aim.y, aim.z, a && b ? right.x : 0f);
+            }
+            Shader.SetGlobalVector("_RoadBeam", source);
+            Shader.SetGlobalVector("_RoadAim", direction);
         }
 
         internal void Remove(Fitting part)
@@ -131,8 +218,8 @@ namespace Game.App.Drywake
                 Link(s.Link, hub - offset, s.Scale);
             }
             foreach (var entry in controls)
-                entry.Value.localRotation = Saddle(entry.Key) ? Quaternion.Euler(0, motion.Steer * 16, 0) :
-                    Quaternion.AngleAxis(-motion.Steer * 55f, new Vector3(0, .55f, -1));
+                entry.Value.localRotation = Saddle(entry.Key) ? Quaternion.Euler(0, motion.Steer * 18, 0) :
+                    Quaternion.AngleAxis(motion.Steer * 36f, new Vector3(0, .55f, -1));
             foreach (var entry in flames)
             {
                 bool on = entry.Key.Type == Bell ? motion.Jumping : motion.Boosting && !motion.Jumping;
