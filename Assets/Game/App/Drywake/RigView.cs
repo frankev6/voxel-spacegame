@@ -10,6 +10,9 @@ namespace Game.App.Drywake
         readonly Light lamps;
         float follow, arm, bump, recoil;
         MotorPool previous;
+        // Hold the helmet view across the narrow gap between the wheel and
+        // truss. A momentary clear sightline must not flip the camera twice.
+        const float ShoulderRelease = .24f;
         bool tucked;
         float shoulder=1.24f, clearTime;
         uint impactTick;
@@ -123,8 +126,8 @@ namespace Game.App.Drywake
                         Blocked(pilot,eye) || Blocked(pilot+offset,eye+offset) ||
                         Blocked(pilot-offset,eye-offset) ||
                         Blocked(pilot-Vector3.up*.31f,eye-Vector3.up*.16f);
-                    clearTime=pinched ? 0 : Mathf.Min(.16f,clearTime+dt);
-                    tucked=pinched || tucked && clearTime<.15f;
+                    clearTime=pinched ? 0 : Mathf.Min(ShoulderRelease,clearTime+dt);
+                    tucked=pinched || tucked && clearTime<ShoulderRelease;
                 }
                 if (tucked) eye=pilot;
                 else look*=Quaternion.Euler((foot?6:9)*Mathf.Min(1,arm/2),0,0);
