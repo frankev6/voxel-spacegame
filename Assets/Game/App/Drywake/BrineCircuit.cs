@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Game.App.Drywake.CircuitPilot;
 using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake
@@ -7,18 +8,7 @@ namespace Game.App.Drywake
     /// target speed only. Boarding, dismounts and all movement go through Valley.Step.</summary>
     internal sealed class BrineCircuit : IDriveCircuit
     {
-        readonly struct Gate
-        {
-            internal readonly Vector2 Point;
-            internal readonly float Speed;
-            internal readonly string Name;
-            internal Gate(float x, float z, float speed, string name)
-            {
-                Point = new Vector2(x, z);
-                Speed = speed;
-                Name = name;
-            }
-        }
+        readonly CircuitPilot pilot = new CircuitPilot();
         readonly Gate[] keel =
         {
             new(0, 0, 0, "Deck"),
@@ -76,7 +66,7 @@ namespace Game.App.Drywake
         // Four normal F interactions, in order. Confirm each transfer on the following tick.
         int transfers, settled, next = 1;
         uint deadline;
-        bool packUsed, clearOfTyres, arch, bore, returnBore, northBank, padReturn, landed;
+        bool arch, bore, returnBore, northBank, padReturn, landed;
         int wetNorth, wetSouth;
         float longest;
 
@@ -93,7 +83,7 @@ namespace Game.App.Drywake
                 Stage = "Home";
                 if (s.OnFoot && ++settled < 60)
                     return new DriveInput { Yaw = park.Yaw - Min(30, settled), Pitch = 7 };
-                bool ok = packUsed && arch && landed && bore && returnBore && northBank && padReturn &&
+                bool ok = pilot.PackUsed && arch && landed && bore && returnBore && northBank && padReturn &&
                     wetNorth > 32 && wetSouth > 32 && s.OnFoot && park.Velocity.magnitude < 1 &&
                     (park.Position - new Vector3(30, 0, 12)).sqrMagnitude < 9;
                 return End(s, ok, "Belfry");
@@ -105,7 +95,7 @@ namespace Game.App.Drywake
             {
                 if (!s.OnFoot) return End(s, false, "exit blocked");
                 Stage = transfers == 0 ? "Deck" : "Swap";
-                input = Approach(s, ride);
+                input = pilot.Approach(s, ride);
             }
             else
             {
@@ -113,7 +103,9 @@ namespace Game.App.Drywake
                 if ((ride.Body.Rotation * Vector3.up).y < .6f) return End(s, false, "rollover");
                 Observe(ride);
                 int gate = next;
-                input = Navigate(ride);
+                var line = transfers == 1 ? keel : undertow;
+                input = Navigate(ride, line, ref next);
+                Stage = line[next].Name;
                 if (gate != next) deadline = s.Tick + 900;
             }
             if (input.Interact)
@@ -159,64 +151,5 @@ namespace Game.App.Drywake
             }
         }
 
-        DriveInput Approach(DriveSimulation sim, MotorPool ride)
-        {
-            var d = sim.Diver;
-            var seat = ride.Parts.Find(GarageDesigns.Driver);
-            var eye = d.Position + Vector3.up * 1.56f;
-            var socket = ride.Body.Transform(GarageDesigns.Seat(seat)) + Vector3.up * .41f;
-            var sight = socket - eye;
-            var aim = new Ray(eye, sight);
-            float yaw = Atan2(sight.x, sight.z) * Rad2Deg;
-            // Approach the open right side of both cabs, staying off the wheel guards.
-            var target = ride.Body.Transform(transfers == 0 ? new Vector3(2.65f, 0, -.28f) :
-                new Vector3(3.2f, 0, .2f));
-            if (transfers == 2 && !clearOfTyres)
-            {
-                // Walk round the front wheel of the car we just parked.
-                target = sim.Rides[GarageDesigns.Keel].Body.Transform(new Vector3(3.2f, 0, 4.6f));
-                clearOfTyres = Vector3.ProjectOnPlane(target - d.Position, Vector3.up).sqrMagnitude < .4f;
-            }
-            var delta = Vector3.ProjectOnPlane(target - d.Position, Vector3.up);
-            var move = Quaternion.Euler(0, -yaw, 0) * Vector3.ClampMagnitude(delta * 1.6f, 1);
-            if (sim.Flying) packUsed = true;
-            bool arrest = transfers == 0 && !sim.DiverGrounded && d.Velocity.y < (packUsed ? -3 : -5);
-            return new DriveInput
-            {
-                Aim = aim, Yaw = yaw, Pitch = Clamp(-Asin(sight.normalized.y) * Rad2Deg - 8, -16, 22),
-                Throttle = move.z, Steer = move.x, Jump = arrest, Boost = transfers == 0 && d.Position.z < -10.5f,
-                Interact = (transfers == 0 || clearOfTyres) && delta.magnitude < 1.4f && sim.DiverGrounded &&
-                    sim.FindSeat(aim, out var picked, out var part) && picked == ride && part == seat
-            };
-        }
-
-        // Anticipate each corner by travel time. Steering and throttle are analogue
-        // inputs. The hover pads need more lead to arrest sideways momentum.
-        DriveInput Navigate(MotorPool ride)
-        {
-            bool pad = ride.Design == GarageDesigns.Undertow;
-            var line = pad ? undertow : keel;
-            var body = ride.Body;
-            var p = new Vector2(body.Position.x, body.Position.z);
-            float speed = ride.Motion.Speed;
-            float distance = (p - line[next].Point).magnitude;
-            if (next + 1 < line.Length && distance < Max(3f, speed * (pad ? .92f : .52f)))
-            {
-                next++;
-                distance = (p - line[next].Point).magnitude;
-            }
-            Stage = line[next].Name;
-            bool park = next + 1 == line.Length;
-            float goal = line[next].Speed;
-            if (park) goal = Min(7, Sqrt(Max(0, distance - 1) * 10));
-            else if (line[next-1].Speed > goal) goal = Min(line[next-1].Speed, Sqrt(goal * goal + distance * 11));
-            Vector2 aim = line[next].Point - p;
-            float bearing = Atan2(aim.x, aim.y) * Rad2Deg;
-            float error = DeltaAngle(body.Yaw, bearing) - body.AngularVelocity.y * (pad ? 14 : 8);
-            float steer = Clamp(error / (pad ? 18 : 25), -1, 1);
-            float throttle = speed > goal + .7f ? -1 : Clamp01((goal - speed) * .5f + .15f);
-            if (park && distance < 1.7f && Abs(speed) < .5f) return new DriveInput { Interact = true, Yaw = body.Yaw };
-            return new DriveInput { Throttle = throttle, Steer = steer, AirControl = new Vector3(throttle, 0, -steer) };
-        }
     }
 }

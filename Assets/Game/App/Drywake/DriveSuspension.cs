@@ -299,7 +299,7 @@ namespace Game.App.Drywake
             return (ground.Normal * support + longitudinal * tangent.x + lateral * tangent.y) * c.SupportedMass;
         }
 
-        static bool Sample(IGroundWorld world, Vector3 hub, Vector3 heading, WheelContact c,
+        bool Sample(IGroundWorld world, Vector3 hub, Vector3 heading, WheelContact c,
             out GroundHit hit, out float displacement)
         {
             // Centre, leading/trailing arcs and tread shoulders. A step raises
@@ -308,6 +308,10 @@ namespace Game.App.Drywake
             Vector3 side = Vector3.Cross(Vector3.up, ahead);
             float reach = c.Hover ? .22f : .57f;
             float arc = c.Hover ? 0 : c.Radius * (1f - Mathf.Sqrt(1f - reach * reach));
+            // A rounded bike tyre carries drive through the middle of the tread
+            // on shallow banks. A square profile moves the entire traction force
+            // to one edge even when the shoulder is only a millimetre higher.
+            float crown = Bike && !c.Hover ? c.Radius * .02f : 0f;
             float lift = Mathf.Max(.41f, c.Radius * .55f);
             hit = default;
             displacement = -c.Mount.Droop;
@@ -327,7 +331,7 @@ namespace Game.App.Drywake
                     h.Point.y = Sand.WaterLevel;
                     h.Normal = Vector3.up;
                 }
-                float compression = h.Point.y - hub.y + c.Radius - (i == 1 || i == 2 ? arc : 0f);
+                float compression = h.Point.y - hub.y + c.Radius - (i == 0 ? 0f : i <= 2 ? arc : crown);
                 if (i==0 && !c.Hover && h.Surface==GroundSurface.Metal &&
                     StairTread(world,ref h,hub,heading,c,out float stroke))
                 {
