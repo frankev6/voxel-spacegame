@@ -146,21 +146,29 @@ Shader "Drywake/Spindrift"
                 float d2=dot(v,v);
                 // Bias against the half-precision depth step. Reject samples
                 // behind the tangent and far across a silhouette.
-                float rise=(dot(v,normal)-max(.003,d*.00068))*rsqrt(.00003+d2);
+                float rise=(dot(v,normal)-max(.003,d*.00074))*rsqrt(.00003+d2);
                 float falloff=1.-smoothstep(.045,.81,d2);
                 return saturate((rise-.095)*1.13)*falloff;
             }
 
-            float cavity(int2 p,float d,float l,float r,float b,float t)
+            // Fit the plane in reciprocal depth. Half precision quantizes a
+            // bonnet into narrow stairs at a one-pixel baseline. Across a
+            // smooth run the symmetric derivative cancels the centre error.
+            float tangentSlope(float z,float minusZ,float plusZ)
             {
-                if (d>=56.) return 0.;
+                float a=1.-z/max(.001,minusZ);
+                float b=z/max(.001,plusZ)-1.;
+                float closeSlope=abs(a)<abs(b) ? a : b;
+                return abs(a-b)<.0024 ? .5*(a+b) : closeSlope;
+            }
+
+            float cavity(int2 p,float d,float l,float r,float b,float t,float span)
+            {
+                if (d>=108.) return 0.;
                 float pixel=2./(_ScaledScreenParams.y*abs(UNITY_MATRIX_P._m11));
                 float3 ray=float3((p+.5-_ScaledScreenParams.xy*.5)*pixel,1.);
-                // Take the shallower derivative at a discontinuity. Project the
-                // receiver's tangent as well as the samples for steep roads.
-                float2 slope=float2(abs(r-d)<abs(d-l) ? r-d : d-l,
-                                    abs(t-d)<abs(d-b) ? t-d : d-b);
-                float3 normal=normalize(float3(slope,-d*pixel-dot(slope,ray.xy)));
+                float2 slope=float2(tangentSlope(d,l,r),tangentSlope(d,b,t))/span;
+                float3 normal=normalize(float3(slope,-pixel-dot(slope,ray.xy)));
                 float sum=0.;
                 // Two fixed rings, rotated relative to one another. No random
                 // per-frame rotation or history trails on a flying wheel.
@@ -174,8 +182,8 @@ Shader "Drywake/Spindrift"
                     sum+=occluder(p, a,ray,normal,d,pixel)+occluder(p,-a,ray,normal,d,pixel);
                     sum+=occluder(p, c,ray,normal,d,pixel)+occluder(p,-c,ray,normal,d,pixel);
                 }
-                float range=smoothstep(.24,.88,d)*(1.-smoothstep(23.,56.,d));
-                return range*min(.61,sum*.117);
+                float range=smoothstep(.24,.88,d)*(1.-smoothstep(32.,108.,d));
+                return range*min(.57,sum*.113);
             }
 
             half4 Outline(float4 position : SV_POSITION) : SV_Target
@@ -207,11 +215,13 @@ Shader "Drywake/Spindrift"
                 int radius=clamp((int)round(_ScaledScreenParams.y/575.),1,5);
                 int inner=radius+2;
                 int corner=max(1,(int)round(.71*radius));
+                float lWide=distanceAt(p-ex*inner),rWide=distanceAt(p+ex*inner);
+                float bWide=distanceAt(p-ey*inner),tWide=distanceAt(p+ey*inner);
                 float foreground=min(
-                    min(max(distanceAt(p-ex*radius),distanceAt(p-ex*inner)),
-                        max(distanceAt(p+ex*radius),distanceAt(p+ex*inner))),
-                    min(max(distanceAt(p-ey*radius),distanceAt(p-ey*inner)),
-                        max(distanceAt(p+ey*radius),distanceAt(p+ey*inner))));
+                    min(max(distanceAt(p-ex*radius),lWide),
+                        max(distanceAt(p+ex*radius),rWide)),
+                    min(max(distanceAt(p-ey*radius),bWide),
+                        max(distanceAt(p+ey*radius),tWide)));
                 float oblique=min(min(distanceAt(p+(ex+ey)*corner),distanceAt(p-(ex+ey)*corner)),
                     min(distanceAt(p+(ex-ey)*corner),distanceAt(p-(ex-ey)*corner)));
                 foreground=min(foreground,max(oblique,nearSide));
@@ -241,7 +251,7 @@ Shader "Drywake/Spindrift"
                 ink=max(ink,creaseInk*pigmentReach);
                 float glow=smoothstep(.92,1.65,dot(paper,float3(.38,.49,.13)));
                 float3 navy=lerp(float3(.009,.004,.024),float3(.001,.0007,.009),_Almanac.x);
-                float ao=cavity(p,d,l,r,b,t);
+                float ao=cavity(p,d,lWide,rWide,bWide,tWide,inner);
                 float coverage=1.-(1.-ink)*(1.-ao);
                 return half4(navy,coverage*(1.-glow*.97));
             }

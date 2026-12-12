@@ -352,6 +352,14 @@ Shader "Drywake/Ochre"
                     col*=1.-.84*shadePool;
                     col+=shadePool*float3(.013,.002,.022);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
+                    // The opaque image cannot see through a far sill. Reduce
+                    // ambient spill under the chassis while it sits on sand,
+                    // releasing it as soon as the body lifts away.
+                    float3 hull=i.pos-_Underbody;
+                    float ahead=dot(hull,_Bonnet);
+                    float across=dot(hull,hull)-ahead*ahead;
+                    float cover=exp(-.39*ahead*ahead-.98*across);
+                    col*=1.-cover*(.49*dusk+.44*night)*(.4+.6*wash);
                     // Warm spill along the freight road fades at the foot of each lamp.
                     float row=round((i.pos.z-12.)*.25);
                     float2 lampPos=float2(154.+20.*fmod(row,2.),12.+4.*row);
