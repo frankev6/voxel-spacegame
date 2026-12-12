@@ -35,7 +35,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **WLD branch only** · Summit V (`0a1a175a`) passed the build audit, the native proof, 310 EditMode and 9 PlayMode tests. Watch [the 30-second reel](design/wasteland/playground/changes.mp4). The ten full-size workshop shots are beside the app in `Workshop/`. The Diver starts above ten rides with a single controlled seat. G then 3 now restores the last driven or edited build, including fittings lost in crashes. A stopped, supported dismount parks below 50°. The three lockers unlock enamel for the session. `Builds/Unity/ValleyReview/index.html` still shows Summit III. See the [run record](design/wasteland/playground/README.md) for the staged views and actual drive checks.
+- **WLD branch only** · Summit V (`0a1a175a`) passed the build audit, the native proof, 310 EditMode and 9 PlayMode tests. Watch [the 30-second reel](design/wasteland/playground/changes.mp4). The ten full-size workshop shots are beside the app in `Workshop/`. The Diver starts above ten rides with a single controlled seat. G then 3 now restores the build of the last vehicle you boarded or edited, including fittings lost in crashes. A stopped, supported dismount parks below 50°. The three lockers unlock enamel for the session. `Builds/Unity/ValleyReview/index.html` still shows Summit III. See the [run record](design/wasteland/playground/README.md) for the staged views and actual drive checks.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
