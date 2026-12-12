@@ -206,7 +206,9 @@ Use the [arch](../design/wasteland/r2/img/arch.jpg), [breach](../design/wastelan
 
 **Day and night.** Frank chose **Ink & Iron** in daylight and **Midnight Run Ink** after dark. Keep the same paint, fabric, exposed metal, wear and panel markings as the light changes. The reference Keel and Diver use scarlet enamel, cream accents and blue steel. Keep their colours identifiable under cobalt moonlight and warm running lights. Use heavier outlines on silhouettes, fine lines at joints and subtle dithering at full resolution. Check the Diver’s shoulder plates and the Keel’s front guard through the transition.
 
-The [Blender study](../../ArtSource/Wasteland/treatments/study.py) uses `enamel`, `sundown` and `midnight` for the matched shots. Add `--chase` for the second camera or use `cycle` for a time-lapse. The earlier `noir` study used different paint. The lighting transition is a visual reference for Unity.
+**Match the [six approved Blender renders and time-lapse](../design/wasteland/approved/README.md) in the playable Unity game.** Use the [editable scenes](../../ArtSource/Wasteland/treatments/scenes/) and [per-shot settings](../design/wasteland/approved/settings/) to establish the baseline. Animate day through dusk and night and back to day continuously. Lengthen the shadows and warm the haze at dusk. Bring up the stars, cyan rim light, practical lights and cobalt distance at night. Keep night grading for the valley separate from the colour response of paint and clothing. Preserve those materials and damage through the cycle, including after a seat change. The movie compresses time for review.
+
+The [Blender study](../../ArtSource/Wasteland/treatments/study.py) uses `enamel`, `sundown` and `midnight` with the same materials. Use `--chase` for the second camera or `cycle` for a time-lapse. The old `noir` render used different paint. The approved references supersede the earlier Oxide palette.
 
 **One wind direction ties the scene together.** Sample a shared wind field for crest trails, near-ground streamers, airborne grit, scarf, exhaust drift and old hanging cables. Let gusts cross the valley in patches. Sheltered faces, doorways and tunnels attenuate the wind. Give the player clean intervals to read the terrain.
 
@@ -390,9 +392,9 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Milestone:** M4
 - **Tier:** frontier — environment and motion readability
 - **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`
-- **Do:** B. Complete §3.2 and §5.4. Coordinate speed, audio and camera signals with the lead. Use destructible geometry for every playable route and support.
+- **Do:** B. Complete §3.2 and §5.4. Coordinate speed, audio and camera signals with the lead. Use destructible geometry for every playable route and support. Integrate the continuous §5.4 day, dusk and night treatment with the lead across the Diver, all vehicles, terrain and hideout.
 - **Files:** World content and generation, effects, materials, sound presentation and route tests
-- **Acceptance criteria:** The outer and local loops connect. Each region reads in motion. Wind crosses a stationary view. Distinct wheel, water, flight, landing and hover effects follow the physical contacts.
+- **Acceptance criteria:** The outer and local loops connect. Each region reads in motion. Wind crosses a stationary view. Distinct wheel, water, flight, landing and hover effects follow the physical contacts. The native player matches the §5.4 reference finish and lighting in all three phases. Check the transition in motion under §11.
 - **Tests:** DrywakeRouteTests and a native route with HUD hidden, including a missed landing, covered tunnel, a sand-to-salt transition and return from the gorge.
 
 ### WLD-011 — Retire remaining space-only runtime and Editor imports
@@ -410,7 +412,7 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Depends on:** `WLD-011`
 - **Do:** Lead with both agents. Replace the old straight-drive acceptance run with §11. Retain a short handling regression. Record live defects separately from future game ideas.
 - **Files:** Player verification, playtest fixtures, branch handoff and ledger
-- **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly.
+- **Acceptance criteria:** One playable build demonstrates all ten choices, variable terrain, the Diver, speed, recovery and meaningful breakage without a mission. Record unresolved feel issues honestly. Show the six matched Unity views and the continuous lighting transition under §11. Keep visual acceptance open while visible differences remain.
 - **Tests:** DrywakePlaygroundTests, fixed-input replay at varied render rates, the §11 manual drive and focused branch regression checks. No multiplayer or benchmark gate.
 
 ## 10. Open questions
@@ -425,6 +427,12 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
 
 ## 11. References and final playtest
+
+### Art direction in the playable build
+
+Compare the six [approved originals](../design/wasteland/approved/README.md) beside HUD-free Unity player captures. Use the normal gameplay rendering path with matched framing, a fixed loadout and the same wear. For each phase capture both the parked Keel beside the Diver at a rock arch and the chase view with the Breakwater and airborne Diver. This is a camera and readability comparison. No heist mission is required.
+
+Inspect paint chips, cream plates, tyre grooves, openings in Trestle, silhouettes against the sky, layered voxel stone, shadow detail and night light pools. Watch the transition while parked and driving. Check for palette jumps, swimming wear and flickering edges. Check the same finish on another ride, in the Belfry, over a fresh cut and leaving a tunnel. Show the native evidence, identify mismatches, fix them and recapture before calling the look matched.
 
 ### A continuous acceptance drive
 

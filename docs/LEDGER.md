@@ -1350,6 +1350,11 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ## Log
 
+### 2026-12-12 — WLD-001 · Approved art handoff
+
+- `1af5a89d` · [Six matching stills, time-lapse and camera settings](design/wasteland/approved/README.md), editable Cycles scenes and a reproducible export. Frank confirmed the day, dusk and night sequence and required the game to match. Updated SPEC-94 §§5.4, 9 and 11 and sent the original implementation thread the reference paths, shader details and verification plan.
+- Reopened all six scenes with no external dependencies. The day and night parked shots rerendered at 2048 × 1200 with mean absolute RGB differences below 0.01 on a 0–255 scale. The other four rendered as previews. Native Unity parity is outstanding under WLD-010 and WLD-012.
+
 ### 2026-12-12 — WLD-005–007 · First exchange
 - Native compile, 53/53 focused checks, including the design and layered terrain tests from 003–004. Trestle window fixed after a failed transfer. Logs/wld/exchange2 shows Keel moving from z=7.83 to z=14.55 while the Diver exits and takes Needle. Saved Builds/Unity/FirstExchange/Drywake.app.
 - Full straight regression failed after the handoff. A sleeper hit a rigid wheel clearance box, broke a part and sent Keel off line. Correct this with 008 before final acceptance.
