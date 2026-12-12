@@ -32,6 +32,15 @@ Shader "Drywake/Sirocco"
                 return lerp(lerp(seed(id),seed(id+float2(1,0)),t.x),
                     lerp(seed(id+float2(0,1)),seed(id+1.),t.x),t.y);
             }
+            // Sample a continuous volume on the sky dome. At low elevations
+            // thin illuminated clouds must not converge on the road ahead.
+            float wisp(float3 p)
+            {
+                float2 offset=float2(13.,31.);
+                float2 layer=p.xy+floor(p.z)*offset;
+                float t=frac(p.z);
+                return lerp(weather(layer),weather(layer+offset),t*t*(3.-2.*t));
+            }
             float4 _Almanac;
             float3 _Daystar;
             half4 Frag(Varying i):SV_Target
@@ -46,8 +55,8 @@ Shader "Drywake/Sirocco"
                 float3 dark=lerp(float3(.038,.053,.249),float3(.003,.004,.046),pow(saturate(altitude*4.18),.49));
                 color=lerp(color,dark,night);
                 // High feather clouds streak along the same E/NE wind as the dune plumes.
-                float2 plane=dir.xz/max(.095,dir.y);
-                float2 uv=float2(dot(plane,float2(.94,.34)),dot(plane,float2(-.34,.94)));
+                float2 wind=float2(dot(dir.xz,float2(.94,.34)),dot(dir.xz,float2(-.34,.94)));
+                float2 uv=wind/max(.095,dir.y);
                 uv=uv*float2(.9,1.12)-float2(_Time.y*.004,0.);
                 float veil=weather(uv*.55);
                 float filaments=weather(uv+veil*1.7)+weather(uv*3.4+veil)*.46+weather(uv*12.3)*.19;
@@ -57,7 +66,10 @@ Shader "Drywake/Sirocco"
                 cover*=(1.-.95*night)*(1.-.89*dusk);
                 // Low sun catches the underside of high cirrus long after the shadow
                 // line has crossed the road. Retain clear intervals around the disc.
-                float strand=smoothstep(.44,.87,cirrus)*smoothstep(.48,1.06,filaments);
+                float3 cloud=float3(4.7*wind.x-_Time.y*.016,20.8*dir.y,6.8*wind.y);
+                float swell=wisp(cloud*.83);
+                float strand=.68*swell+.32*wisp(cloud*2.43+1.29*swell);
+                strand=smoothstep(.45,.81,strand)*smoothstep(.025,.144,dir.y);
                 color+=dusk*float3(.18,.022,.011)*strand*(1.-night);
                 color+=night*float3(.009,.008,.029)*strand;
                 float2 chart=float2(atan2(dir.x,dir.z),asin(clamp(dir.y,-1.,1.)))*443.;

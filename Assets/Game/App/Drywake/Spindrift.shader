@@ -34,9 +34,14 @@ Shader "Drywake/Spindrift"
                 o.uv = uv;
                 return o;
             }
-            float eyeDistance(float2 uv)
+            float eyeDistance(uint2 pixel)
             {
-                return LinearEyeDepth(SampleSceneDepth(uv),_ZBufferParams);
+                // The full-size opaque copy is bound before transparent particles.
+                // Use Ochre's eye distance here too, so the road fades through a
+                // dust plume even when the camera depth copy omits that road.
+                float encoded=LOAD_TEXTURE2D_X(_CameraOpaqueTexture,pixel).a;
+                if (encoded>0. && encoded<.9999) return 192.*encoded;
+                return LinearEyeDepth(LoadSceneDepth(pixel),_ZBufferParams);
             }
             half4 Frag(Varying i):SV_Target
             {
@@ -62,7 +67,7 @@ Shader "Drywake/Spindrift"
                     return half4(pow(max(0.,tint),2.2)*.42,i.c.a*tread*(1.-smoothstep(.69,1.,abs(v.x))));
                 }
                 float feather=sin(v.x*9.+sin(v.y*11.))*sin(v.y*16.-v.x*5.);
-                float fade=saturate((eyeDistance(i.p.xy/_ScaledScreenParams.xy)-rcp(i.p.w))/.43);
+                float fade=smoothstep(0.,.62,eyeDistance((uint2)i.p.xy)-rcp(i.p.w));
                 return half4(tint,a*a*fade*i.c.a*(.92+.17*feather));
             }
             ENDHLSL
