@@ -25,11 +25,13 @@ Shader "Drywake/Spindrift"
             float _Print;
             CBUFFER_END
             float4 _Almanac;
-            struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; };
+            float3 _Daystar, _FloodWind;
+            struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 world:TEXCOORD1; };
             Varying Vert(float3 p:POSITION, float4 c:COLOR, float2 uv:TEXCOORD0)
             {
                 Varying o;
                 o.p = TransformObjectToHClip(p);
+                o.world = TransformObjectToWorld(p);
                 o.c = c;
                 o.uv = uv;
                 return o;
@@ -45,6 +47,46 @@ Shader "Drywake/Spindrift"
             }
             half4 Frag(Varying i):SV_Target
             {
+                if (_Print>4.5)
+                {
+                    float3 view=_WorldSpaceCameraPos-i.world;
+                    float distanceToEye=max(.01,length(view));
+                    view/=distanceToEye;
+                    float2 q=i.world.xz;
+                    float t=_Almanac.z;
+                    float night=_Almanac.x, dusk=_Almanac.y;
+                    float swell=sin(dot(q,float2(2.1,.77))-t*2.74+sin(q.y*1.7+t));
+                    float phase=dot(q,float2(9.4,3.3))+2.*swell+sin(q.y*3.4)-t*5.;
+                    float resolved=1.-smoothstep(.45,2.5,fwidth(phase));
+                    float curl=sin(phase)*resolved;
+                    float chop=cos(q.x*2.9-q.y*8.1-t*3.+swell)*resolved;
+                    float3 white=lerp(float3(.89,1.,.985),float3(.12,.66,.98),night);
+                    if (_Print>5.5)
+                    {
+                        float across=i.c.r>.5 ? (length(i.uv*2.-1.)-.77)*3.4 : i.uv.x*2.-1.;
+                        across+=.17*curl+.08*chop;
+                        float rim=1.-smoothstep(.09,.31,abs(across-.31));
+                        float foam=(1.-smoothstep(.23,.92,abs(across)))*(.62+.24*chop);
+                        return half4(white*(.45+rim),i.c.a*saturate(rim+foam));
+                    }
+                    float wind=.54+.069*length(_FloodWind.xz);
+                    float3 n=normalize(float3((.076*swell+.062*curl)*wind,1.,(.035*swell+.065*chop)*wind));
+                    float3 bounced=reflect(-view,n);
+                    float gleam=pow(saturate(dot(bounced,_Daystar)),74.);
+                    float fresnel=pow(1.-saturate(dot(view,n)),3.);
+                    float depth=max(0.,eyeDistance((uint2)i.p.xy)-LinearEyeDepth(i.p.z,_ZBufferParams));
+                    float bank=1.-smoothstep(.02,.16,depth*max(.12,view.y)+.018*curl);
+                    float3 sky=lerp(float3(.22,.675,.88),float3(.98,.274,.095),dusk);
+                    sky=lerp(sky,float3(.093,.232,.49),night);
+                    float3 blue=lerp(float3(.018,.22,.246),float3(.069,.047,.132),dusk);
+                    blue=lerp(blue,float3(.003,.022,.102),night);
+                    float facet=smoothstep(.48,.76,.69*curl+.32*chop+.16*swell);
+                    float3 color=lerp(blue,sky,saturate(.18+.63*fresnel+.14*swell+.28*curl));
+                    color+=white*(.19*facet+gleam*1.58);
+                    color=lerp(color,white,.68*bank*(.78+.22*swell));
+                    color=lerp(color,sky,.53*smoothstep(50.,220.,distanceToEye));
+                    return half4(color,saturate(.31+.36*i.uv.x+.24*fresnel+.21*bank+.4*gleam));
+                }
                 if (_Print>3.5)
                 {
                     // A hard mineral face and inked lip remain readable between
