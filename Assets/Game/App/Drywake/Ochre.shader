@@ -95,7 +95,9 @@ Shader "Drywake/Ochre"
                 float2 wind=float2(dot(xz,float2(.944,.33)),dot(xz,float2(-.33,.944)));
                 float footprint=max(.0002,max(length(ddx(xz)),length(ddy(xz))));
                 float sway=duneNoise(wind*float2(.18,.37));
-                float run=wind.x+.53*sway+.14*duneNoise(wind*float2(.57,1.11));
+                float broken=duneNoise(wind*float2(.53,.89)+sway);
+                float run=wind.x+.71*sway+.23*broken;
+                run+=.9*(duneNoise(xz*.146)-.5);
                 float2 bed=float2(wind.x*.68,wind.y*3.4+1.5*sway);
                 float dust=duneNoise(bed)*.68+duneNoise(bed*2.17)*.32;
                 float iron=smoothstep(.33,.73,dust);
@@ -104,7 +106,7 @@ Shader "Drywake/Ochre"
                 // Asymmetric crests. Fade the tight harmonics before the base wave.
                 float phase=run*13.7+2.82*circulation;
                 float waveWidth=fwidth(phase);
-                float loose=(.36+.64*patch)*(1.-.74*compact);
+                float loose=(.18+.69*patch)*(.39+.61*smoothstep(.21,.58,broken))*(1.-.74*compact);
                 float coarse=(1.-smoothstep(.41,2.25,waveWidth))*loose;
                 float fine=1.-smoothstep(.27,1.03,waveWidth);
                 float face=cos(phase)+.48*cos(2.*phase+.85)*fine;
@@ -117,7 +119,7 @@ Shader "Drywake/Ochre"
                 field.x+=(speckle-.5)*.35*(1.-smoothstep(.012,.052,footprint));
                 // Small embedded stones occur in pockets in the darker deposits.
                 // Only the reflection changes with angle. No animated white noise.
-                float2 cell=wind*6.8;
+                float2 cell=wind*6.8+float2(2.6*broken,3.2*sway);
                 float2 id=floor(cell);
                 float seed=hash(float3(id,19.));
                 float2 jitter=float2(hash(float3(id,72.)),hash(float3(id,87.)))-.5;
@@ -128,12 +130,13 @@ Shader "Drywake/Ochre"
                 float aa=clamp(footprint*3.4,.014,.29);
                 float visible=(1.-smoothstep(.026,.094,footprint))*(1.-smoothstep(24.,47.,d));
                 float inclusion=visible*(1.-smoothstep(size-aa,size+aa,edge))*saturate(size/aa);
-                float deposit=smoothstep(.67,.76,seed+.29*iron);
-                field.z=inclusion*deposit*(.62+.25*step(0.,delta.x));
+                float deposit=smoothstep(.73,.88,seed+.29*iron);
+                float resolved=1.-smoothstep(.011,.057,footprint);
+                field.z=inclusion*deposit*(.6+.21*step(0.,delta.x))*resolved;
                 float3 halfDir=normalize(view+light);
                 float angle=dot(jitter,halfDir.xz)+.43*halfDir.y;
                 float flash=1.-smoothstep(.015,.083,abs(angle-.32));
-                field.w=flash*inclusion*smoothstep(.65,.89,seed);
+                field.w=flash*inclusion*smoothstep(.72,.91,seed)*(.3+.7*resolved);
                 return field;
             }
             float3 _Underbody, _Bonnet;
@@ -151,7 +154,7 @@ Shader "Drywake/Ochre"
                 float3 q = i.local;
                 float grain = (hash(floor(q*115.))-.5)*(1.-smoothstep(.008,.038,length(fwidth(q))));
                 float detail = 1.-smoothstep(10.,60.,d);
-                float wet=0.,dry=0.;
+                float wet=0.,dry=0.,imprint=0.;
                 float4 dunes=0.;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.pos));
                 float sedimentInk=0., ledge=0.;
@@ -195,6 +198,7 @@ Shader "Drywake/Ochre"
                     float pressure=saturate(.75+grit*.54+scuff*.76);
                     float groove=tyre*wash*detail*pressure*(.26+.61*tread);
                     paint=lerp(paint,paint*float3(.57,.32,.26),groove);
+                    imprint=groove;
                     dunes.yzw*=1.-tyre*wash*.85;
                     float3 ground = i.pos-_Underbody;
                     float3 big = i.pos-_Hauler;
@@ -440,6 +444,7 @@ Shader "Drywake/Ochre"
                     col*=1.+dry*(dunes.x*float3(.86,1.12,1.23)+.055*dunes.y);
                     float3 mineral=lerp(float3(.153,.035,.016),float3(.015,.021,.077),night);
                     col=lerp(col,mineral,dry*dunes.z);
+                    col*=1.-imprint*(.61*night+.27*dusk);
                     float3 mica=lerp(float3(1.54,1.26,.77),float3(.48,.97,1.48),night);
                     col+=dry*mica*dunes.w*(.23+.77*shade)*(.32+.68*ndl);
                 }
