@@ -95,8 +95,11 @@ namespace Game.App.Drywake
         }
 
         // Probe only exposed tops. An origin inside a wall must never find an internal voxel seam.
-        internal bool Top(Vector3 origin,float range,out float y)
+        internal bool Top(Vector3 origin,float range,out float y) => Top(origin,range,out y,out _);
+
+        internal bool Top(Vector3 origin,float range,out float y,out byte tint)
         {
+            tint = 0;
             int3 p = CellOf(origin);
             p.y = FloorToInt(origin.y*scale+.0001f)-1;
             int end = CeilToInt((origin.y-range)*scale-.0001f)-1;
@@ -113,6 +116,7 @@ namespace Game.App.Drywake
                         if (here && !covered)
                         {
                             y = (p.y+1)*Cell;
+                            if (b.Tints != null) tint = b.Tints[VoxelShape.Index(p)];
                             return true;
                         }
                         covered = here;
@@ -308,10 +312,17 @@ namespace Game.App.Drywake
                     var a = j == 0 || j == 3 ? -u : u;
                     var c = j < 2 ? -v : v;
                     var end = p + new int3(a.x+c.x > 0 ? run-1 : 0,0,0);
+                    var vertex = ((float3)end+.5f+.5f*(float3)(d+a+c))*Cell;
+                    vertices.Add(vertex);
+                    if (scale == 2 && tint == Sand.Crust)
+                    {
+                        // These bytes are blend weights for the surface shader, not albedo.
+                        colors.Add(Sand.Coating(vertex.x,vertex.z));
+                        continue;
+                    }
                     var q = end+d;
                     int ao = (Solid(q+a)?1:0)+(Solid(q+c)?1:0)+(Solid(q+a+c)?1:0);
                     float light = 1-.16f*ao;
-                    vertices.Add(((float3)end+.5f+.5f*(float3)(d+a+c))*Cell);
                     colors.Add(new Color32((byte)(paint.r*light),(byte)(paint.g*light),(byte)(paint.b*light),paint.a));
                 }
                 triangles.Add(begin); triangles.Add(begin+1); triangles.Add(begin+2);

@@ -57,6 +57,27 @@ namespace Game.Tests.EditMode.App
             Assert.That(world.Revision,Is.GreaterThan(floor.Revision));
         }
 
+        [TestCase(-64,64,(int)GroundSurface.Hardpack)]
+        [TestCase(0,402,(int)GroundSurface.Salt)]
+        [TestCase(0,505,(int)GroundSurface.Brine)]
+        public void Sediment_ExcavationPreservesTheUnbrokenBorder(int x,int z,int surface)
+        {
+            using var sand = new Sand();
+            using var world = new Badlands(sand:sand);
+            float y = sand.Height(x,z);
+            Vector3 drill = new Vector3(x,y,z);
+            Vector3 border = drill+new Vector3(.75f,2,0);
+            Assert.That(world.Sample(border,4,out var before));
+            Assert.That(before.Surface,Is.EqualTo((GroundSurface)surface));
+            Assert.That(world.Cut(drill,.64f),Is.GreaterThan(0));
+            Assert.That(sand.Converted(border.x,border.z));
+            Assert.That(world.Sample(border,4,out var after));
+            Assert.That(after.Surface,Is.EqualTo(before.Surface));
+            Assert.That(after.Support,Is.EqualTo(before.Support));
+            Assert.That(world.Sample(drill+Vector3.up,4,out var hole));
+            Assert.That(hole.Surface,Is.EqualTo(GroundSurface.Rock));
+        }
+
         [Test]
         public void Span_SeverLastSupport_ReleasesFarEndBeyondCutAndBrick()
         {

@@ -83,10 +83,10 @@ namespace Game.App.Drywake
                 Color32 tint = i%3 == 0 ? new Color32(186,83,48,6) :
                     i%3 == 1 ? new Color32(133,60,37,6) : new Color32(241,169,81,6);
                 Quad(r-a-b,r+a-b,r+a+b,r-a+b,tint);
-                Quad(q-a+b,q+a+b,r+a+b,r-a+b,tint);
-                Quad(q+a-b,q-a-b,r-a-b,r+a-b,tint);
-                Quad(q-a-b,q-a+b,r-a+b,r-a-b,tint);
-                Quad(q+a+b,q+a-b,r+a-b,r+a+b,tint);
+                Quad(q-a+b,r-a+b,r+a+b,q+a+b,tint);
+                Quad(q+a-b,r+a-b,r-a-b,q-a-b,tint);
+                Quad(q-a-b,r-a-b,r-a+b,q-a+b,tint);
+                Quad(q+a+b,r+a+b,r+a-b,q+a-b,tint);
             }
             mesh.Clear();
             if (count == 0) return;

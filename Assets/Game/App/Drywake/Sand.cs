@@ -11,6 +11,7 @@ namespace Game.App.Drywake
     internal sealed class Sand : IDisposable
     {
         internal const int Bedrock = -64;
+        internal const byte Crust = 255;
         const int Side = 64, Step = 2;
         readonly Dictionary<Vector2Int, Mesh> tiles = new Dictionary<Vector2Int, Mesh>();
         readonly HashSet<int2> quarried = new HashSet<int2>();
@@ -60,6 +61,9 @@ namespace Game.App.Drywake
             float quarry = 1-Ease(7,19,Abs(z+64+44*Sin(x*.013f)));
             return Max(Max(rim,hall),Max(road*(1-Ease(286,352,z)),quarry));
         }
+
+        internal static Color32 Coating(float x,float z) =>
+            new Color32((byte)(255*Pack(x,z)),(byte)(255*Salt(x,z)),(byte)(255*Brine(x,z)),5);
 
         internal static GroundSurface Surface(float x,float z) =>
             Brine(x,z) > .5f ? GroundSurface.Brine : Salt(x,z) > .5f ? GroundSurface.Salt :
@@ -156,7 +160,11 @@ namespace Game.App.Drywake
                 for (int j = z*4; j < z*4+4; ++j)
                 {
                     float h = Cap((i+.5f)*.5f,(j+.5f)*.5f,out _);
-                    bank.Column(i,j,Bedrock*2,RoundToInt(h*2));
+                    // Materialising the border of an incision must preserve the existing
+                    // tyre surface and its colour. Only newly exposed rock should be bare.
+                    int top = RoundToInt(h*2);
+                    bank.Column(i,j,Bedrock*2,top-1);
+                    bank.Column(i,j,top-1,top,Crust);
                 }
             }
             if (material != null) foreach (var key in changed) UpdateTile(key);
@@ -191,7 +199,7 @@ namespace Game.App.Drywake
                 int i = x+Side*key.x, j = z+Side*key.y, k = x+Width*z;
                 float u = Step*i, v = Step*j;
                 p[k] = new Vector3(u,Vertex(i,j),v);
-                c[k] = new Color32((byte)(255*Pack(u,v)),(byte)(255*Salt(u,v)),(byte)(255*Brine(u,v)),5);
+                c[k] = Coating(u,v);
                 if (z == Side || x == Side || quarried.Contains(new int2(i,j))) continue;
                 t[face++] = k; t[face++] = k+Width; t[face++] = k+1;
                 t[face++] = k+1; t[face++] = k+Width; t[face++] = k+Width+1;

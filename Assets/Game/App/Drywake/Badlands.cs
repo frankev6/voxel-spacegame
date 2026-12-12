@@ -78,12 +78,12 @@ namespace Game.App.Drywake
                     id = 1;
                 }
             }
-            if (stone.Top(origin,range,out float stoneY) && stoneY > h)
+            if (stone.Top(origin,range,out float stoneY,out byte tint) && stoneY > h)
             {
                 h = stoneY;
                 n = Vector3.up;
-                kind = GroundSurface.Rock;
-                id = 2;
+                kind = tint == Sand.Crust ? Sand.Surface(origin.x,origin.z) : GroundSurface.Rock;
+                id = tint == Sand.Crust ? 1UL : 2UL;
             }
             if (works.Top(origin,range,out float metalY) && metalY >= h)
             {
