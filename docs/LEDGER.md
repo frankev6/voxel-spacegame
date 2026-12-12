@@ -17,8 +17,8 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 14 | 14 | 0 | 0 | 90 | 1 | 119 | 7 |
-| A0 | 4 | 1 | 0 | 0 | 11 | 0 | 16 | 0 |
+| M4 | 14 | 14 | 0 | 0 | 91 | 1 | 120 | 7 |
+| A0 | 4 | 2 | 0 | 0 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
 <!-- summary:end -->
@@ -535,8 +535,8 @@
 | DEV-030 | Control sheet: the Flight configs panel | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | standard | DEV-029 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | 32b570f7 | Owner request 2026-11-04: Flight configs panel, runtime-only edits; owner checked live: "looks good" |
 | DEV-031 | `flight3d`: the experimental 3D flight toggle (ADR-0123) | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | standard | FLT-016, DEV-030 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | 729b75f8 | ADR-0123; owner checked live: "looks good" |
 | DEV-032 | Enter playground from any scene | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | standard | DEV-021 | yes | done | claude (claude-opus-5-5) | 2026-11-05 | 24efec2e | Owner: the button did nothing after Play in an empty scene |
-| DEV-034 | The district map: teleport between playable places (ADR-0125) | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-028, HUD-016, EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-12-01 | 7a3e0c7b | Daniel's request 2026-12-01; compile clean in the Editor; Daniel checked it: "works great, merge the changes to main" |
 | DEV-033 | The Quartermaster's refit bay and `give blocks` | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | standard | DEV-023, DEV-017 | no | done | claude (claude-opus-5-5) | 2026-11-08 | b207807a | Owner request 2026-11-07: a ship modification area in the playground, and 100 of each material in the editor; owner: "push it, its good" |
+| DEV-034 | The district map: teleport between playable places (ADR-0125) | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-028, HUD-016, EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-12-01 | 7a3e0c7b | Daniel's request 2026-12-01; compile clean in the Editor; Daniel checked it: "works great, merge the changes to main" |
 | TST-010 | Owner-directed performance audit and comparative evidence | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-001 | yes | done | lead (gpt-6-astra) | 2026-11-06 | ef1e4d5c | Parallel audit and raw evidence in docs/performance/2026-11-audit.md; rendered capture valid, no FPS speedup claim |
 | TST-011 | Integrated gameplay FPS and end-to-end loading optimization | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-010 | yes | in-progress | lead (gpt-6-astra) | 2026-11-06 |  | Owner correction: actual FPS/game load time; earlier subsystem wins insufficient |
 | NET-001 | Spike setup, ADR and plan | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | — | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 68c80533 | spike worktree only |
@@ -630,6 +630,7 @@
 | AST-001 | Public contract types: asset manifest, naming rules and licence register | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | ART-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | b175f2f | Art contracts and 1019 planned manifest rows; no produced asset claim; spec-required: 4, extra: 0 |
 | AST-002 | Art import rules and asset validator | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 12bc648 | Production importer/validator, A1 zero errors and expected A2 failures; 7 required tests; full batch green |
 | AST-003 | Licence audit of carried-over placeholders | [SPEC-81](specs/SPEC-81-asset-production.md) | A0 | standard | AST-001 | yes | done | sol (gpt-6.1-sol) | 2026-10-13 | 0550393 | 150/150 required files inventoried; retained OFL proof; no asset deletion or invented approvals |
+| WLD-001 | Wasteland buggies visual proposal | [SPEC-94](specs/SPEC-94-wasteland.md) | A0 | frontier | — | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Branch-only look book |
 | ART-014 | Apply the approved direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A1 | standard | ART-013 | yes | in-progress | sol (gpt-6.1-sol) | 2026-10-13 |  | Presentation worker; mechanically apply approved Nocturne tokens/assets; preserve owner brightness; lead validation |
 | AST-004 | Fonts and type ramp | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, AST-002 | no | todo |  |  |  |  |
 | AST-005 | Brick layers: hull and internals (layers 0–19) | [SPEC-81](specs/SPEC-81-asset-production.md) | A1 | standard | SPEC-80, SPEC-11, AST-002 | no | todo |  |  |  |  |

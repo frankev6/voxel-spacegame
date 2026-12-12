@@ -1,0 +1,51 @@
+# SPEC-94 — Wasteland buggies
+
+| | |
+|---|---|
+| **Status** | Concept study on task/WLD-001-wasteland-buggies only |
+| **Area code** | WLD |
+| **Module(s)** | ArtSource and design documentation |
+| **Depends on specs** | — |
+| **Milestone** | A0, owner-directed branch experiment |
+
+## 1. Purpose
+Let Frank judge the ground game at eye level before committing to a Unity rework.
+
+## 2. Scope
+A separate offline HTML look book and procedural Blender scenes. Leave main, NOCTURNE, the ship studies and runtime alone.
+
+## 3. Decisions
+Frank, 2026-12-12, “THIS is STEP 1 after the branching.” Explore as a person who can leave any moving vehicle, build with a friend and steal working parts. Record major proposals in a branch ADR.
+
+## 4. Data model
+The illustrations and interactive examples use illustrative values only. No game data changes.
+
+## 5. Systems
+Show the same journey through traversal, boarding, extraction, damage and a shared refit.
+
+## 6. Public API
+None.
+
+## 7. Edge cases
+Show solo play, lost vehicles, missed jumps, seat limits and the cost of a heavy pack.
+
+## 8. Performance
+No runtime or benchmarking work.
+
+## 9. Tasks
+### WLD-001 — Wasteland buggies visual proposal
+- **Milestone:** A0
+- **Tier:** frontier
+- **Depends on:** —
+- **Do:** Render and present an original direction with alternatives and a concrete first heist.
+- **Files:** ArtSource/Wasteland, docs/design/wasteland, branch notes
+- **Acceptance criteria:** Inspect a humanoid with a horizontal two-cell pack, buggy, motorcycle, eight-wheel hauler, walkable base, reachable landmarks, voxel kit, driving and building views. Show co-op choices and how salvage changes exploration.
+- **Tests:** One browser walkthrough of the rendered book and interactions, including narrow layout. Run the documentation checker separately.
+
+## 10. Open questions
+| # | Question | Default | Decider |
+|---|---|---|---|
+| 1 | Which direction should go to a driving and boarding prototype? | First option in the book, pending review | Owner |
+
+## 11. References
+[Original idea](../design/ideas/wasteland-buggies.md) · [Spaceship look book](../design/lookbook/index.html) · [Design guide](../design/DESIGN-GUIDE.md)
