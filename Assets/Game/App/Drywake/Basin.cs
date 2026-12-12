@@ -9,6 +9,24 @@ namespace Game.App.Drywake
     internal static class Basin
     {
         internal static float Gorge(float z) => -542-39*Sin(.011f*z);
+        internal static float WestRoad(float z) => Gorge(z)-149+128*Clamp01((z+541)/265);
+        internal static float EastRoad(float z)
+        {
+            // Leave the floor in a shallow S. Pass outside the broken span's
+            // eastern landing, keeping its low approach separate from the climb.
+            float run=InverseLerp(-605,-215,z);
+            float offset=77+54*Cos(run*4*PI);
+            offset=Lerp(10,offset,SmoothStep(0,1,InverseLerp(-605,-523,z)));
+            return Gorge(z)+Lerp(offset,124,Band(Abs(z+277),13,76));
+        }
+
+        internal static bool GorgeLane(float x,float z)
+        {
+            if (x> -290 || z< -635 || z> -182) return false;
+            if (z> -562 && z< -270 && Abs(x-WestRoad(z))<10) return true;
+            if (Abs(x-EastRoad(z))<13) return true;
+            return z>=-449 && z< -275 && Abs(x-Gorge(z)+60)<4;
+        }
         internal static float Shelf(float x,float z,float ground)
         {
             if (x < -80 && Abs(z-65) < 31)
@@ -25,16 +43,17 @@ namespace Game.App.Drywake
                 float cross = Band(Abs(z+380),9,29);
                 float rim = Band(Abs(Abs(u)-170),14,34);
                 ground = Lerp(ground,44.5f,rim*cross);
-                // Carve two doglegs on opposite walls. In local gorge coordinates
-                // each straight traverses 97 m horizontally for a 20 m climb.
+                // Cut the switchbacks before the cliff masks, leaving a wider
+                // lane on the outer turns and a level turnout at the west crest.
                 float run = InverseLerp(-605,-215,z);
-                float side = 77+54*Cos(run*4*PI);
                 float grade = Lerp(-33,43,run);
-                float road = Band(Abs(u-side),8,30)*Band(Abs(z+410),176,202);
+                float road = Band(Abs(x-EastRoad(z)),12,31)*Band(Abs(z+410),200,240);
                 road *= 1-cross*.97f*rim;
                 ground = Lerp(ground,grade,road);
                 float drop = Clamp01((z+541)/265);
-                ground = Lerp(ground,42-75*drop,Band(Abs(u+149-128*drop),9,31)*Band(Abs(z+408),119,157));
+                float west=Band(Abs(x-WestRoad(z)),9,31);
+                west*=z< -408 ? Band(-z-408,138,170) : Band(z+408,119,157);
+                ground = Lerp(ground,42-75*drop,west);
                 if (Abs(z+277)<37)
                     ground = Lerp(ground,-3,Band(Abs(Abs(u)-92),4,14)*Band(Abs(z+277),5,25));
             }
@@ -114,7 +133,7 @@ namespace Game.App.Drywake
             w.Box(x+6,-4,-280,x+95,-2.5f,-274,Iron);
             for (int side = -1; side <= 1; side += 2)
             {
-                int a = x+side*18;
+                int a = x+side*36;
                 w.Box(a-1,-42,-278,a+1,-4,-276,Steel);
                 w.Box(a-1,-9,-278,a+1,-7,-276,Ochre);
                 int tip = x+side*7;
@@ -124,11 +143,14 @@ namespace Game.App.Drywake
             for (int z = -448; z < -275; ++z)
             {
                 int ledge = RoundToInt(Gorge(z))-61;
-                w.Box(ledge,-4,z,ledge+3,-3,z+1,Steel);
-                if (z%11 == 0)
+                // Rise over the west ramp. Keep the underside continuous
+                // between adjacent treads and both approaches free of piers.
+                float y=Max(-3,7.5f-.25f*Abs(z+381));
+                w.Box(ledge,y-1,z,ledge+3,y,z+1,Steel);
+                if (z%11 == 0 && Abs(ledge-WestRoad(z))>13)
                 {
-                    w.Box(ledge,-37,z,ledge+.75f,-3,z+.75f,Iron);
-                    w.Box(ledge,-3,z,ledge+.5f,-2,z+.5f,Ochre);
+                    w.Box(ledge,-37,z,ledge+.75f,y,z+.75f,Iron);
+                    w.Box(ledge,y,z,ledge+.5f,y+1,z+.5f,Ochre);
                 }
             }
         }

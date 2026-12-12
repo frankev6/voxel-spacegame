@@ -156,6 +156,8 @@ namespace Game.App.Drywake
             for (int i = -2*rx; i < 2*rx; i++)
             {
                 int x = cx+i, z = cz+j;
+                float sx=(x+.5f)*Cell, sz=(z+.5f)*Cell;
+                if (Basin.GorgeLane(sx,sz)) continue;
                 float u = i*Cell/rx, v = j*Cell/rz;
                 float a = rz>rx ? v : u, b = rz>rx ? u : v;
                 float joint=Noise(x>>3,z>>3);
@@ -168,7 +170,7 @@ namespace Game.App.Drywake
                 // Beds lie level, but the sand can drop several storeys over the
                 // footprint. Join the toe to the actual sloping cap at this cell.
                 // Keep the upper shelves eroded and the cut through the vault open.
-                int foot = FloorToInt(dunes.Cap((x+.5f)*Cell,(z+.5f)*Cell,out _)/Cell)-1;
+                int foot = FloorToInt(dunes.Cap(sx,sz,out _)/Cell)-1;
                 for (int k = -3; k < 12; k++)
                 {
                     float limit=1-.026f*k+.22f*Noise(k,(int)x0);
@@ -181,6 +183,9 @@ namespace Game.App.Drywake
                     if (edge > limit) continue;
                     int lo = FloorToInt(2*(ground + k*height/10));
                     int hi = FloorToInt(2*(ground + Min(crown,(k+1)*height/10)));
+                    // The two gorge bridges cross the strata at different levels.
+                    if (Abs(sz+380)<8 && Abs(sx-Basin.Gorge(-380))<181) hi=Min(hi,86);
+                    if (Abs(sz+277)<5 && Abs(sx-Basin.Gorge(-277))<101) hi=Min(hi,-8);
                     if (z >= 122 && z < 138 && x >= -60 && x < 62) hi = Min(hi,59);
                     if (z >= 138 && z < 175 && x >= 46 && x < 62) hi = Min(hi,FloorToInt(59-.25f*(z-138)));
                     if (k <= 1 && hi > lo) lo = Min(lo,foot);
