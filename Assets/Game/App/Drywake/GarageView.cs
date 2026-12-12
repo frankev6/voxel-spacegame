@@ -31,7 +31,13 @@ namespace Game.App.Drywake
             this.art = art;
         }
 
-        internal string Model(Fitting part)
+        internal string Model(Fitting part) => Model(design,part);
+
+        // Fit and preview share the position-specific bodywork and handed hubs.
+        internal static Vector3 ModelScale(Fitting part) =>
+            IsWheel(part.Type) && part.Center.x<0 ? new Vector3(-1,1,1) : Vector3.one;
+
+        internal static string Model(int design,Fitting part)
         {
             var p=part.Center;
             if (design==Keel)
@@ -52,7 +58,8 @@ namespace Game.App.Drywake
             var p = part.Center;
             if (IsWheel(part.Type))
             {
-                float sign = p.x < 0 ? -1 : 1;
+                model.localScale = ModelScale(part);
+                float sign = model.localScale.x;
                 bool centreline = Mathf.Abs(p.x) < .1f;
                 float scale = part.Type == Bogie ? 2.54f : part.Type == Blade ? .72f : 1f;
                 Vector3 anchor = p + new Vector3(-sign * .44f, .69f, .22f) * scale;
@@ -62,7 +69,6 @@ namespace Game.App.Drywake
                     anchor = new Vector3(.19f, 1.29f, p.z > 0 ? .52f : .14f);
                     inner = new Vector3(-.19f, p.z > 0 ? 1.29f : .48f, anchor.z);
                 }
-                model.localScale = new Vector3(sign, 1, 1);
                 springs.Add(part, new Suspension
                 {
                     Wheel = model, Coil = art.Show("coil", root, anchor),

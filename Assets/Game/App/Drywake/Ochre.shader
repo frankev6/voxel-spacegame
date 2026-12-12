@@ -4,6 +4,7 @@ Shader "Drywake/Ochre"
     {
         _Swatch ("Coating", Float) = 0
         _Recovered ("Recovered enamel", Float) = 0
+        _Placement ("Workshop validity", Float) = 0
     }
     SubShader
     {
@@ -36,7 +37,7 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float _Swatch, _Recovered;
+            float _Swatch, _Recovered, _Placement;
             CBUFFER_END
             float4 _SortingPulse, _LockerLight;
             struct Varying {
@@ -632,10 +633,12 @@ Shader "Drywake/Ochre"
                     float wave=(1.-smoothstep(14.8,15.5,radius))*smoothstep(1.,1.5,radius);
                     col+=float3(1.8,.148,.028)*wave*(1.-smoothstep(.10,.36,edge)+.23*saturate(1.-edge));
                 }
-                if (_Swatch>=4.5)
+                if (abs(_Placement)>.5)
                 {
-                    float3 tool=_Swatch<5.5 ? float3(.026,.917,.57) : float3(1.,.034,.13);
-                    col=lerp(col,tool,.61+.19*rim);
+                    // Keep paint, tread and the socket face readable under the validity tint.
+                    float3 tool=_Placement>0 ? float3(.026,.917,.57) : float3(1.,.034,.13);
+                    float lightness=saturate(dot(col,float3(.24,.65,.11)));
+                    col=lerp(col,tool*(.40+.76*lightness+.22*rim),.51+.23*rim);
                 }
                 // Opaque alpha is private until the contour pass. Pack positive
                 // linear eye depth, reserving one for sky and distant silhouettes.

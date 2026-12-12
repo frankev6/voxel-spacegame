@@ -61,12 +61,14 @@ namespace Game.App.Drywake
             return plans;
         }
 
+        internal Mesh Shape(string key) => meshes[key];
+
         internal Transform Show(string key, Transform parent, Vector3 local, int paint = 0)
         {
             var obj = new GameObject(key);
             obj.transform.SetParent(parent, false);
             obj.transform.localPosition = local;
-            obj.AddComponent<MeshFilter>().sharedMesh = meshes[key];
+            obj.AddComponent<MeshFilter>().sharedMesh = Shape(key);
             var renderer = obj.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             if (paint != 0)
@@ -80,7 +82,11 @@ namespace Game.App.Drywake
 
         public void Dispose()
         {
-            foreach (var mesh in meshes.Values) UnityEngine.Object.Destroy(mesh);
+            foreach (var mesh in meshes.Values)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(mesh);
+                else UnityEngine.Object.DestroyImmediate(mesh);
+            }
         }
     }
 }

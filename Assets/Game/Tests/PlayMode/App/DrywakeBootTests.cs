@@ -73,8 +73,16 @@ namespace Game.Tests.PlayMode.App
             var panel=player.GetComponent<UIDocument>().rootVisualElement;
             Assert.That(panel.Q<Label>("rig").text,Does.Contain("90°"));
             Assert.That(panel.Q<Label>("reading").text,Is.EqualTo("Slab"));
-            var preview=player.transform.Find("0");
+            var preview=player.transform.Find("Workshop preview");
+            Assert.That(preview,Is.Not.Null);
             Assert.That(preview.gameObject.activeSelf);
+            var previewMesh=preview.GetComponent<MeshFilter>();
+            Assert.That(previewMesh.sharedMesh.name,Is.EqualTo("2"));
+            Assert.That(Quaternion.Angle(preview.rotation,Quaternion.Euler(0,90,0)),Is.LessThan(.1f));
+            var tint=new MaterialPropertyBlock();
+            var previewRenderer=preview.GetComponent<MeshRenderer>();
+            previewRenderer.GetPropertyBlock(tint);
+            Assert.That(tint.GetFloat("_Placement"),Is.EqualTo(-1f),"The slab is invalid on the hall grid");
             var above=preview.position;
             Assert.That(above.y,Is.EqualTo(5.125f).Within(.001f));
             InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(InputButton.Right));
@@ -82,6 +90,9 @@ namespace Game.Tests.PlayMode.App
             Assert.That(sim.Message,Is.EqualTo("Surface updated"));
             Assert.That(panel.Q<Label>("reading").text,Is.EqualTo("Cast key"));
             Assert.That(preview.position,Is.EqualTo(above-Vector3.up*.25f));
+            Assert.That(previewMesh.sharedMesh.name,Is.EqualTo("0"));
+            previewRenderer.GetPropertyBlock(tint);
+            Assert.That(tint.GetFloat("_Placement"),Is.EqualTo(1f));
             InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(InputButton.Left));
             yield return KeysFor(3);
             Assert.That(preview.position,Is.EqualTo(above),sim.Message);
@@ -97,6 +108,7 @@ namespace Game.Tests.PlayMode.App
             yield return null;
             yield return null;
             Assert.That(player.InWorkshop,Is.False);
+            Assert.That(preview.gameObject.activeSelf,Is.False);
             var bike=sim.Rides[GarageDesigns.Needle];
             bike.Place(new Pose(new Vector3(6,.03f,12),Quaternion.Euler(0,90,0)));
             var saddle=bike.Parts.Find(GarageDesigns.Driver);

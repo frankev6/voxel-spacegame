@@ -14,7 +14,8 @@ namespace Game.App.Drywake
         DayCycle sky;
         Slipstream effects;
         MotorAudio motor;
-        Transform ghost;
+        WorkshopGhost ghost;
+        WorkshopStudy preview;
         ModelLibrary models;
         Valley valley;
         RigView view;
@@ -38,6 +39,7 @@ namespace Game.App.Drywake
         internal DriveSimulation Simulation => valley?.Sim;
         internal bool InWorkshop => building;
         internal bool FirstPerson => first;
+        bool Capturing => proof!=null || study!=null || tour!=null || preview!=null;
 
         void Start()
         {
@@ -67,6 +69,7 @@ namespace Game.App.Drywake
             effects = new Slipstream(Dust,view.Pack,Ochre);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
+            preview=WorkshopStudy.Begin(args);
             int index=Array.IndexOf(args,"-drywakeTour");
             if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],
                 Array.IndexOf(args,"-drywakeSprint")>=0, Array.IndexOf(args,"-drywakeTurn")>=0,
@@ -76,10 +79,9 @@ namespace Game.App.Drywake
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
-            if (proof == null && study==null && tour==null) motor = gameObject.AddComponent<MotorAudio>();
-            ghost = models.Show("0", transform,Vector3.zero,2);
-            ghost.localScale = Vector3.one*.89f;
-            Lock(proof == null && study==null && tour==null);
+            if (!Capturing) motor = gameObject.AddComponent<MotorAudio>();
+            ghost = new WorkshopGhost(models,transform);
+            Lock(!Capturing);
             Present(.016f);
             GameLog.Info(LogCategories.Boot,"DRYWAKE READY t="+Time.realtimeSinceStartup);
         }
@@ -92,7 +94,7 @@ namespace Game.App.Drywake
 
         void OnApplicationFocus(bool focus)
         {
-            if (Application.isBatchMode || valley == null || proof != null || study != null || tour != null) return;
+            if (Application.isBatchMode || valley == null || Capturing) return;
             if (!focus) paused = true;
             Lock(focus && !paused);
         }
@@ -123,7 +125,7 @@ namespace Game.App.Drywake
         int waitFrames;
         bool CaptureReady()
         {
-            if (study==null && proof==null && tour==null) return true;
+            if (!Capturing) return true;
             bool stills=study!=null && !study.Movie;
             int width=stills?2048:1280, height=stills?1200:720;
             if (Screen.width==width && Screen.height==height && !Screen.fullScreen) return true;
@@ -146,6 +148,14 @@ namespace Game.App.Drywake
         {
             if (!CaptureReady()) return;
             var sim=valley.Sim;
+            if (preview!=null)
+            {
+                first=building=true;
+                preview.Stage(valley,ref block,ref turn,ref yaw,ref pitch);
+                var placement=Present(1f/30f);
+                preview.Record(placement,ghost.Model);
+                return;
+            }
             if (tour!=null)
             {
                 try { tour.Advance(valley,sky,ref yaw,ref pitch); first=tour.Helmet; }
@@ -255,9 +265,9 @@ namespace Game.App.Drywake
 
         Ray Aim()=>new Ray(eye.transform.position,eye.transform.forward);
 
-        void Present(float dt)
+        Placement Present(float dt)
         {
-            float blend=proof!=null || study!=null || tour!=null ? 1 : (float)tickFraction;
+            float blend=Capturing ? 1 : (float)tickFraction;
             view.Present(first,building,yaw,pitch,dt,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced,keys.Down("tab"));
@@ -265,13 +275,8 @@ namespace Game.App.Drywake
             wires.Follow(valley.Rocks);
             sky.Render((int)valley.Sim.Tick);
             effects.Render(valley.Sim,(int)valley.Sim.Tick,valley.Rocks,dt);
-            ghost.gameObject.SetActive(building && at.Found);
-            if (!building || !at.Found) return;
-            ghost.SetPositionAndRotation(at.Free,at.Turn);
-            ghost.localScale=at.Size*3.96f;
-            var props=new MaterialPropertyBlock();
-            props.SetFloat("_Swatch",at.Issue=="" ? 5 : 6);
-            ghost.GetComponent<MeshRenderer>().SetPropertyBlock(props);
+            ghost.Present(at);
+            return at;
         }
 
         void OnDestroy()
