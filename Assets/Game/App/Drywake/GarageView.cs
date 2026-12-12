@@ -21,6 +21,8 @@ namespace Game.App.Drywake
         readonly Dictionary<Fitting, Transform> controls = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting, Transform> flames = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting, Transform> gauges = new Dictionary<Fitting, Transform>();
+        Transform screen;
+        int uprights;
 
         internal GarageView(int design, Transform root, ModelLibrary art)
         {
@@ -84,7 +86,7 @@ namespace Game.App.Drywake
             if (bars) art.Show("gearbox", model, new Vector3(0, -.36f, .21f));
             if (part.Turn != 0) return;
             float width = design == Kite ? .43f : design == Spar ? .64f : design == Breakwater ? 1.96f : .79f;
-            if (!bars)
+            if (!bars && design != Keel)
                 for (int sign = -1; sign <= 1; sign += 2)
                     art.Show("hoop", model, new Vector3(sign * width, p.y - .21f, p.z) - p);
         }
@@ -106,6 +108,9 @@ namespace Game.App.Drywake
         };
 
         static int3 CellAt(Vector3 p) => (int3)math.floor((float3)p / VoxelShape.Cell);
+
+        bool IsKeelUpright(Fitting part) => design == Keel && part.Type == 4 &&
+            Mathf.Abs(part.Center.x) == .875f && part.Center.y == 1.125f && part.Center.z == .5f;
 
         void AddTrim(Fitting part, Transform model)
         {
@@ -136,6 +141,22 @@ namespace Game.App.Drywake
                 if (sign > 0 || rear.x != 0) Attach("tail", rear, Vector3.forward);
                 front.x = -front.x;
                 rear.x = -rear.x;
+            }
+            if (IsKeelUpright(part))
+            {
+                var point = new Vector3(Mathf.Sign(part.Center.x) * .79f, 1.29f, .125f);
+                var inverse = Quaternion.Inverse(Orientation(part));
+                var hoop = art.Show("hoop", model, inverse * (point - part.Center));
+                hoop.localRotation = inverse;
+                // A single sheet bridges the two independent frame posts.
+                if (++uprights == 2 && !screen)
+                    screen = art.Show("screen", root, new Vector3(0, 1.86f, .80f));
+            }
+            if (design == Keel && part.Type == 2 && Mathf.Abs(part.Center.x) == 1.25f &&
+                part.Center.y == 1.875f && part.Center.z == 2.125f)
+            {
+                var lip = art.Show("guardLip", model, Vector3.zero);
+                lip.localRotation = Quaternion.Inverse(Orientation(part));
             }
             if (design == Spar)
                 Attach("winch", new Vector3(0, 1.093f, 2.5f), Vector3.back);
@@ -185,6 +206,11 @@ namespace Game.App.Drywake
 
         internal void Remove(Fitting part)
         {
+            if (IsKeelUpright(part))
+            {
+                --uprights;
+                if (screen) screen.gameObject.SetActive(false);
+            }
             if (springs.TryGetValue(part, out var spring))
             {
                 Object.Destroy(spring.Coil.gameObject);
@@ -203,8 +229,13 @@ namespace Game.App.Drywake
             link.localScale = new Vector3(scale, v.magnitude, scale);
         }
 
-        internal void Pose(DriveSuspension motion, float blend)
+        internal void Pose(DriveSuspension motion, float blend, bool cockpit = false)
         {
+            if (screen)
+            {
+                bool visible = uprights == 2 && !cockpit;
+                if (screen.gameObject.activeSelf != visible) screen.gameObject.SetActive(visible);
+            }
             foreach (var c in motion.Contacts)
             {
                 if (!springs.TryGetValue(c.Part, out var s)) continue;
