@@ -10,7 +10,7 @@
 
 **Start here after a handoff.** [ADR-0127](../decisions/ADR-0127-drywake-playground.md) records Frank’s change of priority. This replaces the eight-build roadmap proposed in chat. The [initial idea](../design/ideas/wasteland-buggies.md) explains the longer-term game. The [field guide](../design/wasteland/r2/index.html#routes) supplies design references. The [ledger](../LEDGER.md) records what actually works.
 
-[Playground](#1-purpose) · [Scope](#2-scope) · [Fleet](#31-the-fleet) · [Map](#32-the-valley) · [Simulation](#4-data-model) · [Feel](#5-systems-services-and-flow) · [Cleanup](#8-performance-and-removing-the-space-game) · [Assignments](#9-tasks) · [Playtest](#11-references-and-final-playtest)
+[Playground](#1-purpose) · [Scope](#2-scope) · [Rides](#31-the-rides) · [Map](#32-the-valley) · [Simulation](#4-data-model) · [Feel](#5-systems-services-and-flow) · [Cleanup](#8-performance-and-removing-the-space-game) · [Assignments](#9-tasks) · [Playtest](#11-references-and-final-playtest)
 
 ## 1. Purpose
 
@@ -20,7 +20,7 @@ You start on the service deck above a yard full of machines. You can see a high 
 
 On the way back, a bad landing tears off a guard. Leave the damaged car where it stopped. Climb to the roof, take a bike through the gallery, then come back in the crawler to see the same drop from below. The car, its missing plate and the hole in the wall are still there. Nothing assigned this outing. That freedom is the first slice.
 
-**The next playable build** starts on foot with two genuinely different rides, a yard you can explore vertically, an inviting way out in at least three directions, and a short return to the other ride. It already has credible tyre contact, wind, dust, camera and landing feedback. The full slice adds the rest of the retained fleet and valley to that standard.
+**The next playable build** starts on foot with two genuinely different rides, a yard you can explore vertically, an inviting way out in at least three directions, and a short return to the other ride. It already has credible tyre contact, wind, dust, camera and landing feedback. The full slice adds the rest of the retained designs and valley to that standard.
 
 ## 2. Scope
 
@@ -51,7 +51,9 @@ The reference is the [Salt Road Unity player source](../../Assets/Game/App/Drywa
 
 The following are slice requirements. Layout dimensions, vehicle tuning, key bindings and route names are working defaults for playtesting. The lead counts the earlier Spar and Mantle and the eight-wheel Breakwater among the selectable designs. That interpretation gives ten choices. The original art rules still apply. Use original procedural or owned art, SIL OFL fonts and approval for each AI-generated asset. No borrowed game art. Judge progress from matching native captures and playable builds.
 
-### 3.1 The fleet
+### 3.1 The rides
+
+**One Diver, one controlled vehicle.** Frank clarified this on December 12. The yard is a place to find rides. There is no owned fleet, selection roster, command group, escort order, shared throttle or remote driving. Leave a seat and the vehicle coasts under its own momentum. Recovery applies to one physical machine. The Breakwater can provide a moving platform without granting a second steering channel.
 
 Every retained design is a physical, immediately usable machine. The nine smaller rides and the Breakwater have fixed home pitches. Keep [Keel, Spar and Mantle](../design/wasteland/index.html#rigs), [the specialists](../design/wasteland/r2/index.html#fleet), [both bikes and the skiff](../design/wasteland/r2/index.html#road) and [the hauler](../design/wasteland/r2/index.html#raid). Build the earlier silhouettes with Foundry and Trestle. Retire the rejected shell kit completely. Paint variants and kit comparisons do not count as extra vehicles.
 
@@ -68,7 +70,7 @@ Every retained design is a physical, immediately usable machine. The nine smalle
 | Brine slipway | **Undertow**, four lift pads | Cross the shallows and slide across salt | No wheel contacts. Each pad follows available ground within its lift range. Dips over voids, lists on a lost pad, throws spray. |
 | Outer through-bay | **Breakwater**, eight-wheel hauler | Drive a moving landmark or practise boarding | Wide turning sweep, delayed load transfer, axle-by-axle impacts and an accessible cab. Starts parked. An optional local circuit can carry the Diver on its deck. No prize or timer. |
 
-**Pickup rule.** Walk to a particular seat or saddle, look at it and use the same action on every machine. A menu may locate a machine or recover a wreck. It cannot stand in for the physical fleet. First show Keel and Needle together. A second four-wheel reskin would hide the hardest transition.
+**Pickup rule.** Walk to a particular seat or saddle, look at it and use the same action on every machine. A menu may locate a machine or recover a wreck. It cannot stand in for the parked machines. First show Keel and Needle together. A second four-wheel reskin would hide the hardest transition.
 
 ### 3.2 The valley
 
@@ -281,7 +283,7 @@ The implementation team is the lead and **two GPT-6.3 Astra subagents**. These a
 | Owner | Owns | Handoff |
 |---|---|---|
 | Lead | Branch and ledger, shared contracts, Drywake boot, input, pilot, seats, camera, HUD, voxel damage integration, cleanup, assembly and network boundaries, build tools and all Unity runs | Publish the narrow interfaces in §6, review both deliveries, resolve cross-system defects and produce one playable Mac build at each checkpoint. |
-| Astra A · Vehicles | Drive dynamics, suspension, wheel and lift modules, vehicle-specific tuning, physical fleet definitions, wheel and chassis presentation, vehicle fixtures and tests | Give the lead poses and actual active devices. Give B contact and motion outputs. Keep terrain generation, effects rendering and seat authority outside this work. |
+| Astra A · Vehicles | Drive dynamics, suspension, wheel and lift modules, vehicle-specific tuning, parked machines definitions, wheel and chassis presentation, vehicle fixtures and tests | Give the lead poses and actual active devices. Give B contact and motion outputs. Keep terrain generation, effects rendering and seat authority outside this work. |
 | Astra B · World | World layout, Belfry geometry and pitches, terrain queries, sand and rock generation, material response, landmark art, atmospheric and contact effects, world fixtures and tests | Give A a measured mixed-surface strip and support data. Give the lead stable pitches, exits, support anchors and dirty-region notifications. Read slip and load directly from A. |
 
 Start isolated task branches from the current integrated WLD checkout. Use the existing first drive as the baseline for 002–004, which are independent preparation tasks. Keep the ledger’s Ready column authoritative for the rest. Bring deliveries back to **the WLD branch only**. Shared files, including `DriveSimulation.cs`, `Valley.cs`, `DrywakePlayer.cs`, `RigView.cs`, bake entry points, build scripts and the ledger, have one integrator. Extract task-specific code before crossing ownership. A owns `DriveSuspension.cs`. B owns `Sand.cs`, `Badlands.cs`, `RockBeds.cs`, `Slipstream.cs` and their terrain shaders. No agent removes a dependency another still uses.
@@ -295,7 +297,7 @@ The lead claims ready rows and coordinates a C# freeze across both workers befor
 | Establish the shared baseline | 002 | 003 | 004 | Existing drive kept runnable. Identify what each team member is replacing. |
 | First exchange | 005 | 006 | 007 | Walk down to Keel, drive out and return, get off and ride Needle up a different path. Show suspension, wind and trails in the player. |
 | Full playground | 008 | 009 | 010 | All machines at home. Drive, alter, break, eject, walk, switch and rediscover the changes across the basin. |
-| Remove remaining ship code and prove the result | 011 and 012 | Recheck the fleet against real damage | Walk and drive the routes after the cut | A clean native boot, same world, no objectives. Matched before/after measurements and a playable build. |
+| Remove remaining ship code and prove the result | 011 and 012 | Recheck the rides against real damage | Walk and drive the routes after the cut | A clean native boot, same world, no objectives. Matched before/after measurements and a playable build. |
 
 Start pruning verified dead dependencies in 002. Do not save all deletion for 011. Integrate often within each checkpoint. A broken landing or an unreadable fork gets fixed while its author is still working on it. The lead records the delivered commit, run results, captures and open feel issues per checkpoint. Keep previous playable builds available while testing a replacement.
 
@@ -371,12 +373,12 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** Lose a working wheel, refit it, alter handling with armour, open a route and collapse a supported deck. No ghost collision or reset on switching.
 - **Tests:** DrywakeBreakageTests across a brick boundary, functional loss, detached motion, restoration, self-overlap rejection and a revisit after leaving the region.
 
-### WLD-009 — Park and tune the full fleet
+### WLD-009 — Park and tune the ten rides
 - **Milestone:** M4
 - **Tier:** frontier — multiple locomotion models
 - **Depends on:** `WLD-005`, `WLD-006`, `WLD-007`
 - **Do:** A. Bring every §3.1 design to the yard including the controllable hauler. Hook up per-device presentation, hover, leaning, axle articulation and the alternate moving-deck mode.
-- **Files:** Vehicle definitions, dynamics, rig-specific views and fleet tests
+- **Files:** Vehicle definitions, dynamics, rig-specific views and vehicle tests
 - **Acceptance criteria:** Drive all ten from their seats. Show a reason to pick each on the same map. No chassis selection screen, hidden unlock or global car reset.
 - **Tests:** DrywakeFleetTests iterate the ten real designs, enter, drive, coast, leave, revisit and test an impaired device on each family.
 
@@ -409,7 +411,7 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 
 ## 10. Open questions
 
-Use these defaults while working. Only an actual change of direction needs a decision. The retained fleet, solo priority, Unity and absence of heists are settled for this slice.
+Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
 
 | # | Question | Default | Decider |
 |---|---|---|---|
@@ -431,7 +433,7 @@ The following is a playtest route for the team. Never turn it into a quest or re
 5. **Change support.** Drive the hauler, park it, then set it moving on its optional circuit. Leave a moving ride, jet onto the deck, walk across it and step off. No loot prompt, job state or completion screen may intervene.
 6. **Let go.** Give a fresh player the controls with no briefing. Observe the first choice, missed interactions, places they slow down, places they try to reach and what they voluntarily repeat. Record their comments on steering, weight, speed, camera, on-foot comfort and visual quality separately from automated checks.
 
-**Delivery evidence.** A runnable native player, a short uncut foot → vehicle → foot → different vehicle sequence, matched driver-height and third-person views of the same landing, the arch before and after a cut, and a fleet checklist with all ten actual seats exercised. Include the build commit, machine, input device, run log, focused test results, measured cleanup change and known rough edges. Verify normal input as well as scripted runs. A straight-line automated pass cannot establish handling quality.
+**Delivery evidence.** A runnable native player, a short uncut foot → vehicle → foot → different vehicle sequence, matched driver-height and third-person views of the same landing, the arch before and after a cut, and a vehicle checklist with all ten actual seats exercised. Include the build commit, machine, input device, run log, focused test results, measured cleanup change and known rough edges. Verify normal input as well as scripted runs. A straight-line automated pass cannot establish handling quality.
 
 ### First drive record
 

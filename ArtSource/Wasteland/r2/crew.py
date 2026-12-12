@@ -15,7 +15,7 @@ def port(p,axis,r):
         rod(V(p)+v*lo,V(p)+v*hi,r*rad,c,24)
 
 
-def suit(kind='diver',burn=False,mask=0):
+def suit(kind='diver',burn=False,mask=0,emit=None):
     big=kind=='caisson'
     scout=kind=='rook'
     m=1.22 if big else .85 if scout else 1
@@ -33,6 +33,7 @@ def suit(kind='diver',burn=False,mask=0):
             for f in [.12,.74,.82]:
                 beam(V(a).lerp(V(b),f),V(a).lerp(V(b),f+.069),w*m+.012,
                      jacket if f>.8 else rubber,w+.011,.014)
+            if emit: emit(('thigh' if a==hip else 'shin') + str(s))
         with at(foot,(.5 if burn else 0,0,s*.19)):
             box((0,-.033,-.043),(.213*m,.346,.149),webbing,.037)
             box((0,-.059,-.104),(.227*m,.374,.065),rubber,.017)
@@ -43,6 +44,7 @@ def suit(kind='diver',burn=False,mask=0):
             for j in range(4):
                 box((0,-.157,.028+j*.034),(.148,.019,.016),webbing,.003)
             box((0,-.033,.143),(.204*m,.24,.042),plate,.01)
+        if emit: emit('boot'+str(s))
         with at(knee):
             box((0,-.04,0),(.207*m,.206,.214),rubber,.04)
             box((0,-.134,0),(.181*m,.066,.176),plate,.029)
@@ -51,7 +53,9 @@ def suit(kind='diver',burn=False,mask=0):
                 rod((j*.063*m,-.165,.052),(j*.063*m,-.177,.052),.01,steel,6)
         box((s*.217*m,.019,.787),(.088,.215,.205),hide,.019)
         box((s*.226*m,.018,.84),(.094,.226,.071),cloth,.009)
+        if emit: emit('knee'+str(s))
     box((0,0,.929),(.444*m,.308,.229),cloth,.043)
+    if emit: emit('pelvis')
     box((0,0,1.209),(.455*m,.359,.398),jacket,.054)
     box((0,0,1.017),(.476*m,.364,.099),webbing,.015)
     for i in range(-2,3):
@@ -62,8 +66,10 @@ def suit(kind='diver',burn=False,mask=0):
     for j in range(4):
         box((-.065+j*.044,-.234,1.263),(.031,.009,.052),beacon if j<2 else steel,.004)
     bolts((-.084,-.232,1.201),(.084,-.232,1.201),4,.01,nick,(0,-1,0))
+    if emit: emit('chest')
     for s in [-1,1]:
         buckle((s*.158*m,-.212,1.078),(s*.174*m,-.199,1.426))
+        if emit: emit('strap'+str(s))
         shoulder=(s*.298*m,0,1.342)
         elbow=(s*.351*m,.02,1.053)
         hand=(s*.405*m,-.137,.854)
@@ -74,25 +80,30 @@ def suit(kind='diver',burn=False,mask=0):
             elbow=(.338,-.132,1.086)
             hand=(.185,-.295,1.307)
         beam(shoulder,elbow,.166*m,jacket,.193,.032)
+        if emit: emit('arm'+str(s))
         beam(elbow,hand,.153*m,cloth,.169,.031)
         for j in range(5):
             a=.34+.089*j
             beam(V(elbow).lerp(V(hand),a),V(elbow).lerp(V(hand),a+.059),.17*m,
                  plate if j in (0,4) else hide,.187,.009)
+        if emit: emit('sleeve'+str(s))
         with at(shoulder,(0,s*.17,0)):
             box((0,0,0),(.207*m,.305,.203*m),plate if not scout else coat,.046)
             box((s*(.097*m),0,0),(.042,.223,.12),trim,.013)
             for j in range(3):
                 box((s*(.097*m+.02),-.044+j*.047,.006),(.009,.02,.075),accent,0,(.21,0,0))
+        if emit: emit('cap'+str(s))
         with at(hand,(-.23,0,s*.13)):
             box((0,0,-.022),(.111*m,.135,.141),webbing,.023)
             for j in range(4):
                 box((0,-.055+j*.036,-.092),(.114*m,.032,.084),rubber,.009)
             box((-s*.051,-.061,-.039),(.054,.069,.109),hide,.014)
+        if emit: emit('glove'+str(s))
         if big:
             hose([(s*.233,.325,1.27),(s*.365,.206,1.233),(s*.391,-.043,1.02),
                   (s*.284,-.243,1.009),(s*.124,-.256,1.18)],.032,iron)
     box((0,0,1.415),(.482*m,.409,.107),red if kind=='diver' else iron,.027)
+    if emit: emit('collar')
     if big:
         rod((0,-.017,1.425),(0,-.017,1.772),.239,brass,40,.212)
         rod((0,-.017,1.77),(0,-.017,1.862),.213,trim,40,.15)
@@ -142,14 +153,17 @@ def suit(kind='diver',burn=False,mask=0):
                     box((s*.182,-.251,.01-j*.019),(.028,.009,.011),dial)
             for j in range(5):
                 box((-.054+j*.027,-.219,-.145),(.016,.029,.069),iron,.004)
+        if emit: emit('helmet')
         for j in range(2):
             a=(-.16,0,1.45)
             for i in range(10):
                 b=(-.334-i*.063,.113+i*.106,1.524+sin(i*1.03+j)*.027-i*(.017 if burn else .046+j*.026))
                 beam(a,b,.117 if j==0 else .065,red,.018,.004)
                 a=b
+    if emit: emit('scarf')
     with at((0,.334,1.222)):
         pack(mask,burn)
+    if emit: emit("pack")
 
 
 def pack(mask,burn=False):

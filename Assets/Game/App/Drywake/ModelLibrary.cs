@@ -11,18 +11,28 @@ namespace Game.App.Drywake
     {
         readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
         readonly Material material;
-        internal readonly List<Fitting> Keel = new List<Fitting>(), Workshop = new List<Fitting>();
+        internal readonly List<Fitting>[] Plans;
 
         internal ModelLibrary(TextAsset library, Material surface)
         {
             material = surface;
+            Plans = ReadDesigns(library, meshes);
+        }
+
+        internal static List<Fitting>[] ReadDesigns(TextAsset library, Dictionary<string, Mesh> meshes = null)
+        {
             using var input = new BinaryReader(new MemoryStream(library.bytes));
-            if (input.ReadUInt32() != 0x31305744) throw new InvalidDataException("Drywake bake version mismatch.");
+            if (input.ReadUInt32() != 0x32305744) throw new InvalidDataException("Drywake bake version mismatch.");
             int count = input.ReadInt32();
             for (int i = 0; i < count; i++)
             {
                 string key = input.ReadString();
                 int n = input.ReadInt32(), m = input.ReadInt32();
+                if (meshes == null)
+                {
+                    input.BaseStream.Position += 16L*n + 4L*m;
+                    continue;
+                }
                 var points = new Vector3[n];
                 var normals = new Vector3[n];
                 var pigments = new Color32[n];
@@ -42,8 +52,13 @@ namespace Game.App.Drywake
                     vertices = points, normals = normals, colors32 = pigments, triangles = indices };
                 meshes.Add(key, mesh);
             }
-            foreach (var plan in new[] { Keel, Workshop })
+            var plans = new List<Fitting>[input.ReadInt32()];
+            for (int k = 0; k < plans.Length; k++)
+            {
+                var plan = plans[k] = new List<Fitting>();
                 for (int i = input.ReadInt32(); i > 0; --i) plan.Add(Fitting.Read(input));
+            }
+            return plans;
         }
 
         internal Transform Show(string key, Transform parent, Vector3 local, int paint = 0)

@@ -17,7 +17,9 @@ namespace Game.App.Drywake
         internal const float Cell = .25f;
         internal BlobAssetReference<Collider> Blob;
         internal float Mass;
-        internal Vector3 Centre;
+        internal Vector3 Centre, Inertia;
+        internal Quaternion InertiaOrientation;
+        internal PhysicsMass DynamicMass;
         internal static int3 Brick(int3 p) => p >> 4;
         internal static int Index(int3 p) => (p.x & 15) | ((p.y & 15) << 4) | ((p.z & 15) << 8);
 
@@ -43,9 +45,12 @@ namespace Game.App.Drywake
             var bricks = new SortedDictionary<int3, BrickMaskBits>(
                 Comparer<int3>.Create(GridColliderAssembler.CompareCoords));
             var moments = new StructureMassData();
+            int3 lo = new int3(int.MaxValue), hi = new int3(int.MinValue);
             foreach (var part in parts)
             {
                 int3 size = part.Size;
+                lo = math.min(lo, part.Min);
+                hi = math.max(hi, part.Min + size - 1);
                 for (int z = 0; z < size.z; ++z)
                 for (int y = 0; y < size.y; ++y)
                 for (int x = 0; x < size.x; ++x)
@@ -62,8 +67,11 @@ namespace Game.App.Drywake
             Dispose();
             Mass = 0;
             if (bricks.Count == 0) return;
-            GridMassMath.TryGetMassProperties(moments, false, out Mass, out float3 centre, out _, out _);
+            GridMassMath.TryGetMassProperties(moments, false, out Mass, out float3 centre, out var axes, out var moments3);
             Centre = centre;
+            Inertia = moments3;
+            InertiaOrientation = axes;
+            DynamicMass = GridMassMath.CreateDynamicMass(moments,lo,hi,Cell,false);
             var children = new NativeArray<BrickChild>(bricks.Count, Allocator.Temp);
             try
             {

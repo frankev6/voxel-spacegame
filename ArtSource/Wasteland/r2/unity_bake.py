@@ -10,12 +10,13 @@ library=json.loads(source.with_suffix('.json').read_text())
 raw=source.read_bytes()
 target.parent.mkdir(parents=True, exist_ok=True)
 with target.open('wb') as out:
-    out.write(b'DW01')
+    out.write(b'DW02')
     out.write(struct.pack('<i',len(library['meshes'])))
     for key,(start,n,m) in library['meshes'].items():
         out.write(struct.pack('<B',len(key))+key.encode('ascii'))
         out.write(struct.pack('<ii',n,m))
         out.write(raw[start:start+16*n+4*m])
+    out.write(struct.pack('<i',len(library['plans'])))
     for plan in library['plans']:
         out.write(struct.pack('<i',len(plan)))
         for part in plan:

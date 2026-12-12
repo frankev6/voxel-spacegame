@@ -13,7 +13,7 @@ from studio import *
 import layout
 import kits
 import crew
-import salvage
+import garage_fleet
 import bmesh
 
 palette = dict(zip(('coat','mark','trim','glass','dial','beacon'), looks['oxide']))
@@ -63,45 +63,17 @@ for i in range(6):
         write_mesh('far' + str(i+9*k), False)
 wheel()
 write_mesh('6')
-wheel(detail=False)
-write_mesh('tyre', False)
 with at((0,0,-.75)):
     chair()
 write_mesh('7')
-jet()
+jet(active=False)
 write_mesh('8')
-# Fittings that are independent of the replaceable parts use the same body frame.
-kits.assembly = lambda *args: None
-kits.keel(2)
-write_mesh('cage')
-for burn in [False, True]:
-    crew.suit(burn=burn)
-    write_mesh('flight' if burn else 'diver')
-# The pack folds behind the seat. Pose upper-body gear at the wheel,
-# bringing hands forward and cutting off the flight-only exhaust.
-crew.pack = lambda *args: None
-crew.suit(burn=True)
-for points, faces in parts.values():
-    for p in points:
-        if p.z < .87:
-            p.y = min(p.y, -.06) - (.87-p.z)*.41
-            p.z = .87 - (.87-p.z)*.45
-        elif abs(p.x) > .30:
-            p.x *= .70
-        if p.y > .17:
-            p.y = .17
-write_mesh('driver')
-salvage.pad()
-write_mesh('pad')
-# Separate the articulated running gear and the prize from the moving deck.
-salvage.wheel = salvage.pad = lambda *args: None
-salvage.hauler()
-write_mesh('deck', False)
-plans = [layout.blend(layout.keel(0)), layout.blend(layout.house(0), True)]
+garage_fleet.bake(write_mesh)
+crew.suit(emit=write_mesh)
+plans = garage_fleet.plans()
 for plan in plans:
     layout.validate(plan)
-metadata = dict(meshes=library, plans=plans, sizes=layout.sizes[0]+layout.dims+layout.sizes[1],
-                names=layout.names[0]+layout.hardware+layout.names[1])
+metadata = dict(meshes=library, plans=plans)
 destination.with_suffix('.json').write_text(json.dumps(metadata, separators=(',',':')))
 destination.write_bytes(data)
 print('Mesh library',len(data),'bytes')
