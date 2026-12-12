@@ -1,6 +1,6 @@
 # Handoff: start here if you're continuing the work
 
-**Drywake checkout · December 12.** Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
+**Drywake checkout · December 12.** Launch `Builds/Unity/Summit/Drywake.app` for the latest verified playground. Work on `task/WLD-001-wasteland-buggies` follows [SPEC-94](specs/SPEC-94-wasteland.md) and the [playground run record](design/wasteland/playground/README.md). The ship and performance notes below are history for the separate space game. Frank wants at least two subagents working with the lead. Use Unity, background all Editor jobs and freeze C# across the team during them. Commit locally only.
 
 **Active correction (2026-11-06):** Frank rejected closing the performance goal on subsystem benchmarks. TST-011 resumes actual average FPS and end-to-end game loading optimization; the previous round's measured gains remain valid, but the requested integrated outcome is not complete.
 
@@ -35,7 +35,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 2. Where things stand (2026-12-12)
 
-- **WLD branch only** · The verified preview is `Builds/Unity/Handling/Drywake.app` (15076b95). Launch that copy or press Play in the ground checkout. The Diver starts above ten parked rides. One occupied driver seat owns input. No fleet, heist or online session. `Builds/Unity/Review/index.html` compares six native captures with the Blender references, the previous ink and the previous sand. It includes the reverse turn and sprint. See the [spec](specs/SPEC-94-wasteland.md) and [run record](design/wasteland/playground/README.md).
+- **WLD branch only** · Summit (`366db4dc`) passed the build audit, 281 EditMode and 9 PlayMode tests. The Diver starts above ten rides with a single controlled seat. The three lockers unlock enamel for the session. Try the western climb after a missed landing, walk up the cistern and board a moving hauler. See `Builds/Unity/ValleyReview/index.html` for the films and six comparisons. The [run record](design/wasteland/playground/README.md) separates the staged starts, fixed inputs and actual owner feedback.
 
 
 - **Since 2026-11-10, all on `main` and pushed** (`origin/main` a7e3b4a4, 2026-12-01). The ledger log has the detail:
@@ -88,7 +88,7 @@ Frank (the owner) set these for every worker. AGENTS.md §2 makes the git and ar
 
 ## 3. Next
 
-**On the WLD branch** · WLD-010 and WLD-012 remain open. Check the visual differences, repeat [the continuous drive](specs/SPEC-94-wasteland.md#11-references-and-final-playtest) during normal play and record fresh-player observations. Frank’s two valley passes follow the visual match. Keep the controlled ride singular, retain the shared ECS voxel and network contracts, and keep this branch separate from main. Flag genuine Unity blockers immediately.
+**On the WLD branch** · WLD-010 and WLD-012 remain open for the [visual comparison and human playtest](specs/SPEC-94-wasteland.md#11-references-and-final-playtest). Record what a fresh player discovers without help and how steering, exits, the pack and camera feel. Watch the gravel behind Breakwater, the dusk sand, the water’s edge and the gorge hairpin. The two valley passes and four scripted films are in the build record. Keep the single driver, shared voxel and network contracts, and local WLD branch. Flag Unity blockers immediately.
 
 Performance follow-ups are ranked in the [audit](performance/2026-11-audit.md). Further runtime tuning needs a focused integrated capture (render/presentation waits and sampler overhead); codec has used two initial passes. Continue the gameplay priorities below unless Frank directs more optimization.
 

@@ -11,10 +11,10 @@ Drop from the striped edge, aim at a driver’s seat and press **F**. Head strai
 | Input | On foot | Driving |
 |---|---|---|
 | WASD, mouse | Move and look | Drive and look |
-| Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on a bike or slide on four wheels |
+| Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on two wheels or handbrake on other rides |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
-| C | Walk up to an opened locker for automatic pickup | Cycle recovered finishes on this ride |
+| C | Automatic pickup near an opened locker | Cycle recovered finishes on this ride |
 | B | First-person workshop | Exit the seat before working |
 | X | Cut rock or structures outside the workshop | Cut where you look |
 | R, G | Return home, recovery menu | Right nearby, recovery menu |
