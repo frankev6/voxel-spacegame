@@ -16,7 +16,7 @@ namespace Game.App.Drywake
         internal float Width => Mount.Width;
         internal bool Powered => Mount.Powered;
         internal bool Hover => Mount.Hover;
-        internal bool Grounded;
+        internal bool Grounded, OnVehicle;
         internal float Load, Slip, Travel, Spin, Steer, Impact, TravelRate;
         internal float PreviousTravel, PreviousSpin, PreviousSteer;
         internal Vector3 Point, Normal, Velocity;
@@ -174,6 +174,7 @@ namespace Game.App.Drywake
                 Grounded = true;
                 Slip = Mathf.Max(Slip, patch.Slip);
                 velocity.ApplyImpulse(mass, body.Position, rotation, force * Dt, patch.Point);
+                if (patch.OnVehicle && world is DeckSurface deck) deck.React(patch,force*Dt);
             }
             if (Grounded && AirTime > .1f) LastJump = AirTime;
             AirTime = Grounded ? 0f : AirTime + Dt;
@@ -244,7 +245,7 @@ namespace Game.App.Drywake
             c.PreviousSteer = c.Steer;
             c.SpinRate = Mathf.MoveTowards(c.SpinRate, 0f, 165f * Dt);
             c.Spin = Mathf.Repeat(c.Spin + c.SpinRate * Dt, 360f);
-            c.Grounded = false;
+            c.Grounded = c.OnVehicle = false;
             c.Load = c.Slip = c.Impact = 0f;
             c.Steer = angle * c.Mount.Steering;
             var hub = body.Position + body.Rotation * c.Mount.Hub;
@@ -264,6 +265,7 @@ namespace Game.App.Drywake
             c.Normal = ground.Normal;
             c.Surface = ground.Surface;
             c.Support = ground.Support;
+            c.OnVehicle = ground.Vehicle;
             c.Revision = ground.Revision;
             c.Velocity = body.Velocity + Vector3.Cross(body.AngularVelocity, c.Point - centre) - ground.Velocity;
             float closing = -Vector3.Dot(c.Velocity, ground.Normal);
@@ -332,7 +334,7 @@ namespace Game.App.Drywake
                     h.Normal = Vector3.up;
                 }
                 float compression = h.Point.y - hub.y + c.Radius - (i == 0 ? 0f : i <= 2 ? arc : crown);
-                if (i==0 && !c.Hover && h.Surface==GroundSurface.Metal &&
+                if (i==0 && !c.Hover && !h.Vehicle && h.Surface==GroundSurface.Metal &&
                     StairTread(world,ref h,hub,heading,c,out float stroke))
                 {
                     hit=h;
@@ -357,6 +359,7 @@ namespace Game.App.Drywake
             Vector3 axis=Mathf.Abs(heading.x)>Mathf.Abs(heading.z) ? Vector3.right : Vector3.forward;
             Vector3 top=hit.Point+Vector3.up*.37f;
             if (!world.Sample(top-axis,.75f,out var a) || !world.Sample(top+axis,.75f,out var b)) return false;
+            if (a.Vehicle || b.Vehicle) return false;
             float low=hit.Point.y-a.Point.y, high=b.Point.y-hit.Point.y;
             if (Mathf.Abs(low)>.251f || Mathf.Abs(high)>.251f ||
                 Mathf.Abs(low+high)<.24f || low*high<0f) return false;

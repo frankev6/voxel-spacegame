@@ -58,6 +58,22 @@ namespace Game.App.Drywake
                 if (!VoxelShape.Touch(b.Shape.Blob,b.Body.Local(a.Body.Position),
                     Quaternion.Inverse(b.Body.Rotation)*a.Body.Rotation,a.Shape.Blob,ref n,ref d,out var hit)) continue;
                 n = b.Body.Rotation*n.normalized;
+                // The construction box around a tyre includes compression
+                // travel. Do not apply a second hard impact to a loaded patch.
+                // Recheck the chassis, retaining side and underside contacts.
+                bool onB=n.y>.72f && DeckSurface.Carried(a,b);
+                bool onA=n.y<-.72f && DeckSurface.Carried(b,a);
+                if (onA || onB)
+                {
+                    var sa=onB ? a.Hull : a.Shape;
+                    var sb=onA ? b.Hull : b.Shape;
+                    n=default;
+                    d=0;
+                    if (!sa.Blob.IsCreated || !sb.Blob.IsCreated ||
+                        !VoxelShape.Touch(sb.Blob,b.Body.Local(a.Body.Position),
+                            Quaternion.Inverse(b.Body.Rotation)*a.Body.Rotation,sa.Blob,ref n,ref d,out hit)) continue;
+                    n=b.Body.Rotation*n.normalized;
+                }
                 var point = b.Body.Transform(hit);
                 float share = b.Shape.Mass/(a.Shape.Mass+b.Shape.Mass);
                 a.Body.Position += n*d*share;

@@ -169,7 +169,7 @@ namespace Game.App.Drywake
                     }
                 }
             }
-            if (s.OnFoot && s.DiverGrounded)
+            if (s.OnFoot && s.DiverGrounded && !s.OnDeck)
             {
                 stepDistance += body.Velocity.magnitude*step;
                 if (stepDistance > 1.1f)

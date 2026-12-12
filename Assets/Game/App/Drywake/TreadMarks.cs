@@ -60,7 +60,7 @@ namespace Game.App.Drywake
             if (slot<0 || slot>=traces.Length) return;
             tickNow = tick;
             ref var trace = ref traces[slot];
-            if (c.Hover || !c.Grounded || c.Load <= 0 || c.Surface == GroundSurface.Brine ||
+            if (c.Hover || c.OnVehicle || !c.Grounded || c.Load <= 0 || c.Surface == GroundSurface.Brine ||
                 (c.Surface == GroundSurface.Metal && c.Slip<1.5f))
             {
                 trace = default;

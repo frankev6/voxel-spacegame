@@ -10,6 +10,7 @@ namespace Game.App.Drywake
         public Vector3 Point, Normal, Velocity;
         public float Clearance;
         public GroundSurface Surface;
+        public bool Vehicle;
         public ulong Support;
         public uint Revision;
     }

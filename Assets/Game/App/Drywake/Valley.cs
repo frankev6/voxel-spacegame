@@ -37,16 +37,7 @@ namespace Game.App.Drywake
             foreach (var rig in Rides)
             {
                 if ((rig.Body.Position-top).sqrMagnitude > (rig.Radius+range)*(rig.Radius+range)) continue;
-                var ray = new Unity.Physics.RaycastInput {
-                    Start = rig.Body.Local(top), End = rig.Body.Local(top - Vector3.up*range),
-                    Filter = Unity.Physics.CollisionFilter.Default };
-                if (!rig.Shape.Blob.IsCreated || !rig.Shape.Blob.Value.CastRay(ray,out Unity.Physics.RaycastHit hit)) continue;
-                float clearance = range * hit.Fraction;
-                if (found && clearance >= ground.Clearance) continue;
-                var point = top - clearance*Vector3.up;
-                ground = new GroundHit { Point=point, Normal=rig.Body.Rotation*(Vector3)hit.SurfaceNormal,
-                    Clearance=clearance, Velocity=rig.VelocityAt(point), Surface=GroundSurface.Metal,
-                    Support=rig.Id.Value, Revision=rig.Revision };
+                if (!new DeckPose(rig).Top(top,range,ref ground,found)) continue;
                 found=true;
                 deck=rig;
             }

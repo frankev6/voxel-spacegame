@@ -51,6 +51,7 @@ namespace Game.App.Drywake
         internal const float TickDelta = Game.Core.SimTime.FixedTimestep;
         readonly Valley world;
         readonly GroundSession session;
+        readonly DeckSurface surfaces;
         internal readonly MotorPool[] Rides;
         internal readonly DriveBody Diver = new DriveBody();
         internal MotorPool Active { get; private set; }
@@ -69,6 +70,7 @@ namespace Game.App.Drywake
         {
             world = valley;
             session = physics;
+            surfaces = new DeckSurface(valley,physics);
             Rides = rides;
             foreach (var rig in rides) session.Register(rig);
             ReturnHome();
@@ -102,17 +104,18 @@ namespace Game.App.Drywake
                 if (OnFoot) Board(input.Aim);
                 else Exit(false);
             }
+            surfaces.Capture(Rides);
             bool changed = supportRevision != world.Rocks.Revision;
             supportRevision = world.Rocks.Revision;
             foreach (var ride in Rides)
             {
                 if (ride.HitDelay > 0) ride.HitDelay--;
                 bool drive = ride == Active && Driver;
-                if (drive || changed) ride.Wake();
+                if (drive || changed || DeckSurface.Carried(ride)) ride.Wake();
                 if (ride.Sleeping) continue;
                 var body = ride.Body;
                 if (drive) ride.LastInput = Tick;
-                ride.Motion.Step(body, drive && previous == ride ? input : default, world.Rocks, drive);
+                ride.Motion.Step(body, drive && previous == ride ? input : default, surfaces.For(ride), drive);
                 if (ride.Motion.Impact > 0)
                     ImpactAt(ride,ride.Motion.Impact,ride.Motion.ImpactPoint,ride.Motion.ImpactNormal,true);
                 world.Resolve(ride,session);

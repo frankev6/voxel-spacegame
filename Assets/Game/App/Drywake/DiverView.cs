@@ -23,6 +23,7 @@ namespace Game.App.Drywake
             pelvis=Piece("pelvis",root);
             helmet=Piece("helmet",chest);
             scarf=Piece("scarf",chest);
+            scarf.localScale=new Vector3(-1,1,1);
             pack=Piece("pack",chest);
             Piece("collar",chest);
             for (int i=0;i<2;i++) limbs[i]=new Limb(this,i*2-1);
@@ -99,9 +100,9 @@ namespace Game.App.Drywake
             var neck=Vector3.up*1.45f;
             Pivot(helmet,neck,neck,Quaternion.Euler(pitch*.52f-lean*.65f,seated?Mathf.Clamp(yaw,-54,54):0,0));
             var wind=world.Rocks.Wind(position,sim.Tick/60f);
-            var knot=new Vector3(-.16f,1.45f,0);
-            Pivot(scarf,knot,knot,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,
-                Mathf.Lerp(-103,-34,Mathf.Clamp01(speed/9))+Mathf.Clamp(wind.x*1.6f,0,11),0));
+            var knot=new Vector3(.16f,1.45f,0);
+            Pivot(scarf,knot,knot+Vector3.forward*.03f,Quaternion.Euler(4+Mathf.Min(speed,26)+Mathf.Sin(sim.Tick*.19f)*wind.magnitude,
+                Mathf.Clamp(Mathf.Lerp(-45,-31,Mathf.Clamp01(speed/9))+wind.x*.45f,-48,-26),0));
             scarf.gameObject.SetActive(!seated || bike);
             pack.gameObject.SetActive(!seated || bike);
             chest.gameObject.SetActive(!first);
