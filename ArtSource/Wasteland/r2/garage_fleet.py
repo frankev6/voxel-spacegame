@@ -197,6 +197,14 @@ def breakwater():
         for y in range(-40, -24, 4):
             put(5, x, y, 25)
         put(22, x, -42, 17, c='trim')
+    # The hazard-striped stern in the approved chase is a physical bulkhead.
+    # Keep the loading gap amidships and the upper deck accessible from it.
+    for z in range(17, 27):
+        for x in (-10, -7, -4, -1, 1, 4, 7):
+            put(1 if x == -1 else 2, x, 40, z, c='coat' if abs(x + 1) >= 7 else 'trim')
+    for z in range(8, 13):
+        for x in ((-8, -4, 0, 4) if z < 11 else (-4, 0)):
+            put(5, x, 38, z, c='trim')
     for x in (-3, 0):
         put(7, x, -36, 17)
     return plan
@@ -239,7 +247,7 @@ def bake(write_mesh):
     """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
     import kits
-    from studio import (accent, at, beacon, box, brass, cable, dial, hose,
+    from studio import (accent, at, beacon, box, brass, cable, dial, hose, rust,
                         iron, nick, paint, ring, rod, rubber, soot, spring,
                         steel, tail, trim, wheel)
 
@@ -343,6 +351,27 @@ def bake(write_mesh):
         rod((s * .325, 0, 0), (s * .385, 0, 0), .209, iron, 24)
         box((s * .413, 0, 0), (.052, .36, .31), paint, .018)
     write_mesh('winch')
+
+    # Armoured service plug, guard and vent strips. Each ornament is carried
+    # by one of the castings at the stern, never by a free-floating deck.
+    for r, y, c in ((.59, .08, iron), (.49, .121, paint), (.41, .129, brass),
+                    (.343, .162, steel), (.303, .184, soot), (.237, .197, beacon)):
+        rod((0, 0, 0), (0, y, 0), r, c, 36)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            rod((sx*.36,.072,sz*.39),(sx*.98,.072,sz*1.17),.075,accent)
+    write_mesh('hatch')
+    for j in range(8):
+        box((0,.06,(j-3.5)*.237),(.69,.12,.087),brass,.012)
+    for j in range(3):
+        box((.303,.079,(j-1)*.65),(.112,.15,.519),tail,.014)
+    write_mesh('vents')
+    for j in range(6):
+        box(((j-2.5)*.237,0,0),(.138,.049,.373),accent,.012,(0,-.37,0))
+    write_mesh('chevron')
+    for j in range(3):
+        rod((0,-.75,(j-1)*.418),(0,.75,(j-1)*.418),.143,rust,16)
+    write_mesh('pipes')
 
     # A visible pulse and charge scale at the actual nozzle. Never bake a
     # permanent flame into a parked or damaged fitting.
