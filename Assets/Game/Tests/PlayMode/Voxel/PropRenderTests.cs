@@ -69,6 +69,8 @@ namespace Game.Tests.PlayMode.Voxel
                 mesh.vertices = new[] { new Vector3(-.4f,-.4f,0), new Vector3(.4f,-.4f,0), new Vector3(.4f,.4f,0), new Vector3(-.4f,.4f,0) };
                 mesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
                 mesh.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+                // UV1 carries blink phase and nozzle/debris tags. This quad emits continuously.
+                mesh.uv2 = new Vector2[4];
                 mesh.colors = new[] { Color.red, Color.red, Color.red, Color.red }; mesh.triangles = new[] { 0,3,2,0,2,1 }; mesh.RecalculateBounds();
                 definition = TestContentFactory.Prop(mesh); var report = new ValidationReport("prop test");
                 var catalog = ContentCatalog.Build(new ContentDefinition[] { definition }, report);
