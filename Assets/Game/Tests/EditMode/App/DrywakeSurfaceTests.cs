@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Game.App.Drywake;
 using NUnit.Framework;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Game.Tests.EditMode.App
@@ -55,6 +57,41 @@ namespace Game.Tests.EditMode.App
             world.Cut(new Vector3(-64,-1,64),2.5f);
             Assert.That(world.Sample(new Vector3(-64,1,64),2,out _),Is.False);
             Assert.That(world.Revision,Is.GreaterThan(floor.Revision));
+        }
+
+        [Test]
+        public void Sediment_WestArchCut_ClosesOnlyTheExposedDownhillGap()
+        {
+            using var sand = new Sand();
+            var points = new List<Vector3>();
+            var west = new int2(-1,0);
+            var edge = new int2(-13,25);
+            float untouched = sand.Height(-26.25f,51);
+            sand.Expose(new Vector3(-23,0,52),0);
+            Assert.That(sand.Height(-26.25f,51),Is.EqualTo(untouched));
+            Assert.That(sand.Height(-25.75f,51),Is.Zero);
+            sand.Skirt(edge,west,points);
+            Assert.That(points.Count,Is.EqualTo(24));
+            float area = 0;
+            for (int i=0;i<points.Count;i+=3)
+            {
+                Vector3 a=points[i], b=points[i+1], c=points[i+2];
+                Vector3 face=Vector3.Cross(b-a,c-a);
+                Assert.That(face.x,Is.Positive);
+                Assert.That(a.x,Is.EqualTo(-26));
+                area+=face.x*.5f;
+            }
+            Assert.That(area,Is.EqualTo(sand.Cap(-26,50,out _)+sand.Cap(-26,52,out _)).Within(.0001f));
+
+            // Extending the cut retires that face. Farther west the rounded
+            // voxel is higher than the smooth bank and supplies its own face.
+            sand.Expose(new Vector3(-25,0,48),0);
+            points.Clear();
+            sand.Skirt(edge,west,points);
+            Assert.That(points,Is.Empty);
+            Assert.That(sand.Height(-27.75f,49),Is.EqualTo(.5f));
+            sand.Skirt(new int2(-14,24),west,points);
+            Assert.That(points,Is.Empty);
         }
 
         [TestCase(-64,64,(int)GroundSurface.Hardpack)]

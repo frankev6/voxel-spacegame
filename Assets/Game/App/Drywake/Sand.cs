@@ -16,6 +16,7 @@ namespace Game.App.Drywake
         readonly Dictionary<Vector2Int, Mesh> tiles = new Dictionary<Vector2Int, Mesh>();
         readonly HashSet<int2> quarried = new HashSet<int2>();
         readonly HashSet<Vector2Int> changed = new HashSet<Vector2Int>();
+        readonly List<Vector3> skirts = new List<Vector3>();
         readonly Material material;
         readonly Transform root;
         readonly float[] heights;
@@ -204,6 +205,11 @@ namespace Game.App.Drywake
                 if (Max(Max(Vertex(x,z),Vertex(x+1,z)),Max(Vertex(x,z+1),Vertex(x+1,z+1))) < centre.y-radius-.5f) continue;
                 quarried.Add(patch);
                 changed.Add(new Vector2Int(x>>6,z>>6));
+                // A neighbour across a tile boundary may own an old skirt here.
+                if ((x&63)==0 && quarried.Contains(new int2(x-1,z))) changed.Add(new Vector2Int((x-1)>>6,z>>6));
+                if ((x&63)==63 && quarried.Contains(new int2(x+1,z))) changed.Add(new Vector2Int((x+1)>>6,z>>6));
+                if ((z&63)==0 && quarried.Contains(new int2(x,z-1))) changed.Add(new Vector2Int(x>>6,(z-1)>>6));
+                if ((z&63)==63 && quarried.Contains(new int2(x,z+1))) changed.Add(new Vector2Int(x>>6,(z+1)>>6));
                 for (int i = x*4; i < x*4+4; ++i)
                 for (int j = z*4; j < z*4+4; ++j)
                 {
@@ -225,6 +231,32 @@ namespace Game.App.Drywake
             bank.Flush();
         }
 
+        // The smooth cap ends at the first converted column. Where it is higher
+        // than the rounded column, close the gap facing into the excavation.
+        // The voxel mesh already supplies the opposite face on an uphill step.
+        internal void Skirt(int2 patch,int2 outward,List<Vector3> points)
+        {
+            if (quarried.Contains(patch+outward)) return;
+            var normal = new Vector3(outward.x,0,outward.y);
+            var along = new Vector3(outward.y,0,-outward.x);
+            var start = new Vector3(patch.x*Step+1,0,patch.y*Step+1)+normal-along;
+            for (int i=0;i<4;i++)
+            {
+                Vector3 a = start+along*(i*.5f), b = a+along*.5f;
+                Vector3 inside = (a+b)*.5f-normal*.25f;
+                float y = .5f*RoundToInt(Cap(inside.x,inside.z,out _)*2);
+                a.y = Cap(a.x,a.z,out _);
+                b.y = Cap(b.x,b.z,out _);
+                if (Max(a.y,b.y)<=y || bank.Solid(inside+Vector3.up*(y+.25f))) continue;
+                // Clip a crossing segment at the height of the voxel top.
+                if (a.y<y) { a=Vector3.Lerp(a,b,(y-a.y)/(b.y-a.y)); a.y=y; }
+                if (b.y<y) { b=Vector3.Lerp(b,a,(y-b.y)/(a.y-b.y)); b.y=y; }
+                var bottom = new Vector3(a.x,y,a.z);
+                if (a.y>y) { points.Add(a); points.Add(b); points.Add(bottom); }
+                if (b.y>y) { points.Add(bottom); points.Add(b); points.Add(new Vector3(b.x,y,b.z)); }
+            }
+        }
+
         void UpdateTile(Vector2Int key)
         {
             if (!tiles.TryGetValue(key,out var mesh))
@@ -241,6 +273,7 @@ namespace Game.App.Drywake
             var c = new Color32[p.Length];
             var t = new int[Side*Side*6];
             int face = 0;
+            skirts.Clear();
             for (int z = 0; z <= Side; z++)
             for (int x = 0; x <= Side; x++)
             {
@@ -248,10 +281,34 @@ namespace Game.App.Drywake
                 float u = Step*i, v = Step*j;
                 p[k] = new Vector3(u,Vertex(i,j),v);
                 c[k] = Coating(u,v);
-                if (z == Side || x == Side || quarried.Contains(new int2(i,j))) continue;
+                if (z == Side || x == Side) continue;
+                var patch = new int2(i,j);
+                if (quarried.Contains(patch))
+                {
+                    Skirt(patch,new int2(-1,0),skirts);
+                    Skirt(patch,new int2(1,0),skirts);
+                    Skirt(patch,new int2(0,-1),skirts);
+                    Skirt(patch,new int2(0,1),skirts);
+                    continue;
+                }
                 t[face++] = k; t[face++] = k+Width; t[face++] = k+1;
                 t[face++] = k+1; t[face++] = k+Width; t[face++] = k+Width+1;
             }
+            if (skirts.Count>0)
+            {
+                int first = p.Length;
+                Array.Resize(ref p,first+skirts.Count);
+                Array.Resize(ref c,p.Length);
+                Array.Resize(ref t,face+skirts.Count);
+                foreach (var point in skirts)
+                {
+                    p[first] = point;
+                    c[first] = Coating(point.x,point.z);
+                    t[face++] = first++;
+                }
+            }
+            mesh.Clear();
+            if (p.Length>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.vertices = p;
             mesh.colors32 = c;
             mesh.SetTriangles(t,0,face,0);
