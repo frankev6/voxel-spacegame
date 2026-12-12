@@ -17,7 +17,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 15 | 16 | 0 | 0 | 99 | 1 | 131 | 7 |
+| M4 | 15 | 15 | 0 | 0 | 100 | 1 | 131 | 8 |
 | A0 | 4 | 1 | 0 | 1 | 11 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -622,8 +622,8 @@
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | done | codex (gpt-6) | 2026-12-12 | 6997b312 | Physical refit, disconnected mass, expiry, overlap and revision checks. Native cut removed 175 cells. |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 81e890c3 | Ten real seat authorities and supports passed. Eject for a coasting deck. Full native jump and bore cleared. |
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | in-progress | world (gpt-6.3-astra) | 2026-12-12 |  |  |
-| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  |  |
-| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | no | todo |  |  |  |  |
+| WLD-011 | Retire remaining space-only runtime and Editor imports | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-007, WLD-008, WLD-009, NET-007, NET-008 | yes | done | codex (gpt-6) | 2026-12-12 | 77e5f1d2 | Ship and campaign imports retired in dependency groups. Play scene, keyboard, native drive, renderer, physics, replica and static checks pass. |
+| WLD-012 | Verify the complete solo playground | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-011 | yes | todo |  |  |  |  |
 | DMG-020 | Core floor: ships wreck below 20% of their core's capacity; the core ladder | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 |  | done | lead (claude-opus-5-5) | 2026-10-18 | — | ORPHAN: not in any spec `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
@@ -1349,6 +1349,10 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-011 · Standalone ground project
+- 1fb9a13c removes the ship application, fleet, HUD and Editor graph. 2e4686fc removes the unreferenced travel, encounter and narrative definitions. Retained the live Editor test runner, grid contracts, renderer fixture resources and the net codec, ownership and prediction tests. Reduced the tracked asset tree from 7,447 files / 2,649 C# / 19 assemblies at a68885ec to 2,088 / 867 / 14 at 77e5f1d2. No references to 2,827 retired GUIDs found. Build report contains one scene and no legacy art/catalogue.
+- First cut removed the shared slope icon and two prop fixtures. Restored required data and retested. 186 EditMode tests passed, including the unmodified project guards. The first headless keyboard run only advanced four ticks before its 300-frame cap. Using a real deadline passed all 9 PlayMode cases including walking, view change, construction and pause. Native b0529f8b passes the jump and cut. Original and release builds differ in settings, so no startup or frame-rate win inferred.
 
 ### 2026-12-12 — WLD-008–010 · Integrated valley at 81e890c3
 - Compiled and built in the background. 99 focused tests passed. Two wider checks fail on the old ship camera, HUD, extraction and static data in the outgoing shell. Remove those consumers and rerun both guards unchanged.
