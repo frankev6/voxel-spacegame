@@ -98,8 +98,14 @@ namespace Game.App.Drywake
             return h+(108+16*crest+11*swell)*Ease(858,1018,edge);
         }
 
-        static float Foundation(float x,float z) =>
-            -.5f*(1-Ease(24,26,Abs(x)))*(1-Ease(25,27,Abs(z+7)));
+        static float Foundation(float x,float z)
+        {
+            float h = -.5f*(1-Ease(24,26,Abs(x)))*(1-Ease(25,27,Abs(z+7)));
+            if (x >= -16 && x <= -12 && z >= 4 && z <= 18) h = -2.5f;
+            // A short compression dip on the way out of the side gate.
+            if (x > 29 && Abs(z+11) < 6) h -= .8f*Ease(0,5,5-Abs(x-46))*(1-Ease(3,6,Abs(z+11)));
+            return h;
+        }
 
         float Vertex(int x,int z) =>
             heights != null && Abs(x)<=512 && Abs(z)<=512 ? heights[(z+512)*1025+x+512] : Bed(x*Step,z*Step);

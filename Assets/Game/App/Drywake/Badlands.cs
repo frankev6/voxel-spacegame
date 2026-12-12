@@ -15,6 +15,8 @@ namespace Game.App.Drywake
         const float Cell = .5f;
         readonly VoxelBank stone, works;
         readonly Sand ownedDunes;
+        readonly CableWorks rigging;
+        internal void Animate(float seconds) => rigging?.Update(this,seconds);
         Sand dunes;
         readonly List<int3> seeds = new List<int3>();
         readonly List<int3> footings = new List<int3>();
@@ -26,6 +28,7 @@ namespace Game.App.Drywake
             dunes = sand;
             stone = (sand ?? ownedDunes).Bank;
             works = new VoxelBank(parent,surface,4);
+            if (surface != null) rigging = new CableWorks(parent,surface);
         }
 
         internal static float Noise(int x,int y) => ((math.hash(new int2(x,y))&1023u)/1023f)-.5f;
@@ -172,6 +175,7 @@ namespace Game.App.Drywake
 
         public void Dispose()
         {
+            rigging?.Dispose();
             ownedDunes?.Dispose();
             works.Dispose();
         }
