@@ -21,7 +21,8 @@ namespace Game.App.Drywake
         PilotHud hud;
         Camera eye;
         DriveInput controls;
-        float accumulator, yaw, pitch;
+        double tickFraction;
+        float yaw, pitch;
         float idle;
         int block, turn, action;
         bool recovery, confirm;
@@ -128,6 +129,16 @@ namespace Game.App.Drywake
             return false;
         }
 
+        // Work in ticks, keeping the fractional part across render frames.
+        // Repeated float subtraction could lose the sixth step of a long frame.
+        internal static int AccumulateTicks(ref double fraction, float dt)
+        {
+            fraction += Math.Min(SimTime.MaxTicksPerFrame, (double)dt * SimTime.TicksPerSecond);
+            int ticks = (int)fraction;
+            fraction -= ticks;
+            return ticks;
+        }
+
         void Update()
         {
             if (!CaptureReady()) return;
@@ -211,10 +222,9 @@ namespace Game.App.Drywake
             controls.Interact|=keys.Pressed("f");
             controls.Recover|=keys.Pressed("r");
             controls.Cut=!building && keys.Down("x");
-            accumulator+=dt;
-            while (accumulator>=DriveSimulation.TickDelta)
+            int ticks = AccumulateTicks(ref tickFraction, dt);
+            for (int tick = 0; tick < ticks; ++tick)
             {
-                accumulator-=DriveSimulation.TickDelta;
                 bool foot=sim.OnFoot;
                 controls.Yaw=foot ? yaw : sim.Active.Body.Yaw+yaw;
                 controls.Pitch=pitch;
@@ -243,7 +253,7 @@ namespace Game.App.Drywake
 
         void Present(float dt)
         {
-            float blend=proof!=null || study!=null || tour!=null ? 1 : accumulator/DriveSimulation.TickDelta;
+            float blend=proof!=null || study!=null || tour!=null ? 1 : (float)tickFraction;
             view.Present(first,building,yaw,pitch,dt,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced);

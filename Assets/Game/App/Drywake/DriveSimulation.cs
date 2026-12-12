@@ -48,7 +48,7 @@ namespace Game.App.Drywake
 
     internal sealed partial class DriveSimulation
     {
-        internal const float TickDelta = 1f / 60f;
+        internal const float TickDelta = Game.Core.SimTime.FixedTimestep;
         readonly Valley world;
         readonly GroundSession session;
         internal readonly MotorPool[] Rides;

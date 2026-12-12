@@ -7,6 +7,51 @@ namespace Game.Tests.EditMode.App
     [Category("Drywake")]
     public sealed class DrywakeAttitudeTests
     {
+        [TestCase(10)]
+        [TestCase(30)]
+        [TestCase(120)]
+        [TestCase(144)]
+        public void FixedInputs_ProduceIdenticalMotionThroughMissedFramesAndCatchUp(int fps)
+        {
+            using var reference = DrywakeHandlingTests.Create(GarageDesigns.Vandal);
+            using var actual = DrywakeHandlingTests.Create(GarageDesigns.Vandal);
+            var road = new DrywakeHandlingTests.Road();
+            Replay(reference, 60);
+            Replay(actual, fps);
+            Assert.That(actual.Body.Position, Is.EqualTo(reference.Body.Position));
+            Assert.That(actual.Body.Rotation, Is.EqualTo(reference.Body.Rotation));
+            Assert.That(actual.Body.Velocity, Is.EqualTo(reference.Body.Velocity));
+            Assert.That(actual.Motion.Boost, Is.EqualTo(reference.Motion.Boost));
+
+            void Replay(MotorPool ride, int hz)
+            {
+                double fraction = 0;
+                int ticks = 0, edges = 0;
+                var input = new DriveInput();
+                for (int frame = 0; frame < 4 * hz; frame++)
+                {
+                    // Changes on half-second boundaries are representable at every rate.
+                    int segment = 2 * frame / hz;
+                    input.Throttle = segment < 7 ? 1 : 0;
+                    input.Steer = segment == 2 ? 1 : segment == 3 ? -1 : 0;
+                    input.AirControl = new Vector3(input.Throttle, 0, -input.Steer);
+                    input.Boost = segment == 4;
+                    input.Brake = segment == 7;
+                    input.Interact |= frame == hz;
+                    int steps = DrywakePlayer.AccumulateTicks(ref fraction, 1f / hz);
+                    for (int i = 0; i < steps; i++)
+                    {
+                        if (input.Interact) ++edges;
+                        ride.Motion.Step(ride.Body, input, road);
+                        input.Consume();
+                        ++ticks;
+                    }
+                }
+                Assert.That(ticks, Is.EqualTo(240));
+                Assert.That(edges, Is.EqualTo(1));
+            }
+        }
+
         [TestCase(GarageDesigns.Keel, 1)]
         [TestCase(GarageDesigns.Splinter, -1)]
         [TestCase(GarageDesigns.Vandal, 1)]
