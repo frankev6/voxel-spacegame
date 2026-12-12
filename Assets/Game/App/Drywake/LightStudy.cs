@@ -43,6 +43,22 @@ namespace Game.App.Drywake
             }
             int n=(frame-1)%span;
             chase=frame>span;
+            if (chase && movie)
+            {
+                // Drive the real jump line with the ordinary chase camera. Accelerate only the sky clock.
+                if (n==0)
+                {
+                    sim.ReturnHome();
+                    keel.Place(Belfry.Pitch(0));
+                    sim.Diver.Position=new Vector3(2.3f,.04f,0);
+                    world.Step(new DriveInput { Interact=true,Aim=new Ray(sim.Diver.Position+Vector3.up*1.55f,Vector3.left) });
+                    if (sim.Active!=keel || !sim.Driver) throw new InvalidOperationException("Driver must occupy Keel");
+                }
+                cycle.SetTime(n/(float)(span-1));
+                for (int k=0;k<2;k++) world.Step(new DriveInput {Throttle=1,Boost=n>60 && n<88});
+                Snap("drive"+n.ToString("D4"));
+                return;
+            }
             mark=chase ? new Vector3(160,0,41) : new Vector3(153,0,70);
             if (n==0)
             {
@@ -55,30 +71,31 @@ namespace Game.App.Drywake
                 {
                     var truck=sim.Rides[9];
                     truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-14.253f),Quaternion.Euler(0,-176,0)));
-                    truck.Body.Velocity=Vector3.back*(movie?9:6);
-                    keel.Body.Velocity=Vector3.back*(movie?9:5);
-                    sim.Diver.Velocity=Vector3.up*4+Vector3.back*(movie?9:5);
+                    truck.Body.Velocity=Vector3.back*6;
+                    keel.Body.Velocity=Vector3.back*5;
+                    sim.Diver.Velocity=Vector3.up*4+Vector3.back*5;
                 }
             }
             float phase=movie ? n/(float)(span-1) : n<16 ? 0 : n<20 ? .229f : .5f;
             cycle.SetTime(phase);
             int steps=movie ? 2 : n<=15 ? 1 : 0;
             for (int i=0;i<steps;i++)
-                world.Step(new DriveInput {Yaw=sim.Diver.Yaw,Jump=chase && (!movie || n<21 || (n>85 && n<118))});
-            if (movie && n<span && frame<=2*span) Snap((chase?"drive":"park")+n.ToString("D4"));
+                world.Step(new DriveInput {Yaw=sim.Diver.Yaw,Jump=chase});
+            if (movie) Snap("park"+n.ToString("D4"));
             else if (!movie && n>=15 && (n&3)==3) Snap((n<16 ? "enamel" : n<20 ? "sundown" : "midnight")+(chase?"-chase":""));
         }
 
         void Snap(string name)=>ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
 
-        internal void Lens(Camera eye,DriveSimulation sim)
+        internal void Lens(Camera eye)
         {
             // Unity's local right points toward -X when looking down -Z. Reflect the stage once.
+            if (chase && movie) return;
             if (chase)
             {
                 var forward=new Vector3(.128671f,-.137648f,-.982088f);
                 var up=new Vector3(-.027116f,.989462f,-.142234f);
-                var offset=movie?sim.Rides[0].Body.Position-new Vector3(-.41f,0,.62f):mark;
+                var offset=mark;
                 eye.transform.SetPositionAndRotation(offset+new Vector3(-1.04f,4.22f,10.51f),
                     Quaternion.LookRotation(forward,up));
                 eye.fieldOfView=48.3414f;

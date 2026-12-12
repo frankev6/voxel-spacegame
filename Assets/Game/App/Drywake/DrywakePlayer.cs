@@ -30,6 +30,7 @@ namespace Game.App.Drywake
         bool first, building, paused;
         DrywakeProof proof;
         LightStudy study;
+        PlaygroundTour tour;
         RoadWires wires;
 
         internal DriveSimulation Simulation => valley?.Sim;
@@ -63,13 +64,16 @@ namespace Game.App.Drywake
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
             effects = new Slipstream(Dust,view.Pack);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
-            if (study!=null) hud.Toggle();
+            string[] args=Environment.GetCommandLineArgs();
+            int index=Array.IndexOf(args,"-drywakeTour");
+            if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1]);
+            if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
-            if (proof == null && study==null) motor = gameObject.AddComponent<MotorAudio>();
+            if (proof == null && study==null && tour==null) motor = gameObject.AddComponent<MotorAudio>();
             ghost = models.Show("0", transform,Vector3.zero,2);
             ghost.localScale = Vector3.one*.89f;
-            Lock(proof == null && study==null);
+            Lock(proof == null && study==null && tour==null);
             Present(.016f);
             GameLog.Info(LogCategories.Boot,"DRYWAKE READY t="+Time.realtimeSinceStartup);
         }
@@ -82,7 +86,7 @@ namespace Game.App.Drywake
 
         void OnApplicationFocus(bool focus)
         {
-            if (Application.isBatchMode || valley == null || proof != null || study != null) return;
+            if (Application.isBatchMode || valley == null || proof != null || study != null || tour != null) return;
             if (!focus) paused = true;
             Lock(focus && !paused);
         }
@@ -113,7 +117,7 @@ namespace Game.App.Drywake
         int waitFrames;
         bool CaptureReady()
         {
-            if (study==null && proof==null) return true;
+            if (study==null && proof==null && tour==null) return true;
             bool stills=study!=null && !study.Movie;
             int width=stills?2048:1280, height=stills?1200:720;
             if (Screen.width==width && Screen.height==height && !Screen.fullScreen) return true;
@@ -126,12 +130,24 @@ namespace Game.App.Drywake
         {
             if (!CaptureReady()) return;
             var sim=valley.Sim;
+            if (tour!=null)
+            {
+                try { tour.Advance(valley,sky,ref yaw,ref pitch); }
+                catch (InvalidOperationException e)
+                {
+                    GameLog.Info(LogCategories.Test,e.Message);
+                    Application.Quit(1);
+                    return;
+                }
+                Present(1f/30f);
+                return;
+            }
             if (study!=null)
             {
                 study.Advance(valley,sky);
                 pitch=yaw=0;
                 Present(1f/30f);
-                study.Lens(eye,sim);
+                study.Lens(eye);
                 return;
             }
             if (proof!=null)
@@ -211,7 +227,7 @@ namespace Game.App.Drywake
 
         void Present(float dt)
         {
-            float blend=proof!=null || study!=null ? 1 : accumulator/DriveSimulation.TickDelta;
+            float blend=proof!=null || study!=null || tour!=null ? 1 : accumulator/DriveSimulation.TickDelta;
             view.Present(first,building,yaw,pitch,dt,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced);

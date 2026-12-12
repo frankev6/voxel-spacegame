@@ -64,6 +64,7 @@ Shader "Drywake/Ochre"
                 }
                 return 1.-smoothstep(.008,.065,nearest.y-nearest.x);
             }
+            int _RoadLamps;
             float4 _Almanac;
             float4 _RoadBeam, _RoadAim;
             float headlights(float3 p)
@@ -285,17 +286,26 @@ Shader "Drywake/Ochre"
                     float nearby=exp(-.036*pool);
                     float wash=smoothstep(.11,.53,ndl*shade);
                     float reflected=nearby*(.17+.83*wash);
-                    float3 apricot=float3(.841,.247,.061)*pigment;
-                    float3 frost=float3(.019,.137,.263);
+                    float3 apricot=float3(.76,.52,.22)*pigment;
+                    float3 frost=float3(.022,.177,.326);
                     col+=reflected*(apricot*dusk+frost*night);
                     float3 spill=i.pos-_Underbody-3.34*_Bonnet;
                     float scatter=exp(-.46*dot(spill,spill));
                     col+=night*float3(.362,.019,.028)*scatter;
+                    col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
+                    // Warm spill along the freight road fades at the foot of each lamp.
+                    float row=round((i.pos.z-12.)*.25);
+                    float2 lampPos=float2(154.+20.*fmod(row,2.),12.+4.*row);
+                    float2 delta=i.pos.xz-lampPos;
+                    float footprint=exp(-.41*dot(delta,delta))*step(0.,row)*step(row,11.)*
+                        ((_RoadLamps>>(int)clamp(row,0.,11.))&1);
+                    col+=night*float3(.094,.082,.114)*footprint;
+
                 }
                 if (kind!=1 && kind<5)
                 {
                     // A narrow navy lip at grazing angles complements the screen contours.
-                    float lip=1.-smoothstep(.014,.102,saturate(dot(n,v)));
+                    float lip=1.-smoothstep(.035,.215,saturate(dot(n,v)));
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.929,.157,.095),dusk);

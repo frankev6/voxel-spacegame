@@ -11,7 +11,7 @@ namespace Game.App.Drywake
         readonly string folder;
         readonly bool film;
         int frame, state, seconds;
-        bool exchange, crossed, secondLens;
+        bool exchange, crossed, secondLens, resetForRun;
         float air;
         internal bool Hide => frame>2;
         internal bool Hidden;
@@ -39,7 +39,20 @@ namespace Game.App.Drywake
                 Snap("driver");
                 return;
             }
-            if (film && state<4) Snap("frame"+frame.ToString("D4"));
+            if (resetForRun)
+            {
+                // Start the independent regression on a new render frame after the transfer film ends.
+                resetForRun=false;
+                s.ReturnHome();
+                var keel=s.Rides[0];
+                keel.Place(Belfry.Pitch(0));
+                s.Diver.Position=new Vector3(2.3f,.04f,0);
+                var seat=keel.Parts.Find(GarageDesigns.Driver);
+                valley.Step(new DriveInput {Interact=true,Aim=new Ray(s.Diver.Position+Vector3.up*1.55f,Vector3.left)});
+                if (s.Active!=keel || s.Seat!=seat) { End(false,"regression entry"); return; }
+                state++; seconds=0; yaw=pitch=0;
+            }
+            if (film && state<4) ScreenCapture.CaptureScreenshot(Path.Combine(folder,FramePath()));
             if (frame==2) Snap("start");
             if (frame==6) Snap("yard");
             if (frame<10) return;
@@ -91,15 +104,8 @@ namespace Game.App.Drywake
                 if (state==1 && s.OnFoot) { Snap("eject"); state++; seconds=0; }
                 if (state==3 && seconds>=122)
                 {
-                    // Independent regression from the original approach. Transfer above has no teleport or reset.
-                    s.Exit(false);
-                    var keel=s.Rides[0];
-                    keel.Place(Belfry.Pitch(0));
-                    s.Diver.Position=new Vector3(2.3f,.04f,0);
-                    var seat=keel.Parts.Find(p=>GarageDesigns.IsSeat(p.Type)&&GarageDesigns.Driver(p));
-                    valley.Step(new DriveInput {Interact=true,Aim=new Ray(s.Diver.Position+Vector3.up*1.55f,Vector3.left)});
-                    if (s.Active!=keel || s.Seat!=seat) { End(false,"regression entry"); return; }
-                    state++; seconds=0; yaw=pitch=0;
+                    resetForRun=true;
+                    return;
                 }
                 if (state==4)
                 {
@@ -118,8 +124,8 @@ namespace Game.App.Drywake
                     if (z>307 || seconds>1250)
                     {
                         crossed=z>307;
-                        s.Exit(false);
-                        s.Diver.Position=new Vector3(-20,1.3f,46);
+                        s.ReturnHome();
+                        s.Diver.Position=new Vector3(-20,.009f,46);
                         s.Diver.Save();
                         first=true; yaw=pitch=0;
                         state++; seconds=0;
@@ -129,7 +135,7 @@ namespace Game.App.Drywake
                 }
                 if (state==5 && seconds==8)
                 {
-                    valley.Step(new DriveInput {Cut=true,Aim=new Ray(new Vector3(-20,1.3f,46),Vector3.forward)});
+                    valley.Step(new DriveInput {Cut=true,Aim=new Ray(s.Diver.Position+Vector3.up*1.649f,Vector3.forward)});
                     Snap("basalt-after");
                 }
                 if (state==5 && seconds>=24)
@@ -144,13 +150,20 @@ namespace Game.App.Drywake
 
         readonly System.Collections.Generic.HashSet<string> captured=new System.Collections.Generic.HashSet<string>();
         bool Have(string key)=>captured.Contains(key);
+        string FramePath() => "frame"+frame.ToString("D4")+".png";
+        readonly System.Collections.Generic.Dictionary<string,string> stills=new System.Collections.Generic.Dictionary<string,string>();
         void Snap(string key)
         {
             captured.Add(key);
+            // Unity accepts a single filename per frame. Reuse the exact movie frame as the still.
+            if (film && state<4) { stills[key]=FramePath(); return; }
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,key+".png"));
         }
         void End(bool ok,string message)
         {
+            if (ok)
+                foreach (var still in stills)
+                    File.Copy(Path.Combine(folder,still.Value),Path.Combine(folder,still.Key+".png"),true);
             GameLog.Info(LogCategories.Test,message);
             File.WriteAllText(Path.Combine(folder,"result.txt"),(ok?"PASS ":"FAIL ")+message);
             Application.Quit(ok?0:1);
