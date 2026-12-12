@@ -1101,6 +1101,15 @@ Internal targets (Burst, safety off, reference machine): point event ≤ 2 µs; 
   - [x] Focused correctness checks and compile pass.
 - **Tests:** Differential selection checks for idle, removed and retained-seed grids; paired 92-grid and larger production-job measurements.
 
+### DMG-020 — Historical ship core thresholds and capacity checks
+- **Milestone:** M4
+- **Tier:** standard
+- **Depends on:** `DMG-013`, `SPEC-51`
+- **Do:** Record the core floor described in step 1a above and the corresponding Blueprint Lab capacity checks. This entry identifies the completed space-game task referenced by ABL-006. It adds no requirement to Drywake.
+- **Files:** At `df4a4224`, `CoreParams.cs`, `ShipDeathSystem.cs`, `FullValidator.cs` and `CoreCapacityBuilder.cs`.
+- **Acceptance criteria:** A ship that has reached its minimum becomes a wreck if its live cell count falls below that threshold. Stations and undersized test rigs stay exempt. Shipped blueprints fit their cores.
+- **Tests:** Historical `CoreParamsTests`, `CoreFitContentTests` and ship death checks recorded in the ledger on 2026-10-18.
+
 ## 10. Open questions
 
 | # | Question | Default if unanswered | Decider | Answer |
