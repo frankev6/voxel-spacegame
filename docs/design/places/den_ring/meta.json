@@ -17,7 +17,7 @@
   {
    "name": "overview",
    "kind": "overview",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/overview.jpg",
+   "path": "img/overview.jpg",
    "eye": [
     780.0,
     -988.0,
@@ -41,7 +41,7 @@
   {
    "name": "plan0",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/plan0.jpg",
+   "path": "img/plan0.jpg",
    "eye": [
     0.0,
     0.0,
@@ -68,7 +68,7 @@
   {
    "name": "plan1",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/plan1.jpg",
+   "path": "img/plan1.jpg",
    "eye": [
     0.0,
     0.0,
@@ -95,7 +95,7 @@
   {
    "name": "section0",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/section0.jpg",
+   "path": "img/section0.jpg",
    "eye": [
     0.0,
     2000,
@@ -122,7 +122,7 @@
   {
    "name": "section1",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/section1.jpg",
+   "path": "img/section1.jpg",
    "eye": [
     2000,
     0.0,
@@ -149,7 +149,7 @@
   {
    "name": "poi01",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi01.jpg",
+   "path": "img/poi01.jpg",
    "eye": [
     190,
     -230,
@@ -173,7 +173,7 @@
   {
    "name": "poi02",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi02.jpg",
+   "path": "img/poi02.jpg",
    "eye": [
     150,
     -60,
@@ -197,7 +197,7 @@
   {
    "name": "poi03",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi03.jpg",
+   "path": "img/poi03.jpg",
    "eye": [
     370.8379890007493,
     0.0,
@@ -221,7 +221,7 @@
   {
    "name": "poi04",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi04.jpg",
+   "path": "img/poi04.jpg",
    "eye": [
     70,
     -70,
@@ -245,7 +245,7 @@
   {
    "name": "poi05",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi05.jpg",
+   "path": "img/poi05.jpg",
    "eye": [
     -340,
     -60,
@@ -269,7 +269,7 @@
   {
    "name": "poi06",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi06.jpg",
+   "path": "img/poi06.jpg",
    "eye": [
     350,
     -60,
@@ -293,7 +293,7 @@
   {
    "name": "poi07",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi07.jpg",
+   "path": "img/poi07.jpg",
    "eye": [
     560,
     -380,
@@ -317,7 +317,7 @@
   {
    "name": "poi08",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi08.jpg",
+   "path": "img/poi08.jpg",
    "eye": [
     0,
     -30,
@@ -341,7 +341,7 @@
   {
    "name": "poi09",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/poi09.jpg",
+   "path": "img/poi09.jpg",
    "eye": [
     0,
     -380,
@@ -365,7 +365,7 @@
   {
    "name": "view00",
    "kind": "view",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_ring/img/view00.jpg",
+   "path": "img/view00.jpg",
    "eye": [
     700,
     -1300,

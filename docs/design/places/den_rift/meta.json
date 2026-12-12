@@ -17,7 +17,7 @@
   {
    "name": "overview",
    "kind": "overview",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/overview.jpg",
+   "path": "img/overview.jpg",
    "eye": [
     1160.0,
     -1444.0,
@@ -41,7 +41,7 @@
   {
    "name": "plan0",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan0.jpg",
+   "path": "img/plan0.jpg",
    "eye": [
     20.0,
     0.0,
@@ -68,7 +68,7 @@
   {
    "name": "plan1",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan1.jpg",
+   "path": "img/plan1.jpg",
    "eye": [
     20.0,
     0.0,
@@ -95,7 +95,7 @@
   {
    "name": "plan2",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/plan2.jpg",
+   "path": "img/plan2.jpg",
    "eye": [
     20.0,
     0.0,
@@ -122,7 +122,7 @@
   {
    "name": "section0",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/section0.jpg",
+   "path": "img/section0.jpg",
    "eye": [
     2020,
     0.0,
@@ -149,7 +149,7 @@
   {
    "name": "section1",
    "kind": "plans",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/section1.jpg",
+   "path": "img/section1.jpg",
    "eye": [
     20.0,
     1850,
@@ -176,7 +176,7 @@
   {
    "name": "poi01",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi01.jpg",
+   "path": "img/poi01.jpg",
    "eye": [
     -210,
     10,
@@ -200,7 +200,7 @@
   {
    "name": "poi02",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi02.jpg",
+   "path": "img/poi02.jpg",
    "eye": [
     96,
     -40,
@@ -224,7 +224,7 @@
   {
    "name": "poi03",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi03.jpg",
+   "path": "img/poi03.jpg",
    "eye": [
     40,
     -40,
@@ -248,7 +248,7 @@
   {
    "name": "poi04",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi04.jpg",
+   "path": "img/poi04.jpg",
    "eye": [
     -60,
     -150,
@@ -272,7 +272,7 @@
   {
    "name": "poi05",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi05.jpg",
+   "path": "img/poi05.jpg",
    "eye": [
     0,
     -830,
@@ -296,7 +296,7 @@
   {
    "name": "poi06",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi06.jpg",
+   "path": "img/poi06.jpg",
    "eye": [
     -30,
     -460,
@@ -320,7 +320,7 @@
   {
    "name": "poi07",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi07.jpg",
+   "path": "img/poi07.jpg",
    "eye": [
     289.6470588235294,
     260,
@@ -344,7 +344,7 @@
   {
    "name": "poi08",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi08.jpg",
+   "path": "img/poi08.jpg",
    "eye": [
     48.85714285714286,
     530,
@@ -368,7 +368,7 @@
   {
    "name": "poi09",
    "kind": "inside",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/poi09.jpg",
+   "path": "img/poi09.jpg",
    "eye": [
     -300,
     -60,
@@ -392,7 +392,7 @@
   {
    "name": "view00",
    "kind": "view",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/view00.jpg",
+   "path": "img/view00.jpg",
    "eye": [
     180,
     20,
@@ -416,7 +416,7 @@
   {
    "name": "view01",
    "kind": "view",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift/img/view01.jpg",
+   "path": "img/view01.jpg",
    "eye": [
     240,
     -60,

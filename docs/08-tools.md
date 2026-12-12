@@ -52,6 +52,27 @@ Use `playmode` in the command and watched names for runtime tests. Use a fresh g
 
 If project guards flag settings, inspect the diff and use **Game → Project Setup → Apply Required Settings** for the affected checkout. Keep the single Drywake scene. Check the active log and any modal dialog if the CLI cannot reach an open Editor.
 
+### Replaying the standard PlayMode cases on Metal
+
+With the Editor closed, start from the fresh XML of a full, unfiltered headless PlayMode run from this same source. The command below reuses its case names, including the skipped cases. It avoids silently adding performance fixtures that share a class with a functional test. Run it in zsh with a fresh `$run` directory from §2.
+
+```sh
+source tools/_env.sh
+cp Logs/test-results/playmode.xml "$run/headless.xml"
+cases=$(python3 -c 'import sys, xml.etree.ElementTree as ET
+names = [t.attrib["fullname"] for t in ET.parse(sys.argv[1]).iter("test-case")]
+print(";".join(names))' "$run/headless.xml")
+if [[ -n "$cases" ]]; then
+  python3 tools/guard-drywake.py --log "$run/gpu-guard.log" \
+    --watch "$run/gpu.log" --timeout 360 -- python3 tools/unity_tool_lock.py "$PWD" -- \
+    "$(unity_editor)" -batchmode -force-gfx-mt -projectPath "$PWD" -runTests \
+    -testPlatform PlayMode -testFilter "$cases" -testResults "$run/gpu.xml" \
+    -logFile "$run/gpu.log" &
+fi
+```
+
+After the guard exits, use `python3 tools/test_summary.py "$run/gpu.xml"` and compare the case names with `headless.xml`. Investigate any missing case, failure or graphics warning. Keep shader screenshots separate from the Drywake visual comparison. When an intentional material change invalidates an engine reference, inspect both captures and compare foreground coverage before recording a new baseline. Retain the thresholds and rerun against that reference.
+
 ## 4. Build and prove the Mac player
 
 Close the Editor for this checkout. From the same shell, launch the build after earlier jobs finish.

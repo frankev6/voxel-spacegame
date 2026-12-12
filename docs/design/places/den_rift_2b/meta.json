@@ -17,7 +17,7 @@
   {
    "name": "flight_0_0",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_0.jpg",
+   "path": "img/flight_0_0.jpg",
    "eye": [
     -1454.024658203125,
     29.294496536254883,
@@ -41,7 +41,7 @@
   {
    "name": "flight_0_1",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_1.jpg",
+   "path": "img/flight_0_1.jpg",
    "eye": [
     -1194.367919921875,
     -9.527935028076172,
@@ -65,7 +65,7 @@
   {
    "name": "flight_0_2",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_2.jpg",
+   "path": "img/flight_0_2.jpg",
    "eye": [
     -937.3468017578125,
     71.7200698852539,
@@ -89,7 +89,7 @@
   {
    "name": "flight_0_3",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_3.jpg",
+   "path": "img/flight_0_3.jpg",
    "eye": [
     -667.3906860351562,
     -19.96637725830078,
@@ -113,7 +113,7 @@
   {
    "name": "flight_0_4",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_4.jpg",
+   "path": "img/flight_0_4.jpg",
    "eye": [
     -395.3253173828125,
     40.07229232788086,
@@ -137,7 +137,7 @@
   {
    "name": "flight_0_5",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_0_5.jpg",
+   "path": "img/flight_0_5.jpg",
    "eye": [
     -91.50179290771484,
     53.00358963012695,
@@ -161,7 +161,7 @@
   {
    "name": "flight_1_0",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_1_0.jpg",
+   "path": "img/flight_1_0.jpg",
    "eye": [
     -1403.739990234375,
     41.4190788269043,
@@ -185,7 +185,7 @@
   {
    "name": "flight_1_1",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_1_1.jpg",
+   "path": "img/flight_1_1.jpg",
    "eye": [
     -1025.18798828125,
     3.740597724914551,
@@ -209,7 +209,7 @@
   {
    "name": "flight_1_2",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_1_2.jpg",
+   "path": "img/flight_1_2.jpg",
    "eye": [
     -645.5182495117188,
     18.29744529724121,
@@ -233,7 +233,7 @@
   {
    "name": "flight_1_3",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_1_3.jpg",
+   "path": "img/flight_1_3.jpg",
    "eye": [
     -266.0,
     10.0,
@@ -257,7 +257,7 @@
   {
    "name": "flight_2_0",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_2_0.jpg",
+   "path": "img/flight_2_0.jpg",
    "eye": [
     -200.59988403320312,
     59.8000373840332,
@@ -281,7 +281,7 @@
   {
    "name": "flight_2_1",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_2_1.jpg",
+   "path": "img/flight_2_1.jpg",
    "eye": [
     -127.34406280517578,
     88.0728759765625,
@@ -305,7 +305,7 @@
   {
    "name": "flight_2_2",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_2_2.jpg",
+   "path": "img/flight_2_2.jpg",
    "eye": [
     -32.32360076904297,
     101.54045104980469,
@@ -329,7 +329,7 @@
   {
    "name": "flight_2_3",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_2_3.jpg",
+   "path": "img/flight_2_3.jpg",
    "eye": [
     40.242454528808594,
     101.29003143310547,
@@ -353,7 +353,7 @@
   {
    "name": "flight_2_4",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_2_4.jpg",
+   "path": "img/flight_2_4.jpg",
    "eye": [
     104.20661163330078,
     69.34504699707031,
@@ -377,7 +377,7 @@
   {
    "name": "flight_3_0",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_3_0.jpg",
+   "path": "img/flight_3_0.jpg",
    "eye": [
     -42.545658111572266,
     -111.64349365234375,
@@ -401,7 +401,7 @@
   {
    "name": "flight_3_1",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_3_1.jpg",
+   "path": "img/flight_3_1.jpg",
    "eye": [
     -6.32009220123291,
     -184.15890502929688,
@@ -425,7 +425,7 @@
   {
    "name": "flight_3_2",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_3_2.jpg",
+   "path": "img/flight_3_2.jpg",
    "eye": [
     0.0,
     -254.0,
@@ -449,7 +449,7 @@
   {
    "name": "flight_3_3",
    "kind": "flight",
-   "path": "/Users/frank/DEV/voxel-spacegame/.claude/worktrees/den-heist-design-31cb53/docs/design/places/den_rift_2b/img/flight_3_3.jpg",
+   "path": "img/flight_3_3.jpg",
    "eye": [
     0.0,
     -334.0,
