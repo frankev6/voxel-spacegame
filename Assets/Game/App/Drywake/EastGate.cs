@@ -27,7 +27,7 @@ namespace Game.App.Drywake
             }
             for (int i=0;i<12;i++)
             {
-                int side=(i%2==0?-1:1), x=164+side*10, z=12+i*4;
+                int side=(i%2==0?-1:1), x=side<0 ? 154 : 176, z=12+i*4;
                 works.Box(x,-1,z,x+.25f,1.75f,z+.25f,Belfry.Steel);
                 works.Box(x,.5f,z,x+.25f,.75f,z+.25f,Belfry.Oxide);
                 works.Box(x,1.5f,z,x+.25f,2,z+.25f,Belfry.Lamp);

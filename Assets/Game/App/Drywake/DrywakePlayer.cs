@@ -67,7 +67,7 @@ namespace Game.App.Drywake
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
             int index=Array.IndexOf(args,"-drywakeTour");
-            if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1]);
+            if (index>=0 && index+1<args.Length) tour=new PlaygroundTour(args[index+1],Array.IndexOf(args,"-drywakeSprint")>=0);
             if (study!=null || tour!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
@@ -159,10 +159,16 @@ namespace Game.App.Drywake
                 Present(1f/30f);
                 return;
             }
-            if (paused) Pause();
+            if (paused)
+            {
+                Pause();
+                if (!paused) return; // Consume the menu click or recovery key before the workshop.
+            }
             else if (keys.Pressed("escape") || keys.Pressed("g"))
             {
                 paused=true;
+                action=0;
+                controls=default;
                 recovery=keys.Pressed("g");
                 Lock(false);
             }
@@ -217,7 +223,8 @@ namespace Game.App.Drywake
                 if (controls.Recovery==4 || foot && controls.Recover) { yaw=0; pitch=12; }
                 else if (foot!=sim.OnFoot)
                 {
-                    yaw=sim.OnFoot?controls.Yaw:0;
+                    var facing=eye.transform.forward;
+                    yaw=sim.OnFoot ? Mathf.Atan2(facing.x,facing.z)*Mathf.Rad2Deg : 0;
                     pitch=0;
                     building=false;
                 }

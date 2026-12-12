@@ -33,7 +33,7 @@ namespace Game.App.Drywake
         {
             int lamps=0;
             for (int i=0;i<12;i++)
-                if (world.Solid(new Vector3(i%2==0?154.125f:174.125f,1.875f,12.125f+i*4))) lamps|=1<<i;
+                if (world.Solid(new Vector3(i%2==0?154.125f:176.125f,1.875f,12.125f+i*4))) lamps|=1<<i;
             Shader.SetGlobalInteger("_RoadLamps",lamps);
             for (int i=0;i<spans.Length;i++)
             {

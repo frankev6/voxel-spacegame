@@ -8,6 +8,45 @@ namespace Game.Tests.EditMode.App
     [Category("Drywake")]
     public sealed class DrywakePlaygroundTests
     {
+        [Test]
+        public void Kite_HoldingBoostAfterTheJumpStartsTheRearEngines()
+        {
+            using var kite=DrywakeHandlingTests.Create(GarageDesigns.Kite);
+            var air=new DrywakeHandlingTests.Road {Gap=true};
+            DrywakeHandlingTests.Advance(kite,air,1,boost:true);
+            Assert.That(kite.Motion.Jumping);
+            DrywakeHandlingTests.Advance(kite,air,32,boost:true);
+            Assert.That(kite.Motion.Boosting && !kite.Motion.Jumping);
+            Assert.That(kite.Motion.JetCharge,Is.LessThan(.98f));
+            Assert.That(kite.Body.Velocity.z,Is.GreaterThan(3f));
+            Assert.That(kite.Motion.Boost,Is.InRange(.05f,.25f));
+        }
+
+        [Test]
+        public void Vandal_LocalRestoreOnStepsAndFailedRestoreUnderObstruction()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            var bike=valley.Rides[GarageDesigns.Vandal];
+            var start=new Vector3(27,15.4f,129);
+            bike.Place(new Pose(start,Quaternion.Euler(0,180,0)));
+            valley.Step(default);
+            var driver=bike.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),bike,driver),bike,driver));
+            valley.Step(new DriveInput { Recovery=3 });
+            Assert.That(sim.Seat,Is.Not.SameAs(driver));
+            Assert.That((bike.Body.Position-start).magnitude,Is.LessThan(1.5f));
+            for (int i=0;i<60;i++) valley.Step(new DriveInput {Brake=true});
+            Assert.That(bike.Motion.Grounded);
+            Assert.That(bike.Body.Position.y,Is.GreaterThan(14));
+            Assert.That(sim.Exit(false));
+            sim.Diver.Position=new Vector3(50,478,50);
+            uint before=bike.Revision;
+            valley.Step(new DriveInput { Recovery=3 });
+            Assert.That(bike.Revision,Is.EqualTo(before));
+            Assert.That(sim.Message,Does.Contain("blocked"));
+        }
+
         [TestCase(GarageDesigns.Vandal)]
         [TestCase(GarageDesigns.Keel)]
         public void Jets_FireInFreeFallWithoutThrottle_AndStopWhenReleased(int design)

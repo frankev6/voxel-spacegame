@@ -21,6 +21,7 @@ namespace Game.App.Drywake
         readonly Dictionary<Fitting, Transform> controls = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting, Transform> flames = new Dictionary<Fitting, Transform>();
         readonly Dictionary<Fitting, Transform> gauges = new Dictionary<Fitting, Transform>();
+        readonly Dictionary<Fitting,Transform> guards = new Dictionary<Fitting,Transform>();
         Transform screen;
         int uprights;
 
@@ -86,6 +87,8 @@ namespace Game.App.Drywake
             }
             if (part.Structural)
             {
+                if (design==Keel && (part.Type==2 || part.Type==11) &&
+                    Mathf.Abs(p.x)==1.25f && p.y==1.875f) guards.Add(part,model);
                 AddTrim(part, model);
                 return;
             }
@@ -247,6 +250,7 @@ namespace Game.App.Drywake
                 Object.Destroy(spring.Link.gameObject);
                 springs.Remove(part);
             }
+            guards.Remove(part);
             controls.Remove(part);
             flames.Remove(part);
             gauges.Remove(part);
@@ -277,6 +281,20 @@ namespace Game.App.Drywake
                 var offset = Mathf.Abs(hub.x) < .1f ? Vector3.right * .23f : Vector3.zero;
                 Link(s.Coil, hub + offset, s.Scale);
                 Link(s.Link, hub - offset, s.Scale);
+            }
+            // The outer rolled lip follows the last part of the tyre stroke.
+            // Recompute from the mount each frame, including when a wheel is lost.
+            foreach (var guard in guards)
+            {
+                Vector3 anchor=guard.Key.Center;
+                foreach (var contact in motion.Contacts)
+                {
+                    if (Mathf.Abs(anchor.x-contact.Mount.Hub.x)>.25f ||
+                        Mathf.Abs(anchor.z-contact.Mount.Hub.z)>.75f) continue;
+                    anchor.y+=Mathf.Max(0,Mathf.Lerp(contact.PreviousTravel,contact.Travel,blend)-.10f);
+                    break;
+                }
+                guard.Value.localPosition=anchor;
             }
             foreach (var entry in controls)
                 entry.Value.localRotation = Saddle(entry.Key) ? Quaternion.Euler(0, motion.Steer * 18, 0) :

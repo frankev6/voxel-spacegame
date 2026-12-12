@@ -67,14 +67,16 @@ namespace Game.App.Drywake
             recoil+=(-145*bump-15*recoil)*dt;
             bump+=recoil*dt;
             if (Reduced) bump=recoil=0;
-            Quaternion look=Quaternion.Euler(pitch,(foot?0:first?body.Yaw:follow)+yaw,0);
+            var seatRotation=foot ? Quaternion.identity : GarageDesigns.Orientation(s.Seat);
+            Quaternion look=Quaternion.Euler(pitch,(foot?0:follow)+yaw,0);
             Vector3 eye;
             var pilot = foot ? pos+Vector3.up*1.649f :
-                pos+rotation*(GarageDesigns.Seat(s.Seat)+new Vector3(0,bike?.695f:.765f,bike?.38f:.035f));
+                pos+rotation*(GarageDesigns.Seat(s.Seat)+seatRotation*new Vector3(0,bike?.695f:.765f,bike?.38f:.035f));
             if (first)
             {
                 eye=pilot;
-                if (!foot && !Reduced) look=rotation*Quaternion.Euler(pitch+(bike?0:4),yaw,0);
+                if (!foot && !Reduced) look=rotation*seatRotation*Quaternion.Euler(pitch+(bike?0:4),yaw,0);
+                else if (!foot) look=look*seatRotation;
             }
             else
             {
@@ -85,7 +87,8 @@ namespace Game.App.Drywake
                     valley.Trace(pivot,shoulder,1.47f,out var stopRight);
                     pivot+=shoulder*Mathf.Max(0,(stopRight-pivot).magnitude-.23f);
                 }
-                float distance=foot?3.86f: (truck?19:bike?6.1f:8.35f)+(Reduced?0:speed*1.96f);
+                float distance=foot?3.86f: (truck?19:bike?5.9f:8.15f)+(Reduced?0:speed*1.18f);
+                if (!foot && !Reduced) pivot.y-=speed*(truck?.72f:bike?.29f:.39f);
                 Vector3 back=look*Quaternion.Euler(foot?10:14,0,0)*Vector3.back;
                 valley.Trace(pivot,back,distance,out var stop,ride);
                 float safe=Mathf.Max(.08f,(stop-pivot).magnitude-.23f);
@@ -93,7 +96,7 @@ namespace Game.App.Drywake
                 eye=pivot+back*arm;
                 look*=Quaternion.Euler((foot?6:9)*Mathf.Min(1,arm/2),0,0);
             }
-            float pressure=foot||Reduced ? 0 : speed*10+(ride.Motion.Boosting?4:0);
+            float pressure=foot||Reduced ? 0 : speed*(first?10:14)+(ride.Motion.Boosting?5:0);
             camera.fieldOfView=Mathf.Lerp(camera.fieldOfView,(first?76:64)+pressure,1-Mathf.Exp(-5*dt));
             camera.transform.SetPositionAndRotation(eye-Vector3.up*bump,look);
             lamps.transform.SetPositionAndRotation(pilot+rotation*Vector3.forward*(foot?.36f:1.7f),

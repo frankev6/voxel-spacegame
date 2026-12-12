@@ -43,11 +43,15 @@ namespace Game.App.Drywake
         Vector3 stockCentre, axleCentre;
         float axleVariance;
         int stockJets, stockBells, stockSupports;
-        bool hasBell;
+        bool hasBell,hasJet;
+        float bellCharge=1,jetCharge=1;
+        internal bool HasThrust => hasBell || hasJet;
+        internal float Boost => hasBell ? bellCharge : jetCharge;
+        internal float JetCharge => jetCharge;
+        internal bool Mixed => hasBell && hasJet;
         bool boostHeld, holdNose;
         int controlledAxes;
         internal float Speed, Steer, Slip, AirTime, LastJump, Impact;
-        internal float Boost = 1f;
         internal bool Grounded, Boosting;
         internal Vector3 ImpactPoint, ImpactNormal;
         internal bool Jumping => boostPulse > 0;
@@ -60,11 +64,12 @@ namespace Game.App.Drywake
             shape = current;
             GarageDesigns.ReadSupports(design, parts, mounts);
             jets.Clear();
-            hasBell = false;
+            hasBell = hasJet = false;
             foreach (var p in parts)
             {
                 if (p.Health <= 0 || !GarageDesigns.IsJet(p.Type)) continue;
                 hasBell |= p.Type == GarageDesigns.Bell;
+                hasJet |= p.Type != GarageDesigns.Bell;
                 jets.Add(p);
             }
             // Keep factory spring ratings and drive torque after a refit. Moving or
@@ -104,7 +109,7 @@ namespace Game.App.Drywake
         internal void Reset()
         {
             Speed = Steer = AirTime = Slip = LastJump = Impact = throttle = boostPulse = 0f;
-            Boost = 1f;
+            bellCharge = jetCharge = 1f;
             controlledAxes = 0;
             Grounded = Boosting = boostHeld = holdNose = false;
             for (int i = 0; i < Contacts.Count; ++i)
@@ -439,11 +444,13 @@ namespace Game.App.Drywake
 
         void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
         {
-            bool jump = hasBell;
-            bool fire = input.Boost && jets.Count > 0 && !(Bike && Grounded && input.Brake) &&
-                (jump ? !boostHeld && Boost >= .999f : (input.Throttle > 0f || !Grounded) && Boost > 0f);
-            boostHeld = input.Boost;
             boostPulse = Mathf.Max(0, boostPulse - Dt);
+            bool demand = input.Boost && !(Bike && Grounded && input.Brake);
+            bool jump = demand && hasBell && !boostHeld && bellCharge>=.999f;
+            bool jetBurn = demand && hasJet && !jump && !Jumping &&
+                (input.Throttle>0 || !Grounded) && jetCharge>0;
+            boostHeld = input.Boost;
+            bool fire = jump || jetBurn;
             if (fire)
             {
                 foreach (var jet in jets)
@@ -462,8 +469,8 @@ namespace Game.App.Drywake
                 if (jump) boostPulse = .22f;
             }
             Boosting = fire || Jumping;
-            Boost = Mathf.Clamp01(Boost + (fire ? jump ? -1f : -.37f * Dt :
-                !jump && input.Boost ? 0f : (jump ? .25f : .16f) * Dt));
+            bellCharge=jump ? 0f : Mathf.Min(1f,bellCharge+.25f*Dt);
+            jetCharge=Mathf.Clamp01(jetCharge+(jetBurn ? -.37f : demand ? 0f : .16f)*Dt);
         }
 
         void RecordImpact(float speed, Vector3 point, Vector3 normal)

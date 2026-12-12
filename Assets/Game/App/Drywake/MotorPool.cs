@@ -23,6 +23,7 @@ namespace Game.App.Drywake
         readonly Dictionary<Fitting,Transform> models = new Dictionary<Fitting,Transform>();
         readonly ModelLibrary art;
         readonly List<Fitting> original;
+        internal IReadOnlyList<Fitting> FactoryParts => original;
         internal int OriginalRadius { get; private set; }
         internal void PreviewOriginal(VoxelShape shape) => shape.Refit(original);
         internal int Radius, Quiet, HitDelay;

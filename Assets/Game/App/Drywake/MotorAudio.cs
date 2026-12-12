@@ -12,7 +12,7 @@ namespace Game.App.Drywake
         uint last;
         volatile int knock;
         int heard;
-        float phase, filtered, target, low, burst, sampleLength;
+        float phase, filtered, target, low, burst, sampleLength, spool, whistle, air, rush;
         uint sequence = 617u;
 
         void Awake() => sampleLength = 1f / Mathf.Max(8000,AudioSettings.outputSampleRate);
@@ -28,7 +28,8 @@ namespace Game.App.Drywake
             rpm=rig==null ? 27 : (rig.Design==9 ? 20 : 38)+57*Mathf.Repeat(speed/15f,1)+speed+load*17;
             jet=!quiet && (sim.Flying || rig!=null && rig.Motion.Boosting) ? .105f : 0;
             level=quiet || rig==null ? 0 : .046f+.095f*load;
-            wind=quiet ? 0 : Mathf.Clamp(.003f*gust.magnitude+.0026f*speed,.007f,.21f);
+            float pressure=Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,68,speed));
+            wind=quiet ? 0 : Mathf.Clamp(.003f*gust.magnitude+.23f*pressure,.007f,.26f);
             room=!quiet && valley.Trace(body.Position+Vector3.up*1.8f,Vector3.up,14,out _,rig,true) ? .34f : 0;
             float road=0;
             if (rig!=null)
@@ -55,11 +56,19 @@ namespace Game.App.Drywake
                 float motor = Mathf.Sin(x)+.4f*Mathf.Sin(2*x+.4f)+.17f*Mathf.Sin(4*x)+.07f*Mathf.Sin(9*x);
                 filtered += (level-filtered)*dt*23;
                 float sample = motor*filtered*(.68f+.42f*low) + (wind+burst)*low + jet*(noise*.31f+low);
+                // A spool rises behind the initial crack. Keep the higher air
+                // band under the motor at low speed and expose it on the salt.
+                spool+=(jet-spool)*dt*(jet>spool ? 19f : 6f);
+                whistle+=(173+spool*2200f+wind*480f)*dt;
+                if (whistle>=1) whistle-=1;
+                air+=(noise-air)*.32f;
+                rush+=(wind-rush)*dt*7f;
+                sample+=spool*(.38f*Mathf.Sin(whistle*6.28318f)+.67f*air)+rush*(air-low)*.83f;
                 sample+=scrub*(noise*.39f+low)+room*echo[cursor];
                 echo[cursor]=sample;
                 cursor=(cursor+1)%echo.Length;
                 burst *= 1-19*dt;
-                for (int c = 0; c < channels; ++c) data[i+c] = sample;
+                for (int c = 0; c < channels; ++c) data[i+c] = Mathf.Clamp(sample,-.94f,.94f);
             }
         }
     }

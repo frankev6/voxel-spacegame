@@ -35,22 +35,28 @@ namespace Game.App.Drywake
                 string title=(s.Active??s.Last)?.Name??"Diver";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nAll edits and damage will be lost.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Restore beside me    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
-                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nB   Build on foot    G   Recovery    H   Hide HUD\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
+                    "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     X   Excavate\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nShift   Thrust     Space   Stop spin\nRelease W after launch to pitch down\nB   Build on foot    G   Recovery    H   Hide HUD\n\nN   Day / night     M   Reduced motion    "+(reduced?"ON":"OFF")+"     ESC   Resume";
                 return;
             }
             var ride=s.Active;
             rig.text=build?"WORKSHOP    /    "+turn*90+"°":s.OnFoot?"DIVER   /   PACK":ride.Name.ToUpperInvariant();
             reading.text=build ? Labels[block] : s.OnFoot ? Mathf.RoundToInt(s.Fuel*100)+"%" :
                 Mathf.RoundToInt(ride.Body.Velocity.magnitude*3.6f)+" km/h";
+            string reserve="";
+            if (s.Driver && ride.Motion.HasThrust)
+            {
+                reserve="    /    "+(ride.Motion.Mixed?"Lift ":"")+Mathf.RoundToInt(ride.Motion.Boost*100)+"%";
+                if (ride.Motion.Mixed) reserve+="    Jet "+Mathf.RoundToInt(ride.Motion.JetCharge*100)+"%";
+            }
             fuel.text=build ? (at.Issue=="" ? "Ready" : at.Issue) : s.OnFoot ?
                 (s.Flying?"Thrust":s.OnDeck?"On deck":s.DiverGrounded?"On foot":"Airborne") :
-                (!s.Driver?"Passenger":(ride.Motion.Grounded?"Drive":"Airborne")+"    /    "+Mathf.RoundToInt(ride.Motion.Boost*100)+"%");
+                (!s.Driver?"Passenger":(ride.Motion.Grounded?"Drive":"Airborne")+reserve);
             string prompt=build?"Scroll   Part     Q   Rotate     Left   Fit     Right   Pull     E   Repair" :
                 s.OnFoot && s.FindSeat(look,out var target,out var seat) ? "F    "+target.Name+"    /    "+
                     (GarageDesigns.Saddle(seat)?"Saddle":GarageDesigns.Driver(seat)?"Drive":"Passenger"):
-                s.Driver && ride.Motion.AirTime>.18f ? "W/S   Pitch    A/D   Roll    Q/E   Yaw    Space   Stop spin" :
-                s.Driver && s.Tick<640 ? "Shift   Boost     Space   Brake     F   Exit     G   Recovery" :
-                s.OnFoot && s.Tick<640 ? "Space   Jump / hold for jets     F   Seat     Esc   Controls" : "";
+                s.Driver && ride.Motion.AirTime>.18f ? "W/S · Pitch    /    A/D · Roll    /    Q/E · Yaw    /    Space · Stop spin" :
+                s.Driver && s.Tick<640 ? (ride.Motion.HasThrust?"Shift · Boost    /    ":"")+"Space · Brake    /    F · Exit    /    G · Recovery" :
+                s.OnFoot && s.Tick<640 ? "Space · Jump / hold for jets    /    F · Seat    /    Esc · Controls" : "";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             notice.text=s.Message;

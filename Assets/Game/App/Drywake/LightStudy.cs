@@ -74,7 +74,7 @@ namespace Game.App.Drywake
                 if (chase)
                 {
                     var truck=sim.Rides[9];
-                    truck.Place(new Pose(mark+new Vector3(7.5f,.03f,-13.98f),Quaternion.Euler(0,-176,0)));
+                    truck.Place(new Pose(mark+new Vector3(7.93f,.03f,-12.5f),Quaternion.Euler(0,-176,0)));
                     truck.Body.Velocity=Vector3.back*10;
                     keel.Body.Velocity=Vector3.back*6;
                     sim.Diver.Velocity=Vector3.up*4+Vector3.back*5;

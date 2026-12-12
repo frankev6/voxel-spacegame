@@ -125,6 +125,22 @@ namespace Game.App.Drywake
                 if (Mathf.Max(Mathf.Abs(probe.x),Mathf.Abs(probe.z))>1016-radius) continue;
                 if (!Rocks.Sample(probe+Vector3.up*4,13,out var hit) || hit.Normal.y<.76f) continue;
                 var p = hit.Point+Vector3.up*.22f;
+                // Sample both ends of each tyre. The complete flat fitting box must
+                // clear the high side of an incline before the suspension settles.
+                float lift=p.y;
+                foreach (var part in stock!=null ? ride.FactoryParts : ride.Parts)
+                {
+                    if (!GarageDesigns.IsWheel(part.Type) && part.Type!=GarageDesigns.Pad) continue;
+                    for (int end=-1;end<=1;end+=2)
+                    {
+                        Vector3 local=part.Center+GarageDesigns.Orientation(part)*Vector3.forward*(end*part.Size.z*.125f);
+                        local.y=0;
+                        var tyre=p+pose.rotation*local;
+                        if (Rocks.Sample(tyre+Vector3.up*2,3,out var ground))
+                            lift=Mathf.Max(lift,ground.Point.y+.07f);
+                    }
+                }
+                p.y=lift;
                 if (home && i==0 && hit.Point.y<pose.position.y-.3f) continue;
                 bool blocked = Sim.OnFoot && (Sim.Diver.Position-p).sqrMagnitude < radius*radius;
                 foreach (var other in Rides)

@@ -176,7 +176,9 @@ namespace Game.App.Drywake
                 Fuel = Mathf.Max(0,Fuel-dt*.34f);
             }
             else if (DiverGrounded && !input.Jump) Fuel = Mathf.Min(1,Fuel+dt*.48f);
-            if (!DiverGrounded || jump) v += supportVelocity;
+            // While supported we already transformed the boots into this tick's
+            // deck pose. Integrate only relative motion here, including on jump.
+            Vector3 carried=supportVelocity;
             v.y = Mathf.Max(-46,v.y-19.1f*dt);
             bool grounded = false;
             MotorPool deck = null;
@@ -184,10 +186,11 @@ namespace Game.App.Drywake
             int steps = Mathf.Max(1,Mathf.CeilToInt(v.magnitude*dt/.2f));
             for (int i=0; i<steps; i++)
             {
+                grounded=false;
                 var next = p + v*(dt/steps);
                 float step = DiverGrounded && !jump ? .39f : .12f;
                 if (world.Floor(next+Vector3.up*step,step+(DiverGrounded?.38f:.055f),out var hit,out var support)
-                    && v.y <= hit.Velocity.y+.01f)
+                    && v.y+carried.y <= hit.Velocity.y+.01f)
                 {
                     if (hit.Normal.y >= .66f)
                     {
@@ -197,7 +200,7 @@ namespace Game.App.Drywake
                             Record(-v.y,hit.Point,hit.Normal);
                         }
                         next.y = hit.Point.y+.009f;
-                        v.y = 0;
+                        v.y = hit.Velocity.y-carried.y;
                         grounded = true;
                         deck = support;
                     }
@@ -224,7 +227,13 @@ namespace Game.App.Drywake
             }
             Deck = grounded ? deck : null;
             supportVelocity = Deck == null ? Vector3.zero : Deck.VelocityAt(p);
-            if (grounded) v += supportVelocity;
+            v+=carried;
+            if (grounded && Deck!=null)
+            {
+                // On touchdown keep world momentum. Boot friction removes slip
+                // over the next ticks instead of adding the truck speed twice.
+                stride=Vector3.ProjectOnPlane(v-supportVelocity,Vector3.up);
+            }
             body.Position = p;
             body.Velocity = v;
             DiverGrounded = grounded;

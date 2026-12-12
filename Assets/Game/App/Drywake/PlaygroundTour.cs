@@ -11,12 +11,16 @@ namespace Game.App.Drywake
     {
         readonly string folder;
         int shot, frame;
+        readonly bool sprint;
+        float longest,peak;
+        uint revision;
         Vector3 start;
         MotorPool ride;
         float yaw;
-        internal PlaygroundTour(string path)
+        internal PlaygroundTour(string path,bool recordSprint=false)
         {
             folder=path;
+            sprint=recordSprint;
             Directory.CreateDirectory(path);
             Application.runInBackground=true;
             File.WriteAllText(Path.Combine(folder,"seats.tsv"),"ride\tgrid\tseat\ttick\tmetres\tspeed\n");
@@ -25,9 +29,54 @@ namespace Game.App.Drywake
         internal void Fail(string message) => File.WriteAllText(Path.Combine(folder,"failure.txt"),
             $"Station {shot} frame {frame}   {message}");
 
+        void RideStairs(Valley world,DayCycle sky,ref float look,ref float pitch)
+        {
+            var s=world.Sim;
+            if (frame==0)
+            {
+                sky.SetTime(.194f);
+                ride=world.Rides[GarageDesigns.Vandal];
+                ride.Place(new Pose(new Vector3(-175,.06f,260),Quaternion.Euler(0,90,0)));
+                var driver=ride.Parts.Find(GarageDesigns.Driver);
+                world.Step(default);
+                if (!s.TryBoard(new SeatRequest(s.Tick,s.Tick,new PersistentId(1),ride,driver),ride,driver))
+                    throw new InvalidOperationException("No driver");
+                revision=ride.Revision;
+                File.WriteAllText(Path.Combine(folder,"run.tsv"),"frame\tposition\tspeed\tair\tboost\tparts\n");
+            }
+            if (frame>=300)
+            {
+                if (++frame<304) return;
+                bool ok=ride.Revision==revision && s.Active==ride && ride.Body.Position.x>-43 && longest>.25f;
+                File.WriteAllText(Path.Combine(folder,"result.txt"),
+                    $"{(ok?"PASS":"FAIL")} Vandal  peak {peak:F1} m/s  airborne {longest:F2} s  end {ride.Body.Position}");
+                Application.Quit(ok?0:1);
+                return;
+            }
+            look=0;
+            pitch=0;
+            for (int k=0;k<2;k++)
+            {
+                var motion=ride.Motion;
+                float x=ride.Body.Position.x;
+                bool brake=x>10;
+                var input=new DriveInput {Throttle=brake ? 0:1,Brake=brake,
+                    Boost=x>-92 && x<3, AirControl=Vector3.right};
+                world.Step(input);
+                longest=Mathf.Max(longest,motion.AirTime);
+                peak=Mathf.Max(peak,motion.Speed);
+            }
+            if (frame%6==0)
+                File.AppendAllText(Path.Combine(folder,"run.tsv"),
+                    $"{frame}\t{ride.Body.Position}\t{ride.Motion.Speed:F1}\t{ride.Motion.AirTime:F2}\t{ride.Motion.Boosting}\t{ride.Parts.Count}\n");
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder,"sprint"+frame.ToString("D4")+".png"));
+            frame++;
+        }
+
         internal void Advance(Valley world,DayCycle sky,ref float look,ref float pitch)
         {
             var s=world.Sim;
+            if (sprint) { RideStairs(world,sky,ref look,ref pitch); return; }
             if (shot>=14)
             {
                 if (++frame>4)
