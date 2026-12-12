@@ -70,11 +70,11 @@ namespace Game.App.Drywake
             Quaternion look=Quaternion.Euler(pitch,(foot?0:first?body.Yaw:follow)+yaw,0);
             Vector3 eye;
             var pilot = foot ? pos+Vector3.up*1.649f :
-                pos+rotation*(GarageDesigns.Seat(s.Seat)+new Vector3(0,bike?.695f:.765f,bike?.38f:.15f));
+                pos+rotation*(GarageDesigns.Seat(s.Seat)+new Vector3(0,bike?.695f:.765f,bike?.38f:.035f));
             if (first)
             {
                 eye=pilot;
-                if (!foot && !Reduced) look=rotation*Quaternion.Euler(pitch,yaw,0);
+                if (!foot && !Reduced) look=rotation*Quaternion.Euler(pitch+(bike?0:4),yaw,0);
             }
             else
             {

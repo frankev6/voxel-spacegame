@@ -38,7 +38,11 @@ namespace Game.App.Drywake
             int span=movie ? 180 : 24;
             if (frame>span*2)
             {
-                if (frame>span*2+2) Application.Quit(0);
+                if (frame>span*2+2)
+                {
+                    File.WriteAllText(Path.Combine(folder,"ink.txt"),cycle.InkFrames.ToString());
+                    Application.Quit(cycle.InkFrames>=span*2 ? 0 : 1);
+                }
                 return;
             }
             int n=(frame-1)%span;

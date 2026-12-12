@@ -33,6 +33,7 @@ namespace Game.App.Drywake
         PlaygroundTour tour;
         RoadWires wires;
 
+        internal DayCycle Lighting => sky;
         internal DriveSimulation Simulation => valley?.Sim;
         internal bool InWorkshop => building;
         internal bool FirstPerson => first;

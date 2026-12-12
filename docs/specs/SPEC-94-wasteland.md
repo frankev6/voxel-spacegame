@@ -103,6 +103,15 @@ The sketch shows connections, independent of scale. Each line goes both ways or 
 
 Require an outer loop, two shorter intersecting loops, cross-country cuts and multiple approaches to each landmark. Never make all roads funnel through the arch. Keep the sun and major landmarks consistent when crossing regions. Surfaces blend across a shared landscape. A change of colour alone does not define a biome. Use cliffs, increasing slope, water and visible return lines to lead the player back before any technical boundary.
 
+#### Follow-up after visual sign-off
+
+Frank’s December 12 feedback puts two passes over the whole valley after the six-view lighting and material match. Treat these examples as starting points. Keep the solo playground free of compulsory objectives.
+
+1. **Reasons to stop.** Use the view from each exit to draw a driver toward a different reachable place. Give each stretch of empty ground a purpose such as a run-up, a sight line or a loose surface that changes the driving line. Bury broken vehicle hulls at different angles in the sand. Let a Diver follow an exposed fitting into the wreck and uncover treasure through excavation. Try an optional cache guarded by automated turrets. Preserve a route around the encounter, a way in on foot and room to drive away. Keep the reward tangible during this session.
+2. **Terrain and return trips.** Finish the water as a place with readable depth, banks, ripples, wakes, spray and a reason to bring Undertow. Try a low wetland where tall grass bends and stays flattened in the vehicle tracks, with dust giving way to seeds and moisture. Vary traction, geology, roadside silhouettes and colour from region to region. Revisit every route from both directions and all three lighting phases. Look for gaps, repeated props, inaccessible ledges and terrain that appears passable but breaks a bike.
+
+Judge the result as a representative piece of the final world. Record where a fresh player stops, climbs, doubles back for a find or chooses a different machine on a second trip. The examples above are exploratory and do not add a campaign or a heist gate.
+
 ### 3.3 The Belfry is a playground in its own right
 
 - **First view.** Place the Diver at the open edge of the mezzanine, already controllable. Show at least two contrasting rides, a choice of routes and a moving environmental detail in the first frame. A quick drop to Keel or Needle takes about ten seconds on foot. Every pitch is reachable without jet fuel.
@@ -230,6 +239,8 @@ The [Blender study](../../ArtSource/Wasteland/treatments/study.py) uses `enamel`
 | Cutting rock or losing a panel | Fragments leave the actual exposed face, inherit motion and settle. Loose material reveals a differently weathered interior. | A crack, secondary impacts and short dust decay. Avoid repeating an impact every contact tick. |
 
 Scale effects by distance, visibility and a pooled budget. Preserve the wheel contact and landing cue first. A driver following another car must be able to see a hazard. Provide a reduced-motion setting that retains tyre, sound and world cues. Turn the HUD off for one entire lap. If speed, grip loss, the jump or a landmark becomes unreadable, fix the world or feedback.
+
+**Thrusters and speed.** Frank wants ignition, sustained boost, release and high-speed coasting to be distinguishable without the speedometer. Inspect Vandal from behind and from the side in flight. Look for a hot throat, taper, heat distortion, fine sparks carried by velocity and a brief afterglow. The jet leaves its own nozzle through rotation and stops when the part is lost. Check acceleration through the camera, material-specific spray, nearby streaks, passing scale and a rising air sound. Keep the landing visible. Check the reduced motion setting separately.
 
 ### 5.5 Everyday controls
 
