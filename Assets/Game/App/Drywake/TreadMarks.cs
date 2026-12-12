@@ -69,10 +69,10 @@ namespace Game.App.Drywake
             view.sharedMaterial = material;
         }
 
-        internal void Roll(int tick,int design,int patch,WheelContact c,DriveBody body)
+        internal void Roll(int tick,int design,int axle,WheelContact c,DriveBody body)
         {
             tickNow = tick;
-            ref var trace = ref traces.At(design,patch);
+            ref var trace = ref traces.At(design,axle);
             if (c.Hover || c.OnVehicle || !c.Grounded || c.Load <= 0 || c.Surface == GroundSurface.Brine ||
                 (c.Surface == GroundSurface.Metal && c.Slip<1.5f))
             {
