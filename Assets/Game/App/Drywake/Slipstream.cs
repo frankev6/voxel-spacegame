@@ -61,11 +61,11 @@ namespace Game.App.Drywake
             return motes;
         }
 
-        void Puff(Vector3 p, Vector3 v, float width, float age, Color32 color)
+        void Puff(Vector3 p, Vector3 v, float width, float age, Color32 color, float roll=0)
         {
             var system = width < .15f ? grit : motes;
             system.Emit(new ParticleSystem.EmitParams {
-                position = p, velocity = v, startSize = width, startLifetime = age, startColor = color
+                position = p, velocity = v, startSize = width, startLifetime = age, startColor = color, rotation = roll
             },1);
         }
 
@@ -272,10 +272,12 @@ namespace Game.App.Drywake
                             {
                                 var lift=c.Normal*(.8f+Next()*2.8f)+side*(Next()-.5f)*(i<spray ? 5 : 3);
                                 var throwSpeed=back*(Mathf.Min(8,speed*.88f)*(.51f+.49f*Next()));
-                                float width=(i<spray ? .058f : .038f)+Next()*.077f;
-                                Puff(lip,velocity+lift+throwSpeed,width,.32f+.24f*Next(),
+                                float width=(i<spray ? .051f : .038f)+Next()*.086f;
+                                var origin=lip+side*(c.Width*.22f*Mathf.Sin(lift.y*9));
+                                Puff(origin,velocity+lift+throwSpeed,width,.32f+.24f*Next(),
                                     c.Surface == GroundSurface.Salt ? new Color32(231,207,164,231) :
-                                    (j&1)==0 ? new Color32(139,79,49,245) : new Color32(238,157,65,236));
+                                    (j&1)==0 ? new Color32(139,79,49,245) : new Color32(238,157,65,236),
+                                    lift.x*67+lift.y*113+lift.z*29);
                             }
                         }
                     }

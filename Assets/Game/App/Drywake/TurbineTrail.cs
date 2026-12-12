@@ -204,19 +204,22 @@ namespace Game.App.Drywake
                 float age = i*DriveSimulation.TickDelta;
                 var origin = p-velocity*age;
                 Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase);
-                if (scale == PackScale || speed > .51f) Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+PI);
+                bool pair = scale == PackScale ? Sin((seconds-age)*107f+phase)>.05f : speed>.51f;
+                if (pair) Emit(origin,axis,x,y,velocity,air,scale,seconds-age,phase+PI);
             }
         }
 
         void Emit(Vector3 p,Vector3 axis,Vector3 x,Vector3 y,Vector3 velocity,Vector3 air,
             float scale,float born,float phase)
         {
-            float angle = born*144f+phase;
+            // Hot flecks shear from the pack at different speeds. Short,
+            // wide coals and fine streaks share the nozzle's launch frame.
+            bool pilot = scale == PackScale;
+            float scatter = pilot ? Sin(phase*1.81f+born*187f) : 0;
+            float angle = born*144f+phase+scatter;
             var side = x*Cos(angle)+y*Sin(angle);
             float pulse = Sin(born*52f+phase);
-            // The pack sheds a narrow, longer-lived shower below the blue flame.
-            bool pilot = scale == PackScale;
-            float flow = pilot ? 17f+3f*pulse : (16f+5f*pulse)*scale;
+            float flow = pilot ? 16f+2.6f*pulse+1.9f*scatter : (16f+5f*pulse)*scale;
             var jet = axis*flow+side*(2.9f+1.7f*Sin(angle*1.47f));
             // Store the launch frame in world space. Old sparks keep going when
             // the driver cuts thrust, turns, or loses the engine.
@@ -224,8 +227,8 @@ namespace Game.App.Drywake
                 Origin = p+side*.121f, Velocity = velocity+jet, Ejection = jet,
                 Drag = (air-jet)*(pilot ? 3.7f : 5f)+Vector3.down*11f, Side = side, Born = born,
                 Life = pilot ? .18f+.023f*Cos(angle*.76f) : .089f+.022f*Cos(angle*.76f),
-                Width = pilot ? .061f+.014f*pulse : .014f+.006f*pulse,
-                Span = pilot ? .016f : .009f
+                Width = pilot ? .058f+.014f*pulse-.012f*scatter : .014f+.006f*pulse,
+                Span = pilot ? .009f+.006f*scatter : .009f
             };
             cursor = (cursor+1)%embers.Length;
         }

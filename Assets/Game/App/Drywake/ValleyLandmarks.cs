@@ -25,7 +25,10 @@ namespace Game.App.Drywake
             Mesa(beds,-65,-88,15,23,32);
             Mesa(beds,99,-185,24,17,52);
             Mesa(beds,204,-43,22,12,23,Relief.Bench);
-            Mesa(beds,-295,-69,11,12,47,Relief.Fork);
+            // A split crest above the crawler. The low shelf runs north,
+            // clear of the broken crane, its locker and the quarry ramp.
+            Mesa(beds,-295,-69,11,12,24,Relief.Fork);
+            Mesa(beds,-297,-59,12,14,12,Relief.Bench);
             Mesa(beds,-351,-126,18,16,64,Relief.Fin);
             for (int i = 0; i < 7; ++i)
             {
