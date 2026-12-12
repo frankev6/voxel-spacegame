@@ -6,6 +6,7 @@ For the second round use moon (Midnight Run), noir (outlined Midnight Run),
 enamel (ink on worn steel), or rally, lagoon and flare (daylight inks).
 For the selected look, render enamel, sundown and midnight in order.
 Use cycle for a 49-frame lighting study at 1024 x 600 (5 frames with --draft).
+Add --save-scene to an approved still for a Blender scene and JSON settings instead of a PNG.
 The original pixel-art study remains available as pixels.
 """
 
@@ -37,11 +38,14 @@ cli.add_argument(
         "flare",
     ],
 )
+cli.add_argument("--save-scene", action="store_true")
 cli.add_argument("--chase", action="store_true")
 cli.add_argument("--draft", action="store_true")
 cli.add_argument("--output", type=Path, default=folder.parents[2] / "Logs/wld/treatments")
 args = cli.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 mode = args.mode
+if args.save_scene and (args.draft or mode not in ("enamel", "sundown", "midnight")):
+    cli.error("--save-scene needs a full-resolution enamel, sundown or midnight shot")
 final = not args.draft
 chasing = args.chase
 args.output.mkdir(exist_ok=True, parents=True)
@@ -206,5 +210,5 @@ else:
 print("GEOMETRY BUILT", len(parts), time.time() - start, flush=True)
 from looks import finish
 
-finish(scene, mode, final, target, chasing)
+finish(scene, mode, final, target, chasing, save_scene=args.save_scene)
 print("SECONDS", time.time() - start, flush=True)

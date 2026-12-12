@@ -342,7 +342,7 @@ def toon(scene):
     out(col)
 
 
-def finish(sc, style, isfinal, path, chasing):
+def finish(sc, style, isfinal, path, chasing, *, save_scene=False):
     global mode, final
     mode = style
     final = isfinal
@@ -372,4 +372,9 @@ def finish(sc, style, isfinal, path, chasing):
         import surfaces
 
         surfaces.main(sc, mode, final, chasing)
-    bpy.ops.render.render(write_still=True)
+    if save_scene:
+        from handoff import save
+
+        save(sc, path, style, chasing)
+    else:
+        bpy.ops.render.render(write_still=True)
