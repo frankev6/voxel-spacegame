@@ -55,6 +55,7 @@ namespace Game.App.Drywake
             Cut(w);
             Yard(w);
             Floodline(w);
+            Waterworks.Build(w);
             Viaduct(w);
             ArchShelf(w);
             // A staggered line of surviving telegraph poles. Missing crossarms,
@@ -175,6 +176,8 @@ namespace Game.App.Drywake
             {
                 float r = Max(Abs(x),Abs(z))+.41f*Min(Abs(x),Abs(z));
                 if (r > 22 || r < 20 || (x > 0 && Abs(z)<7)) continue;
+                // Two narrow breaks in the shell leave the inspection landings clear.
+                if (Abs(x)<=15 && z>=-16 && z< -11) continue;
                 float top = z < -9 && x > 6 ? 10 : 24;
                 w.Box(X+x,-6,Z+z,X+x+1,top,Z+z+1,Teal);
                 w.Box(X+x,top-5,Z+z,X+x+1,top-3,Z+z+1,Bone);

@@ -31,7 +31,7 @@ Shader "Drywake/Ochre"
             CBUFFER_START(UnityPerMaterial)
             float _Swatch, _Recovered;
             CBUFFER_END
-            float4 _SortingPulse;
+            float4 _SortingPulse, _LockerLight;
             struct Varying {
                 float4 clip : SV_POSITION;
                 float3 pos : TEXCOORD0;
@@ -73,7 +73,7 @@ Shader "Drywake/Ochre"
                 [unroll] for (int x=-1;x<=1;++x)
                 {
                     float2 cell=float2(x,z);
-                    float2 q=cell+.24+.52*float2(hash(float3(id+cell,1.3)),hash(float3(id+cell,4.7)))-uv;
+                    float2 q=cell+.105+.79*float2(hash(float3(id+cell,1.3)),hash(float3(id+cell,4.7)))-uv;
                     float r=dot(q,q);
                     nearest=float2(min(nearest.x,r),min(nearest.y,max(nearest.x,r)));
                 }
@@ -127,7 +127,10 @@ Shader "Drywake/Ochre"
                 float ripple=(sin(phase)+.24*sin(2.*phase+.85)*fine)*coarse;
                 float mineral=(.5-iron)*.30*(1.-smoothstep(.065,.35,footprint));
                 mineral+=(circulation-.5)*.24+ripple*.13;
-                float4 field=float4(mineral,face*coarse,0,0);
+                // Resolve the slip face beneath the boots. Average the smaller
+                // bands progressively before the camera sees a moving moiré.
+                float relief=1.-.56*smoothstep(5.,15.,d);
+                float4 field=float4(mineral*relief,face*coarse*relief,0,0);
                 if (d>47. || footprint>.11) return field;
                 float speckle=.7*duneNoise(wind*23.8)+.3*duneNoise(wind*float2(9.,34.));
                 field.x+=(speckle-.5)*.35*(1.-smoothstep(.012,.052,footprint));
@@ -193,19 +196,26 @@ Shader "Drywake/Ochre"
                     if (salt>.001 || wet>.001)
                     {
                         float crust = 0.;
-                        if (d<46.) crust=efflorescence(q.xz*1.26+.12*grit)*detail;
+                        if (d<46.)
+                        {
+                            float2 warp=float2(noise(q*.47),noise(q*.59+2.3));
+                            float2 flake=q.xz*float2(1.21,1.46)+.65*warp+.28*grit;
+                            crust=efflorescence(flake)*detail*smoothstep(.14,.63,warp.y+.19*grit);
+                        }
                         float3 chalk=lerp(float3(.79,.747,.665),float3(.98,.937,.853),drift);
-                        chalk += grain*.107*detail+.065*grit+.1*crust;
+                        float moss=smoothstep(.015,.31,i.color.b+.14*grit);
+                        chalk += grain*.107*detail+.094*grit+.073*crust;
+                        chalk=lerp(chalk,float3(.49,.451,.271)+grit*.22,moss*.65);
                         paint=lerp(paint,chalk,saturate(salt+.15*grit));
                         // Damp clay and an irregular rind of evaporated salts.
                         float tidemark=1.-smoothstep(.03,.13,abs(wet-.31));
                         float3 clay=lerp(float3(.46,.29,.18),float3(.23,.44,.41),drift);
                         paint=lerp(paint,clay+.14*grit+.11*crust,smoothstep(.02,.57,wet));
-                        paint+=float3(.47,.44,.35)*tidemark*(.18+.75*crust);
+                        paint+=float3(.38,.36,.28)*tidemark*(.095+.58*crust);
                     }
                     // Impressions of the broad grader across the eastern haul-road shoulder.
                     // The driven tyres lay their own temporary tracks over this older pass.
-                    float centre=154.57-.11*(q.z-72.)-.31*sin(.21*(q.z-70.));
+                    float centre=154.66-.16*(q.z-72.)-.20*sin(.20*(q.z-70.));
                     float axle=abs(q.x-centre);
                     float lateral=axle-1.44;
                     float wash=(1.-smoothstep(81.,98.,q.z))*smoothstep(4.,29.,q.z);
@@ -335,7 +345,7 @@ Shader "Drywake/Ochre"
                     float enamel=kind==2 ? .9 : .45;
                     day+=pigment*(float3(.18,.138,.128)+float3(.164,.275,.496)*saturate(dot(n,v)))*enamel;
                     day*=.62+.38*smoothstep(.04,.67,shade*ndl+.43*saturate(n.y));
-                    day+=float3(.012,.006,.033)*(1.-ndl*shade);
+                    day+=float3(.014,.008,.047)*(1.-ndl*shade);
                     float bounce=saturate(dot(n,normalize(float3(.37,.43,.71))));
                     day+=pigment*float3(.37,.236,.13)*(.19+.81*bounce)*(1.-dusk);
                     float sunset=saturate(dot(n,normalize(float3(.44,.39,.81))));
@@ -437,12 +447,12 @@ Shader "Drywake/Ochre"
                     float scatter=exp(-.24*dot(spill,spill));
                     col*=1.-float3(.052,.187,.235)*scatter;
                     col+=dusk*float3(.136,.062,.003)*flank;
-                    col+=night*float3(.338,.013,.017)*scatter;
+                    col+=night*float3(.448,.012,.009)*scatter;
                     float3 tail=i.pos-_Underbody+3.3*_Bonnet;
                     col+=night*float3(.38,.016,.036)*exp(-.41*dot(tail,tail));
                     col+=night*float3(.006,.117,.239)*exp(-.06*pool);
                     // Preserve cool shadows beneath the vehicle through dusk.
-                    float shadePool=exp(-.171*pool);
+                    float shadePool=exp(-.154*pool);
                     col*=1.-.84*shadePool;
                     col+=shadePool*float3(.013,.002,.022);
                     col+=dusk*float3(.055,.052,.073)*(.38+.62*nearby);
@@ -514,6 +524,24 @@ Shader "Drywake/Ochre"
                     col+=float3(.018,.018,.026)*rubber*(.25+.75*saturate(n.y))*(1.-.65*night);
                     col=lerp(col,float3(.004,.002,.016),lip*.92*detail);
                 }
+                if (kind<5 && kind!=1)
+                {
+                    // Diffuse fill on the shadow side of distant rubber and steel.
+                    float shield=(1.-smoothstep(.04,.30,dot(col,float3(.28,.59,.13))));
+                    float farSide=smoothstep(6.,19.,d);
+                    col+=float3(.007,.012,.048)*shield*night*(.19+.81*farSide);
+                    col+=float3(.013,.009,.015)*shield*farSide;
+                    col+=pigment*night*float3(.014,.106,.176)*saturate(n.y+.34);
+                }
+                if (kind==7 || kind==8)
+                    col+=float3(.072,.083,.139)*(.12+.88*paint)*(.46+.54*night);
+                // A small pool of reflected light below the cyan latch. The
+                // light follows the locker in the world and dies with its cell.
+                if (_LockerLight.w>.5)
+                {
+                    float3 offset=i.pos-_LockerLight.xyz;
+                    col+=float3(.018,.27,.38)*(.34+.66*night)*exp(-.43*dot(offset,offset));
+                }
                 float3 horizon=lerp(float3(.99,.523,.249),float3(.833,.201,.096),dusk);
                 horizon=lerp(horizon,float3(.064,.128,.381),night);
                 // A warm, low veil in the afternoon separates the far side of
@@ -526,7 +554,11 @@ Shader "Drywake/Ochre"
                 if (kind==6)
                 {
                     float3 lineColor=lerp(float3(.061,.016,.031),float3(.005,.004,.047),night);
-                    float lineFade=1.-smoothstep(57.,143.,d);
+                    float low=1.-smoothstep(6.,33.,i.pos.y);
+                    float air=smoothstep(17.,58.,d)*(.11+.21*low)*(1.-.86*night);
+                    float3 clay=lerp(float3(.54,.251,.101),float3(.365,.059,.05),dusk);
+                    col=lerp(col,clay,air);
+                    float lineFade=1.-smoothstep(34.,122.,d);
                     col=lerp(col,lineColor,sedimentInk*lineFade*(.48+.25*night));
                 }
                 // Subtle screen-space printed stipple, locked to physical pixels.

@@ -66,6 +66,17 @@ namespace Game.App.Drywake
 
     internal sealed partial class Badlands
     {
+        internal Vector4 LockerLight(Vector3 viewer)
+        {
+            for (int id=1;id<=LostFreight.Count;id++)
+            {
+                var p=LostFreight.Seam(id)+new Vector3(0,.75f,-1.25f);
+                if ((viewer-p).sqrMagnitude<65*65 && works.TintAt(p)==Belfry.Cold)
+                    return new Vector4(p.x,p.y,p.z-.45f,1);
+            }
+            return default;
+        }
+
         internal bool Transmitter => works.TintAt(LostFreight.Beacon)==Belfry.Marker;
     }
 

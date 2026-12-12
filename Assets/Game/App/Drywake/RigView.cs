@@ -50,6 +50,7 @@ namespace Game.App.Drywake
             var speed = Mathf.Clamp01(body.Velocity.magnitude/48);
             var pulse=LostFreight.Beacon;
             Shader.SetGlobalVector("_SortingPulse",new Vector4(pulse.x,pulse.z,s.Wave,0));
+            Shader.SetGlobalVector("_LockerLight",valley.Rocks.LockerLight(s.Diver.Position));
             Shader.SetGlobalVector("_Hauler",s.Rides[9].Body.Position);
             if (first || !foot) tucked=false;
             bool bike=!foot && GarageDesigns.Saddle(s.Seat);
@@ -125,10 +126,25 @@ namespace Game.App.Drywake
                     // A single thin ray can pass through a Trestle gap and
                     // leave the lens lodged behind the departing front guard.
                     Vector3 offset=look*Vector3.right*.185f;
-                    bool pinched=arm<(tucked?1.52f:1.06f) ||
-                        Blocked(pilot,eye) || Blocked(pilot+offset,eye+offset) ||
-                        Blocked(pilot-offset,eye-offset) ||
-                        Blocked(pilot-Vector3.up*.31f,eye-Vector3.up*.16f);
+                    float limit=tucked ? 1.52f : 1.06f;
+                    bool pinched=arm<limit || Occluded(pilot,eye,offset);
+                    // A lip behind the Diver can interrupt one edge of the
+                    // shoulder view. Try a closer third-person view first.
+                    for (float shorter=arm-.41f;pinched && shorter>=limit;shorter-=.41f)
+                    {
+                        Vector3 candidate=pivot+back*shorter;
+                        if (Occluded(pilot,candidate,offset)) continue;
+                        float clear=shorter,blocked=shorter+.41f;
+                        for (int probe=0;probe<4;probe++)
+                        {
+                            float mid=(clear+blocked)*.5f;
+                            if (Occluded(pilot,pivot+back*mid,offset)) blocked=mid;
+                            else clear=mid;
+                        }
+                        arm=clear;
+                        eye=pivot+back*arm;
+                        pinched=false;
+                    }
                     clearTime=pinched ? 0 : Mathf.Min(ShoulderRelease,clearTime+dt);
                     tucked=pinched || tucked && clearTime<ShoulderRelease;
                 }
@@ -142,6 +158,11 @@ namespace Game.App.Drywake
             lamps.transform.SetPositionAndRotation(pilot+rotation*Vector3.forward*(foot?.36f:1.7f),
                 foot?look:rotation*Quaternion.Euler(7,0,0));
         }
+
+        bool Occluded(Vector3 pilot,Vector3 eye,Vector3 offset) =>
+            Blocked(pilot,eye) || Blocked(pilot+offset,eye+offset) ||
+            Blocked(pilot-offset,eye-offset) ||
+            Blocked(pilot-Vector3.up*.31f,eye-Vector3.up*.16f);
 
         bool Blocked(Vector3 pilot,Vector3 lens)
         {
