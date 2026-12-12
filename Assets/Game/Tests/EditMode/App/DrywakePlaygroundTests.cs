@@ -23,7 +23,7 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
-        public void Vandal_LocalRestoreOnStepsAndFailedRestoreUnderObstruction()
+        public void Vandal_LocalRestoreOnStepsAndFailedRestoreWithoutGround()
         {
             using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
             var sim=valley.Sim;
@@ -47,6 +47,38 @@ namespace Game.Tests.EditMode.App
             Assert.That(sim.Message,Does.Contain("blocked"));
         }
 
+        [Test]
+        public void Restore_ObstructionInMissingJetSocket_PreservesDamagedRideAndOccupiedSeat()
+        {
+            using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim=valley.Sim;
+            var bike=valley.Rides[GarageDesigns.Vandal];
+            // A short isolated pad with room for both wheels but no alternate
+            // recovery spots. A post occupies only the missing right jet's tip.
+            for (int x=-2;x<=2;x++)
+            for (int z=-5;z<=5;z++) valley.Rocks.Column(x,z,199,200);
+            var pose=new Pose(new Vector3(.125f,100.03f,.375f),Quaternion.identity);
+            bike.Place(pose);
+            var jet=bike.Parts.Find(p=>p.Type==GarageDesigns.Sprint && p.Center.x>0);
+            Assert.That(bike.Change(bike.Revision,jet,null,valley));
+            valley.Step(default);
+            var seat=bike.Parts.Find(GarageDesigns.Driver);
+            Assert.That(sim.TryBoard(new SeatRequest(sim.Tick,sim.Tick,new PersistentId(1),bike,seat),bike,seat));
+            using var stock=new VoxelShape();
+            bike.PreviewOriginal(stock);
+            Assert.That(valley.SafePitch(bike,pose,false,out _,stock),"Stock bike fits before the post");
+            valley.Rocks.Column(1,-4,200,203);
+            Assert.That(valley.SafePitch(bike,pose,false,out _),"Damaged bike still fits beside the post");
+            uint before=bike.Revision;
+            valley.Step(new DriveInput {Recovery=3});
+            Assert.That(sim.Message,Does.Contain("blocked"));
+            Assert.That(sim.Active,Is.SameAs(bike));
+            Assert.That(sim.Seat,Is.SameAs(seat));
+            Assert.That(bike.Revision,Is.EqualTo(before));
+            Assert.That(bike.Parts.FindAll(p=>p.Type==GarageDesigns.Sprint).Count,Is.EqualTo(1));
+            Assert.That((bike.Body.Position-pose.position).magnitude,Is.LessThan(.1f));
+        }
+
         [TestCase(GarageDesigns.Vandal)]
         [TestCase(GarageDesigns.Keel)]
         public void Jets_FireInFreeFallWithoutThrottle_AndStopWhenReleased(int design)
@@ -63,6 +95,26 @@ namespace Game.Tests.EditMode.App
             DrywakeHandlingTests.Advance(ride,gap,8);
             Assert.That(ride.Motion.Boosting,Is.False);
             Assert.That(ride.Motion.Boost,Is.GreaterThan(charge));
+        }
+
+        [TestCase(1)]
+        [TestCase(30)]
+        public void AirControl_ReleasingAndReapplyingLaunchThrottle_PitchesNoseDown(int heldTicks)
+        {
+            using var bike=DrywakeHandlingTests.Create(GarageDesigns.Vandal);
+            var road=new DrywakeHandlingTests.Road();
+            var forward=new DriveInput {Throttle=1,AirControl=Vector3.right};
+            bike.Motion.Step(bike.Body,forward,road);
+            Assert.That(bike.Motion.Grounded);
+            road.Gap=true;
+            for (int i=0;i<heldTicks;i++) bike.Motion.Step(bike.Body,forward,road);
+            Assert.That(Mathf.Abs(bike.Body.AngularVelocity.x),Is.LessThan(.3f));
+            // A one-tick release must arm pitch even inside the takeoff grace period.
+            bike.Motion.Step(bike.Body,default,road);
+            float initial=(bike.Body.Rotation*Vector3.forward).y;
+            for (int i=0;i<14;i++) bike.Motion.Step(bike.Body,forward,road);
+            Assert.That(Vector3.Dot(bike.Body.AngularVelocity,bike.Body.Rotation*Vector3.right),Is.GreaterThan(.8f));
+            Assert.That((bike.Body.Rotation*Vector3.forward).y,Is.LessThan(initial-.1f));
         }
 
         [Test]
