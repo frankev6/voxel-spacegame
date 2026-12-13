@@ -30,6 +30,14 @@ Shader "Drywake/Ochre"
                 p.y += uv.x*sin(phase) - uv.y*cos(phase*.71);
                 p.z += uv.z*cos(phase*.54);
             }
+            else if (uv.w == -32.)
+            {
+                p.y+=uv.x*sin(_Almanac.z*uv.z-uv.y);
+            }
+            else if (uv.w == -33.)
+            {
+                p.x+=uv.x*sin(_Almanac.z*uv.z+uv.y);
+            }
             else if (uv.w == -31.)
             {
                 float motion=_Almanac.z*uv.z+uv.y;
@@ -78,7 +86,7 @@ Shader "Drywake/Ochre"
                 p=WindAndWake(p,c,uv);
                 o.pos = TransformObjectToWorld(p);
                 o.clip = TransformWorldToHClip(o.pos);
-                if (uv.w != -22.) o.local = p;
+                if (uv.w > -22.) o.local = p;
                 o.n = TransformObjectToWorldNormal(n);
                 o.color = c;
                 return o;
@@ -315,6 +323,13 @@ Shader "Drywake/Ochre"
                     float split=1.-smoothstep(.014,.057+min(.18,fwidth(fissure)),fissure);
                     beddingLight=detail*(.21*(oxide-.52)+.13*vein-.24*split+.26*ledge);
                     n = normalize(n+.14*(grit-.5)+.12*grain*detail);
+                }
+                else if(kind==10 || kind==11)
+                {
+                    float mottling=noise(q*1.2)+.47*noise(q*5.33);
+                    float growth=sin(10.*q.y+1.54*q.x+4.*mottling);
+                    paint*=.82+.2*mottling+.05*growth;
+                    paint=lerp(paint,float3(.84,.67,.42),.34*smoothstep(.98,1.19,mottling)*step(.85,growth));
                 }
                 else if (kind == 7 || kind == 8)
                 {
@@ -748,15 +763,15 @@ Shader "Drywake/Ochre"
                     float roof=(1.-cave)*(1.-.89*chamber);
                     float daylight=(1.-night*.84)*(.28+.72*shade)*roof*exp(-.021*sub);
                     float3 fresh=lerp(float3(.18,.79,.81),float3(.079,.36,.66),deep);
-                    float3 ambient=lerp(fresh,float3(.056,.104,.212),cave);
+                    float3 ambient=lerp(fresh,float3(.081,.162,.266),cave);
                     float3 dye=(col*.69+pigment*(.15+.29*saturate(n.y)))*ambient;
                     float3 causticLight=lerp(float3(.74,1.,.79),float3(.14,.84,1.),deep);
-                    float radiance=.28+.81*lightPool+rays*(1.38+1.4*lightPool);
+                    float radiance=.28+.81*lightPool+rays*(.65+.87*lightPool);
                     dye+=(.052+pigment)*causticLight*radiance*daylight*(.18+.96*facing);
                     float edgeLight=pow(1.-saturate(dot(v,n)),3.);
                     dye+=float3(.047,.43,.56)*edgeLight*daylight*(.21+.64*facing);
                     float aim=dot(-v,_LakeAim.xyz);
-                    float cone=(.33*smoothstep(.73,.97,aim)+.67*smoothstep(.90,.995,aim))*(1.-smoothstep(6.,35.,d));
+                    float cone=(.33*smoothstep(.73,.97,aim)+.67*smoothstep(.90,.995,aim))*(1.-smoothstep(10.,51.,d));
                     float lamp=cone*(.21+.79*saturate(dot(v,n)))+.34*(1.-smoothstep(0.,7.,d));
                     dye+=lamp*(pigment+.12*col)*float3(1.15,1.1,.91);
                     // A row every 15 metres, with disjoint light radii.
@@ -770,17 +785,43 @@ Shader "Drywake/Ochre"
                     if(kind==7)
                     {
                         float backlit=saturate(dot(-n,lightDir));
-                        dye+=pigment*(.14+.65*daylight)*(.41+backlit+.73*edgeLight);
+                        dye+=pigment*(.23+.71*daylight)*(.41+backlit+.73*edgeLight);
                     }
-                    float blood=1.-smoothstep(11.,91.,distance(i.pos,float3(110,-84,1374)));
-                    float rimLight=pow(1.-abs(dot(n,v)),2.);
-                    float redWave=.65+.25*sin(3.*t+.28*i.pos.x+i.pos.y*.12);
-                    dye+=blood*(.10+.90*_Sounding.z)*(pigment+.022)*
-                        (float3(1.3,.24,.065)*redWave+float3(.21,.63,1.)*(rimLight+.45*saturate(-n.z)));
+                    // Rust and cyan separate the tusks from the ridge. Warm
+                    // reflected light spreads across nearby rock as the body rises.
+                    float blood=chamber*_Sounding.z;
+                    float vent=1.-smoothstep(24.,128.,distance(i.pos,_Forge.xyz));
+                    float pulse=.71+.36*_Forge.w*_Forge.w;
+                    float3 toward=normalize(_Forge.xyz-i.pos+float3(0,.001,0));
+                    if(kind==10 || kind==11)
+                    {
+                        float top=saturate(dot(n,normalize(float3(-.51,.76,-.41))));
+                        float cold=saturate(dot(n,normalize(float3(.69,.42,.52))));
+                        float low=saturate(dot(n,normalize(float3(-.13,-.74,-.67))));
+                        float3 enamel=float3(.14,.124,.18)+float3(1.52,1.22,1.12)*top+
+                            float3(.13,.76,1.69)*cold+float3(.75,.092,.028)*low*pulse;
+                        float grainCoat=noise(q*2.8)+.47*noise(q*14.);
+                        float nick=smoothstep(.96,1.16,grainCoat);
+                        float crossRim=saturate(dot(n,normalize(float3(.8,.3,-.41))));
+                        dye=lerp(pigment,float3(.69,.57,.46),nick*.35)*enamel
+                            +float3(.057,.15,.273)*edgeLight+lamp*pigment*.32;
+                        dye+=float3(.017,.089,.18)*pow(crossRim,3.)*(.43+nick);
+                        dye*=.67+.42*grainCoat;
+                        if(kind==11) dye+=pigment*float3(3.8,2.62,2.18)*pulse;
+                    }
+                    else
+                    {
+                        float baseShadow=smoothstep(10.,49.,length((i.pos.xz-_Forge.xz)*float2(.96,1.25)));
+                        if(kind==5) dye*=lerp(1.,.13+.87*baseShadow,blood);
+                        float bed=(kind==5?.31*baseShadow:1.);
+                        dye+=bed*blood*vent*(pigment+.069)*float3(1.43,.14,.056)*pulse*
+                            (.27+.73*saturate(dot(toward,n)));
+                    }
                     if(kind==1) dye+=pigment*1.78;
                     float3 haze=WaterVeil(cam,-v,_Sounding,night,t);
                     float metres=path*WaterDensity(chamber,cam.z);
-                    float3 transmission=exp(-metres*float3(.066,.041,.034)*(kind==1?.67:1.))*WaterTail(metres.xxx);
+                    float3 absorption=lerp(float3(.066,.041,.034),float3(.026,.032,.033),blood);
+                    float3 transmission=exp(-metres*absorption*(kind==1 || kind==11?.67:1.))*WaterTail(metres.xxx);
                     if(kind==6)
                     {
                         float lamina=sin(i.pos.y*3.12+.34*i.pos.x+noise(i.pos*.21)*5.);

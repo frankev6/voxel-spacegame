@@ -29,16 +29,23 @@ Shader "Drywake/Spindrift"
             #include "WaterLight.hlsl"
             float3 _Daystar, _FloodWind;
             struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 world:TEXCOORD1; float2 plume:TEXCOORD2; };
-            // Height and gradient of two intersecting swells. Wake ribbons
-            // use the same displacement as the underlying lake sheet.
+            float saltNoise(float2 p);
+            // Long wind patches shear shorter crests. Use the same domain
+            // for the wake mesh, the lake and the reflection normal.
+            float SwellHeight(float2 q,float t)
+            {
+                float2 fetch=q*float2(.043,.061)+float2(.054,-.073)*t;
+                float2 bend=float2(saltNoise(fetch),saltNoise(fetch.yx*1.46+8.5))-.5;
+                float2 field=q+9.5*bend;
+                float2 crossFlow=float2(dot(field,float2(.093,.039)),dot(field,float2(-.054,.127)));
+                return .43*(saltNoise(crossFlow-float2(.22,.076)*t)-.5)
+                      +.19*(saltNoise(field.yx*float2(.19,.066)+float2(.13,-.08)*t)-.5);
+            }
             float3 LakeSwell(float2 q,float t)
             {
-                float3 phase=float3(dot(q,float2(.235,.309))-1.48*t,
-                                    dot(q,float2(-.45,.15))-1.82*t,
-                                    dot(q,float2(.13,-.25))-.97*t);
-                float3 weight=float3(.126,.065,.087);
-                float3 slope=weight*cos(phase);
-                return float3(dot(weight,sin(phase)),dot(slope,float3(.235,-.45,.13)),dot(slope,float3(.309,.15,-.25)));
+                float2 delta=float2(.38,0.);
+                float h=SwellHeight(q,t);
+                return float3(h,(SwellHeight(q+delta,t)-h)/delta.x,(SwellHeight(q+delta.yx,t)-h)/delta.x);
             }
             float SwellAmount(float2 q)
             {
@@ -51,7 +58,7 @@ Shader "Drywake/Spindrift"
                 Varying o;
                 o.world = TransformObjectToWorld(p);
                 if(_Print>4.5 && _Print<6.5 && o.world.z>820.)
-                    o.world.y+=LakeSwell(o.world.xz,_Almanac.z).x*SwellAmount(o.world.xz);
+                    o.world.y+=SwellHeight(o.world.xz,_Almanac.z)*SwellAmount(o.world.xz);
                 o.p = TransformWorldToHClip(o.world);
                 o.c = c;
                 o.uv = uv.xy;
@@ -146,92 +153,38 @@ Shader "Drywake/Spindrift"
                 gas=lerp(gas,float3(1.18,.018,.002),smoothstep(.64,.87,cooling));
                 return half4(gas*(.84+.55*grain+.21*fuel),density*i.c.a);
             }
-            // Keep near reflections grounded in the opaque plate. At grazing
-            // angles, pick up the lit bank across the water as broken bands.
-            half4 LakeSurface(Varying i,float3 view,float range,float footprint,float reach,float shear,float lace)
+            // Only the lake can be seen from below. Fade its ceiling into
+            // the same medium as the rock instead of exposing a bright lid.
+            half4 UnderLake(float3 view,float range,float3 n,float crest,float3 white)
             {
-                float2 q=i.world.xz;
-                float t=_Almanac.z, night=_Almanac.x, dusk=_Almanac.y;
-                float3 swell=LakeSwell(q,t)*SwellAmount(q);
-                float2 u=float2(dot(q,float2(.87,.49)),dot(q,float2(-.49,.87)));
-                // Distort the long wave trains with two crossing wind fields.
-                // Fade each octave by its footprint before it can turn into a
-                // repeating stripe on a grazing view of the far shore.
-                float fine=1.-smoothstep(.045,.32,footprint);
-                float band=1.-smoothstep(.22,1.64,footprint);
-                float broad=1.-smoothstep(.92,8.,footprint);
-                float2 drift=u*float2(.116,.172)+float2(-.13,.077)*t;
-                float2 crossWind=float2(saltNoise(drift),saltNoise(drift.yx*1.71+8.45))-.5;
-                float2 front=u+float2(-.73,.18)*t+crossWind*2.3;
-                float2 chopUV=front*float2(3.36,1.91)+float2(.44,.47)*t+shear*.51;
-                float2 ripple=float2(saltNoise(chopUV),saltNoise(chopUV.yx*1.81+7.))-.5;
-                float2 folds=front*float2(.62,1.23)+float2(1.06,.31)*t;
-                float2 ridges=float2(saltNoise(folds),saltNoise(folds.yx*1.26-.32*t))-.5;
-                float roll=sin(1.79*front.x+1.35*sin(front.y*.78+.47*t)+2.52*ridges.y);
-                float2 slope=broad*(swell.yz*.62+.126*crossWind)+band*(.23*ridges+float2(.031,.019)*roll);
-                slope+=fine*ripple*.23;
-                float3 n=normalize(float3(-slope.x,1.,-slope.y));
-                float3 bounced=reflect(-view,n);
-                float crest=saturate(.46+broad*(.64*swell.x+.41*crossWind.y)+band*(.18*roll+.47*ridges.x));
-                float3 white=lerp(float3(.89,1.,.97),float3(.068,.38,.68),night);
-                half4 result=0.;
-                if(_WorldSpaceCameraPos.y<0.)
-                {
-                    float window=smoothstep(.58,.8,-dot(view,n));
-                    float3 ceiling=lerp(float3(.004,.106,.163),float3(.27,.88,.79),window);
-                    float light=pow(saturate(dot(-view,normalize(_MainLightPosition.xyz+float3(0.,.46,0.)))),18.);
-                    ceiling+=white*(.17*crest+.092*roll*band+.57*light+.23*fine*ripple.y);
-                    ceiling*=1.-.82*night;
-                    float cover=smoothstep(7.,lerp(54.,29.,_Sounding.y),range);
-                    float3 veil=WaterVeil(_WorldSpaceCameraPos,-view,_Sounding,night,t);
-                    result=half4(lerp(max(0.,ceiling),veil,cover),lerp(.96-.18*window,1.,cover));
-                }
-                else
-                {
-                    float eye=max(.01,LinearEyeDepth(i.p.z,_ZBufferParams));
-                    float path=max(0.,eyeDistance((uint2)i.p.xy)-eye)*range/eye;
-                    float depth=path*abs(view.y);
-                    float shoal=exp(-.29*depth);
-                    float3 deep=lerp(float3(.002,.049,.118),float3(.003,.014,.067),night);
-                    float3 lagoon=lerp(float3(.004,.46,.38),float3(.005,.117,.181),night);
-                    float3 sea=lerp(deep,lagoon,shoal);
-                    sea*=.59+.62*crest+.21*reach;
-                    float3 sky=lerp(float3(.09,.372,.678),float3(.56,.184,.238),dusk);
-                    sky=lerp(sky,float3(.045,.114,.31),night);
-                    float3 bank=lerp(float3(.34,.38,.44),float3(.79,.292,.118),dusk);
-                    bank=lerp(bank,float3(.038,.054,.154),night);
-                    float3 farReflection=lerp(bank,sky,smoothstep(.012,.214,abs(bounced.y)));
-                    // Project a second, wide reflection for the actual sky and
-                    // mountains. Reject a nearer subject from the far sample.
-                    float4 clip=TransformWorldToHClip(i.world+float3(bounced.x,abs(bounced.y),bounced.z)*610.);
-                    float2 uv=clip.xy*(.5/max(.01,clip.w))+.5;
-                    #if UNITY_UV_STARTS_AT_TOP
-                        uv.y=1.-uv.y;
-                    #endif
-                    float margin=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
-                    float4 reflectedView=SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture,sampler_LinearClamp,uv,0);
-                    float confidence=smoothstep(0.,.04,margin)*smoothstep(112.,217.,reflectedView.a*PlateRange);
-                    float3 landscape=reflectedView.rgb*float3(.52,.77,.83);
-                    farReflection=lerp(farReflection,landscape,confidence*(.28+.21*band));
-                    float3 reflected=reflection(i.world,bounced,farReflection,range);
-                    // Limit high-frequency reflected contrast at grazing angles.
-                    reflected=lerp(reflected,sky,.31*(1.-fine));
-                    float fresnel=.064+.72*pow(1.-saturate(dot(view,n)),3.65);
-                    float3 color=lerp(sea,reflected,fresnel*(.66+.29*crest));
-                    float facet=smoothstep(.75,.91,crest+.41*ripple.y*fine)*band;
-                    color+=float3(.11,.69,.59)*(.042+.24*facet)*crest*(1.-.78*night);
-                    float glint=pow(saturate(dot(bounced,_Daystar)),184.);
-                    float glitter=smoothstep(.26,.44,ripple.x+.16*roll)*fine*smoothstep(.51,.8,crest);
-                    color+=white*(.23*facet+glitter*.74+glint*(.39+1.8*lace));
-                    float rim=1.-smoothstep(.012,.22,depth+.086*(shear-.5));
-                    float breaker=1.-smoothstep(.018,.12,abs(depth-.38-.13*roll-.16*reach));
-                    float foam=saturate(rim*(.42+.72*lace)+breaker*lace*.65);
-                    color=lerp(color,white,.85*foam);
-                    color=lerp(color,sky,.45*smoothstep(90.,880.,range));
-                    float blend=1.-.91*exp(-.174*path)*(1.-fresnel);
-                    result=half4(color,saturate(blend+.81*foam+.69*glitter+.88*glint));
-                }
-                return result;
+                float night=_Almanac.x;
+                float window=smoothstep(.58,.8,-dot(view,n));
+                float3 ceiling=lerp(float3(.004,.106,.163),float3(.27,.88,.79),window);
+                float light=pow(saturate(dot(-view,normalize(_MainLightPosition.xyz+float3(0.,.46,0.)))),18.);
+                ceiling+=white*(crest+.57*light);
+                ceiling*=1.-.82*night;
+                float cover=smoothstep(10.,lerp(81.,43.,_Sounding.y),range);
+                float3 veil=WaterVeil(_WorldSpaceCameraPos,-view,_Sounding,night,_Almanac.z);
+                return half4(lerp(max(0.,ceiling),veil,cover),lerp(.96-.18*window,1.,cover));
+            }
+            // Keep Saltbed's ink and reflections. Displace a fraction of the
+            // transmitted light, never pulling a foreground hull into the water.
+            half4 RefractLake(Varying i,float3 view,float3 n,float eye,float path,float3 color,float opacity)
+            {
+                float2 normalVS=mul((float3x3)UNITY_MATRIX_V,float3(n.x,0.,n.z)).xy;
+                float2 deflect=normalVS+float2(0.,.58*dot(n.xz,view.xz));
+                #if UNITY_UV_STARTS_AT_TOP
+                    deflect.y=-deflect.y;
+                #endif
+                float2 sampleUV=i.p.xy/_ScaledScreenParams.xy-deflect*min(.113,.52*path/eye);
+                float2 margins=min(sampleUV,1.-sampleUV);
+                float4 under=SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture,sampler_LinearClamp,sampleUV,0.);
+                float safe=smoothstep(.002,.016,min(margins.x,margins.y));
+                safe*=smoothstep(.04,.61,under.a*PlateRange-eye)*(1.-step(.995,under.a));
+                float transmit=(1.-opacity)*exp(-.075*max(0.,path-2.));
+                float bend=.76*safe*smoothstep(.05,.56,path);
+                float alpha=1.-transmit*(1.-bend);
+                return half4((color*(1.-transmit)+under.rgb*transmit*bend)/max(.01,alpha),alpha);
             }
             half4 Frag(Varying i):SV_Target
             {
@@ -256,21 +209,47 @@ Shader "Drywake/Spindrift"
                     float t=_Almanac.z;
                     float night=_Almanac.x, dusk=_Almanac.y;
                     float2 fetch=float2(dot(q,float2(.944,.33)),dot(q,float2(-.33,.944)));
-                    float reach=saltNoise(fetch*float2(.24,.18)-float2(.16*t,0));
-                    float shear=saltNoise(fetch*float2(1.13,.74)-float2(.43*t,0)+reach*1.6);
-                    // Break each long crest into independently lit stretches.
-                    // Filter the small folds before they collapse to one pixel.
+                    bool lake=q.y>820.;
                     float footprint=max(length(ddx(fetch)),length(ddy(fetch)));
-                    float swell=sin(fetch.x*2.16-t*2.74+5.*reach+2.3*shear);
-                    float2 foldUV=fetch*float2(2.56,1.09)-float2(.95*t,.08*t)+float2(shear,reach);
-                    float fold=(saltNoise(foldUV)-.5)*(1.-smoothstep(.084,.29,footprint));
-                    float phase=fetch.x*11.8+1.45*swell+5.2*shear+6.2*reach-t*5.+4.4*fold;
-                    float resolved=1.-smoothstep(.45,2.5,fwidth(phase));
-                    float curl=sin(phase)*resolved*(.33+.86*reach);
-                    float crossWave=fetch.y*8.7+fetch.x*4.3-t*3.1+1.2*swell+8.*shear;
-                    float chop=(.43*cos(crossWave)+1.52*fold)*(1.-smoothstep(.45,2.5,fwidth(crossWave)));
-                    float grainsUV=saltNoise(fetch*float2(5.8,1.86)+shear*2.4-float2(t*1.6,0.));
-                    float foamSeed=lerp(grainsUV,.5,smoothstep(.046,.19,footprint));
+                    float reach,shear,swell,resolved,curl,chop,foamSeed;
+                    if(lake)
+                    {
+                        // Long bank-to-bank swells carry shorter broken ridges.
+                        // The crest, shoulder and cap drift at separate rates.
+                        float2 drift=fetch*float2(.101,.151)+float2(-.095,.064)*t;
+                        float2 gust=float2(saltNoise(drift),saltNoise(drift.yx*1.71+8.45))-.5;
+                        float2 patchUV=fetch+gust*float2(3.15,1.76);
+                        reach=.5+gust.x;
+                        float2 crest=patchUV*float2(.89,.44)-float2(.59,.14)*t;
+                        shear=saltNoise(crest);
+                        float2 shoulder=patchUV*float2(1.48,.82)+float2(-.82,.19)*t+shear*.68;
+                        float ridge=saltNoise(shoulder);
+                        float side=saltNoise(shoulder.yx*float2(.86,1.62)-.43*t);
+                        float spray=saltNoise(shoulder*float2(2.61,1.85)+float2(.27,-.56)*t);
+                        float cap=1.-smoothstep(.054,.26,footprint);
+                        resolved=1.-smoothstep(.16,.93,footprint);
+                        swell=(shear-.5)*2.97*(1.-smoothstep(.35,1.78,footprint));
+                        curl=(ridge-.5)*2.55*resolved+(spray-.5)*.89*cap;
+                        chop=(side-.5)*2.48*resolved;
+                        foamSeed=lerp(.50,spray,cap);
+                    }
+                    else
+                    {
+                        reach=saltNoise(fetch*float2(.24,.18)-float2(.16*t,0));
+                        shear=saltNoise(fetch*float2(1.13,.74)-float2(.43*t,0)+reach*1.6);
+                        // Break each long crest into independently lit stretches.
+                        // Filter the small folds before they collapse to one pixel.
+                        swell=sin(fetch.x*2.16-t*2.74+5.*reach+2.3*shear);
+                        float2 foldUV=fetch*float2(2.56,1.09)-float2(.95*t,.08*t)+float2(shear,reach);
+                        float fold=(saltNoise(foldUV)-.5)*(1.-smoothstep(.084,.29,footprint));
+                        float phase=fetch.x*11.8+1.45*swell+5.2*shear+6.2*reach-t*5.+4.4*fold;
+                        resolved=1.-smoothstep(.45,2.5,fwidth(phase));
+                        curl=sin(phase)*resolved*(.33+.86*reach);
+                        float crossWave=fetch.y*8.7+fetch.x*4.3-t*3.1+1.2*swell+8.*shear;
+                        chop=(.43*cos(crossWave)+1.52*fold)*(1.-smoothstep(.45,2.5,fwidth(crossWave)));
+                        float grainsUV=saltNoise(fetch*float2(5.8,1.86)+shear*2.4-float2(t*1.6,0.));
+                        foamSeed=lerp(grainsUV,.5,smoothstep(.046,.19,footprint));
+                    }
                     float3 white=lerp(float3(.89,1.,.985),float3(.12,.66,.98),night);
                     if (_Print>5.5)
                     {
@@ -283,15 +262,21 @@ Shader "Drywake/Spindrift"
                         float foam=(1.-smoothstep(.23,.92,abs(across)))*(.25+.47*foamSeed+.14*chop);
                         return half4(white*(.48+rim*.53),i.c.a*saturate((rim*.69+foam)*(.32+.9*lather)));
                     }
-                    if(q.y>820.) return LakeSurface(i,view,distanceToEye,footprint,reach,shear,
-                        smoothstep(.31,.79,foamSeed+.12*chop));
+                    // Saltbed and Sounding share the same wind, sky, glints,
+                    // foam and pigment. Only open water carries a long swell.
                     float wind=.54+.069*length(_FloodWind.xz);
-                    float3 n=normalize(float3((.052*swell+.068*curl)*wind,1.,(.035*swell+.059*chop)*wind));
+                    float2 slope=float2(.052*swell+.068*curl,.035*swell+.059*chop)*wind;
+                    if(lake)
+                        slope-=.94*LakeSwell(q,t).yz*SwellAmount(q)*(1.-smoothstep(.92,8.,footprint));
+                    float3 n=normalize(float3(slope.x,1.,slope.y));
+                    if(lake && _WorldSpaceCameraPos.y<0.)
+                        return UnderLake(view,distanceToEye,n,.17*reach+.053*curl+.071*chop,white);
                     float3 bounced=reflect(-view,n);
                     float gleam=pow(saturate(dot(bounced,_Daystar)),74.);
                     float fresnel=pow(1.-saturate(dot(view,n)),3.);
                     float eye=max(.01,LinearEyeDepth(i.p.z,_ZBufferParams));
-                    float depth=max(0.,eyeDistance((uint2)i.p.xy)-eye)*abs(view.y)*distanceToEye/eye;
+                    float path=max(0.,eyeDistance((uint2)i.p.xy)-eye)*distanceToEye/eye;
+                    float depth=path*abs(view.y);
                     float bank=1.-smoothstep(.003,.039,depth+.011*curl);
                     float lace=smoothstep(.39,.83,foamSeed+.12*chop);
                     float3 sky=lerp(float3(.245,.601,.867),float3(.98,.274,.095),dusk);
@@ -299,6 +284,14 @@ Shader "Drywake/Spindrift"
                     float3 reflected=reflection(i.world,reflect(-view,normalize(lerp(float3(0,1,0),n,.41))),sky,distanceToEye);
                     float3 blue=lerp(float3(.012,.116,.145),float3(.069,.047,.132),dusk);
                     blue=lerp(blue,float3(.003,.022,.102),night);
+                    if(lake)
+                    {
+                        // Tint the drop-off gently. Anchor it to the shelf so
+                        // passing schools cannot paint new shallows above them.
+                        float radius=length((q-float2(110.,1580.))/float2(740.,730.));
+                        float shelf=max(0.,(1.-radius)*156.);
+                        blue*=lerp(float3(1.,1.06,1.),float3(.84,.78,1.09),smoothstep(1.,14.,shelf));
+                    }
                     blue*=.68+.68*reach;
                     float facet=smoothstep(.34,.81,curl)*smoothstep(.41,.88,foamSeed+.23*chop)*resolved;
                     float3 color=lerp(blue,reflected,saturate(.11+.59*fresnel+.08*swell+.22*curl+.21*(shear-.45)));
@@ -306,7 +299,9 @@ Shader "Drywake/Spindrift"
                     color=lerp(color,white,.57*bank*lace);
                     color=lerp(color,sky,.48*smoothstep(50.,220.,distanceToEye));
                     float blend=.18+.45*smoothstep(.005,.34,depth)+.24*fresnel+.31*gleam;
-                    return half4(color,saturate(blend*(1.-.53*bank)+.36*bank*lace));
+                    float opacity=saturate(blend*(1.-.53*bank)+.36*bank*lace);
+                    if(lake) return RefractLake(i,view,n,eye,path,color,opacity);
+                    return half4(color,opacity);
                 }
                 if (_Print>3.5)
                 {
@@ -327,6 +322,11 @@ Shader "Drywake/Spindrift"
                 }
                 if (_Print>2.5)
                 {
+                    if(i.world.z>799. && i.world.y<0.)
+                    {
+                        float2 basin=(i.world.xz-float2(110,1580))/float2(740,730);
+                        clip(dot(basin,basin)-1.);
+                    }
                     if (i.uv.x>1.5) return Flame(i);
                     // The outlet and sparks share the particle material.
                     float3 glow=i.c.rgb*i.c.rgb*2.46;

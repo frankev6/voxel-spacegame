@@ -8,11 +8,11 @@ namespace Game.App.Drywake
 {
     internal sealed partial class LakeView : System.IDisposable
     {
-        readonly Transform root,lens;
+        readonly Transform root,lens,pack;
         readonly Material surface;
         readonly List<Mesh> owned=new List<Mesh>();
         readonly Transform[] shoals=new Transform[19], bells=new Transform[12];
-        readonly Transform[] roots=new Transform[132];
+        readonly Transform[] roots=new Transform[200];
         readonly Transform[] beds=new Transform[36], schools=new Transform[36];
         readonly Vector3[] habitats=new Vector3[19], flee=new Vector3[19];
         uint revision=uint.MaxValue;
@@ -26,12 +26,13 @@ namespace Game.App.Drywake
 
         static float Rand(int i)=>Badlands.Noise(i,315)+.5f;
 
-        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,ModelLibrary models)
+        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,Transform suitPack,string shell)
         {
             root=new GameObject("Sounding").transform;
             root.SetParent(parent,false);
             surface=metal;
             lens=camera;
+            pack=suitPack;
             for(int i=0;i<4;i++)
             {
                 var garden=Garden(i);
@@ -41,7 +42,12 @@ namespace Game.App.Drywake
                     // Vary species independently of the side of the channel.
                     float z=861+Rand(j+500)*206;
                     float x=110+(Rand(17*j+900)>.5f?1:-1)*(4+Rand(j*7)*Lerp(18,120,InverseLerp(864,1040,z)));
-                    if(j>=102)
+                    if(j>=132)
+                    {
+                        z=1288+Rand(13*j)*60;
+                        x=110+(j%2==0?-1:1)*(5+Rand(j)*18);
+                    }
+                    else if(j>=102)
                     {
                         z=1095+Rand(j+17)*197;
                         x=Sounding.Channel(z)+(j%2==0?-1:1)*(8+Rand(j)*15);
@@ -71,9 +77,9 @@ namespace Game.App.Drywake
                     if(j>13) habitats[j]=new Vector3(110+(j%2==0?-1:1)*(8+Rand(j)*9),-45-7*(j-14),1010+17*(j-14));
                 }
             }
-            var medusa=Jelly();
-            for(int i=0;i<bells.Length;i++) bells[i]=Make(medusa,Vector3.zero);
-            BuildProcession(models);
+            var cuttle=Grazer();
+            for(int i=0;i<bells.Length;i++) bells[i]=Make(cuttle,Vector3.zero);
+            BuildForge(shell);
             BuildRays();
             dust=new Mesh{name="Plankton and eddies"};
             dust.MarkDynamic();
@@ -134,49 +140,97 @@ namespace Game.App.Drywake
             return m.Bake("Filter garden");
         }
 
+        // One shared shoal per species. The caudal stroke runs along
+        // local Z, with different timing per fish and a rigid skull.
         static Mesh School(int kind)
         {
             var m=new ReefMesh();
-            for(int i=0;i<34;i++)
+            var flank=Ink(kind==1?0xef692e:kind==0?0x408391:0x9e3040);
+            var stripe=Ink(kind==1?0xffc05a:kind==0?0xb1e6c9:0xff8444);
+            var dorsal=Ink(0x253649);
+            for(int i=0;i<24;i++)
             {
                 float a=i*2.3999f;
-                var p=new Vector3(Cos(a)*Rand(i*2)*3,Sin(a)*Rand(i*11)*1.77f,(Rand(i+300)-.5f)*9);
-                float k=.58f+.75f*Rand(i+43);
-                var stripe=Ink(kind==1?0xffbd40:kind==0?0x4aeecf:0xff5932,1);
-                m.Sway=new Vector4(.26f,a,2.1f,-31);
-                m.Box(p,.122f*k,.174f*k,.46f*k,Ink(kind==1?0xe47f22:0x419aa9));
-                m.Box(p-Vector3.forward*.174f*k,.084f*k,.125f*k,.29f*k,Ink(0x68a9b2));
-                m.Box(p+Vector3.forward*.24f*k,.086f*k,.09f*k,.09f*k,Ink(0x88c9cd));
-                m.Beam(p,p+new Vector3(0,.19f,-.15f)*k,.031f,.073f,Ink(0x4382a4));
-                m.Box(p+Vector3.up*.043f*k,.094f*k,.135f*k,.34f*k,Ink(0x213b56));
-                m.Box(p+Vector3.forward*.143f*k,.135f*k,.053f*k,.071f*k,stripe);
-                m.Sway.x=.41f;
+                var p=new Vector3(Cos(a)*Rand(i*2)*3.2f,Sin(a)*Rand(i*11)*1.54f,(Rand(i+300)-.5f)*9);
+                float k=.69f+.86f*Rand(i+43);
+                float depth=kind==1?.32f:kind==0?.22f:.19f;
+                m.Sway=new Vector4(.014f*k,a,5.4f,-33);
+                m.Box(p,.16f*k,depth*k,.49f*k,flank);
+                m.Box(p+Vector3.up*(depth*k*.39f),.135f*k,.11f*k,.44f*k,dorsal);
+                m.Box(p-Vector3.up*(depth*k*.39f),.13f*k,.094f*k,.34f*k,Ink(0xffe4b6));
+                m.Box(p+Vector3.forward*.24f*k,.14f*k,.163f*k,.14f*k,stripe);
+                m.Box(p+new Vector3(0,.039f,.243f)*k,.155f*k,.064f*k,.061f*k,dorsal);
+                m.Box(p+new Vector3(0,.042f,.253f)*k,.16f*k,.029f*k,.027f*k,Ink(0xa5f6e1,1));
+                m.Box(p+new Vector3(0,.021f,-.037f)*k,.17f*k,.034f*k,.39f*k,stripe);
+                for(int g=0;g<3;g++)
+                    m.Box(p+new Vector3(0,.02f,.142f-.088f*g)*k,.176f*k,depth*.69f*k,.021f*k,dorsal);
                 for(int s=-1;s<=1;s+=2)
-                    m.Beam(p-Vector3.forward*.18f*k,p+new Vector3(0,s*.12f,-.36f)*k,.034f,.046f,Ink(kind==1?0xe89442:0x5bb9ce));
+                {
+                    m.Beam(p+new Vector3(.06f*s,-.022f,.09f)*k,p+new Vector3(.184f*s,-.11f,-.126f)*k,.034f*k,.12f*k,flank);
+                    m.Beam(p+Vector3.back*.16f*k,p+new Vector3(0,s*depth*.76f,-.27f)*k,.046f*k,.109f*k,stripe);
+                }
+                m.Sway=new Vector4(.085f*k,a,5.4f,-33);
+                m.Box(p-Vector3.forward*.30f*k,.092f*k,.12f*k,.21f*k,dorsal);
+                for(int s=-1;s<=1;s+=2)
+                    m.Beam(p-Vector3.forward*.35f*k,p+new Vector3(0,s*.161f,-.554f)*k,.053f*k,.103f*k,stripe);
             }
-            return m.Bake("Needleglass");
+            return m.Bake("Splitfin");
         }
 
-        static Mesh Jelly()
+        // A reef grazer with overlapping mantle shields, a strip of exposed
+        // gills, paired fins and long, flexible feelers under the beak.
+        static Mesh Grazer()
         {
             var m=new ReefMesh();
-            for(int i=0;i<14;i++)
+            var shadow=Ink(0x23293c);
+            var lip=Ink(0xffdf9e);
+            var keel=Ink(0x497583);
+            var scale=Ink(0xbf4331);
+            for(int j=0;j<=20;j++)
             {
-                float a=i*PI/7;
-                var dir=new Vector3(Cos(a),0,Sin(a));
-                var p=dir*.53f;
-                m.Beam(p,p*.68f+Vector3.up*.34f,.23f,.1f,Ink(0x9786dc));
-                m.Box(p,.22f,.046f,.18f,Ink(0x89eeff,1));
-                for(int j=0;j<9;j++)
+                float f=j/20f;
+                float span=Sqrt(Max(0,1-Pow((f-.46f)*1.8f,2)));
+                float y=.32f*Sin(f*PI)-.23f*f;
+                var p=new Vector3(0,y,.91f-1.93f*f);
+                m.Box(p,span*.98f,span*.56f,.12f,shadow);
+                m.Box(p+Vector3.up*.22f*span,.84f*span,.42f*span,.123f,j%6==0?keel:scale);
+                m.Box(p+Vector3.up*.41f*span,.56f*span,.147f*span,.118f,j%6==0?lip:Ink(0xe25a32));
+                m.Box(p-Vector3.up*.255f*span,.66f*span,.174f*span,.13f,lip);
+                for(int s=-1;s<=1;s+=2)
                 {
-                    m.Sway=new Vector4(.4f*j/9,a+j*.71f,1.8f,-31);
-                    p=dir*(.49f-.033f*j)-Vector3.up*j*.255f;
-                    m.Box(p,.039f,.28f,.041f,Ink(j%4==0?0xea96da:0x6d577f,j%4==0?1:7));
+                    var edge=p+new Vector3(.456f*s,.12f,0)*span;
+                    m.Box(edge,.141f*span,.196f*span,.105f,j%6==0?lip:keel);
+                    if(j%2==0) m.Box(edge+new Vector3(.044f*s,-.18f,0)*span,.069f,.134f,.058f,Ink(0xe76228));
+                    if(j<=3 || j>=18) continue;
+                    float l=Sin((j-3)*PI/15f);
+                    var tip=edge+new Vector3(s*(.22f+.39f*l),-.11f,-.61f*l);
+                    m.Sway=new Vector4(.11f*l,f*5,2.68f,-32);
+                    m.Beam(edge,tip,.12f,.08f,j%3==0?lip:scale);
+                    m.Box(tip,.13f,.083f,.13f,shadow);
+                    m.Sway=default;
+                }
+            }
+            for(int s=-1;s<=1;s+=2)
+            {
+                var temple=new Vector3(s*.31f,.14f,.712f);
+                m.Box(temple,.22f,.23f,.39f,shadow);
+                m.Box(temple+new Vector3(.067f*s,.017f,.13f),.111f,.097f,.17f,Ink(0xffad34,1));
+                m.Box(temple+new Vector3(.068f*s,.017f,.16f),.12f,.103f,.029f,shadow);
+                for(int j=0;j<4;j++)
+                {
+                    var tip=new Vector3(s*(.09f+j*.084f),-.12f,.78f-.082f*j);
+                    for(int k=1;k<=17;k++)
+                    {
+                        float f=k/17f;
+                        var next=tip+new Vector3(s*.013f,-.09f+.07f*f,.073f-.18f*f)*(1-j*.137f);
+                        m.Sway=new Vector4(f*f*.22f,j+f*3,2.36f,-31);
+                        m.Beam(tip,next,.056f-.029f*f,.063f-.034f*f,k%5==0?lip:j==0?scale:keel);
+                        tip=next;
+                    }
                 }
                 m.Sway=default;
             }
-            m.Box(Vector3.up*.28f,.53f,.28f,.53f,Ink(0xff9fff,1));
-            return m.Bake("Glass bell");
+            return m.Bake("Ember cuttle");
         }
 
         internal void Present(Valley valley)
@@ -186,7 +240,8 @@ namespace Game.App.Drywake
             float t=s.Tick/60f;
             float wet=Sounding.Inside(p)?InverseLerp(.01f,-.15f,p.y):0;
             float cave=InverseLerp(1053,1092,p.z)*InverseLerp(135,87,Abs(p.x-110))*InverseLerp(-33,-59,p.y)*InverseLerp(1455,1405,p.z);
-            float alarm=SmoothStep(0,1,InverseLerp(.35f,4.3f,s.WakePhase));
+            float alarm=s.Dread;
+            Shader.SetGlobalVector("_Forge",new Vector4(Sounding.Heart.x,Sounding.Heart.y,Sounding.Heart.z,Sounding.Breath(s.Tick)));
             Shader.SetGlobalVector("_Sounding",new Vector4(wet,cave,alarm,Sounding.Surface(p.x,p.z)));
             Shader.SetGlobalVector("_LakeAim",lens.forward);
             bool show=p.z>690;
@@ -224,11 +279,11 @@ namespace Game.App.Drywake
                 float a=t*.94f+i*5.19f;
                 float z=i<7?902+i*22:1060+(i-7)*39;
                 var pos=new Vector3(Sounding.Channel(z)+(i%2==1?1:-1)*(4+i%4)+2*Sin(a*.35f),Max(-79,-6-i*i*.98f)+1.21f*Sin(a),z);
-                bells[i].position=pos;
-                bells[i].localScale=new Vector3(1+.16f*Cos(a*2),1-.14f*Cos(a*2),1+.16f*Cos(a*2))*(1+i*.27f);
+                bells[i].SetPositionAndRotation(pos,Quaternion.Euler(7*Sin(a),149+27*Sin(a*.58f)+59*(i%2),9*Cos(a)));
+                bells[i].localScale=Vector3.one*(.95f+.16f*i);
             }
             OuterWater(valley,p,t);
-            Procession(s,t,alarm);
+            AnimateForge(s);
             Migrate(t);
             Particles(s,p,t,wet);
         }
@@ -237,7 +292,7 @@ namespace Game.App.Drywake
         // beyond the extinction distance, leaving the dive route hand planted.
         void OuterWater(Valley valley,Vector3 eye,float t)
         {
-            const int pitch=51;
+            const int pitch=55;
             int left=FloorToInt(eye.x/pitch)-3, back=FloorToInt(eye.z/pitch)-3;
             for(int k=0;k<beds.Length;k++)
             {
@@ -248,7 +303,7 @@ namespace Game.App.Drywake
                 var bed=beds[k];
                 var group=schools[k];
                 float bottom=outer?Sand.Bed(x,z):0;
-                if(bottom> -10 || (x-eye.x)*(x-eye.x)+(z-eye.z)*(z-eye.z)>111*111)
+                if(bottom> -10 || (x-eye.x)*(x-eye.x)+(z-eye.z)*(z-eye.z)>145*145)
                 {
                     if(bed.gameObject.activeSelf) bed.gameObject.SetActive(false);
                     if(group.gameObject.activeSelf) group.gameObject.SetActive(false);
@@ -257,12 +312,12 @@ namespace Game.App.Drywake
                 var anchor=new Vector3(x,bottom-.36f,z);
                 bed.position=anchor;
                 bed.localScale=Vector3.one*(1.24f+Rand(seed+2)*2.1f);
-                bool visible=(anchor-eye).sqrMagnitude<105*105 && valley.Rocks.Solid(anchor);
+                bool visible=(anchor-eye).sqrMagnitude<131*131 && valley.Rocks.Solid(anchor);
                 if(bed.gameObject.activeSelf!=visible) bed.gameObject.SetActive(visible);
                 float a=seed+t*.42f;
                 var point=anchor+new Vector3(7*Cos(a),0,6*Sin(a));
                 point.y=Max(Sand.Bed(point.x,point.z)+3.8f,Lerp(-5,bottom+6,Rand(seed+3))+1.3f*Sin(2*a));
-                bool swim=point.y< -2.5f && (point-eye).sqrMagnitude<98*98;
+                bool swim=point.y< -2.5f && (point-eye).sqrMagnitude<131*131;
                 if(group.gameObject.activeSelf!=swim) group.gameObject.SetActive(swim);
                 if(swim) group.SetPositionAndRotation(point,Quaternion.LookRotation(new Vector3(-7*Sin(a),2.6f*Cos(2*a),6*Cos(a))));
             }
@@ -304,26 +359,110 @@ namespace Game.App.Drywake
                     if(q.y<0 && opacity>.001f) Glint(q,.016f,.024f,new Color(.46f,.95f,1,.52f*opacity));
                 }
             }
-            if(s.Swimming || s.Active?.Motion.Water.Wet==true)
-            {
-                var boat=s.Active;
-                var body=boat?.Body??s.Diver;
-                for(int i=0;i<96;i++)
-                {
-                    float age=Repeat(t*(.74f+.32f*Rand(i+721))+Rand(i+500),1);
-                    var pos=body.Transform(boat==null?new Vector3(.36f,1.54f,.1f):new Vector3(i%2==0?-1.25f:1.25f,1,-2));
-                    pos+=new Vector3(Sin(i+t*2)*.43f,age*(2.4f+Rand(i)),Cos(i-t*2)*.52f)*age
-                         -body.Velocity*age*(.38f+.16f*Rand(i+200));
-                    float size=(1-age)*(.014f+.031f*Rand(i));
-                    if(pos.y<.15f && (pos-p).sqrMagnitude>.6f)
-                        Glint(pos,size,size*1.15f,new Color(.42f,.82f,1,.82f*(1-age)),1);
-                }
-            }
+            if(wet>0 && s.Dread>.01f) VentBubbles(t,p,s.Dread);
+            Jets(s,p,t);
             dust.Clear(); dust.SetVertices(motes); dust.SetColors(colors); dust.SetUVs(0,coordinates); dust.SetTriangles(faces,0);
         }
+        // Spray detaches in world space. Old bubbles continue to drift after
+        // braking, changing seats or removing an outlet in the workshop.
+        struct Bubble
+        {
+            internal Vector3 start, launch;
+            internal float born, life, size;
+        }
+        readonly Bubble[] spray=new Bubble[1024];
+        int cursor;
+        uint lastJetTick;
+
+        void Emit(Vector3 port,Vector3 axis,Vector3 velocity,float power,float radius,float t,int steps)
+        {
+            if(power<=0 || !Sounding.Submerged(port)) return;
+            var u=Vector3.Cross(axis,Abs(axis.y)>.88f?Vector3.right:Vector3.up).normalized;
+            var v=Vector3.Cross(axis,u);
+            int perTick=1+RoundToInt(6*power);
+            for(int j=0;j<steps*perTick;j++)
+            {
+                int k=cursor;
+                cursor=(cursor+1)%spray.Length;
+                float delay=j/(60f*perTick);
+                float a=Rand(k+355)*2*PI;
+                var radial=(u*Cos(a)+v*Sin(a))*Sqrt(Rand(k+161));
+                float size=Lerp(.012f,.076f,Rand(k+402)*Rand(k+71));
+                spray[k]=new Bubble {
+                    start=port+radial*radius-velocity*delay,
+                    launch=axis*((4+10*power)*(.72f+.56f*Rand(k)))+radial*(1.1f+2.6f*power)+velocity*.53f,
+                    born=t-delay, life=.27f+.49f*Rand(k+13), size=size*(.63f+.63f*power)
+                };
+            }
+        }
+
+        void Jets(DriveSimulation s,Vector3 eye,float t)
+        {
+            int steps=(int)System.Math.Min(s.Tick-lastJetTick,4u);
+            lastJetTick=s.Tick;
+            if(s.Swimming)
+            {
+                if(s.PackFlow.sqrMagnitude>.001f)
+                {
+                    var axis=-s.PackFlow.normalized;
+                    for(int side=-1;side<=1;side+=2)
+                        Emit(TurbineTrail.Port(pack,side),axis,s.Diver.Velocity,.92f,.078f,t,steps);
+                }
+                if(s.Tick%9<steps)
+                    Emit(s.Diver.Position+Vector3.up*1.56f,Vector3.up,s.Diver.Velocity,.09f,.092f,t,1);
+            }
+            foreach(var ride in s.Rides)
+            {
+                var motion=ride.Motion;
+                var water=motion.Water;
+                if(!ride.Root || (!water.Wet && !motion.Boosting) || (ride.Body.Position-eye).sqrMagnitude>45*45) continue;
+                foreach(var part in ride.Parts)
+                {
+                    if(part.Health<=0) continue;
+                    if(part.Type!=GarageDesigns.Screw && !GarageDesigns.IsJet(part.Type)) continue;
+                    var axis=GarageDesigns.ThrustAxis(part);
+                    Vector3 outlet;
+                    float power;
+                    if(part.Type==GarageDesigns.Screw && water.Wet)
+                    {
+                        float drive=water.ScrewDrive(part);
+                        if(Abs(drive)<.02f) continue;
+                        axis*=Sign(drive);
+                        outlet=part.Center-axis*.25f;
+                        power=Abs(drive)*(water.Jetting?1:.22f);
+                    }
+                    else if(GarageDesigns.IsJet(part.Type) && motion.Boosting &&
+                            (part.Type==GarageDesigns.Bell)==motion.Jumping)
+                    {
+                        outlet=GarageDesigns.Nozzle(part);
+                        power=1;
+                    }
+                    else continue;
+                    var port=ride.Root.TransformPoint(outlet);
+                    Emit(port,-ride.Root.TransformDirection(axis),ride.VelocityAt(port),power,.16f,t,steps);
+                }
+            }
+
+            for(int j=0;j<spray.Length;j++)
+            {
+                ref var b=ref spray[j];
+                float age=t-b.born;
+                if(age<0 || age>=b.life) continue;
+                float f=age/b.life;
+                var q=b.start+b.launch*((1-Exp(-age*4.2f))*.2381f);
+                q+=new Vector3(.24f*Sin(j+12*t),age*2.8f,.19f*Cos(j-9*t))*f;
+                if(q.y>0) continue;
+                float d=(q-eye).sqrMagnitude;
+                float a=InverseLerp(1.21f,4.3f,d)*InverseLerp(42*42,18*18,d)*(1-f*f);
+                float r=b.size*(1+.56f*f);
+                if(a>0) Glint(q,r,r*1.13f,new Color(.49f,.86f,1,.74f*a),1);
+            }
+        }
+
         public void Dispose()
         {
             Shader.SetGlobalVector("_Sounding",Vector4.zero);
+            Shader.SetGlobalVector("_Forge",Vector4.zero);
             System.Array.Clear(lamps,0,lamps.Length);
             Shader.SetGlobalVectorArray("_ReefLamps",lamps);
             foreach(var mesh in owned) Object.Destroy(mesh);

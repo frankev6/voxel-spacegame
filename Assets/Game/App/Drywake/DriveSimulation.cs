@@ -137,6 +137,7 @@ namespace Game.App.Drywake
             session.Commit(Rides);
             world.Patrol.Step(world,input);
             if (!OnFoot && !Active.Parts.Contains(Seat)) Exit(true);
+            PackFlow=Vector3.zero;
             Swimming=OnFoot && Diver.Position.y<(Swimming?-.71f:-1.14f) && Sounding.Inside(Diver.Position);
             if (Swimming) Swim(input);
             else if (OnFoot) MoveDiver(input);

@@ -640,10 +640,10 @@ namespace Game.App.Drywake
         void BoostThrust(DriveInput input, DriveBody body, ref PhysicsVelocity velocity)
         {
             boostPulse = Mathf.Max(0, boostPulse - Dt);
-            bool demand = input.Boost && !(Bike && Grounded && input.Brake);
+            bool demand = input.Boost && !(input.Brake && (Water.Wet || Bike && Grounded));
             bool jump = demand && hasBell && !boostHeld && bellCharge>=.999f;
             bool jetBurn = demand && hasJet && !jump && !Jumping &&
-                (input.Throttle>0 || !Grounded) && jetCharge>0;
+                (input.Throttle>0 || !Grounded || Water.Wet) && jetCharge>0;
             boostHeld = input.Boost;
             bool fire = jump || jetBurn;
             if (fire)

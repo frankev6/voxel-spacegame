@@ -72,15 +72,17 @@ namespace Game.App.Drywake
             sky = new DayCycle(lightSource,eye,Dust);
             valley = new Valley(models.Plans,models,transform,Ochre);
             wardens = new WardenView(transform,eye.transform,models,Dust);
-            lake = new LakeView(transform,eye.transform,Ochre,Dust,models);
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
+            string[] args=Environment.GetCommandLineArgs();
+            int variant=Array.IndexOf(args,"-drywakeForge");
+            string shell=variant>=0 && variant+1<args.Length ? args[variant+1] : "";
+            lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,shell);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
             effects = new Slipstream(Dust,view.Pack,Ochre,eye.transform);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
-            string[] args=Environment.GetCommandLineArgs();
             int journey=Array.IndexOf(args,"-drywakeLake");
             if(journey>=0 && journey+1<args.Length)
             {

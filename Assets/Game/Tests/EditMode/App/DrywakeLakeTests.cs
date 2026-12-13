@@ -28,6 +28,81 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void Pack_SubmergedThrustFollowsGazeAndReleaseStopsTheJet()
+        {
+            using var w=new Valley(DrywakeFittingTests.ReadDesigns());
+            var s=w.Sim;
+            s.Diver.Position=new Vector3(110,-48,1050);
+            for(int i=0;i<32;i++) w.Step(new DriveInput{Boost=true,Pitch=32});
+            Assert.That(s.PackFlow.z,Is.GreaterThan(.8f));
+            Assert.That(s.Diver.Velocity.y,Is.LessThan(-7));
+            w.Step(default);
+            Assert.That(s.PackFlow,Is.EqualTo(Vector3.zero));
+            for(int i=0;i<24;i++) w.Step(new DriveInput{Jump=true});
+            Assert.That(s.Diver.Velocity.y,Is.GreaterThan(8));
+            Assert.That(s.PackFlow,Is.EqualTo(Vector3.up));
+            s.LakeVisit();
+            Assert.That(s.PackFlow,Is.EqualTo(Vector3.zero));
+            Assert.That(s.Swimming,Is.False);
+        }
+
+        [Test]
+        public void Screws_BoostFromRestBrakingAndRemovalAgreeWithTheOutlets()
+        {
+            var parts=Sounding.Tender();
+            var screw=parts.Find(p=>p.Type==GarageDesigns.Screw);
+            var water=new Hydrostat();
+            water.Refit(parts);
+            var body=new DriveBody{Position=new Vector3(110,-31,1000)};
+            water.Sample(body);
+            var input=new DriveInput{Boost=true};
+            for(uint i=0;i<32;i++) water.Apply(body,1100,input,i,1f/60);
+            Assert.That(water.Jetting,Is.True);
+            Assert.That(body.Velocity.z,Is.GreaterThan(9));
+            Assert.That(water.ScrewDrive(screw),Is.EqualTo(1));
+            water.Apply(body,1100,new DriveInput{Boost=true,Brake=true},33,1f/60);
+            Assert.That(water.Jetting,Is.False);
+            Assert.That(water.ScrewDrive(screw),Is.Zero);
+            foreach(var part in parts) if(part.Type==GarageDesigns.Screw) part.Health=0;
+            water.Refit(parts);
+            body.Velocity=Vector3.zero;
+            water.Apply(body,1100,input,34,1f/60);
+            Assert.That(water.Jetting || water.Powered,Is.False);
+            Assert.That(Mathf.Abs(body.Velocity.z),Is.LessThan(.02f));
+        }
+
+        [Test]
+        public void FittedJet_SubmergedBoostUsesChargeAndDoesNotFireWhileBraking()
+        {
+            using var w=new Valley(DrywakeFittingTests.ReadDesigns());
+            var ride=w.Sim.Rides[GarageDesigns.Keel];
+            Assert.That(ride.Motion.HasThrust,Is.True);
+            ride.Place(new Pose(new Vector3(110,-32,1043),Quaternion.identity));
+            var seat=ride.Parts.Find(GarageDesigns.Driver);
+            w.Step(default);
+            var s=w.Sim;
+            Assert.That(s.TryBoard(new SeatRequest(s.Tick,s.Tick,new Game.Core.Components.PersistentId(1),ride,seat),ride,seat),Is.True);
+            for(int i=0;i<23;i++) w.Step(new DriveInput{Boost=true});
+            Assert.That(ride.Motion.Water.Wet && ride.Motion.Boosting,Is.True);
+            Assert.That(ride.Motion.JetCharge,Is.LessThan(.94f));
+            Assert.That(ride.Body.Velocity.z,Is.GreaterThan(2));
+            w.Step(new DriveInput{Boost=true,Brake=true});
+            Assert.That(ride.Motion.Boosting,Is.False);
+        }
+
+        [Test]
+        public void Forge_RedLightAndCurrentStayInTheLowerVault()
+        {
+            Assert.That(Sounding.Proximity(Sounding.Mouth),Is.Zero);
+            Assert.That(Sounding.Proximity(Sounding.Heart+Vector3.up*137),Is.Zero);
+            Assert.That(Sounding.Proximity(Sounding.Ledge),Is.GreaterThan(.94f));
+            var v=Vector3.forward*38;
+            Sounding.Deflect(Sounding.Heart+Vector3.back*48,ref v);
+            Assert.That(v.z,Is.LessThan(0));
+            Assert.That(Sounding.Flow(Sounding.Ledge,81).z,Is.LessThan(Sounding.Flow(Sounding.Ledge,243).z-3));
+        }
+
+        [Test]
         public void Lake_ExcavationChangesTheCeilingAndDeepBed()
         {
             using var w=new Valley(DrywakeFittingTests.ReadDesigns());

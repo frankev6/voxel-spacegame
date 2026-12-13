@@ -39,10 +39,10 @@ Press **L** outside build mode to visit the slipway, or hold **Tab** and follow 
 
 | In the lake | Move | Change depth |
 |---|---|---|
-| Lantern | WASD, Shift for more thrust, Space to slow down | Hold Q to dive or E to rise. Release to trim. |
-| Diver | WASD, look where you want to swim, Shift for a fast kick | C to dive, Space to rise. Keep holding Space to jet out. |
+| Lantern | WASD, Shift for water jets even from rest, Space to brake | Hold Q to dive or E to rise. Release to trim. |
+| Diver | WASD to swim, Shift to jet in the swim direction or straight along your gaze | C to dive, Space for pack lift. Keep holding Space to jet out. |
 
-Press **F** to leave Lantern mid-dive. Look at the seat and press **F** again to board. Try **V** for the helmet view. You can stay submerged as long as you like. Hold **Tab** for the arch and the way home. The paired beacons trace a long descent to the entrance, about 84 m below the surface. Follow them around the bend. Listen as you go deeper.
+Press **F** to leave Lantern mid-dive. Look at the seat and press **F** again to board. Try **V** for the helmet view. You can stay submerged as long as you like. Hold **Tab** for the arch and the way home. The paired beacons trace a long descent to the entrance, about 84 m below the surface. Follow them around the bend. Look down where the lamps spread apart. Listen as you descend to the ledge at roughly 145 m. Leave room to turn in the current.
 
 The last two parts in the workshop are the trim tank and marine screw. Tanks provide lift, screws provide thrust. A heavy build can sink even under power. **L** takes you to the bank. To bring Lantern back too, use **G → 2** with Lantern selected. **G → 3** repairs your current build where there is ground and clearance.
 

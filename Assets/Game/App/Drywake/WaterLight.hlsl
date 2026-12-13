@@ -4,13 +4,14 @@
 // Both the opaque plate and its readers need the full valley. With a
 // half-float target a power-of-two scale keeps relative depth precision.
 static const float PlateRange=2048.;
+float4 _Forge; // lung centre and shared pressure cycle
 
 // One optical distance for colour, contact shade and linework. Only
 // the water-filled segment of a ray contributes to extinction.
 float WaterDensity(float chamber,float north)
 {
     float hall=smoothstep(1240.,1315.,north)*chamber;
-    return lerp(1.,1.42,chamber)*(1.-.68*hall);
+    return lerp(.60,.89,chamber)*(1.-.53*hall);
 }
 
 float3 WaterTail(float3 metres)
@@ -73,9 +74,12 @@ float3 WaterVeil(float3 cam,float3 ray,float4 lake,float night,float clock)
     tint+=light*((.15+.29*up+.52*sunward)*sheets+.71*pow(sunward,8.));
     tint*=lerp(float3(1.,1.,1.),float3(.41,.235,.52),night);
     tint=lerp(tint,float3(.002,.006,.026)*(.79+.48*up),chamber);
-    float3 source=float3(110,-76,1370)-cam;
+    float3 source=_Forge.xyz-cam;
     float glow=saturate(dot(ray,source)/max(1.,length(source)));
-    tint+=float3(.066,.007,.002)*lake.z*chamber*smoothstep(1268.,1345.,cam.z)*pow(glow,4.);
+    float blood=chamber*lake.z;
+    float heat=.69+.42*_Forge.w*_Forge.w;
+    tint=lerp(tint,float3(.033,.0015,.009)*(.47+.55*up),blood);
+    tint+=float3(.065,.003,.005)*blood*heat*pow(glow,6.);
     return tint;
 }
 #endif

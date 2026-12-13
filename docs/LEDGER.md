@@ -700,7 +700,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
-| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo water revision. Three cave alternatives pending Frank’s choice. |
+| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo. Water, jets and cave approach. Comparing three new Blender anatomies. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1368,6 +1368,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 516 | 2026-12-12 | SPEC-26, WLD-022 | Which companion or planet enters production? | Leave all unselected. Keep Heel, Vellum and Bind comparable on one 25 cm shoe. | Owner | Optional track. Study and references on local WLD-022 only. |
 | 517 | 2026-12-12 | SPEC-65 | Which languages and distribution channels? | Translation-ready English and private Mac and Windows packages first. | Owner | Store, paid service, localisation releases and further platform commitments undecided. |
 | 518 | 2026-12-12 | SPEC-36, WLD-024 | How demanding and extensive should the ocean be? | Unlimited suit air, connected northeastern shelf to −42 m and two beach approaches first. Tank lift, authored pockets and cut galleries. | Owner | Amphibious driving, swimming and abundant life requested. Scale, breathing, cabin model and tuning are proposals. |
+| 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Frank chose Forge, then clarified the modeling itself must match the Diver. Kiln, Bellows and Manta are pending selection. Start new options in Blender. |
 
 ## Measurements
 

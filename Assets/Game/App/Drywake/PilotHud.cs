@@ -73,7 +73,7 @@ namespace Game.App.Drywake
                     "W/S   Drive and brake     A/D   Steer\nSpace   "+brake+"     "+ThrustHint(false)+
                     "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
                     "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel\nLeft click   Fire     Scroll   Mount     T   Call or recall wardens";
-                controls+="\nL   Lake slipway     Swim   Space / C     Dive rig   E / Q";
+                controls+="\nL   Lake slipway     Swim   Space / C     Dive rig   E / Q     Shift   Jet";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nResets all edits, damage, finds and paint.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Repair build here    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
                     "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Patch part":"X   Excavate")+"\n"+controls+
@@ -119,11 +119,12 @@ namespace Game.App.Drywake
                 float depth=Mathf.Max(0,-s.Diver.Position.y);
                 rig.text=s.Swimming?"DIVER    /    SOUNDING":ride.Name.ToUpperInvariant()+"    /    TRIM";
                 reading.text=depth.ToString("0.0")+" m";
-                fuel.text=s.Swimming?"Closed circuit":!ride.Motion.Water.Floating(ride.Shape.Mass)?"Negative lift":
+                fuel.text=s.Swimming?(s.PackFlow.sqrMagnitude>0?"Water jet":"Closed circuit"):!ride.Motion.Water.Floating(ride.Shape.Mass)?"Negative lift":
+                    ride.Motion.Water.Jetting || ride.Motion.Boosting?"Water jet":
                     !ride.Motion.Water.Powered?"Screws lost":"Depth hold";
                 if(!s.Swimming || !prompt.StartsWith("F "))
-                    prompt=s.Swimming?"Space   Rise     C   Dive     Shift   Kick     V   View     Tab   Bearings":
-                        "Q   Dive     E   Rise     Space   Brake     F   Exit     Tab   Bearings";
+                    prompt=s.Swimming?"Space   Jet up     C   Dive     Shift   Jet     V   View     Tab   Bearings":
+                        "Q / E   Depth     Shift   Jet     Space   Brake     F   Exit     Tab   Bearings";
             }
             else if(!build && ride?.Design==GarageDesigns.Lantern) prompt="Head past the lamps    /    Q   Dive     E   Rise     F   Exit";
             else if(!build && s.OnFoot && (prompt.Length==0 || s.Tick<640) && !prompt.StartsWith("F    "))
@@ -149,10 +150,10 @@ namespace Game.App.Drywake
                     bool inside=p.y< -48 && p.z>=1070 && p.z<1450 && Mathf.Abs(p.x-Sounding.Channel(p.z))<120;
                     float back=Mathf.Clamp(p.z-26,1064,1250),ahead=p.z+26;
                     var exit=inside?new Vector3(Sounding.Channel(back),-85,back):Sounding.Ramp;
-                    var destination=!inside?Sounding.Mouth:p.z>1245?Sounding.Heart:
+                    var destination=!inside?Sounding.Mouth:p.z>1245?Sounding.Ledge:
                         new Vector3(Sounding.Channel(ahead),-90,ahead);
                     message=Bearing(inside?"Way out":"Slipway",exit-p,look.direction)+"    /    "+
-                        Bearing(inside?"Sounding  ·  90 m down":"Arch  ·  84 m down",destination-p,look.direction);
+                        Bearing(inside?"Sounding  ·  145 m down":"Arch  ·  84 m down",destination-p,look.direction);
                     if(s.OnFoot) message+="\n"+Bearing("Lantern",s.Rides[GarageDesigns.Lantern].Body.Position-p,look.direction);
                 }
                 else message+="    /    "+Bearing("Lake",Sounding.Ramp-p,look.direction);

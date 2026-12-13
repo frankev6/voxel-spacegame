@@ -602,10 +602,10 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WLD-026
-- **Do:** Open underwater sight lines while preserving the blind turn. Restore the inked surface with depth colour, local refraction and irregular waves. Give the animals layered voxel silhouettes. Enable submerged jetpack and fitted boost with bubble exhaust. Make three original, traversable cave reveal studies for Frank to choose from. The hands and the earlier eye are rejected.
+- **Do:** Open underwater sight lines while preserving the blind turn. Share the Saltbed river’s colours, glints, foam and reflection response. Keep the lake’s wave field independent. Its swells carry irregular wind ripples at several speeds over changing depth and local refraction. Start future shape studies in Blender, then check the chosen direction in the player. Give the animals layered voxel silhouettes. Enable submerged jetpack and fitted boost with bubble exhaust. Frank chose Forge from three original monsters after rejecting the hands, the eye and three environment concepts. Set the encounter at the bottom of the cave. Darken the water to deep red and bring in a low sound. Frank rejected the stepped slab construction. Use the Diver’s modeling approach for three [Blender studies](../../ArtSource/Wasteland/sounding/README.md) with different load-bearing anatomy, tapered tusks, inset sockets and a clear jaw joint. Keep the first player model provisional until the new anatomy is chosen.
 - **Files:** Drywake simulation, presentation, tests, study source and QA notes.
-- **Acceptance criteria:** Board at L, drive, descend and compare normal and boosted motion. Exit and jet through the reef. Check bubbles originate at live outlets, disappear on release and never emit submerged flames. Removing a fitting removes its force. Inspect dry and submerged outlines, clarity, school silhouettes and the shore in motion. Leave selection and implementation of the new finale to a subsequent owner decision.
-- **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac build and asset audit. Inspect the native dive, boost and dry regression. Render three distinct low resolution proposals separately.
+- **Acceptance criteria:** Board at L, drive, descend and compare normal and boosted motion. Exit and jet through the reef. Check bubbles originate at live outlets, disappear on release and never emit submerged flames. Removing a fitting removes its force. Compare both banks in daylight. Check for long repeating bands across open water, then inspect dry and submerged outlines, clarity, school silhouettes and the shore in motion. Run to the cave floor, where the light, lung pulse, current and low harmonics must grow with proximity and settle on retreat. Keep the Diver, lighting, body location and two camera positions consistent across the three Blender studies. Frank selects the anatomy before the final model goes into the player.
+- **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac build and asset audit. Inspect the native dive, boost and dry regression. Compare all three Blender bodies at both distances. Rerun the same native dive after the chosen model replaces the temporary version. Keep chamber captures private.
 
 ## 10. Open questions
 
@@ -617,6 +617,7 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 2 | Which palette and finish? | Resolved on December 12. Frank chose Ink & Iron by day and Midnight Run Ink by night, with the same vehicle and character materials throughout. See §5.4 and ledger 506. | Owner |
 | 3 | What scale makes the valley feel open? | Test the §3.2 travel times, multiple exits and sight lines first. Treat the suggested area as provisional. | Lead |
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
+| 5 | Which anatomy best fits Forge? | Compare Kiln, Bellows and Manta in Blender. The first red mantle remains in the player for water and sound testing only. | Owner |
 
 ## 11. References and final playtest
 

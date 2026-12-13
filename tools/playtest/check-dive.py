@@ -26,6 +26,9 @@ def verify(folder, teaser=False, film=False, reference=None):
             require(depth < -72 and north > 1070 and row[4] == 'False', 'missed submerged approach')
         if frame == 1230:
             require(row[4] == 'True' and float(row[5]) > 3, 'missing swim or encounter')
+            x, y, z = map(float, row[2].split(','))
+            require(abs(x-110) < 16 and -157 < y < -137 and 1297 < z < 1340,
+                    'swimmer did not reach the lower vault')
     frames = set(range(end)) if film else set(range(0, end, 25)) | {22}
     files = {f'lake{frame:04}.png' for frame in frames}
     require({p.name for p in folder.glob('lake*.png')} == files, 'missing or stale frames')

@@ -191,6 +191,7 @@ namespace Game.App.Drywake
                 for (int i = -1; i <= 1; i+=2)
                 {
                     Vector3 p = burners.Visible ? burners.Outlet(i) : body.Position+body.Rotation*new Vector3(i*.25f,1,-.334f);
+                    if(Sounding.Submerged(p)) continue;
                     Puff(p,body.Rotation*Vector3.down*(5+4*pressure)+wind*.22f,.2f+.24f*pressure,.12f,
                         new Color32(194,202,255,(byte)(150*pressure)));
                     if (world.Sample(p,3,out var ground))

@@ -90,7 +90,8 @@ namespace Game.App.Drywake
             view.sharedMaterial = surface;
         }
 
-        internal Vector3 Outlet(int sign) => pack.TransformPoint(new Vector3(.25f*sign,.823f,-.334f));
+        internal static Vector3 Port(Transform pack,int sign) => pack.TransformPoint(new Vector3(.25f*sign,.823f,-.334f));
+        internal Vector3 Outlet(int sign) => Port(pack,sign);
         internal bool Visible => pack && pack.gameObject.activeInHierarchy;
 
         internal void Render(DriveSimulation sim,Badlands world,float seconds,float frameTime)
@@ -155,6 +156,7 @@ namespace Game.App.Drywake
         void Nozzle(Vector3 p,Vector3 axis,Vector3 right,Vector3 wind,Vector3 velocity,
             float scale,float pressure,bool firing,bool pilotLight,float phase,float seconds)
         {
+            if(Sounding.Submerged(p)) return;
             count++;
             var x = right*scale;
             var y = Vector3.Cross(axis,x);
@@ -276,6 +278,7 @@ namespace Game.App.Drywake
                 if (t < 0 || t >= e.Life) continue;
                 float fade = 1f-t/e.Life;
                 var head = e.Origin+(e.Velocity+e.Drag*(t*.5f))*t;
+                if(Sounding.Submerged(head)) continue;
                 var streak = (e.Ejection+e.Drag*t)*e.Span;
                 var tail = head-streak;
                 var across = Vector3.Cross(streak.normalized,e.Side);
