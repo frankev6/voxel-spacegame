@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 115 | 1 | 250 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 116 | 1 | 250 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -701,7 +701,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
 | WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | done | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jets integrated. Native block direction retained (519). |
-| WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo. Sleeping Forge, stomach and recovery. |
+| WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | done | codex (gpt-6) | 2026-12-13 | 472ddb34 | Sleeping Forge, four travellers, twelve finds and a return swim. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1370,7 +1370,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 517 | 2026-12-12 | SPEC-65 | Which languages and distribution channels? | Translation-ready English and private Mac and Windows packages first. | Owner | Store, paid service, localisation releases and further platform commitments undecided. |
 | 518 | 2026-12-12 | SPEC-36, WLD-024 | How demanding and extensive should the ocean be? | Unlimited suit air, connected northeastern shelf to −42 m and two beach approaches first. Tank lift, authored pockets and cut galleries. | Owner | Amphibious driving, swimming and abundant life requested. Scale, breathing, cabin model and tuning are proposals. |
 | 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Resolved. Frank rejected all three replacement models. Keep the Unity blocks, change the silhouette and explore the interior in WLD-028. |
-| 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Preserve recovery and session finds. |
+| 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Resolved in 472ddb34. Wait near the inner lip. Preserve recovery and session finds. |
 
 ## Measurements
 
@@ -1483,6 +1483,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-13 — WLD-028 · Inside Forge
+
+Integrated 472ddb34 on local main. Solo per Frank. Kept the Unity block construction, replaced the temporary shells with a sleeping, horned animal, buried the tail in the voxel bank and cut a flooded passage about 110 m long. The jaw opens over 5.2 s and closes behind the swimmer. A hull in the entrance holds it clear. The way back opens from inside (520). Each traveller yields a tag, a pressure cell and a vehicle enamel for this session. The first return test exposed an excessive wake radius. Reduced it and checked both a retreat and a full entry. The first capture exposed a flat interior seal. Added inner teeth and folds and reframed the approach to see the crown.
+
+**Checks** · spec-required: 5, extra: 6. Guarded compile and Mac build OK. EditMode 85/85, PlayMode DrywakeBootTests 1/1, zero skips. See `Logs/lake/ed28c.log` for the filter covering lake, recovery, finds, handling, camera, Floodline, surface, exhaust, pilot, conventions and assembly rules. Asset audit checked 2,827 removed GUIDs and 2,513 packed paths. Extras covered the old 83-state dive, new 185-state route with 112 sampled PNGs, a matching night run from the delivered app, the matched full film and audio, six dry reference shots and the dry drive (exchange, crossing, 1.70 s air and 190 cut). Mean absolute RGB difference from WLD-027 dry captures ranged from 0.010 to 0.504 on the 0–255 scale.
+
+**Evidence** · See `Logs/lake/*28c.log`, `normal28c`, `maw28c`, `night28c`, `film28c`, `ink28c`, `dry28c` and `~/Documents/Drywake/Inside Forge WLD-028`. Native Mac Metal at 1280 × 720, scripted from L with two ticks per frame and helmet switches. Travelled to z 1433, gathered all twelve and returned outside to z 1302. Private footage uses the water synth alone. Its loudest spectral component dropped from 43 Hz at 16 s to 36 Hz at 42 s and 34 Hz at 65 s. The 92.5 s mono track peaked at 0.517 full scale. No physical controls, listening on hardware, Windows replay, soak or performance pass. Body, jaws and shelf supports use coarse contact. Decorative extremities and props are visual only. The animal cannot be mined. No push.
 
 ### 2026-12-13 — WLD-027 · Lake jets and the lower vault
 
