@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 114 | 1 | 249 | 13 |
+| M4 | 118 | 14 | 0 | 2 | 114 | 1 | 249 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -700,7 +700,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
-| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo. Water, jets and cave approach. Comparing three new Blender anatomies. |
+| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | review | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jet controls integrated. Three new Blender anatomies await the owner’s choice (519). |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1481,6 +1481,16 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-13 — WLD-027 · Lake jets and the lower vault
+
+Integrated d2557df9 locally. Solo at Frank’s request. Opened underwater sight lines, revised schools and rays, tied submerged thrust and bubble trails to the pack and working fittings, and replaced the hands with the Forge encounter. A failed dry audio return check exposed a lingering oscillator envelope. Gating the signal by immersion fixed it. The first lake surface was too turquoise. Copying the shallow flow exposed rows of ripples, so Sounding now has its own wind and swells with the Saltbed colours and reflections.
+
+Frank chose Forge with dark red water and a bass pulse. The first three native shells missed his structural brief. The [replacement Blender proposals](../ArtSource/Wasteland/sounding/README.md) use the Diver’s rolled edges and inset details. Kiln, Bellows and Manta are pending his choice (519). The current native body remains temporary. The chamber uses a current and soft central exclusion, with no attack AI or per-limb collision. Possible overlap at the tips needs a manual check after the model port.
+
+**Checks** · spec-required: 5, extra: 6. Guarded compile OK, 72/72 EditMode, 1/1 PlayMode boot, Mac player OK, audit 2,827 removed GUIDs and 2,512 packed paths. Additional checks covered the native dive (83 states, 51 samples, 1,240 film frames and 19 samples each at fixed dusk and night), 420-frame dry pack and Saltbed crossing, dry transfer and cut (1.70 s air, 190 cut), six art captures, audio export and the Blender comparison. Rejected shell studies had identical 83-state traces. The first close camera landed in rock. Moved it, inspected all six views and reopened all three saved Blender scenes.
+
+**Evidence** · See `Logs/lake/*27e.log`, `film27e`, `red27e`, `flow27e`, `sun27e`, `night27e`, `ink27e`, `dry27e` and `creature-studies`. Native 1280 × 720, L shortcut and scripted inputs, two ticks per frame, brief helmet switch. `~/Documents/Drywake/Forge WLD-027` contains the verified app, private comparison, editable scenes, 24 s approach and 41.33 s dive. Audio is the synthetic water stem alone. Measured its bass peak near 43 Hz at 18 s and 34 Hz at 39 s. No physical controls, hardware listening, Windows replay or performance measurement on this revision. No push.
 
 ### 2026-12-13 — WLD-026 · Sight lines and lake light
 
