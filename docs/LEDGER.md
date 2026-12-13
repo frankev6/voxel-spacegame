@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 111 | 1 | 246 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 112 | 1 | 246 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -697,7 +697,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-020 | Three explorable places · concept study | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | done | codex (gpt-6) | 2026-12-12 | be9f40ca | Visual proposals for three traversable experiences. |
 | WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | cd727a29 | [Native evidence](design/wasteland/crossings/README.md) and [manual routes](QA-PLAYGROUND.md#inland-sea). |
 | WLD-023 | Record MVP acceptance and specify the next game | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-010, WLD-012, WLD-019 | yes | done | codex (gpt-6) | 2026-12-12 | 0ce07caf | [Implementation map](POST-MVP.md) · 12 specifications, 94 future tasks. Planning only. |
-| WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Ocean specification and handoff. |
+| WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1477,6 +1477,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-024 · The breathing sea
+
+Integrated [SPEC-36](specs/SPEC-36-living-ocean.md) at 41d707e8. Frank requested amphibious vehicles and underwater exploration with abundant life. Documented the coast, build, immersion, current, creature behaviour, backward mill, co-op, persistence and [native field route](QA-EXPEDITION.md#5-across-the-breathing-sea). Proposed suit air, extent and cabin scope are in question 518. The chapter review now includes TIDE-010. No mandatory dive for players.
+
+**Checks** · spec-required: 5, extra: 2. Checked links, dependencies, mass and dive examples, shared custody and water ownership, and adjacent regression scenarios in the plan. Extra checks covered the 23 fitting envelopes and the offline guide structure. The documentation checker found 51 specs and 750 rows with no errors or warnings. Resolved 309 links across the guide. Of 104 post-MVP tasks, 99 feed the first chapter and five concern optional companions. Planning only. No runtime, art or optimisation changes. Clearances, water motion, encounters and all native evidence remain with TIDE.
 
 ### 2026-12-12 — WLD-023 · Beyond the playground
 
