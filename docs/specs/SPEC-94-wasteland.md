@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Current game under [ADR-0129](../decisions/ADR-0129-drywake-main.md). Integration and native art comparison in progress. |
+| **Status** | Current game under [ADR-0129](../decisions/ADR-0129-drywake-main.md). Solo MVP accepted by Frank on 12 December 2026. Preserve it as the playable baseline. |
 | **Area code** | WLD |
 | **Module(s)** | Game.App, Game.Simulation, Game.Voxel, Game.Presentation, Game.Input and their existing content, Editor and test paths |
 | **Depends on specs** | SPEC-02 fixed tick, SPEC-04 block data, SPEC-10–13 voxel structures, rendering, physics and destruction. Preserve SPEC-90 replication boundaries. |
@@ -552,6 +552,15 @@ The harbour spillway reaches the rim at 61 m. The spiral links quays at 61, 41, 
 The horns use a 360-tick phrase. Each grille has a central voxel probe, and the plug checks three samples. With an open intake and all three grilles present, an on-foot listener near the shelf on beat 216 starts a 600-tick passage. The family follows a visible path through the sand. Removing a grille silences its note and prevents later answers. Inscriptions at the room, skiff walk and shelf depend on local support. Their text is available through Tab. The shelf requires a previous answer. Return home preserves the sites. Resetting the playground restores them.
 
 See the [player run](../design/wasteland/crossings/README.md) and [continuous manual routes](../QA-PLAYGROUND.md#inland-sea).
+
+### WLD-023 — Record MVP acceptance and specify the next game
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-010, WLD-012, WLD-019
+- **Do:** Translate the deferred features and quality work into linked implementation specifications and tasks. Record human acceptance without inventing individual test results.
+- **Files:** Contributor guides, specs, roadmap, ledger and handoff in docs.
+- **Acceptance criteria:** A new implementer can locate verified starting behaviour, proposed changes, data owners, ordered steps, failure cases, dependencies and native proof for each playable increment. Keep proposed contracts separate from current code.
+- **Tests:** Validate spec structure, dependency graph, links, ledger, cross-system scenarios and handoff.
 
 ## 10. Open questions
 
