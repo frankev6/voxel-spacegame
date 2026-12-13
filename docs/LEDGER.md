@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 112 | 1 | 246 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 112 | 1 | 247 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -698,6 +698,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | cd727a29 | [Native evidence](design/wasteland/crossings/README.md) and [manual routes](QA-PLAYGROUND.md#inland-sea). |
 | WLD-023 | Record MVP acceptance and specify the next game | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-010, WLD-012, WLD-019 | yes | done | codex (gpt-6) | 2026-12-12 | 0ce07caf | [Implementation map](POST-MVP.md) · 12 specifications, 94 future tasks. Planning only. |
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
+| WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Solo Playground lake MVP by owner request. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

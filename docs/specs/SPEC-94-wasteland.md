@@ -577,6 +577,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Trace a player-built vehicle and a free swimmer from the workshop through a living deep site and back. Specify damage, alternate approaches, recovery and co-op.
 - **Tests:** Check links, dependencies, load and dive arithmetic, shared state and adjacent regression cases.
 
+### WLD-025 — Dive the Playground lake
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-024
+- **Do:** Build a solo lake with swimming, amphibious driving, a living reef, underwater light, sound, currents and a cave encounter.
+- **Files:** Drywake runtime, focused tests, proof, player guide and handoff.
+- **Acceptance criteria:** Reach a deep lake, drive and swim below the surface, find and leave the inhabited cave, and preserve the existing Playground routes.
+- **Tests:** Guarded compile, lake and adjacent tests, ordinary native build and inspected dive evidence.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
