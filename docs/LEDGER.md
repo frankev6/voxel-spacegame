@@ -8,7 +8,7 @@
 - **Owner** is `name (model)`, e.g. `alex (claude-opus-5-5)` or `frank (human)`. Any task is `done` at its Definition of Done; systems get an in-depth review per milestone, logged as `system-review: name (model)` ([04-workflow §8](04-workflow.md), ADR-0019).
 - `tools/check-docs.py` fails if a spec task has no row, a status is invalid, or a `done` row has no commit hash.
 
-**Active game — Drywake.** Start with [the handoff](HANDOFF.md). Select WLD work in [SPEC-94](specs/SPEC-94-wasteland.md). Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
+**Active game — Drywake.** Start with [the handoff](HANDOFF.md). The [solo MVP](specs/SPEC-94-wasteland.md) is accepted. Select new work through [the post-MVP implementation map](POST-MVP.md#implementation-map). Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
 
 ## Summary
 
@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 15 | 14 | 0 | 1 | 110 | 1 | 141 | 8 |
+| M4 | 108 | 15 | 0 | 1 | 110 | 1 | 235 | 7 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -503,12 +503,25 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | DATA-014 | Update imported content membership without rescanning all assets | [SPEC-04](specs/SPEC-04-content-and-blocks.md) | M4 | frontier | DATA-008 | yes | done | lead (gpt-6-astra) | 2026-11-06 | ddfe731f | 2.04x catalog refresh; parity and final combined checks pass |
 | PERS-020 | Buffer compressed blueprint input with exact stream validation | [SPEC-05](specs/SPEC-05-persistence.md) | M4 | frontier | PERS-007 | yes | done | loading (gpt-6-astra) | 2026-11-06 | d1a27fbf | Exact buffered input; combined full reconstruction 3.16x with VOX-022/PERS-021 |
 | PERS-021 | Burst exact decoded cell validation and remapping | [SPEC-05](specs/SPEC-05-persistence.md) | M4 | frontier | PERS-007 | yes | done | lead (gpt-6-astra) | 2026-11-06 | 47b95568 | Exact Burst cell loops; 32 focused checks pass; full reconstruction 3.16x |
+| KEEP-001 | Lock down the world schema and capture boundary | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | WLD-023, HAUL-001 | no | todo |  |  |  |  |
+| KEEP-002 | Persist the cut world and its clock | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-001 | no | todo |  |  |  |  |
+| KEEP-003 | Persist designs, items and pilot relationships | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-001, HAUL-006, DVR-004 | no | todo |  |  |  |  |
+| KEEP-004 | Resume an Expedition through the actual menu | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-002, KEEP-003, PROG-001, HOME-004, HAUL-007, UXD-003 | no | todo |  |  |  |  |
+| KEEP-005 | Recover safely from interruption and version changes | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-004, HOME-004 | no | todo |  |  |  |  |
+| KEEP-006 | Restore co-op without duplicating a returning participant | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-005, DUO-008, HAUL-008 | no | todo |  |  |  |  |
+| KEEP-007 | Certify durable combined world state | [SPEC-06](specs/SPEC-06-world-saves.md) | M4 | frontier | KEEP-006, HOME-005, WILD-007 | no | todo |  |  |  |  |
 | VOX-022 | Burst dense brick ingestion without changing storage semantics | [SPEC-10](specs/SPEC-10-voxel-data-model.md) | M4 | frontier | VOX-003, VOX-009 | yes | done | loading (gpt-6-astra) | 2026-11-06 | 344d4dd2 | Burst ingestion; storage parity and strict disposal checks pass |
 | REN-015 | LOD2 grid proxies | [SPEC-11](specs/SPEC-11-voxel-rendering.md) | M4 | frontier | REN-012 | yes | todo |  |  |  |  |
 | PHY-021 | Region compounds for very large grids (only if PHY-019 shows assembly over budget) | [SPEC-12](specs/SPEC-12-voxel-physics.md) | M4 | frontier | PHY-019 | yes | todo |  |  |  |  |
 | DMG-018 | M4: per-brick component labels for >1M-cell stations | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | frontier | DMG-016 | no | todo |  |  |  |  |
 | DMG-020 | Historical ship core thresholds and capacity checks | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 | no | done | lead (claude-opus-5-5) | 2026-10-18 | df4a4224 | `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | DMG-021 | Skip integrity selection scratch work for unchanged grids | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | frontier | DMG-009 | yes | done | runtime (gpt-6-astra) | 2026-11-06 | 07496a80 | Idle/mixed selection 5.81-10.90x; deferred-seed differential checks pass |
+| HOME-001 | Map buildable home space and fallback | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | WLD-023, RIG-002 | no | todo |  |  |  |  |
+| HOME-002 | Make home fixtures physical | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-001, HAUL-004 | no | todo |  |  |  |  |
+| HOME-003 | Connect power and lift a real chassis | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-002, RIG-005 | no | todo |  |  |  |  |
+| HOME-004 | Build a transactional bench | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-003, HAUL-006 | no | todo |  |  |  |  |
+| HOME-005 | Persist the changed home and shared work | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-004, KEEP-006 | no | todo |  |  |  |  |
+| HOME-006 | Give the rebuilt yard a voluntary night test | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-005, CIV-005 | no | todo |  |  |  |  |
 | FLT-014 | Engine spool and per-engine boost ceiling (ADR-0120) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-007, FLT-013 | yes | done | claude (claude-opus-5-5) | 2026-10-17 | 61f4df97 | ThrusterParams spool up/down and boost ceiling; allocator bounds per tick; two propulsion tests |
 | FLT-015 | The engine line content (ADR-0120) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | standard | FLT-014 | yes | in-progress | claude (claude-opus-5-5) | 2026-10-17 | 61f4df97 | Vernier, sprint S/M, torch L/XL with lathed nozzles; Standard spool on the old rows; racers measured. Waiting for owner play Owner 2026-10-17: not flown yet. Renders of the five engine blocks (docs/design/racing/img/engine_line.jpg) shown; owner: "engines look good". Still waiting for owner play. Render fixes from the review (332ae4d9): Sprint bodies closed (no see-through seam), nozzles bare heat-dark metal with no plating lights and a throttle glow inside, Torch XL its own design (radiator fins, six ribs, eight struts, banded bell); sheet revised. |
 | FLT-016 | Experimental 3D flight for the player ship (ADR-0123) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-014 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | 35104965 | ADR-0123 accepted by the owner 2026-11-04; live check comes with DEV-031 (the toggle) |
@@ -516,12 +529,38 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WPN-016 | Per-instance fire groups (M4) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-011 | yes | todo |  |  |  |  |
 | WPN-019 | Charge beam delivery (owner request 2026-11-08) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-007, WPN-009, WPN-018 | yes | done | claude (claude-opus-5-5) | 2026-11-14 | d16085cc | Owner request 2026-11-08; weapon `wpn_charge_lance` on block `weapon_charge_lance`; 41/41 focused tests; owner checked live and asked to merge it to main (2026-11-14) |
 | ABL-006 | Emergency repairs | [SPEC-24](specs/SPEC-24-abilities.md) | M4 | frontier | ABL-005, DMG-019, DMG-020 | yes | done | lead (claude-opus-5-5) | 2026-10-18 | — | Engines first, 35% of what is missing, 150 E, 90 s, hull items for pilots; lost bricks and blocks rebuilt; scenarios `emergency_repair`, `emergency_repair_brick`. |
+| DVR-001 | Unify hand targeting and contextual prompts | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| DVR-002 | Make the loaded body climb actual moving lips | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001 | no | todo |  |  |  |  |
+| DVR-003 | Model the shell and its four independent faces | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001, RIG-002 | no | todo |  |  |  |  |
+| DVR-004 | Add devices and load response | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-002, DVR-003 | no | todo |  |  |  |  |
+| DVR-005 | Permit a second Diver to service the pack | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004, DUO-006, HAUL-003 | no | todo |  |  |  |  |
+| DVR-006 | Ship two suit variants and audit the body | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004 | no | todo |  |  |  |  |
+| MATE-001 | Establish the optional companion and one shoe | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | WLD-023, HAUL-003, RIG-003 | no | todo |  |  |  |  |
+| MATE-002 | Compare rolling, gliding and climbing | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-001 | no | todo |  |  |  |  |
+| MATE-003 | Dock and recover the same passenger | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-002, RIG-004 | no | todo |  |  |  |  |
+| MATE-004 | Present all three for an owner decision | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-003 | no | todo |  |  |  |  |
+| MATE-005 | Finish and verify the selected companion | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-004, KEEP-006 | no | todo |  |  |  |  |
 | GAL-014 | Brick-level structure diffs | [SPEC-30](specs/SPEC-30-galaxy-generation.md) | M4 | frontier | GAL-010 | yes | todo |  |  |  |  |
 | TRV-013 | Supercruise (in-system hop) | [SPEC-32](specs/SPEC-32-travel.md) | M4 | frontier | TRV-012, SPEC-23, SPEC-61 | no | dropped |  |  |  | Superseded by ADR-0122 (in-world cruise, TRV-015), owner 2026-10-21. |
 | TRV-014 | Escort transfer hooks | [SPEC-32](specs/SPEC-32-travel.md) | M4 | standard | TRV-006, TRV-009, AI-001, FND-001 | yes | in-progress | sol (gpt-6.1-sol high) | 2026-10-14 |  | Economy worker: actual travel escort callbacks and three required contract cases; fleet implementation stays with SPEC-01. |
 | TRV-015 | In-world cruise (ADR-0122) | [SPEC-32](specs/SPEC-32-travel.md) | M4 | frontier | TRV-001, SPEC-20, SPEC-23 | no | done | lead (claude-opus-5-5) | 2026-10-21 | 47ace36 | Exploration slice phase 1 (docs/design/exploration/exploration-slice.md). Supersedes TRV-013. |
 | ENC-013 | Encounter formations | [SPEC-33](specs/SPEC-33-encounters-factions.md) | M4 | standard | ENC-006, ENC-007, AI-013, AI-014 | yes | done | sol (gpt-6.1-sol high) | 2026-10-14 | 078e8058 | Worker a2da8551 integrated; rotated authored slots and FleetMember leaders, six encounter assets; two required checks pass. |
 | ENC-014 | Procedural territory and TerritoryEntered | [SPEC-33](specs/SPEC-33-encounters-factions.md) | M4 | standard | ENC-005, GAL-008, CORE-003 | yes | done | sol (gpt-6.1-sol high) | 2026-10-14 | 461ffc36 | Procedural BFS, canonical tie/radius rules, entry events and production disposal; four required cases plus five adapter regressions pass; advisory100k deferred. Content seeds remain zero. |
+| CIV-001 | Define road groups and incident ownership | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| CIV-002 | Place three working road circuits | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-001, WILD-001 | no | todo |  |  |  |  |
+| CIV-003 | Run independent physical drivers | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-002, WILD-002, HAUL-004 | no | todo |  |  |  |  |
+| CIV-004 | Distinguish a loss from an identified actor | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-003 | no | todo |  |  |  |  |
+| CIV-005 | Answer a call and accept surrender | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-004, DUO-007 | no | todo |  |  |  |  |
+| CIV-006 | Remember service and operate barter posts | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-005, KEEP-004 | no | todo |  |  |  |  |
+| CIV-007 | Verify a complete road day | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-006, DUO-008, WILD-003 | no | todo |  |  |  |  |
+| CIV-008 | Share the encounter without taking the wheel | [SPEC-34](specs/SPEC-34-factions.md) | M4 | frontier | CIV-007, DUO-010, RIG-006 | no | todo |  |  |  |  |
+| PROG-001 | Separate world rules and the starter kit | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | WLD-023, RIG-004, HAUL-001 | no | todo |  |  |  |  |
+| PROG-002 | Implement recipes and restoration yields | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-001, HOME-004 | no | todo |  |  |  |  |
+| PROG-003 | Trade at a real post | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-002, CIV-006, KEEP-004 | no | todo |  |  |  |  |
+| PROG-004 | Pay for knowledge and service once | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-003, WILD-006, HAUL-007, RAID-007, KEEP-006 | no | todo |  |  |  |  |
+| PROG-005 | Make the chapter change the world | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-004, RAID-007, WILD-007, HOME-005 | no | todo |  |  |  |  |
+| PROG-006 | Protect shared ownership and balance the routes | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-005, RAID-008, KEEP-007, DUO-010, CIV-008 | no | todo |  |  |  |  |
+| PROG-007 | Review the first complete playable chapter | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-006, WILD-010, RIG-010, DVR-006, HOME-006, UXD-009 | no | todo |  |  |  |  |
 | NAR-018 | Narrative Debugger editing tools | [SPEC-40](specs/SPEC-40-narrative-core.md) | M4 | standard | NAR-017 | yes | in-progress | sol (gpt-6.1-sol high) | 2026-10-14 | 4ca00b3 | Same combat worker completes actual baseline/Play beat UI against accepted QST-008; fact editing case previously passed. |
 | DLG-013 | Line-ID export for localization | [SPEC-41](specs/SPEC-41-dialog.md) | M4 | standard | DLG-003 | yes | done | combat (gpt-6.1-sol high) | 2026-10-13 | ff17985b | Deterministic CSV including archived writing; required case passes0.012873s; spec-required: 1, extra: 0 |
 | EDT-025 | Radial symmetry | [SPEC-51](specs/SPEC-51-ship-editor.md) | M4 | frontier | EDT-013 | yes | todo |  |  |  |  |
@@ -529,6 +568,15 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | EDT-027 | Batch box removal while preserving ordered connectivity | [SPEC-51](specs/SPEC-51-ship-editor.md) | M4 | frontier | EDT-008 | yes | done | loading (gpt-6-astra) | 2026-11-06 | 962ee0bc | Ordered box batching 1.81x; roots/damage/symmetry/undo parity pass |
 | HUD-021 | Settings: grouped controls in two columns, a bigger panel, legible hover | [SPEC-61](specs/SPEC-61-screens-hud.md) | M4 | standard | HUD-005 | no | done | claude (claude-opus-5-5) | 2026-11-05 | 851a6027 | Owner checked in the game: "The changes are good" |
 | CAM-013 | Free-aim chase camera for experimental 3D flight (ADR-0123) | [SPEC-62](specs/SPEC-62-camera.md) | M4 | frontier | FLT-016, CAM-012 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | e0f27456 | ADR-0123 decision 6; owner checked live: "looks good" |
+| UXD-001 | Define actions, settings and feedback ownership | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| UXD-002 | Drive and build using either device | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-001, DVR-001 | no | todo |  |  |  |  |
+| UXD-003 | Make menus and preferences recoverable | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-002 | no | todo |  |  |  |  |
+| UXD-004 | Teach through the first drive | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-003 | no | todo |  |  |  |  |
+| UXD-005 | Make movement and sound adjustable | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-003 | no | todo |  |  |  |  |
+| UXD-006 | Reflow and localize the interface | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-004, UXD-005 | no | todo |  |  |  |  |
+| UXD-007 | Observe unassisted play | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-006 | no | todo |  |  |  |  |
+| UXD-008 | Validate production desktop packages | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-003, KEEP-005 | no | todo |  |  |  |  |
+| UXD-009 | Verify the exact players and document platform limits | [SPEC-65](specs/SPEC-65-player-experience.md) | M4 | frontier | UXD-007, UXD-008, PROG-006 | no | todo |  |  |  |  |
 | DEV-022 | The ARK Proving Grounds: a mechanics hub | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-021, HAZ-013, HAZ-021, RACE-016 | no | done | lead (claude-opus-5-5) | 2026-10-18 | 3664a444 | Retired 2026-10-18 (owner: superseded by the Hollow, DEV-023; the race kept). Owner request: a space hub instead of beacon circles. Plaza with hub station and a portal ring; nine districts, each with signs, F stations and a reset pad; return portals; lanes and traffic; dot-matrix floor and wall text. PlaygroundTests pass. |
 | DEV-023 | The capital hub: a vertical slice of a bustling space city | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-022 | yes | in-progress | lead (claude-opus-5-5) | 2026-10-18 | — | Owner chose E to build ("Lets build this latest version into the game"): first in-game build of the Hollow in the playground (`playground goto=hollow`). Still open: the capital (D) and the civilian ship classes (docs/design/hub/hub-options.md). |
 | DEV-024 | `probe`: asking the colliders where things fit | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | standard | DEV-023 | no | done | lead (claude-opus-5-5) | 2026-10-18 | — | Owner asked for tools for building big places. Clearance, floor/roof, line of sight, reachability and `find` for spots that fit, in local or Hollow coordinates. DevProbeTests pass. |
@@ -639,6 +687,52 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-020 | Three explorable places · concept study | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-018 | yes | done | codex (gpt-6) | 2026-12-12 | be9f40ca | Visual proposals for three traversable experiences. |
 | WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | cd727a29 | [Native evidence](design/wasteland/crossings/README.md) and [manual routes](QA-PLAYGROUND.md#inland-sea). |
 | WLD-023 | Record MVP acceptance and specify the next game | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-010, WLD-012, WLD-019 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Post-MVP specifications and task breakdown. |
+| RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
+| RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
+| RIG-004 | Make load placement and suspension matter | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-003 | no | todo |  |  |  |  |
+| RIG-005 | Power lift, boost and thermal limits | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-004 | no | todo |  |  |  |  |
+| RIG-006 | Break, inspect and recover custom builds | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-005 | no | todo |  |  |  |  |
+| RIG-007 | Keep local blueprints across launches | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
+| RIG-008 | Edit, inspect and compare two laps | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-006, RIG-007 | no | todo |  |  |  |  |
+| RIG-009 | Teach the build through the machine | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-008 | no | todo |  |  |  |  |
+| RIG-010 | Independently verify construction through recovery | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-009 | no | todo |  |  |  |  |
+| DUO-001 | Specify ground authority and public contract types | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| DUO-002 | Admit one invited peer | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-001 | no | todo |  |  |  |  |
+| DUO-003 | Step two live Divers in one valley | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-001 | no | todo |  |  |  |  |
+| DUO-004 | Join a changing world and install ordered commits | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-002, DUO-003 | no | todo |  |  |  |  |
+| DUO-005 | Share vehicles and transfer at speed | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-004 | no | todo |  |  |  |  |
+| DUO-006 | Build on a friend's chassis | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-005, RIG-003 | no | todo |  |  |  |  |
+| DUO-007 | Keep distant changes and destruction consistent | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-006 | no | todo |  |  |  |  |
+| DUO-008 | Resume without duplicating actors or items | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-007 | no | todo |  |  |  |  |
+| DUO-009 | Reproduce network faults and compare committed worlds | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-008 | no | todo |  |  |  |  |
+| DUO-010 | Drive the shared Playground on Mac and Windows | [SPEC-96](specs/SPEC-96-ground-coop.md) | M4 | frontier | DUO-009 | no | todo |  |  |  |  |
+| HAUL-001 | Define the custody transaction and enforce uniqueness | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | WLD-023, RIG-001, DUO-001 | no | todo |  |  |  |  |
+| HAUL-002 | Expose real salvage at three sites | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-001 | no | todo |  |  |  |  |
+| HAUL-003 | Move items by hand and case | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-001, DVR-004 | no | todo |  |  |  |  |
+| HAUL-004 | Latch and spill rack loads | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-002, HAUL-003, RIG-004 | no | todo |  |  |  |  |
+| HAUL-005 | Tow an unwieldy load | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-002, RIG-004 | no | todo |  |  |  |  |
+| HAUL-006 | Make repairs and plans pay actual stock | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-004, RIG-006, RIG-007 | no | todo |  |  |  |  |
+| HAUL-007 | Prove the full return solo | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-005, HAUL-006, RIG-005, HOME-003, PROG-001 | no | todo |  |  |  |  |
+| HAUL-008 | Replicate transfers and recover dropped freight | [SPEC-97](specs/SPEC-97-physical-salvage.md) | M4 | frontier | HAUL-007, DUO-008, DVR-005 | no | todo |  |  |  |  |
+| WILD-001 | Index places and define world changes | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WLD-023 | no | todo |  |  |  |  |
+| WILD-002 | Stream the valley across cuts | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-001 | no | todo |  |  |  |  |
+| WILD-003 | Bring fronts across the ridge | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-001 | no | todo |  |  |  |  |
+| WILD-004 | Change wet beds and exposed sediment | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-002, WILD-003 | no | todo |  |  |  |  |
+| WILD-005 | Record discoveries from real actions | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-001, UXD-003 | no | todo |  |  |  |  |
+| WILD-006 | Cross the Rain Bell | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
+| WILD-007 | Complete the three inland sea returns | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
+| WILD-008 | Follow the answering family | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-006, WILD-007 | no | todo |  |  |  |  |
+| WILD-009 | Cut two local return roads | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
+| WILD-010 | Prove one continuous inhabited valley | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-008, WILD-009 | no | todo |  |  |  |  |
+| RAID-001 | Define world leads and job identity | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | WLD-023, HAUL-001, CIV-001 | no | todo |  |  |  |  |
+| RAID-002 | Run a full-scale independent hauler | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-001, CIV-003, DVR-002, DUO-005 | no | todo |  |  |  |  |
+| RAID-003 | Free a physical prize by two routes | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-002, HAUL-007 | no | todo |  |  |  |  |
+| RAID-004 | Make the district react locally | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-003, CIV-005 | no | todo |  |  |  |  |
+| RAID-005 | Close the loop at the actual workshop | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-004, HOME-004, KEEP-004 | no | todo |  |  |  |  |
+| RAID-006 | Make the rolling handover a co-op manoeuvre | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-005, DUO-010, HAUL-008, KEEP-006 | no | todo |  |  |  |  |
+| RAID-007 | Build the Lower Intake as a second job | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-005, WILD-004 | no | todo |  |  |  |  |
+| RAID-008 | Verify alternate supply and repeat expeditions | [SPEC-99](specs/SPEC-99-road-heists.md) | M4 | frontier | RAID-006, RAID-007, CIV-007 | no | todo |  |  |  |  |
 | ART-001 | Public contract types | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | DATA-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | 386ebf5 | SPEC-80 Q9 answered: yes |
 | ART-002 | Direction token sheets and the token checker | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | standard | ART-001 | yes | done | claude (claude-opus-5-5) | 2026-10-10 | c31fa16 | DRYDOCK `--color-hull` fixed to pass C4; sheets log 12 font-path import warnings until ART-008 |
 | ART-003 | Mood boards per direction | [SPEC-80](specs/SPEC-80-art-direction.md) | A0 | frontier | — | yes | done | claude (claude-opus-5-5) | 2026-10-11 | a3d0d92 | 13 public-domain images added (owner-approved). Done under ADR-0019 (no per-task review) |
@@ -1251,6 +1345,14 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 507 | 2026-12-12 | SPEC-94 §10 Q3 | How large should the open playground be? | Approximately 2 × 2 km initially, judge travel times and route choice | Lead | Open tuning default. Frank said “the current one does not feel like an open world and doesn't have variety”. |
 | 508 | 2026-12-12 | SPEC-94 §10 Q4 | How much handling assistance should the first pass give? | Low-speed bike balance, progressive steering and manual recovery | Lead | Open tuning default. Frank said “great suspension and vehicle physics”. |
 | 509 | 2026-12-12 | SPEC-94 §§1–3, ADR-0127 | What takes priority in the first slice? | Solo exploration, driving, the Diver, breakage, environment and ship cleanup | Owner | Resolved. Frank said “no need for the heist aspects yet, i want to nail the feeling and the day to day of the game before the full gameplay loop.” |
+| 510 | 2026-12-12 | WLD-010, 012, 019 | Can the next phase begin? | Preserve the accepted driving and visual baseline | Owner | Resolved. Frank accepts the visual fidelity, reports about an hour of happy play, and reports Daniel played on PC for about an hour successfully. This does not attest to a specific build, co-op or each inland sea route. |
+| 511 | 2026-12-12 | WLD-023, SPEC-35 | How should progression coexist with the current game? | Preserve free Playground and propose a separate persistent Expedition in the same simulation. Start with shared chits, 20-chit joint assent, reversible ending and service alternatives. | Owner | Working proposal. Revisit after observing the first earned fitting. |
+| 512 | 2026-12-12 | SPEC-95, SPEC-25, SPEC-97 | How far can a first build and crew load go? | 512 slots, 32,768 occupied cells and four additional Playground builds. Use the RIG power and heat fixtures. Start with a 26 kg pack, 18 kg hand limit, 32 kg combined and 80 kg service rack. | Lead | Measure physical clearance, ability to unload solo and braking before tuning. |
+| 513 | 2026-12-12 | SPEC-96, SPEC-06 | How should a friend join and resume? | Trusted private LAN, optional discovery, one host-owned world and guest, 1,800 tick return window. Shared discoveries, one patrol and no deliberate player damage. Separate relay decision. | Owner | Proposed. Validate both host directions on real hardware. |
+| 514 | 2026-12-12 | SPEC-15, SPEC-06 | How much can home do without the crew? | Reversible pad hoist, manual backup, explicit practice, no offline jobs, no cross-world imports. | Lead | Verify interrupted reservation and restoration before using real worlds. |
+| 515 | 2026-12-12 | SPEC-98, SPEC-34, SPEC-99 | How should the world respond? | First front at tick 7,200, then 18,000 ± 1,800. Shared standing with individual identification, one shared pin and explicit risky work. Preserve an unresolved last share until the chapter reveal. | Lead | Working narrative and tuning. Verify a peaceful route and causal feedback with an unbriefed driver. |
+| 516 | 2026-12-12 | SPEC-26, WLD-022 | Which companion or planet enters production? | Leave all unselected. Keep Heel, Vellum and Bind comparable on one 25 cm shoe. | Owner | Optional track. Study and references on local WLD-022 only. |
+| 517 | 2026-12-12 | SPEC-65 | Which languages and distribution channels? | Translation-ready English and private Mac and Windows packages first. | Owner | Store, paid service, localisation releases and further platform commitments undecided. |
 
 ## Measurements
 

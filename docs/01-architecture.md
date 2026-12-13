@@ -123,6 +123,8 @@ Rig and construction cells span 0.25 m. Stone and excavated sand use 0.5 m. A br
 | VOX, REN, PHY, DMG | [Grid](specs/SPEC-10-voxel-data-model.md), [rendering](specs/SPEC-11-voxel-rendering.md), [physics](specs/SPEC-12-voxel-physics.md), [damage](specs/SPEC-13-damage-destruction.md) |
 | NET, TST | [Replication](specs/SPEC-90-coop-prototype.md), [shared test fixtures](specs/SPEC-71-testing-perf-gates.md) |
 
+[Post-MVP specification map](POST-MVP.md#implementation-map) lists the proposed RIG, DVR, DUO, HAUL, HOME, KEEP, WILD, CIV, RAID, PROG, UXD and optional MATE tracks. Their writer changes and new formats are pending design decisions. The current tables remain binding until amended by an accepted ADR.
+
 Read shared references for retained contracts. Use [ADR-0129](decisions/ADR-0129-drywake-main.md) and the ground composition above for what actually runs and the [ledger](LEDGER.md) for current work.
 
 ## 11. Scalability rules (binding)

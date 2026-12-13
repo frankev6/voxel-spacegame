@@ -12,6 +12,12 @@
 
 [Playground](#1-purpose) · [Scope](#2-scope) · [Rides](#31-the-rides) · [Map](#32-the-valley) · [Simulation](#4-data-model) · [Feel](#5-systems-services-and-flow) · [Cleanup](#8-performance-and-removing-the-space-game) · [Assignments](#9-tasks) · [Playtest](#11-references-and-final-playtest)
 
+## MVP acceptance and next work
+
+On 12 December 2026 Frank accepted the visual quality and existing mechanics after about one hour of play. He reports Daniel played successfully for about one hour on PC. This supersedes the outstanding MVP review conditions for WLD-010, WLD-012 and WLD-019. The per-shot records, known differences and manual proof recipes remain valid reference material. No specific package hash, exact image equivalence, named expedition route result or online session follows from this report.
+
+This document records the original slice. For work deferred by §2 read [Beyond the playground](../POST-MVP.md), the [playable order](../ROADMAP.md) and the new domain specs. The historic prototype comparison and staffing notes below describe the migration.
+
 ## 1. Purpose
 
 **Would you do another lap if the game gave you nothing for it?**
@@ -33,7 +39,7 @@ On the way back, a bad landing tears off a guard. Leave the damaged car where it
 | Edit, break, test, leave, return and repair during one session. Unlimited workshop parts. | Crafting, permanent inventory, cross-session saves, a complete blueprint editor and campaign progression |
 | Remove ship-only code and content. Keep the shared DOTS simulation and replication path usable. | A wholesale engine rewrite or a multiplayer milestone disguised as cleanup |
 
-### What exists today
+### Salt Road at the start of the migration
 
 The reference is the [Salt Road Unity player source](../../Assets/Game/App/Drywake) at `6d6133e8`. Keep its runnable build during the transition. The JavaScript sketch is frozen. Report an engine or licensing blocker to Frank immediately.
 

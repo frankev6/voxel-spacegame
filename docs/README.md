@@ -16,6 +16,10 @@ Read the numbered guides in order before implementation. The design, architectur
 | [07 · Implementation traps](07-implementation-traps.md) | Review common failures before integration |
 | [08 · Tools](08-tools.md) | Run guarded jobs and capture Unity output |
 
+## Beyond the accepted MVP
+
+Use [the implementation brief](POST-MVP.md) to choose among the twelve proposed post-MVP specifications. [The roadmap](ROADMAP.md) gives the playable order. [The Expedition drive](QA-EXPEDITION.md) covers future combined tests. Keep the Playground manual checks for the current build.
+
 ## During implementation
 
 Use [orchestration](ORCHESTRATION.md) for parallel work, [the roadmap](ROADMAP.md) for scope, [the design guide](design/DESIGN-GUIDE.md) for visual decisions and [the review checklist](QA-REVIEWER-PROMPT.md) for independent verification. [Manual routes](QA-PLAYGROUND.md), [capture switches](../tools/playtest/README.md) and [native evidence](design/wasteland/playground/README.md) form the playable record.

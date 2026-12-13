@@ -11,7 +11,7 @@ Binding for Drywake on `main` under [ADR-0129](decisions/ADR-0129-drywake-main.m
 
 ## 2. While working
 
-- Keep changes within the claimed scope. For new work add the next free task ID, dependencies, tier, files, acceptance and tests in the spec. Have the lead run `tools/ledger-sync.py` and inspect the diff.
+- Keep changes within the claimed scope. For a [post-MVP task](POST-MVP.md), also read its domain spec and the live prerequisite decisions before claiming. For new work add the next free task ID, dependencies, tier, files, acceptance and tests in the spec. Have the lead run `tools/ledger-sync.py` and inspect the diff.
 - Resolve an ambiguity with the [architecture](01-architecture.md), [conventions](02-conventions.md), [glossary](03-glossary.md) and spec defaults. Otherwise record the simplest compliant default in both the spec and ledger open questions and continue. For an actual owner preference, give 2–4 options with trade-offs, recommendation first.
 - Accepted ADRs take precedence over architecture, then the spec. Log conflicts. Follow §5 for a contract change and continue independent work while it is considered.
 - Keep gameplay deterministic and fixed at 60 Hz. Maintain one writer, stable identities, explicit disposal and correct support invalidation. Review any affected ECS groups, job dependencies, module references, mutable static resets, hot allocations and log output against [implementation traps](07-implementation-traps.md). Give each TODO a task ID.
