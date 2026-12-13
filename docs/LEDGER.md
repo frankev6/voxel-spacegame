@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 114 | 1 | 248 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 114 | 1 | 249 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -700,6 +700,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
+| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo water revision. Three cave alternatives pending Frank’s choice. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

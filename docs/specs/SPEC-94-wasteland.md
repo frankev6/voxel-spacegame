@@ -598,6 +598,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Drive from L past the pilings and dive through the trench. The far bank has relief, the shallows reveal the bed and the surface reads in motion. Follow outlines on visible rock, fish and lamps without exposing hidden walls or the ending. Keep dry contacts, distant valley details and night lights legible.
 - **Tests:** Guarded compile, focused water and camera checks, native Mac build and asset audit. Inspect matched dry, surface and submerged frames and the full scripted dive. Check the state trace against the prior build and protect spoilers.
 
+### WLD-027 — Dive with the pack and revisit Sounding Lake
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-026
+- **Do:** Open underwater sight lines while preserving the blind turn. Restore the inked surface with depth colour, local refraction and irregular waves. Give the animals layered voxel silhouettes. Enable submerged jetpack and fitted boost with bubble exhaust. Make three original, traversable cave reveal studies for Frank to choose from. The hands and the earlier eye are rejected.
+- **Files:** Drywake simulation, presentation, tests, study source and QA notes.
+- **Acceptance criteria:** Board at L, drive, descend and compare normal and boosted motion. Exit and jet through the reef. Check bubbles originate at live outlets, disappear on release and never emit submerged flames. Removing a fitting removes its force. Inspect dry and submerged outlines, clarity, school silhouettes and the shore in motion. Leave selection and implementation of the new finale to a subsequent owner decision.
+- **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac build and asset audit. Inspect the native dive, boost and dry regression. Render three distinct low resolution proposals separately.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
