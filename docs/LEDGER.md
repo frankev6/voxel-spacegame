@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 2 | 114 | 1 | 249 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 115 | 1 | 250 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -700,7 +700,8 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
-| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | review | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jet controls integrated. Three new Blender anatomies await the owner’s choice (519). |
+| WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | done | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jets integrated. Native block direction retained (519). |
+| WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo. Sleeping Forge, stomach and recovery. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1368,7 +1369,8 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 516 | 2026-12-12 | SPEC-26, WLD-022 | Which companion or planet enters production? | Leave all unselected. Keep Heel, Vellum and Bind comparable on one 25 cm shoe. | Owner | Optional track. Study and references on local WLD-022 only. |
 | 517 | 2026-12-12 | SPEC-65 | Which languages and distribution channels? | Translation-ready English and private Mac and Windows packages first. | Owner | Store, paid service, localisation releases and further platform commitments undecided. |
 | 518 | 2026-12-12 | SPEC-36, WLD-024 | How demanding and extensive should the ocean be? | Unlimited suit air, connected northeastern shelf to −42 m and two beach approaches first. Tank lift, authored pockets and cut galleries. | Owner | Amphibious driving, swimming and abundant life requested. Scale, breathing, cabin model and tuning are proposals. |
-| 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Frank chose Forge, then clarified the modeling itself must match the Diver. Kiln, Bellows and Manta are pending selection. Start new options in Blender. |
+| 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Resolved. Frank rejected all three replacement models. Keep the Unity blocks, change the silhouette and explore the interior in WLD-028. |
+| 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Preserve recovery and session finds. |
 
 ## Measurements
 

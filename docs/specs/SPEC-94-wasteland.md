@@ -607,6 +607,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Board at L, drive, descend and compare normal and boosted motion. Exit and jet through the reef. Check bubbles originate at live outlets, disappear on release and never emit submerged flames. Removing a fitting removes its force. Compare both banks in daylight. Check for long repeating bands across open water, then inspect dry and submerged outlines, clarity, school silhouettes and the shore in motion. Run to the cave floor, where the light, lung pulse, current and low harmonics must grow with proximity and settle on retreat. Keep the Diver, lighting, body location and two camera positions consistent across the three Blender studies. Frank selects the anatomy before the final model goes into the player.
 - **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac build and asset audit. Inspect the native dive, boost and dry regression. Compare all three Blender bodies at both distances. Rerun the same native dive after the chosen model replaces the temporary version. Keep chamber captures private.
 
+### WLD-028 — Swim inside the sleeping Forge
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-027
+- **Do:** Frank rejected the three Blender replacements. Return to the native block construction. Give the animal a much larger, broken silhouette and bury its rear in the cave wall. Make the mouth a flooded tunnel. Leave a trail from the swallowed travellers to a stomach full of useful session loot.
+- **Files:** Drywake simulation, presentation, audio, study, tests and QA.
+- **Acceptance criteria:** From L board Lantern, descend, eject and swim down the lamp trail. See a sleeping animal, hear it stir and watch the jaws slowly separate. A closed mouth blocks passage. Swim past the teeth into the throat and look back as the mouth seals. Never crush a swimmer or a vehicle at the lip. Reach the stomach under normal control, find earlier divers, take several different rewards, return through the throat, and re-enter without duplicating loot. Check the camera against the walls, session reset, recovery and retreat before entering.
+- **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac player and asset audit. Verify the continuous native route, dry regression and a visible inside-to-outside return.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
@@ -617,7 +626,8 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 2 | Which palette and finish? | Resolved on December 12. Frank chose Ink & Iron by day and Midnight Run Ink by night, with the same vehicle and character materials throughout. See §5.4 and ledger 506. | Owner |
 | 3 | What scale makes the valley feel open? | Test the §3.2 travel times, multiple exits and sight lines first. Treat the suggested area as provisional. | Lead |
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
-| 5 | Which anatomy best fits Forge? | Compare Kiln, Bellows and Manta in Blender. The first red mantle remains in the player for water and sound testing only. | Owner |
+| 5 | Which anatomy best fits Forge? | Resolved. Frank kept native block modeling and requested a sleeping giant with a traversable mouth. | Owner |
+| 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
 
 ## 11. References and final playtest
 
