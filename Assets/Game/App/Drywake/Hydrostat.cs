@@ -106,7 +106,6 @@ namespace Game.App.Drywake
             float drag=input.Brake?5.2f:.48f+.022f*rel.magnitude;
             v-=Vector3.ClampMagnitude((rel*drag+Vector3.ProjectOnPlane(rel,fwd)*1.4f)*(dt*travel),rel.magnitude);
             if(!input.Brake) v+=Vector3.ProjectOnPlane(push,Vector3.up)*(dt*(high?13700:4840)/mass);
-            Sounding.Deflect(body.Position,ref v);
             body.Velocity=v;
             var right=body.Rotation*Vector3.right;
             var tilt=Vector3.Cross(body.Rotation*Vector3.up,Vector3.up);
@@ -160,12 +159,12 @@ namespace Game.App.Drywake
             if(input.Boost && motion.sqrMagnitude<.001f && !input.Dive && !input.Jump)
                 motion=dir;
             if(input.Boost || level>0) PackFlow=motion;
-            var wish=motion*5.8f+PackFlow*(input.Boost?11.2f:6.4f)+Sounding.Flow(p,Tick);
+            var wish=motion*5.8f+PackFlow*((input.Boost?11.2f:6.4f)*Maw.Surge)+Sounding.Flow(p,Tick);
             if(p.y> -1.82f && motion.y>=0 && !input.Jump) wish.y=(-1.36f-p.y)*4;
             float response=PackFlow.sqrMagnitude>0?6.4f:3.8f;
             var v=Vector3.Lerp(Diver.Velocity,wish,1-Mathf.Exp(-dt*response));
-            if(v.y< -17) v.y=Mathf.MoveTowards(v.y,-17,70*dt);
-            Sounding.Deflect(p,ref v);
+            float limit=-(5.8f+11.2f*Maw.Surge);
+            if(v.y<limit) v.y=Mathf.MoveTowards(v.y,limit,70*dt);
             int count=Mathf.Max(1,Mathf.CeilToInt(v.magnitude*dt/.14f));
             for(int i=0;i<count;i++)
             {

@@ -26,7 +26,7 @@ namespace Game.App.Drywake
 
         static float Rand(int i)=>Badlands.Noise(i,315)+.5f;
 
-        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,Transform suitPack,string shell)
+        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,Transform suitPack,ModelLibrary models)
         {
             root=new GameObject("Sounding").transform;
             root.SetParent(parent,false);
@@ -45,7 +45,7 @@ namespace Game.App.Drywake
                     if(j>=132)
                     {
                         z=1288+Rand(13*j)*60;
-                        x=110+(j%2==0?-1:1)*(5+Rand(j)*18);
+                        x=110+(j%2==0?-1:1)*(11+Rand(j)*13);
                     }
                     else if(j>=102)
                     {
@@ -79,7 +79,7 @@ namespace Game.App.Drywake
             }
             var cuttle=Grazer();
             for(int i=0;i<bells.Length;i++) bells[i]=Make(cuttle,Vector3.zero);
-            BuildForge(shell);
+            BuildForge(models);
             BuildRays();
             dust=new Mesh{name="Plankton and eddies"};
             dust.MarkDynamic();
@@ -239,8 +239,9 @@ namespace Game.App.Drywake
             Vector3 p=lens.position;
             float t=s.Tick/60f;
             float wet=Sounding.Inside(p)?InverseLerp(.01f,-.15f,p.y):0;
-            float cave=InverseLerp(1053,1092,p.z)*InverseLerp(135,87,Abs(p.x-110))*InverseLerp(-33,-59,p.y)*InverseLerp(1455,1405,p.z);
+            float cave=InverseLerp(1053,1092,p.z)*InverseLerp(135,87,Abs(p.x-110))*InverseLerp(-33,-59,p.y)*InverseLerp(1490,1450,p.z);
             float alarm=s.Dread;
+            Shader.SetGlobalVector("_ForgeState",new Vector4(s.Maw.Alert,s.Maw.Aperture,s.Maw.Swallowed?1:0,0));
             Shader.SetGlobalVector("_Forge",new Vector4(Sounding.Heart.x,Sounding.Heart.y,Sounding.Heart.z,Sounding.Breath(s.Tick)));
             Shader.SetGlobalVector("_Sounding",new Vector4(wet,cave,alarm,Sounding.Surface(p.x,p.z)));
             Shader.SetGlobalVector("_LakeAim",lens.forward);
@@ -359,7 +360,7 @@ namespace Game.App.Drywake
                     if(q.y<0 && opacity>.001f) Glint(q,.016f,.024f,new Color(.46f,.95f,1,.52f*opacity));
                 }
             }
-            if(wet>0 && s.Dread>.01f) VentBubbles(t,p,s.Dread);
+            if(wet>0 && s.Dread>.01f) VentBubbles(t,p,s.Dread*s.Maw.Alert);
             Jets(s,p,t);
             dust.Clear(); dust.SetVertices(motes); dust.SetColors(colors); dust.SetUVs(0,coordinates); dust.SetTriangles(faces,0);
         }
@@ -462,6 +463,7 @@ namespace Game.App.Drywake
         public void Dispose()
         {
             Shader.SetGlobalVector("_Sounding",Vector4.zero);
+            Shader.SetGlobalVector("_ForgeState",Vector4.zero);
             Shader.SetGlobalVector("_Forge",Vector4.zero);
             System.Array.Clear(lamps,0,lamps.Length);
             Shader.SetGlobalVectorArray("_ReefLamps",lamps);

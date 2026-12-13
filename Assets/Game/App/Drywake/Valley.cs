@@ -48,6 +48,7 @@ namespace Game.App.Drywake
 
         internal bool Free(Vector3 p)
         {
+            if (p.z>Forge.Lip-1 && Sim.Maw.Solid(p+Vector3.up*.88f,.31f,.88f)) return false;
             if (Rocks.Solid(p+Vector3.up*.06f)) return false;
             Vector3 n = default;
             float d = .005f;
@@ -80,7 +81,7 @@ namespace Game.App.Drywake
             for (float t=.045f;t<=range;t+=.085f)
             {
                 hit=p+t*dir;
-                if (Rocks.Solid(hit)) return true;
+                if (Rocks.Solid(hit) || Sim.Maw.Solid(hit)) return true;
                 if (terrainOnly) continue;
                 foreach (var rig in Rides)
                     if (rig!=ignore && (rig.Body.Position-hit).sqrMagnitude <= rig.Radius*rig.Radius &&
@@ -112,6 +113,7 @@ namespace Game.App.Drywake
 
         internal void Resolve(MotorPool rig,GroundSession physics)
         {
+            Sim.Maw.Constrain(rig);
             var body = rig.Body;
             Vector3 n = default;
             float depth = 0;

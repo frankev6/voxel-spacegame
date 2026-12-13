@@ -10,7 +10,7 @@ Shader "Drywake/Ochre"
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
         HLSLINCLUDE
-        float4 _Almanac, _FloodWind, _RushFocus, _Sounding, _LakeAim;
+        float4 _Almanac, _FloodWind, _RushFocus, _Sounding, _LakeAim, _ForgeState;
         float3 WindAndWake(float3 p,float4 c,float4 uv)
         {
             if (abs(c.a*255.-9.)<.3)
@@ -366,7 +366,9 @@ Shader "Drywake/Ochre"
                             _Swatch < 1.5 ? float3(.298,.576,.643) : float3(1.,.941,.737);
                         if (_Recovered>.5 && _Swatch<.5)
                             paint = _Recovered<1.5 ? float3(.054,.842,.749) :
-                                _Recovered<2.5 ? float3(1.,.742,.067) : float3(.80,.138,.45);
+                                _Recovered<2.5 ? float3(1.,.742,.067) : _Recovered<3.5 ? float3(.80,.138,.45) :
+                                _Recovered<4.5 ? float3(.85,.95,.99) : _Recovered<5.5 ? float3(.47,.82,.26) :
+                                _Recovered<6.5 ? float3(.53,.38,1.) : float3(1.,.29,.045);
                         float bare = smoothstep(.74,.9,noise(q*17)+grain*.34);
                         paint = lerp(paint,float3(.57,.49,.36),bare);
                     }
@@ -752,7 +754,7 @@ Shader "Drywake/Ochre"
                     float path=d*saturate((max(0.,-cam.y)+sub)/max(.01,abs(cam.y-i.pos.y)));
                     float deep=smoothstep(6.,75.,sub);
                     float cave=(1.-smoothstep(102.,139.,abs(i.pos.x-110.)))*smoothstep(1060.,1100.,i.pos.z)
-                        *(1.-smoothstep(1420.,1455.,i.pos.z))*smoothstep(37.,60.,sub);
+                        *(1.-smoothstep(1450.,1490.,i.pos.z))*smoothstep(37.,60.,sub);
                     float chamber=_Sounding.y;
                     float2 slope=WaterSlope();
                     float2 projection=i.pos.xz-slope*i.pos.y;
@@ -801,13 +803,22 @@ Shader "Drywake/Ochre"
                         float3 enamel=float3(.14,.124,.18)+float3(1.52,1.22,1.12)*top+
                             float3(.13,.76,1.69)*cold+float3(.75,.092,.028)*low*pulse;
                         float grainCoat=noise(q*2.8)+.47*noise(q*14.);
-                        float nick=smoothstep(.96,1.16,grainCoat);
+                        float nick=smoothstep(.99,1.21,grainCoat)*lerp(1.,.26,smoothstep(1333.,1341.,i.pos.z));
                         float crossRim=saturate(dot(n,normalize(float3(.8,.3,-.41))));
                         dye=lerp(pigment,float3(.69,.57,.46),nick*.35)*enamel
                             +float3(.057,.15,.273)*edgeLight+lamp*pigment*.32;
                         dye+=float3(.017,.089,.18)*pow(crossRim,3.)*(.43+nick);
                         dye*=.67+.42*grainCoat;
-                        if(kind==11) dye+=pigment*float3(3.8,2.62,2.18)*pulse;
+                        float throat=smoothstep(1341.,1351.,i.pos.z);
+                        float ripple=.5+.5*sin(i.pos.z*.46+t*2.1+noise(i.pos*.2));
+                        float back=throat*(.3+.7*ripple*ripple);
+                        dye*=lerp(.86+.14*_ForgeState.x,.43,throat);
+                        // A cool edge picks out the sleeping horns against the roof.
+                        dye+=float3(.062,.226,.29)*smoothstep(-126.,-83.,i.pos.y)*
+                            (cold+.41*top+edgeLight)*(1.-throat);
+                        dye+=(pigment+.05)*float3(.57,.042,.011)*back*pulse;
+                        dye+=float3(.039,.13,.18)*throat*edgeLight*(1.-ripple);
+                        if(kind==11) dye+=pigment*float3(3.8,2.62,2.18)*pulse*lerp(.22+.78*_ForgeState.x,1.,throat);
                     }
                     else
                     {

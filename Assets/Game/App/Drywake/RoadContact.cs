@@ -164,7 +164,7 @@ namespace Game.App.Drywake
                     if (ride != other && (other.Body.Position-p).magnitude < radius+other.Radius) blocked=true;
                 Vector3 n = default;
                 float depth = .01f;
-                if (blocked || Rocks.Contact(p,pose.rotation,shape.Blob,radius,ref n,ref depth)) continue;
+                if (blocked || Sim.Maw.Solid(p,radius,radius) || Rocks.Contact(p,pose.rotation,shape.Blob,radius,ref n,ref depth)) continue;
                 free.position = p;
                 return true;
             }

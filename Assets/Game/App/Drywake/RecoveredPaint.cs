@@ -33,6 +33,8 @@ namespace Game.App.Drywake
             Say("Sorting pulse   /   Jump the ring");
         }
 
+        internal void UnlockEnamel(int id) => Colours|=1<<id;
+
         internal void Explore(bool paint)
         {
             Pulse();
@@ -57,7 +59,7 @@ namespace Game.App.Drywake
             if (!paint || !Driver) return;
             if (Colours==0) { Say("Find enamel inside striped wreck lockers"); return; }
             int next=Active.Enamel;
-            do next=(next+1)%(LostFreight.Count+1);
+            do next=(next+1)%(LostFreight.LastFinish+1);
             while (next!=0 && (Colours&(1<<next))==0);
             Active.Coat(next);
             Say(Active.Name+"   /   "+LostFreight.Name(next));

@@ -44,6 +44,8 @@ Press **L** outside build mode to visit the slipway, or hold **Tab** and follow 
 
 Press **F** to leave Lantern mid-dive. Look at the seat and press **F** again to board. Try **V** for the helmet view. You can stay submerged as long as you like. Hold **Tab** for the arch and the way home. The paired beacons trace a long descent to the entrance, about 84 m below the surface. Follow them around the bend. Look down where the lamps spread apart. Listen as you descend to the ledge at roughly 145 m. Leave room to turn in the current.
 
+Give anything that moves time to settle. Look for the cold blue lights on your return. Swim close to abandoned gear and press **F** once per find. Hold **Tab** for bearings. Pressure cells boost the Diver’s underwater jets and **C** cycles recovered enamel from the driver’s seat. Finds last until you close the game.
+
 The last two parts in the workshop are the trim tank and marine screw. Tanks provide lift, screws provide thrust. A heavy build can sink even under power. **L** takes you to the bank. To bring Lantern back too, use **G → 2** with Lantern selected. **G → 3** repairs your current build where there is ground and clearance.
 
 ## Three journeys across the old seabed

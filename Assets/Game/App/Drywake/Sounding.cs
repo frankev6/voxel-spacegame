@@ -14,7 +14,7 @@ namespace Game.App.Drywake
         internal static readonly Vector3 Ledge = new Vector3(110,-145,1307);
         internal static float Breath(uint tick) => .5f+.5f*Sin(tick*(2*PI/(60f*5.4f)));
         internal static float Proximity(Vector3 p) =>
-            Ease(-54,-113,p.y)*Ease(1235,1300,p.z)*Ease(1490,1420,p.z)*Ease(155,64,(p-Heart).magnitude);
+            Ease(-54,-113,p.y)*Ease(1235,1300,p.z)*Ease(1500,1442,p.z)*Ease(155,64,(p-Heart).magnitude);
         internal static bool Near(float x,float z) => z>799 && z<2395;
         internal static float Radius(float x,float z)
         {
@@ -31,7 +31,7 @@ namespace Game.App.Drywake
             float bend=Sin(PI*InverseLerp(1090,1260,z));
             return 110+48*bend*bend;
         }
-        static float Width(float z) => 22+5*Sin(z*.083f)+83*Ease(1228,1310,z)-91*Ease(1401,1455,z);
+        static float Width(float z) => 22+5*Sin(z*.083f)+83*Ease(1228,1310,z)-91*Ease(1442,1494,z);
         // Submerged shelves break the surface as narrow tilted stacks. The same
         // shape is used by the cap, contact solver and first excavation.
         static float Stack(float x,float z,float height,float seam)
@@ -62,9 +62,12 @@ namespace Game.App.Drywake
             float half=Width(z);
             float u=Abs(x-Channel(z))+.83f*rough;
             float inner=1-Ease(half-4,half+15,u);
-            float slot=inner*Ease(923,1067,z)*(1-Ease(1412,1454,z));
-            float bottom=-115-43*Ease(1210,1300,z)+4*rough+3*Sin(.17f*z+.19f*x);
-            floor=Lerp(floor,bottom,slot);
+            float slot=inner*Ease(923,1067,z)*(1-Ease(1444,1492,z));
+            float bottom=-115-43*Ease(1210,1300,z)-10*Ease(1308,1340,z)+4*rough+3*Sin(.17f*z+.19f*x);
+            // The buried tail beds into a horseshoe of excavatable rock.
+            // Leave the entire interior clear up to the end of the last rib.
+            float buttress=Ease(0,1,(z-1443+24*Ease(13,42,u)+rough*1.75f)*.105f);
+            floor=Lerp(floor,bottom,slot*(1-buttress));
             float outer=Ease(140,260,Abs(x-110))*Ease(70,360,depth);
             floor=Lerp(floor,-138+rough*13+8*Sin(x*.015f),outer);
             if(depth>60 && (Abs(x-110)>142 || z>1490))
@@ -91,25 +94,11 @@ namespace Game.App.Drywake
             var flow=new Vector3(.54f*lateral,.21f*Cos(t*.56f+p.x*.15f),
                 .43f*Cos(.086f*p.x+t*.27f)+pull*(.54f+.76f*Sin(t*.88f)));
             if(p.z<1240 || p.y> -64) return flow;
+            if(Forge.Within(p))
+                return flow*.36f+Vector3.forward*(.16f+.66f*Sin(t*1.18f-.08f*p.z));
             var outward=p-Heart;
             float pulse=Pow(Breath(tick),5);
             return flow+outward.normalized*(Proximity(p)*(-1.04f+5.9f*pulse));
-        }
-
-        // The resting animal diverts the current around its shell. Leave
-        // clearance over its back, behind it and either side of its feet.
-        internal static void Deflect(Vector3 p,ref Vector3 velocity)
-        {
-            var d=p-Heart;
-            if(d.sqrMagnitude>68*68) return;
-            var n=new Vector3(d.x/45,d.y/42,d.z/49);
-            float range=n.magnitude;
-            if(range>=1.14f) return;
-            n=range>.001f?n/range:Vector3.back;
-            if(n.y<0 && p.y< -148) n=Vector3.ProjectOnPlane(n,Vector3.up).normalized;
-            float speed=Vector3.Dot(n,velocity);
-            float minSpeed=Lerp(5,-45,Ease(.98f,1.14f,range));
-            if(speed<minSpeed) velocity+=n*(minSpeed-speed);
         }
 
         internal const int MarkerPairs=32;
@@ -129,7 +118,7 @@ namespace Game.App.Drywake
         {
             // A roof of bonded blocks on the shoulders of the submerged canyon.
             // Broad strata keep the number of exposed faces manageable.
-            for(int z=1072;z<1450;z+=2)
+            for(int z=1072;z<1490;z+=2)
             for(int x=-28;x<250;x+=2)
             {
                 float u=x+1-Channel(z);
@@ -162,11 +151,12 @@ namespace Game.App.Drywake
                     bank.Box(cx-r,floor+f*h-1,z-r,cx+r,floor+(j+1)*h/14,z+r);
                 }
             }
+            // Recess the hanging teeth of rock behind the creature.
             for(int i=-13;i<=13;i++)
             {
                 float x=110+4*i;
-                float z=1334+4*Sin(i*.84f);
-                float end=-89-6*Cos(i*2.28f)-9*Abs(i/13f);
+                float z=1426+4*Sin(i*.84f);
+                float end=-78-6*Cos(i*2.28f)-9*Abs(i/13f);
                 for(int k=0;k<11;k++)
                 {
                     float r=1.1f+.21f*k+Badlands.Noise(i,k);

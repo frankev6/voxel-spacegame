@@ -10,7 +10,7 @@ float4 _Forge; // lung centre and shared pressure cycle
 // the water-filled segment of a ray contributes to extinction.
 float WaterDensity(float chamber,float north)
 {
-    float hall=smoothstep(1240.,1315.,north)*chamber;
+    float hall=smoothstep(1222.,1270.,north)*chamber;
     return lerp(.60,.89,chamber)*(1.-.53*hall);
 }
 

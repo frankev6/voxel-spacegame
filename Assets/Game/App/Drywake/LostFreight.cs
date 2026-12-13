@@ -9,9 +9,11 @@ namespace Game.App.Drywake
     internal static class LostFreight
     {
         internal const int Count=3;
+        internal const int LastFinish=Count+Forge.Finds/3;
         internal static string Name(int id) => id switch
         {
-            1 => "Kingfisher", 2 => "Sulphur", 3 => "Mulberry", _ => "Original paint"
+            1 => "Kingfisher", 2 => "Sulphur", 3 => "Mulberry",
+            4 => "Nacre", 5 => "Kelp", 6 => "Ultraviolet", 7 => "Magma", _ => "Original paint"
         };
         internal static Vector3 Origin(int id) => id switch
         {

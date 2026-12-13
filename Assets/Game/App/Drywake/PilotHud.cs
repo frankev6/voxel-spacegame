@@ -129,6 +129,19 @@ namespace Game.App.Drywake
             else if(!build && ride?.Design==GarageDesigns.Lantern) prompt="Head past the lamps    /    Q   Dive     E   Rise     F   Exit";
             else if(!build && s.OnFoot && (prompt.Length==0 || s.Tick<640) && !prompt.StartsWith("F    "))
                 prompt="L   Lake slipway     F   Seat     Tab   Bearings     Esc   Controls";
+            bool swallowed=Forge.Within(s.Diver.Position) && (s.Swimming || ride!=null && ride.Motion.Water.Wet);
+            if(!build && swallowed)
+            {
+                rig.text="FORGE    /    "+s.Maw.Count+" of "+Forge.Finds;
+                if(s.Swimming && s.Maw.Nearest>=0)
+                    prompt="F   Take "+Forge.Label(s.Maw.Nearest)+"     /     Tab   Bearings";
+                else if(s.Maw.Returning)
+                    prompt="Exhale   /   Follow the blue lights out";
+                else if(s.Maw.Swallowed && s.Diver.Position.z<Forge.Throat+17)
+                    prompt=s.Maw.Sealed ? "Wait by the teeth for the next breath" : "The jaw is closing";
+                else if(s.Driver) prompt="F   Swim for salvage     /     Tab   Bearings";
+                else prompt="Tab   Find salvage     /     Return to the teeth to escape";
+            }
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             string message=s.Message;
@@ -147,14 +160,27 @@ namespace Game.App.Drywake
                 var p=s.Diver.Position;
                 if(Sounding.Near(p.x,p.z) && Sounding.Radius(p.x,p.z)<1.06f)
                 {
-                    bool inside=p.y< -48 && p.z>=1070 && p.z<1450 && Mathf.Abs(p.x-Sounding.Channel(p.z))<120;
+                    bool inside=p.y< -48 && p.z>=1070 && p.z<1490 && Mathf.Abs(p.x-Sounding.Channel(p.z))<120;
                     float back=Mathf.Clamp(p.z-26,1064,1250),ahead=p.z+26;
                     var exit=inside?new Vector3(Sounding.Channel(back),-85,back):Sounding.Ramp;
                     var destination=!inside?Sounding.Mouth:p.z>1245?Sounding.Ledge:
                         new Vector3(Sounding.Channel(ahead),-90,ahead);
                     message=Bearing(inside?"Way out":"Slipway",exit-p,look.direction)+"    /    "+
                         Bearing(inside?"Sounding  ·  145 m down":"Arch  ·  84 m down",destination-p,look.direction);
-                    if(s.OnFoot) message+="\n"+Bearing("Lantern",s.Rides[GarageDesigns.Lantern].Body.Position-p,look.direction);
+                    if(swallowed)
+                    {
+                        var wayOut=p.z>1385 ? Forge.Spine(1376) : Forge.Face;
+                        message=Bearing("Teeth",wayOut-p,look.direction);
+                        int id=s.Maw.Closest(p,150);
+                        if(id>=0)
+                        {
+                            var delta=Forge.Find(id)-p;
+                            message+="    /    "+Bearing(Forge.Label(id),delta,look.direction)+
+                                "    "+Mathf.Abs(delta.y).ToString("0")+" m "+(delta.y>0?"up":"down");
+                        }
+                        message+="\nSalvage   "+s.Maw.Count+" / "+Forge.Finds+"     ·     Pack   +"+(s.Maw.Cells*5)+"%";
+                    }
+                    else if(s.OnFoot) message+="\n"+Bearing("Lantern",s.Rides[GarageDesigns.Lantern].Body.Position-p,look.direction);
                 }
                 else message+="    /    "+Bearing("Lake",Sounding.Ramp-p,look.direction);
             }

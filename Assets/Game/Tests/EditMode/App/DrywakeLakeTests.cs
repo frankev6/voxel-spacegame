@@ -96,10 +96,101 @@ namespace Game.Tests.EditMode.App
             Assert.That(Sounding.Proximity(Sounding.Mouth),Is.Zero);
             Assert.That(Sounding.Proximity(Sounding.Heart+Vector3.up*137),Is.Zero);
             Assert.That(Sounding.Proximity(Sounding.Ledge),Is.GreaterThan(.94f));
-            var v=Vector3.forward*38;
-            Sounding.Deflect(Sounding.Heart+Vector3.back*48,ref v);
-            Assert.That(v.z,Is.LessThan(0));
+            Assert.That(new Forge().Solid(Forge.Face+Vector3.forward*3),Is.True);
             Assert.That(Sounding.Flow(Sounding.Ledge,81).z,Is.LessThan(Sounding.Flow(Sounding.Ledge,243).z-3));
+        }
+
+        [Test]
+        public void Forge_SleepsOpensSealsAndReleasesOnReturn()
+        {
+            var gate=new Forge();
+            var empty=System.Array.Empty<MotorPool>();
+            void WaitAt(float z,int ticks)
+            {
+                for(int i=0;i<ticks;i++) gate.Step(Forge.Spine(z),empty);
+            }
+            var centre=Forge.Spine(1338);
+            WaitAt(1260,240);
+            Assert.That(gate.Aperture,Is.Zero);
+            WaitAt(1301,150);
+            Assert.That(gate.Aperture,Is.InRange(.15f,.55f));
+            WaitAt(1260,300);
+            Assert.That(gate.Aperture,Is.Zero,"Retreat without entering");
+            WaitAt(1301,380);
+            Assert.That(gate.Solid(centre,3,3),Is.False);
+            Assert.That(gate.Solid(centre+Vector3.up*14,1,1),Is.True);
+            WaitAt(1360,174);
+            Assert.That(gate.Sealed && gate.Solid(centre),Is.True);
+            WaitAt(1343,9);
+            Assert.That(gate.Sealed,Is.True,"Touching the inner lip cannot interrupt the seal");
+            WaitAt(1390,240);
+            Assert.That(gate.Sealed,Is.True);
+            WaitAt(1350,200);
+            Assert.That(gate.Returning && !gate.Solid(centre,3,3),Is.True);
+            WaitAt(1260,300);
+            Assert.That(gate.Swallowed || gate.Returning,Is.False);
+            Assert.That(gate.Aperture,Is.Zero);
+        }
+
+        [Test]
+        public void Forge_HullInTheTeethPreventsClosingOnTheDriver()
+        {
+            using var w=new Valley(DrywakeFittingTests.ReadDesigns());
+            var s=w.Sim;
+            var rig=s.Rides[GarageDesigns.Lantern];
+            var centre=Forge.Spine(1338);
+            Assert.That(w.Trace(Forge.Spine(1330),Vector3.forward,8,out _),Is.True);
+            for(int i=0;i<400;i++) s.Maw.Step(Forge.Spine(1300),s.Rides);
+            Assert.That(w.Trace(Forge.Spine(1330),Vector3.forward,8,out _),Is.False);
+            rig.Place(new Pose(centre,Quaternion.identity));
+            for(int i=0;i<240;i++) s.Maw.Step(Forge.Spine(1370),s.Rides);
+            Assert.That(s.Maw.Aperture,Is.EqualTo(1));
+            rig.Place(new Pose(Forge.Spine(1370),Quaternion.identity));
+            for(int i=0;i<240;i++) s.Maw.Step(Forge.Spine(1370),s.Rides);
+            Assert.That(s.Maw.Sealed,Is.True);
+        }
+
+        [Test]
+        public void Forge_FourSitesReachableEachRecoveryCountsOnlyOncePerSession()
+        {
+            using var w=new Valley(DrywakeFittingTests.ReadDesigns());
+            var s=w.Sim;
+            for(int z=1345;z<1443;z++) Assert.That(w.Free(Forge.Spine(z)),Is.True,"z="+z);
+            for(int i=0;i<Forge.Finds;i++)
+            {
+                var p=Forge.Find(i);
+                Assert.That(w.Free(p),Is.True,"find "+i);
+                s.Diver.Position=p;
+                s.Diver.Velocity=Vector3.zero;
+                w.Step(default);
+                Assert.That(s.Maw.Nearest,Is.EqualTo(i));
+                w.Step(new DriveInput{Interact=true});
+                Assert.That(s.Maw.Owned(i),Is.True);
+                Assert.That(s.Maw.Count,Is.EqualTo(i+1));
+            }
+            Assert.That(s.Maw.Nearest,Is.EqualTo(-1));
+            s.LakeVisit();
+            Assert.That(s.Colours,Is.EqualTo(0xf0));
+            Assert.That(s.Maw.Surge,Is.EqualTo(1.2f).Within(.001f));
+            s.Diver.Position=Forge.Find(0);
+            w.Step(default);
+            Assert.That(s.Maw.Nearest,Is.EqualTo(-1));
+            w.Step(new DriveInput{Interact=true});
+            Assert.That(s.Maw.Count,Is.EqualTo(12));
+            s.LakeVisit();
+            var ride=s.Rides[GarageDesigns.Lantern];
+            var seat=ride.Parts.Find(GarageDesigns.Driver);
+            Assert.That(s.TryBoard(new SeatRequest(s.Tick,s.Tick,new Game.Core.Components.PersistentId(1),ride,seat),ride,seat));
+            for(int paint=4;paint<=7;paint++)
+            {
+                w.Step(new DriveInput{Paint=true});
+                Assert.That(ride.Enamel,Is.EqualTo(paint));
+            }
+            w.Step(new DriveInput{Recovery=3});
+            Assert.That(ride.Enamel,Is.EqualTo(7));
+            w.Step(new DriveInput{Paint=true});
+            Assert.That(ride.Enamel,Is.Zero);
+            Assert.That(new Forge().Count,Is.Zero);
         }
 
         [Test]

@@ -76,9 +76,7 @@ namespace Game.App.Drywake
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
             string[] args=Environment.GetCommandLineArgs();
-            int variant=Array.IndexOf(args,"-drywakeForge");
-            string shell=variant>=0 && variant+1<args.Length ? args[variant+1] : "";
-            lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,shell);
+            lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,models);
             hud = new PilotHud(GetComponent<UIDocument>());
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
             effects = new Slipstream(Dust,view.Pack,Ochre,eye.transform);
@@ -86,7 +84,7 @@ namespace Game.App.Drywake
             int journey=Array.IndexOf(args,"-drywakeLake");
             if(journey>=0 && journey+1<args.Length)
             {
-                lakeStudy=new LakeStudy(args[journey+1],Array.IndexOf(args,"-drywakeFilm")>=0,Array.IndexOf(args,"-drywakeTeaser")>=0);
+                lakeStudy=new LakeStudy(args[journey+1],Array.IndexOf(args,"-drywakeFilm")>=0,Array.IndexOf(args,"-drywakeTeaser")>=0,Array.IndexOf(args,"-drywakeSwallow")>=0);
                 if(Array.IndexOf(args,"-drywakeLakeNight")>=0) sky.SetTime(.5f);
                 else if(Array.IndexOf(args,"-drywakeLakeDusk")>=0) sky.SetTime(.229f);
             }

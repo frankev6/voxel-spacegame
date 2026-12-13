@@ -56,6 +56,7 @@ namespace Game.App.Drywake
         readonly GroundSession session;
         readonly DeckSurface surfaces;
         internal readonly MotorPool[] Rides;
+        internal readonly Forge Maw = new Forge();
         internal readonly DriveBody Diver = new DriveBody();
         internal MotorPool Active { get; private set; }
         internal MotorPool Last { get; private set; }
@@ -105,7 +106,7 @@ namespace Game.App.Drywake
             if (input.Recovery != 0 || input.Recover) Recover(input.Recovery);
             else if (input.Interact)
             {
-                if (OnFoot) Board(input.Aim);
+                if (OnFoot) { if(!Maw.Take(this)) Board(input.Aim); }
                 else Exit(false);
             }
             surfaces.Capture(Rides);
@@ -147,6 +148,7 @@ namespace Game.App.Drywake
                 Diver.Velocity = Active.VelocityAt(Diver.Position);
                 Fuel = Mathf.Min(1,Fuel+TickDelta*.32f);
             }
+            Maw.Step(Diver.Position,Rides);
             Listen();
         }
     }
