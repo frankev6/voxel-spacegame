@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 112 | 1 | 247 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 113 | 1 | 247 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -698,7 +698,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-021 | Bring all three inland sea expeditions into the valley | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-020, WLD-018 | yes | review | codex (gpt-6) | 2026-12-12 | cd727a29 | [Native evidence](design/wasteland/crossings/README.md) and [manual routes](QA-PLAYGROUND.md#inland-sea). |
 | WLD-023 | Record MVP acceptance and specify the next game | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-010, WLD-012, WLD-019 | yes | done | codex (gpt-6) | 2026-12-12 | 0ce07caf | [Implementation map](POST-MVP.md) · 12 specifications, 94 future tasks. Planning only. |
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
-| WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | in-progress | codex (gpt-6) | 2026-12-12 |  | Solo Playground lake MVP by owner request. |
+| WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1478,6 +1478,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-12 — WLD-025 · Sounding Lake
+
+Integrated f969e29d into local main. Solo at Frank’s request. Expanded the northern basin to about 1.48 km across with a deep, excavatable trench and a submerged vault over 200 m wide. Lantern launches from the slipway. New trim tanks and reversible screws affect buoyancy and control. Included swimming, free breathing, local current, procedural sound, reef life and a new encounter. The first small basin and eye are retired. Distance now attenuates ink, seam contrast and occlusion across the game. The lake uses a shared light field for sky, rock and water. [Field route](QA-PLAYGROUND.md#sounding-lake) · [capture](../tools/playtest/README.md#sounding-lake).
+
+**Checks** · spec-required: 5, extra: 4. Guarded compile OK. Focused EditMode runs passed 103 and 26 with four repeat cases, 125 distinct including six lake tests. PlayMode DrywakeBootTests 1/1. StandaloneOSX build OK. Inspected the continuous dive from L with scripted controls, two ticks per frame, HUD hidden and a helmet switch. Reached z 1342 at 90 m depth in the full player run. The teaser covers 450 consecutive frames before ejection. Extra checks covered the packed asset audit (2,827 removed GUIDs, 2,511 paths), the dry transfer and tunnel proof (12 frames, 1.70 s air, 190 cut), the encoded movie and docs. Checked distant lines at the arch, tunnel and submerged trench. Resolved a fitting preview mismatch, a local name collision and fog leaking the skyline. Batch player mode exited 3 before capture on the size check. The normal Metal player completed both routes.
+
+**Local evidence** · Apple M5 Pro, Unity 6000.6.5f1, 1280 × 720. WLD-025 checkout `Builds/Unity/Drywake.app`, `Logs/lake/{wet4,wet5,play,compile5,build5,proof5,audit5,run4,interior5,film5}.log` and corresponding captures. Stable copy and 15 s silent film at `~/Documents/Drywake/Sounding WLD-025`. No push. Hardware input, listening, night and Windows checks remain open. No performance pass or soak. Fauna are local presentation. The ocean roadmap stays open.
 
 ### 2026-12-12 — WLD-024 · The breathing sea
 
