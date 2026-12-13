@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 108 | 15 | 0 | 1 | 111 | 1 | 236 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 111 | 1 | 246 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -560,7 +560,17 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | PROG-004 | Pay for knowledge and service once | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-003, WILD-006, HAUL-007, RAID-007, KEEP-006 | no | todo |  |  |  |  |
 | PROG-005 | Make the chapter change the world | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-004, RAID-007, WILD-007, HOME-005 | no | todo |  |  |  |  |
 | PROG-006 | Protect shared ownership and balance the routes | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-005, RAID-008, KEEP-007, DUO-010, CIV-008 | no | todo |  |  |  |  |
-| PROG-007 | Review the first complete playable chapter | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-006, WILD-010, RIG-010, DVR-006, HOME-006, UXD-009 | no | todo |  |  |  |  |
+| PROG-007 | Review the first complete playable chapter | [SPEC-35](specs/SPEC-35-progression.md) | M4 | frontier | PROG-006, WILD-010, RIG-010, DVR-006, HOME-006, UXD-009, TIDE-010 | no | todo |  |  |  |  |
+| TIDE-001 | Survey and open the connected shelf | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | WLD-024, WILD-004 | no | todo |  |  |  |  |
+| TIDE-002 | Swim the reef without a vehicle | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-001, DVR-004, UXD-002 | no | todo |  |  |  |  |
+| TIDE-003 | Build a machine that floats by displacement | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-001, RIG-005, RIG-006 | no | todo |  |  |  |  |
+| TIDE-004 | Drive a beach to beach dive | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-002, TIDE-003 | no | todo |  |  |  |  |
+| TIDE-005 | Raise a feeding reef | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-002, WILD-008 | no | todo |  |  |  |  |
+| TIDE-006 | Follow a cathedral swimmer to the throat | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-005 | no | todo |  |  |  |  |
+| TIDE-007 | Reopen the backward mill | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-004, TIDE-006, HAUL-007, PROG-003 | no | todo |  |  |  |  |
+| TIDE-008 | Prove the look and sound of a living ocean | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-004, TIDE-006, UXD-005 | no | todo |  |  |  |  |
+| TIDE-009 | Keep a flooded world across a disconnect | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-007, DUO-010, HAUL-008, KEEP-007 | no | todo |  |  |  |  |
+| TIDE-010 | Certify a continuous coast and living deep sea | [SPEC-36](specs/SPEC-36-living-ocean.md) | M4 | frontier | TIDE-008, TIDE-009 | no | todo |  |  |  |  |
 | NAR-018 | Narrative Debugger editing tools | [SPEC-40](specs/SPEC-40-narrative-core.md) | M4 | standard | NAR-017 | yes | in-progress | sol (gpt-6.1-sol high) | 2026-10-14 | 4ca00b3 | Same combat worker completes actual baseline/Play beat UI against accepted QST-008; fact editing case previously passed. |
 | DLG-013 | Line-ID export for localization | [SPEC-41](specs/SPEC-41-dialog.md) | M4 | standard | DLG-003 | yes | done | combat (gpt-6.1-sol high) | 2026-10-13 | ff17985b | Deterministic CSV including archived writing; required case passes0.012873s; spec-required: 1, extra: 0 |
 | EDT-025 | Radial symmetry | [SPEC-51](specs/SPEC-51-ship-editor.md) | M4 | frontier | EDT-013 | yes | todo |  |  |  |  |
@@ -1354,6 +1364,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 515 | 2026-12-12 | SPEC-98, SPEC-34, SPEC-99 | How should the world respond? | First front at tick 7,200, then 18,000 ± 1,800. Shared standing with individual identification, one shared pin and explicit risky work. Preserve an unresolved last share until the chapter reveal. | Lead | Working narrative and tuning. Verify a peaceful route and causal feedback with an unbriefed driver. |
 | 516 | 2026-12-12 | SPEC-26, WLD-022 | Which companion or planet enters production? | Leave all unselected. Keep Heel, Vellum and Bind comparable on one 25 cm shoe. | Owner | Optional track. Study and references on local WLD-022 only. |
 | 517 | 2026-12-12 | SPEC-65 | Which languages and distribution channels? | Translation-ready English and private Mac and Windows packages first. | Owner | Store, paid service, localisation releases and further platform commitments undecided. |
+| 518 | 2026-12-12 | SPEC-36, WLD-024 | How demanding and extensive should the ocean be? | Unlimited suit air, connected northeastern shelf to −42 m and two beach approaches first. Tank lift, authored pockets and cut galleries. | Owner | Amphibious driving, swimming and abundant life requested. Scale, breathing, cabin model and tuning are proposals. |
 
 ## Measurements
 

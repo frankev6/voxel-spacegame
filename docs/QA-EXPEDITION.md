@@ -39,6 +39,17 @@ Reverse roles in a separate Windows-hosted world. Repeat the seat, transfer, sav
 
 On a disposable checkpoint disable the last ride away from home. Try **G then 3** beside it with insufficient stock. Check the shortage, return empty and borrow the manual trolley. Recover the abandoned part from its actual location. With a blocked supply road try three posted service marks on foot. Verify one chosen payout. Finish another service and look for a paid reserve lot at the neutral stand. Record any need for a reset as a failure.
 
+## 5. Across the breathing sea
+
+Use [the ocean route](specs/SPEC-36-living-ocean.md) from a clean launch. Give the tester the shoreline bearing alone. Keep this a separate voluntary discovery run from the two story endings.
+
+1. Follow the moving water from the strand. Swim in with the original suit and no fittings. Record what the player follows, any lost bearings, one full feeding interaction and how they find the interior and an open return. Repeat with sound muted and effects reduced.
+2. At the apron fit four tanks and two screws to Roller. Record the actual wet and dry masses. Drive down the south ramp, cross without stopping the clock, dive and leave the seat. Swim through the reef. Open the shutter. Board and leave by the west beach. Show the same damaged chassis on dry ground.
+3. In another pass cut the gallery, interrupt the fill and resume. Follow the animal to the backward mill, recover the vane and attempt boarding with it in hand. Take it to the shore on foot or stow it in actual compatible storage. Verify the original ID after reinstallation. Return by night and record which creatures or lights led the player differently.
+4. With two live players, split between the feeding column and outlet. Compare both views of the pulse. Block the inlet, break one tank, refuse a stale purge and let a swimmer find a way out under a roof. Disconnect during a contested pickup. Rejoin and restart. Compare actual tank fill, one vane, portal levels and family phase. Reverse host platforms on a fresh world.
+
+Report if life disappears on camera turns, if an air control accidentally fires on immersion, if the shutter traps a body, or if a shallow hover route changes. Record the fixture setup separately from ordinary play.
+
 ## Separate branches
 
 - With 24 shared chits, request a fresh 24-chit regulator. Decline once. Compare both balances and trays. Accept a new valid quote together. One debit and one item must survive rejoin.

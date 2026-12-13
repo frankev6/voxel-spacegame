@@ -18,7 +18,7 @@ Read the numbered guides in order before implementation. The design, architectur
 
 ## Beyond the accepted MVP
 
-Use [the implementation brief](POST-MVP.md) to choose among the twelve proposed post-MVP specifications. [The roadmap](ROADMAP.md) gives the playable order. [The Expedition drive](QA-EXPEDITION.md) covers future combined tests. Keep the Playground manual checks for the current build.
+Use [the implementation brief](POST-MVP.md) to choose among the thirteen proposed post-MVP specifications. [The roadmap](ROADMAP.md) gives the playable order. [The Expedition drive](QA-EXPEDITION.md) covers future combined tests. Keep the Playground manual checks for the current build.
 
 ## During implementation
 

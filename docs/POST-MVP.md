@@ -1,6 +1,6 @@
 # Drywake · Beyond the playground
 
-**Implementation brief · WLD-023 · 12 December 2026**
+**Implementation brief · WLD-023 and WLD-024 · 12 December 2026**
 
 Build a game where the most memorable part of a car is the story of how you got it home. Start with the wheel you made. End the first chapter with a scarred lift pad you can recognise both under that car and on the workshop hoist.
 
@@ -31,6 +31,7 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 | [15 · The Belfry](specs/SPEC-15-belfry.md) | Alter the building, feed a press, lift a vehicle and restore power | HOME-005 reopens an altered shared garage. |
 | [06 · World saves](specs/SPEC-06-world-saves.md) | Leave and return with the same discoveries, damage, equipment and work | KEEP-005 interrupts a save. KEEP-007 checks the combined world on both platforms. |
 | [98 · The living valley](specs/SPEC-98-living-valley.md) | Find a hanging reservoir, read weather and follow creatures through changing terrain | WILD-006 crosses the Rain Bell three ways. WILD-010 revisits all regions. |
+| [36 · The breathing sea](specs/SPEC-36-living-ocean.md) | Drive off a beach, trim a homebuilt rig, swim beneath a feeding giant and open the backward mill | TIDE-004 crosses the shelf. TIDE-010 repeats the live dive with a friend, damage and a restart. |
 | [34 · Road crews](specs/SPEC-34-factions.md) | Meet an ordinary working convoy, trade, intervene and see the effect later | CIV-003 shows a moving hauler without a job. CIV-008 checks passenger play and escape. |
 | [99 · Road heists](specs/SPEC-99-road-heists.md) | Board the moving target, release a prize and bring it back by road | RAID-005 closes the solo loop. RAID-006 proves a rolling catch. RAID-007 changes a whole site. |
 | [35 · Progression](specs/SPEC-35-progression.md) | Earn equipment by exploration, service, engineering or a raid | PROG-005 makes the first ending physical. PROG-007 releases a verified candidate to internal review. |
@@ -39,7 +40,7 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 
 ## Which decisions can change
 
-The **existing** baseline remains [SPEC-94](specs/SPEC-94-wasteland.md). All twelve documents here are proposals for implementation. Their numbers give two people reproducible fixtures. They are not measurements or sign-off. They assume an optional host-owned **Expedition** for scarcity, world persistence and story. Free **Playground** still boots as today. Use the same physics, parts, terrain, shots and controls in both. Quoting stock, deciding legal recovery and selecting a world are rules at commit boundaries. Avoid a fork of the game loop. Start with disposable fixtures until saving is safe.
+The **existing** baseline remains [SPEC-94](specs/SPEC-94-wasteland.md). All thirteen documents here are proposals for implementation. Their numbers give two people reproducible fixtures. They are not measurements or sign-off. They assume an optional host-owned **Expedition** for scarcity, world persistence and story. Free **Playground** still boots as today. Use the same physics, parts, terrain, shots and controls in both. Quoting stock, deciding legal recovery and selecting a world are rules at commit boundaries. Avoid a fork of the game loop. Start with disposable fixtures until saving is safe.
 
 The first two-player proof uses one host and one guest on a trusted LAN. Relay, provider cost, public matching, any new territory beyond the valley, language list, store, additional platform and production companion remain decisions. The three exoplanets are independent Blender concepts in WLD-022 on local branch `task/WLD-022-exoplanets`, commit `f8903817`. No adoption is implied. A second suit or creature starts with a procedural study reviewed in context. Use the [art rules](design/DESIGN-GUIDE.md). No unapproved generated assets.
 
@@ -73,6 +74,7 @@ Keep a sole owner for each field. The custody coordinator validates a batch, own
 | HAUL-001 | World identity allocator and atomic ownership across actors, sites, fixtures and inventory | Double pickup, intended slot loss, broken parent and failed batch |
 | KEEP-001 | Capture, staging, service shutdown, versioned participant registry | Backup chosen after semantic failure, zero premature load events |
 | WILD-001 and CIV-001 | Region and incident ownership, lifecycle and AI input path | Two observers apart, blocked road, unknown culprit and legitimate visitor |
+| TIDE-001 | Wet intervals, trim states, life and cross-region portals under the existing WILD and RIG writers | Same XZ with a dry gallery, wet cavern and raised trough, plus a cut across a region line |
 | HOME-001, RAID-001 and PROG-001 | Fixture, job and award ownership under a shared world | Escrow, disputed cargo, check-in versus return and reward-once tests |
 
 ### Who resolves a conflict

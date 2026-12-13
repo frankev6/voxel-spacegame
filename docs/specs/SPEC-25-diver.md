@@ -42,6 +42,8 @@ Proposed body-local basis is +Y up, +Z forward, left/right from wearer. Take the
 
 ## 5. Systems, services and flow
 
+[TIDE §5.5](SPEC-36-living-ocean.md#55-let-the-diver-go-anywhere-the-body-fits) extends locomotion to deep water. Use the same suit, four faces, hand limits, clearance and passenger identity. Preserve free swimming with an empty pack.
+
 ### 5.1 One pointed action
 
 1. Extend PlaygroundActions with a rebindable **Use** (default E on foot outside build mode, leave airborne ride yaw alone), **Shed** (J) and **Offer pack** (P). F remains seat only. In build mode E still patches. A menu consumes all gameplay edges. After closing it require release before use. Use the centre ray plus the existing body occlusion test. Cast to 2 m from the eyes and require a clear hand-to-grip sweep no longer than 1.6 m. Prefer the nearest visible usable surface. Tie break by stable target then face ID. No interaction through a thin wall.

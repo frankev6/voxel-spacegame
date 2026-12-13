@@ -52,6 +52,8 @@ Material stock is physical. A sealed 1 kg metal packet is a 1×1×1 item. A labe
 
 ## 5. Systems, services and flow
 
+The [living ocean](SPEC-36-living-ocean.md) contributes the south apron stock, two common press patterns and a unique recoverable vane. Include §6–7 of that specification in balance and recovery checks. The chapter must support diving at release. A player can reach either ending without diving.
+
 ### 5.1 A progression that survives sequence breaks
 
 | Observation | World consequence | Alternative if missed |
@@ -176,7 +178,7 @@ Bound outstanding quotes to one per actor. Index facts and terminal payment keys
 ### PROG-007 — Review the first complete playable chapter
 - **Milestone:** M4
 - **Tier:** frontier
-- **Depends on:** PROG-006, WILD-010, RIG-010, DVR-006, HOME-006, UXD-009
+- **Depends on:** PROG-006, WILD-010, RIG-010, DVR-006, HOME-006, UXD-009, TIDE-010
 - **Do:** Rebuild the exact final revision and repeat UXD-008 and UXD-009 with the release scenarios in [QA-EXPEDITION](../QA-EXPEDITION.md). Perform independent technical review and an unbriefed player session.
 - **Files:** QA-PLAYGROUND, review guide, release record and native players
 - **Acceptance criteria:** A new chapter can be played solo or with a friend through discovery, engineering, loss, homecoming and return. The free playground remains intact.

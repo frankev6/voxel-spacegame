@@ -95,6 +95,8 @@ Project the intended ride at loaded contact height, avoiding pad collisions, oth
 
 ### 5.2 Reproducible builds
 
+[TIDE §5.3](SPEC-36-living-ocean.md#53-four-wheels-two-screws-four-tanks) extends Roller with individually placeable ballast tanks and screws. Preserve both wet and dry load readings. No new vehicle class or workshop mode.
+
 **Roller.** All minima below use zero yaw. The first six slots are Foundry 4×1×4 tiles with X in `{-4,0}`, Y 0, Z in `{-6,-2,2}`. Fill rows aft to fore, left first. Build the rest in table order.
 
 | Install | Minima and settings |

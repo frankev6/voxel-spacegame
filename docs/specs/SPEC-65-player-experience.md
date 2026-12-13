@@ -56,6 +56,7 @@ Route input through the topmost context in order of binding capture, confirmatio
 | On foot | WASD, Shift sprint, Space jump or hold for pack, E Use, P offer pack, J shed, B workshop | Left stick moves, click sprints, south jump or pack, west Use, left shoulder offer, right shoulder shed, up workshop, north seat, right stick click view |
 | Driving | W/S forward and reverse, A/D steer, Shift boost, Space brake | Triggers forward and reverse, left stick steers, west boost, south brake, north exit, up view |
 | Airborne ride | W/S pitch, A/D roll, Q/E yaw, Space slows spin | Left stick pitch and roll after recenter, shoulder buttons yaw, south slows spin |
+| Swimming or amphibious driving | [TIDE §5.5](SPEC-36-living-ocean.md#55-let-the-diver-go-anywhere-the-body-fits) defines contextual swimming, depth, braking and purge | Use the same release gates. Provide a rebindable purge action. Keep exit, view and accessible help. |
 | Workshop | Wheel selects, Q rotates, clicks fit or pull, E patches, B exits | Shoulder buttons select, north rotates, triggers fit or pull, west patches, east exits |
 | Menu | Arrows or Tab focus, Enter confirms, Esc backs out | Directional buttons focus, south confirms, east backs out |
 

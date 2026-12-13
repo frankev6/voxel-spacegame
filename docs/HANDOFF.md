@@ -2,11 +2,11 @@
 
 **12 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-023
+## Start after WLD-024
 
 Frank accepted the current art and mechanics after about one hour of play. Frank also reports Daniel played successfully on PC for about an hour. These reports close WLD-010, WLD-012 and WLD-019. The build revision of those two sessions is unspecified. Preserve [the solo regression route](QA-PLAYGROUND.md). WLD-021 retains its separate route observations.
 
-Read [Beyond the playground](POST-MVP.md) and the [roadmap](ROADMAP.md) before selecting a new task. WLD-023 is planning only. No new gameplay, assets, save format, authority or networking has shipped with these documents. The WLD-022 Blender study remains on its own local branch. No companion or new world has been selected.
+Read [Beyond the playground](POST-MVP.md) and the [roadmap](ROADMAP.md) before selecting a new task. WLD-023 and WLD-024 are planning only. The [living ocean](specs/SPEC-36-living-ocean.md) adds amphibious workshop parts, swimming, a functioning ecosystem and an underwater journey. Preserve shallow brine handling. Begin TIDE-001 after WILD-004. TIDE-004 is the first playable shore-to-shore drive. No new gameplay, assets, save format, authority or networking has shipped with these documents. The WLD-022 Blender study remains on its own local branch. No companion or new world has been selected.
 
 ## Where things stand
 

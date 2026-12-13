@@ -75,6 +75,8 @@ Sample shelter at the actual emitter or contact. Check overhead cover for rain a
 
 ### 5.3 Water and loose ground
 
+The [living ocean](SPEC-36-living-ocean.md) extends these samples with connected volumes, current and a deeper northeast coast. Reserve its approaches during layout. Apply the 560 mm cap below to shallow pad support alone. Only the named shelf is a deep source. A cut into a dry tunnel does not create water by elevation alone.
+
 Resolve a solid support first. Sample its water layer by bank, footprint and vertical interval. Preserve untouched Floodline contours. Give the raised trough its own datum. Both layers can coexist at the same XZ. An overhead deck stays dry above either. Wheels and boots stand on solids. Only a working pad within normal stroke above an intact wet bed can use the local free surface. Clamp supported depth to 560 mm. Never bridge an excavation with a wet mask. Carry one result to traction, pad compression, wake, spray, footsteps and reflection.
 
 Check shallow compartments after floor or retaining edge changes. A through-hole below the waterline starts a drain. Drop lift directly over the opening immediately. Draw outflow to the first lower surface and stop it when empty. A connected repair seals that leak. Connected compartments have named spill links in descending order. Water leaving the last link sinks into porous ground. Avoid a valley-wide fluid grid.
