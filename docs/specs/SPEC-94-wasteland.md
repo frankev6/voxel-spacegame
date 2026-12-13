@@ -589,6 +589,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Visibility:** Fade the ink on the geometry that creates each edge. In dry air keep nearby tread and plate seams legible and let distant rock recede. Below the surface lose linework earlier, including silhouettes and contact shading. Looking toward the sky must never restore distant walls. The next pair of lamps should be readable on approach.
 - **MVP bounds:** The waterline stays at world zero. Fittings affect lift and propulsion. Only the lake uses these controls. Swimming has unlimited air for exploration. Flora, animal groups and the encounter react locally. World persistence, population simulation and crew play remain in [SPEC-36](SPEC-36-living-ocean.md).
 
+### WLD-026 — Retain visible contours and relight Sounding Lake
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-025
+- **Do:** Restore linework on visible middle-distance structures and shore landmarks. Limit submerged ink by the same water path and clarity that hide the objects. Improve the lake surface, shallow and deep lighting with original procedural shading.
+- **Files:** Drywake shaders, lake presentation, capture and QA notes.
+- **Acceptance criteria:** Drive from L past the pilings and dive through the trench. The far bank has relief, the shallows reveal the bed and the surface reads in motion. Follow outlines on visible rock, fish and lamps without exposing hidden walls or the ending. Keep dry contacts, distant valley details and night lights legible.
+- **Tests:** Guarded compile, focused water and camera checks, native Mac build and asset audit. Inspect matched dry, surface and submerged frames and the full scripted dive. Check the state trace against the prior build and protect spoilers.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
