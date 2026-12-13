@@ -7,7 +7,7 @@ namespace Game.App.Drywake
     {
         public float Throttle, Steer, Yaw, Pitch;
         public Vector3 AirControl;
-        public bool Boost, Brake, Jump, Interact, Recover, JumpEdge, Cut, Paint;
+        public bool Boost, Brake, Dive, Jump, Interact, Recover, JumpEdge, Cut, Paint;
         public int Recovery;
         public Ray Aim;
         public bool Fire, Trigger, Patrol;
@@ -115,12 +115,12 @@ namespace Game.App.Drywake
             {
                 if (ride.HitDelay > 0) ride.HitDelay--;
                 bool drive = ride == Active && Driver;
-                if (drive || changed || DeckSurface.Carried(ride)) ride.Wake();
+                if (drive || changed || ride.Motion.Water.Wet || DeckSurface.Carried(ride)) ride.Wake();
                 if (ride.Sleeping) continue;
                 var body = ride.Body;
                 if (drive) ride.LastInput = Tick;
                 var approach=body.Velocity;
-                ride.Motion.Step(body, drive && previous == ride ? input : default, surfaces.For(ride), drive);
+                ride.Motion.Step(body, drive && previous == ride ? input : default, surfaces.For(ride), drive, Tick);
                 if (!drive || (input.Throttle==0 && !input.Boost))
                     world.Rocks.Crossing.Park(ride,approach);
                 if (ride.Motion.Impact > 0)
@@ -137,13 +137,16 @@ namespace Game.App.Drywake
             session.Commit(Rides);
             world.Patrol.Step(world,input);
             if (!OnFoot && !Active.Parts.Contains(Seat)) Exit(true);
-            if (OnFoot) MoveDiver(input);
+            Swimming=OnFoot && Diver.Position.y<(Swimming?-.71f:-1.14f) && Sounding.Inside(Diver.Position);
+            if (Swimming) Swim(input);
+            else if (OnFoot) MoveDiver(input);
             else
             {
                 Diver.Position = Active.Body.Transform(GarageDesigns.Seat(Seat));
                 Diver.Velocity = Active.VelocityAt(Diver.Position);
                 Fuel = Mathf.Min(1,Fuel+TickDelta*.32f);
             }
+            Listen();
         }
     }
 }

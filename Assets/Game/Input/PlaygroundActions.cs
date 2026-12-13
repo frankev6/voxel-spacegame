@@ -9,7 +9,7 @@ namespace Game.Input
         readonly InputActionMap map=new InputActionMap("Ground");
         internal PlaygroundActions()
         {
-            string[] keys={"w","s","a","d","f","v","c","b","r","g","q","e","x","h","m","n","t","tab","enter","escape",
+            string[] keys={"w","s","a","d","f","v","c","b","r","g","q","e","x","h","m","n","t","l","tab","enter","escape",
                 "leftShift","space","1","2","3","4","5","6","7","8","9"};
             foreach (var key in keys) map.AddAction(key,InputActionType.Button,"<Keyboard>/"+key);
             foreach (var button in new[]{"leftButton","rightButton"})

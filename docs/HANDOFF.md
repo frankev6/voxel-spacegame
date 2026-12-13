@@ -2,11 +2,13 @@
 
 **12 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-024
+## Start after WLD-025
+
+The solo Playground now includes [Sounding Lake](../README.md#sounding-lake), north of the outside lap. Ten machines remain in the Belfry. Press **L** outside build mode for Lantern, the amphibious eleventh, or travel north on foot or wheels. Keep the ending out of previews. Run the [native dive](../tools/playtest/README.md#sounding-lake) and [manual route](QA-PLAYGROUND.md#sounding-lake) when changing water, controls, fog, materials or post-processing. The tested Mac build is `Builds/Unity/Drywake.app` in the WLD-025 checkout. The local copy and silent clip are in `~/Documents/Drywake/Sounding WLD-025`. Physical input, listening on hardware, night diving and Windows replay remain open on this revision. The longer ocean plan remains open. This slice has free breathing, session-only modifications and local fauna presentation.
 
 Frank accepted the current art and mechanics after about one hour of play. Frank also reports Daniel played successfully on PC for about an hour. These reports close WLD-010, WLD-012 and WLD-019. The build revision of those two sessions is unspecified. Preserve [the solo regression route](QA-PLAYGROUND.md). WLD-021 retains its separate route observations.
 
-Read [Beyond the playground](POST-MVP.md) and the [roadmap](ROADMAP.md) before selecting a new task. WLD-023 and WLD-024 are planning only. The [living ocean](specs/SPEC-36-living-ocean.md) adds amphibious workshop parts, swimming, a functioning ecosystem and an underwater journey. Preserve shallow brine handling. Begin TIDE-001 after WILD-004. TIDE-004 is the first playable shore-to-shore drive. No new gameplay, assets, save format, authority or networking has shipped with these documents. The WLD-022 Blender study remains on its own local branch. No companion or new world has been selected.
+Read [Beyond the playground](POST-MVP.md) and the [roadmap](ROADMAP.md) before selecting a new task. WLD-023 and WLD-024 are planning only. The [living ocean](specs/SPEC-36-living-ocean.md) adds amphibious workshop parts, swimming, a functioning ecosystem and an underwater journey. Preserve shallow brine handling. Begin TIDE-001 after WILD-004. TIDE-004 covers the full ocean shore-to-shore drive. No new gameplay, assets, save format, authority or networking has shipped with these documents. The WLD-022 Blender study remains on its own local branch. No companion or new world has been selected.
 
 ## Where things stand
 

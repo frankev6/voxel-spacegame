@@ -8,6 +8,8 @@
 | **Depends on specs** | [Valley](SPEC-98-living-valley.md), [construction](SPEC-95-vehicle-construction.md), [Diver](SPEC-25-diver.md), [controls](SPEC-65-player-experience.md). Integrate [salvage](SPEC-97-physical-salvage.md), [co-op](SPEC-96-ground-coop.md) and [saves](SPEC-06-world-saves.md) by §9. |
 | **Milestone** | M4 |
 
+**Playable baseline added after this plan.** [WLD-025](SPEC-94-wasteland.md#wld-025--dive-the-playground-lake) is a solo experiment at Sounding Lake. Its 1.48 km basin, Lantern, two fittings, depth hold, swimming and responsive wildlife are available now. Its dimensions, free breathing and fixed waterline belong to the Playground. Use the [manual route](../QA-PLAYGROUND.md#sounding-lake) for regression. Inspect `Sounding`, `Hydrostat`, `LakeView` and `LakeSound` before implementing the ocean. The task sequence below still covers regional water, progression, ecosystem state, streaming, co-op and saves.
+
 ## 1. Purpose
 
 From the strand, a line of white water runs uphill against the waves. Follow it out on four wheels. The bottom drops away. Feather the two screws, flood the side tanks and watch the sun break apart overhead. The streak is thousands of tiny swimmers following a column of warm water. Then the whole column bends. Something the length of a road train has just taken a breath below you.

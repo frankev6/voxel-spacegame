@@ -9,15 +9,15 @@ namespace Game.App.Drywake
     internal static class GarageDesigns
     {
         internal const int Keel = 0, Spar = 1, Mantle = 2, Ballast = 3, Kite = 4, Splinter = 5,
-            Needle = 6, Vandal = 7, Undertow = 8, Breakwater = 9, Count = 10;
+            Needle = 6, Vandal = 7, Undertow = 8, Breakwater = 9, Lantern = 10, Count = 11;
         internal const int Wheel = 6, Chair = 7, Jet = 8, Flotation = 15, Blade = 16, Bell = 17,
-            Sprint = 18, Tempest = 19, Echo = 20, Rift = 21, Locker = 22, BikeSeat = 23, Pad = 24, Bogie = 25;
+            Sprint = 18, Tempest = 19, Echo = 20, Rift = 21, Locker = 22, BikeSeat = 23, Pad = 24, Bogie = 25, Trim = 26, Screw = 27;
 
         internal static string Name(int design) => design switch
         {
             Keel => "Keel", Spar => "Spar", Mantle => "Mantle", Ballast => "Ballast", Kite => "Kite",
             Splinter => "Splinter", Needle => "Needle", Vandal => "Vandal", Undertow => "Undertow",
-            Breakwater => "Breakwater", _ => throw new ArgumentOutOfRangeException(nameof(design))
+            Breakwater => "Breakwater", Lantern => "Lantern", _ => throw new ArgumentOutOfRangeException(nameof(design))
         };
 
         internal static string ContentId(int design) => "vehicle_" + Name(design).ToLowerInvariant();
@@ -48,6 +48,7 @@ namespace Game.App.Drywake
                 Rift => new int3(2, 2, 3),
                 Locker => new int3(4, 3, 4),
                 Pad => new int3(6, 2, 6),
+                Trim => new int3(2,2,6), Screw => new int3(2,2,2),
                 Bogie => new int3(6, 16, 16),
                 _ => throw new ArgumentOutOfRangeException(nameof(type))
             };
@@ -59,14 +60,14 @@ namespace Game.App.Drywake
             >= 9 and <= 14 => 26,
             Flotation => 128, Blade => 44, Bell => 75, Sprint => 43,
             Tempest => 106, Echo => 47, Rift => 49,
-            Locker => 91, BikeSeat => 39, Pad => 71, Bogie => 250, _ => 68
+            Locker => 91, BikeSeat => 39, Pad => 71, Bogie => 250, Trim => 52, Screw => 42, _ => 68
         };
 
         internal static float Mass(int type) => type switch
         {
             Wheel => 59f, Chair => 32f, Jet or Bell => 37f, Flotation => 55f,
             Blade => 14f, Sprint => 21f, Locker => 28f, BikeSeat => 8f,
-            Tempest => 51f, Echo => 23f, Rift => 8f, Pad => 44f, Bogie => 790f,
+            Tempest => 51f, Echo => 23f, Rift => 8f, Pad => 44f, Bogie => 790f, Trim => 18f, Screw => 20f,
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
 

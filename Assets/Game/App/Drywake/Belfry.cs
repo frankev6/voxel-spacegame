@@ -21,7 +21,8 @@ namespace Game.App.Drywake
             At(  6,0, -2,  12), // Needle, catwalk
             At( 20,1,-24, 180), // Vandal, raised bay
             At(-35,0, 22, -28), // Undertow, slipway
-            At( 54,0, 10,   0)  // Breakwater, through-bay
+            At( 54,0, 10,   0), // Breakwater, through-bay
+            new Pose(Sounding.Ramp,Quaternion.identity)
         };
 
         internal static Pose Pitch(int index) => Bays[index];

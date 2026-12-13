@@ -40,7 +40,7 @@ namespace Game.Tests.PlayMode.App
             Assert.That(player,Is.Not.Null);
             var sim = player.Simulation;
             Assert.That(sim.OnFoot);
-            Assert.That(sim.Rides.Length,Is.EqualTo(10));
+            Assert.That(sim.Rides.Length,Is.EqualTo(GarageDesigns.Count));
             Vector3 start = sim.Diver.Position;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.V));
             uint tick=sim.Tick;

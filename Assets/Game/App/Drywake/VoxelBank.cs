@@ -240,7 +240,7 @@ namespace Game.App.Drywake
             for (int x = low.x; x <= high.x; x++)
             {
                 var p = new int3(x,y,z);
-                if (y*Cell <= Sand.Bedrock || math.distancesq((float3)Centre(p),(float3)point) > radius*radius || !Solid(p)) continue;
+                if (y*Cell <= Sounding.Bedrock(z*Cell) || math.distancesq((float3)Centre(p),(float3)point) > radius*radius || !Solid(p)) continue;
                 Remove(p);
                 onRemoved?.Invoke(p);
                 ++removed;
@@ -350,6 +350,11 @@ namespace Game.App.Drywake
         {
             if (scale == 4) return Belfry.Paint(tint);
             if (tint>=20 && tint<=23) return BoneChoir.Fossil(tint);
+            if(p.y<0 && p.z>1640)
+            {
+                float bed=.79f+.4f*Badlands.Noise(p.y/4,p.x/32)+.16f*Badlands.Noise(p.x+p.z,p.y);
+                return new Color32((byte)(96*bed),(byte)(138*bed),(byte)(148*bed),6);
+            }
             if (p.x < -730 && p.z < -207)
             {
                 float shale = .77f+.28f*Badlands.Noise(p.y/6,11)+.16f*Badlands.Noise(p.z,p.x);

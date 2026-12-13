@@ -36,7 +36,9 @@ namespace Game.App.Drywake
         LightStudy study;
         PlaygroundTour tour;
         ExpeditionView places;
+        LakeView lake;
         ExpeditionStudy inland;
+        LakeStudy lakeStudy;
         RoadWires wires;
 
         internal DayCycle Lighting => sky;
@@ -44,7 +46,7 @@ namespace Game.App.Drywake
         internal WardenFlight Patrol => valley?.Patrol;
         internal bool InWorkshop => building;
         internal bool FirstPerson => first;
-        bool Capturing => proof!=null || study!=null || tour!=null || preview!=null || battle!=null || inland!=null;
+        bool Capturing => proof!=null || study!=null || tour!=null || preview!=null || battle!=null || inland!=null || lakeStudy!=null;
 
         void Start()
         {
@@ -70,6 +72,7 @@ namespace Game.App.Drywake
             sky = new DayCycle(lightSource,eye,Dust);
             valley = new Valley(models.Plans,models,transform,Ochre);
             wardens = new WardenView(transform,eye.transform,models,Dust);
+            lake = new LakeView(transform,eye.transform,Ochre,Dust,models);
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
@@ -78,6 +81,9 @@ namespace Game.App.Drywake
             effects = new Slipstream(Dust,view.Pack,Ochre,eye.transform);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
             string[] args=Environment.GetCommandLineArgs();
+            int journey=Array.IndexOf(args,"-drywakeLake");
+            if(journey>=0 && journey+1<args.Length)
+                lakeStudy=new LakeStudy(args[journey+1],Array.IndexOf(args,"-drywakeFilm")>=0,Array.IndexOf(args,"-drywakeTeaser")>=0);
             preview=WorkshopStudy.Begin(args);
             battle=WardenStudy.Begin(args);
             inland=ExpeditionStudy.Begin(args);
@@ -87,7 +93,7 @@ namespace Game.App.Drywake
                 Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0,
                 Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0,
                 Array.IndexOf(args,"-drywakeGorge")>=0, Array.IndexOf(args,"-drywakeFlow")>=0);
-            if (study!=null || tour!=null || inland!=null) hud.Toggle();
+            if (study!=null || tour!=null || inland!=null || lakeStudy!=null) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
             if (!Capturing) motor = gameObject.AddComponent<MotorAudio>();
@@ -159,6 +165,13 @@ namespace Game.App.Drywake
         {
             if (!CaptureReady()) return;
             var sim=valley.Sim;
+            if(lakeStudy!=null)
+            {
+                first=lakeStudy.Helmet;
+                lakeStudy.Advance(valley,ref yaw,ref pitch);
+                Present(1f/30f);
+                return;
+            }
             if (inland!=null)
             {
                 first=inland.Helmet;
@@ -232,10 +245,18 @@ namespace Game.App.Drywake
             yaw=Mathf.DeltaAngle(0,yaw+look.x*.105f);
             pitch=Mathf.Clamp(pitch-look.y*.09f,-68,69);
             idle=look.sqrMagnitude>.4f||keys.Down("rightButton")||keys.Down("leftButton")||valley.Patrol.Charging||valley.Patrol.Burning ? 0 : idle+dt;
-            if (!sim.OnFoot && idle>.9f)
+            if (!sim.OnFoot && !sim.Active.Motion.Water.Wet && idle>.9f)
             {
                 yaw=Mathf.LerpAngle(yaw,0,1-Mathf.Exp(-4*dt));
                 pitch=Mathf.Lerp(pitch,0,1-Mathf.Exp(-3*dt));
+            }
+            if(keys.Pressed("l") && !building)
+            {
+                sim.LakeVisit();
+                yaw=sim.Diver.Yaw;
+                pitch=11;
+                controls=default;
+                action=0;
             }
             if (keys.Pressed("n")) sky.Toggle((int)sim.Tick);
             if (keys.Pressed("h")) hud.Toggle();
@@ -253,6 +274,7 @@ namespace Game.App.Drywake
             controls.Throttle=keys.Axis("w","s");
             controls.Steer=keys.Axis("d","a");
             controls.AirControl=new Vector3(controls.Throttle,keys.Axis("e","q"),-controls.Steer);
+            controls.Dive=keys.Down("c");
             controls.Boost=keys.Down("leftShift");
             controls.Brake=controls.Jump=keys.Down("space");
             controls.JumpEdge|=keys.Pressed("space");
@@ -301,6 +323,7 @@ namespace Game.App.Drywake
             // Camera-facing effects need the same lens that draws this frame.
             study?.Lens(eye);
             inland?.Lens(eye);
+            lake.Present(valley);
             places.Present(valley,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;
             hud.Present(valley,Aim(),building,block,turn,at,false,false,false,view.Reduced,keys.Down("tab"));
@@ -316,6 +339,7 @@ namespace Game.App.Drywake
         void OnDestroy()
         {
             keys?.Dispose();
+            lake?.Dispose();
             places?.Dispose();
             sky?.Dispose();
             wardens?.Dispose();

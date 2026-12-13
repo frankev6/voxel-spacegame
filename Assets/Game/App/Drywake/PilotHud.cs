@@ -13,11 +13,11 @@ namespace Game.App.Drywake
         bool bell;
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24,
-            GarageDesigns.Tempest,GarageDesigns.Echo,GarageDesigns.Rift};
+            GarageDesigns.Tempest,GarageDesigns.Echo,GarageDesigns.Rift,GarageDesigns.Trim,GarageDesigns.Screw};
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         static readonly string[] Labels={"Cast key","Frame joint","Brick","Slab","Batter","Pier","Plate","Tie",
             "Girder","Gusset","Tower","Grating","All-terrain","Flotation","Blade","Bogie","Cab seat","Saddle",
-            "Thruster","Jump bell","Sprint jet","Locker","Lift pad","Tempest turret","Echo turret","Rift · Convergence"};
+            "Thruster","Jump bell","Sprint jet","Locker","Lift pad","Tempest turret","Echo turret","Rift · Convergence","Trim tank","Marine screw"};
 
         internal PilotHud(UIDocument document)
         {
@@ -73,6 +73,7 @@ namespace Game.App.Drywake
                     "W/S   Drive and brake     A/D   Steer\nSpace   "+brake+"     "+ThrustHint(false)+
                     "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
                     "\nRelease and tap W to dip the nose\nC   Cycle recovered enamel\nLeft click   Fire     Scroll   Mount     T   Call or recall wardens";
+                controls+="\nL   Lake slipway     Swim   Space / C     Dive rig   E / Q";
                 menu.text=confirm ? "RESET PLAYGROUND\n\nResets all edits, damage, finds and paint.\n\nENTER   Reset everything     ESC   Cancel" :
                     recovery ? "RECOVERY    /    "+title+"\n\n1   Right nearby    2   Return ride to bay\n3   Repair build here    4   Walk home\n\n5   Reset whole playground…     ESC   Back" :
                     "DRYWAKE    /    PAUSED\n\nF   Enter or exit     V   View     "+(build?"E   Patch part":"X   Excavate")+"\n"+controls+
@@ -113,6 +114,20 @@ namespace Game.App.Drywake
                 prompt="F   Seat    /    Armed rides   Ballast · Kite · Splinter";
             if (!build && (prompt.Length==0 || s.OnFoot && prompt.StartsWith("Space")))
                 prompt=world.Journeys.Hint ?? prompt;
+            if(!build && (s.Swimming || ride!=null && ride.Motion.Water.Wet))
+            {
+                float depth=Mathf.Max(0,-s.Diver.Position.y);
+                rig.text=s.Swimming?"DIVER    /    SOUNDING":ride.Name.ToUpperInvariant()+"    /    TRIM";
+                reading.text=depth.ToString("0.0")+" m";
+                fuel.text=s.Swimming?"Closed circuit":!ride.Motion.Water.Floating(ride.Shape.Mass)?"Negative lift":
+                    !ride.Motion.Water.Powered?"Screws lost":"Depth hold";
+                if(!s.Swimming || !prompt.StartsWith("F "))
+                    prompt=s.Swimming?"Space   Rise     C   Dive     Shift   Kick     V   View     Tab   Bearings":
+                        "Q   Dive     E   Rise     Space   Brake     F   Exit     Tab   Bearings";
+            }
+            else if(!build && ride?.Design==GarageDesigns.Lantern) prompt="Head past the lamps    /    Q   Dive     E   Rise     F   Exit";
+            else if(!build && s.OnFoot && (prompt.Length==0 || s.Tick<640) && !prompt.StartsWith("F    "))
+                prompt="L   Lake slipway     F   Seat     Tab   Bearings     Esc   Controls";
             keys.text=prompt;
             keys.style.display=prompt=="" ? DisplayStyle.None : DisplayStyle.Flex;
             string message=s.Message;
@@ -125,6 +140,22 @@ namespace Game.App.Drywake
                     "    /    "+Bearing("Spillway",Expeditions.Spillway-s.Diver.Position,look.direction)+
                     "\n"+Bearing("Ribs",(s.Diver.Position.x<422 && s.Diver.Position.z<280 ?
                         new Vector3(479,24,95) : Expeditions.Ribs)-s.Diver.Position,look.direction);
+            }
+            if(bearings)
+            {
+                var p=s.Diver.Position;
+                if(Sounding.Near(p.x,p.z) && Sounding.Radius(p.x,p.z)<1.06f)
+                {
+                    bool inside=p.y< -48 && p.z>=1070 && p.z<1450 && Mathf.Abs(p.x-Sounding.Channel(p.z))<120;
+                    float back=Mathf.Clamp(p.z-26,1064,1250),ahead=p.z+26;
+                    var exit=inside?new Vector3(Sounding.Channel(back),-85,back):Sounding.Ramp;
+                    var destination=!inside?Sounding.Mouth:p.z>1245?Sounding.Heart:
+                        new Vector3(Sounding.Channel(ahead),-90,ahead);
+                    message=Bearing(inside?"Way out":"Slipway",exit-p,look.direction)+"    /    "+
+                        Bearing(inside?"Sounding  ·  90 m down":"Arch  ·  84 m down",destination-p,look.direction);
+                    if(s.OnFoot) message+="\n"+Bearing("Lantern",s.Rides[GarageDesigns.Lantern].Body.Position-p,look.direction);
+                }
+                else message+="    /    "+Bearing("Lake",Sounding.Ramp-p,look.direction);
             }
             if (bearings && world.Journeys.Inscription!=null)
                 message=world.Journeys.Inscription+"\n\n"+message;

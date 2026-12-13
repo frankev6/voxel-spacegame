@@ -34,6 +34,7 @@ namespace Game.App.Drywake
     {
         const float Dt = SimTime.FixedTimestep, Gravity = 19.1f;
         readonly int design;
+        internal readonly Hydrostat Water=new Hydrostat();
         readonly List<SupportMount> mounts = new List<SupportMount>();
         readonly List<Fitting> jets = new List<Fitting>();
         readonly List<Vector3> hull = new List<Vector3>();
@@ -65,6 +66,7 @@ namespace Game.App.Drywake
         internal void Refit(List<Fitting> parts, VoxelShape current)
         {
             shape = current;
+            Water.Refit(parts);
             GarageDesigns.ReadSupports(design, parts, mounts);
             jets.Clear();
             hasBell = hasJet = false;
@@ -121,6 +123,7 @@ namespace Game.App.Drywake
             }
             controlledAxes = 0;
             hadDriver = false;
+            Water.Reset();
             parkedSupports = 0;
             Grounded = Boosting = false;
             carried = Vector2.zero;
@@ -132,9 +135,10 @@ namespace Game.App.Drywake
             }
         }
 
-        internal void Step(DriveBody body, DriveInput input, IGroundWorld world, bool piloted = true)
+        internal void Step(DriveBody body, DriveInput input, IGroundWorld world, bool piloted = true, uint tick = 0)
         {
             if (shape == null || shape.Mass <= 0) return;
+            Water.Sample(body);
             var mass = shape.DynamicMass;
             quaternion rotation = body.Rotation;
             quaternion principal = math.mul(rotation, mass.InertiaOrientation);
@@ -186,11 +190,11 @@ namespace Game.App.Drywake
                 if (patch.OnVehicle && world is DeckSurface deck) deck.React(patch,force*Dt);
             }
             if (Grounded && AirTime > .1f) LastJump = AirTime;
-            AirTime = Grounded ? 0f : AirTime + Dt;
+            AirTime = Grounded || Water.Wet ? 0f : AirTime + Dt;
             BoostThrust(input, body, ref velocity);
             // Use this tick's loaded patches, including after a cut wakes a
             // sleeping ride. A collision impulse above zero releases the brake.
-            parkedSupports = hold && !Boosting ? ParkingSupport() : 0;
+            parkedSupports = hold && !Water.Wet && !Boosting ? ParkingSupport() : 0;
             if (parkedSupports > 0)
             {
                 Speed = Slip = 0;
@@ -201,7 +205,7 @@ namespace Game.App.Drywake
             velocity.ApplyLinearImpulse(mass, (drag + Vector3.down * Gravity) * (shape.Mass * Dt));
             if (Grounded && Contacts.Count > 1)
                 Stabilise(body, principal, ref velocity, input.Brake || braking, piloted);
-            if (piloted) FlightInput(input, body, principal, ref velocity);
+            if (piloted && !Water.Wet) FlightInput(input, body, principal, ref velocity);
             bool onHull = false;
             // The tyres cannot catch an overturned rig or carry a missing corner.
             // The remaining solid fittings still stop on the underlying layer.
@@ -223,7 +227,8 @@ namespace Game.App.Drywake
                 float wanted=Steer*Mathf.Clamp(Speed*.073f,-.85f,.85f);
                 body.AngularVelocity+=up*(wanted-yaw)*(1f-Mathf.Exp(-Dt*6.8f));
             }
-            SettleSide(body, piloted && (Grounded || onHull));
+            if(Water.Wet) Water.Apply(body,shape.Mass,input,tick,Dt);
+            else SettleSide(body, piloted && (Grounded || onHull));
             float spin = body.AngularVelocity.magnitude;
             if (spin > .00001f)
                 rotation = math.normalize(math.mul(quaternion.AxisAngle(body.AngularVelocity / spin, spin * Dt), rotation));

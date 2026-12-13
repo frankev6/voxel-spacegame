@@ -12,6 +12,7 @@ The lead freezes C# across the team, then runs each Unity command separately und
 | Driver input, seats or HUD | `tools/test.sh playmode DrywakeBootTests` | Uncut exchange, both cameras, exit and reboard |
 | Handling or parking | `tools/test.sh editmode DrywakeHandlingTests` or `DrywakeParkingTests` | Reverse turn, airborne Vandal, stopped and rolling exits |
 | Terrain or contact effects | `tools/test.sh editmode DrywakeRouteTests` or `DrywakeFloodlineTests` | Affected drive in both directions, cut, newly exposed edge, shadow and wake |
+| Lake, underwater lighting or swimming | `tools/test.sh editmode DrywakeLakeTests` and `DrywakeFloodlineTests` | [Slipway to cave](../tools/playtest/README.md#sounding-lake), drive ashore, inspect distant ink above and below water |
 | Release or cross-system integration | `tools/compile.sh`, `tools/test.sh editmode`, `tools/test.sh playmode` | Mac build, packed asset audit and native runs in §3 |
 | Documentation or tooling | `tools/check-docs.py`, relevant Python checks and link review | Verify commands and evidence against the stated revision |
 
@@ -23,7 +24,7 @@ Names in the table are example filters. Supply one per invocation. `tools/test.s
 - Write the spec-listed checks, one functional test per owner-requested feature and any explicit review requests. Cover meaningful failure paths, especially when controls, seat ownership, destruction or recovery interact. Reproduce observed failures at the narrowest appropriate level.
 - For gameplay, step bounded 60 Hz ticks with real fittings and production queries. Shorten incidental travel or setup and stop once the outcome is known. Preserve balance, assertions and the required scenario. Isolate a routine fixture approaching three minutes before repeating it.
 - Check repeatability under identical inputs, retained grid and seat identities, and correct invalidation on edits where applicable. Dispose native data and worlds even on failure. Use Burst safety checks and leak detection for affected jobs.
-- `tools/test.sh editmode DrywakeHandlingMeasurements` records `Logs/wld/handling.tsv` for all ten stock rides. Compare like trials and control sequences. The handling fixtures assert behavior, while the table measures it.
+- `tools/test.sh editmode DrywakeHandlingMeasurements` records `Logs/wld/handling.tsv` for all eleven stock rides. Compare like trials and control sequences. The handling fixtures assert behavior, while the table measures it.
 
 ## 3. Release evidence
 

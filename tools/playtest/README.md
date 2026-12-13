@@ -13,7 +13,7 @@ The ship commands and old co-op scenarios required the retired ship composition.
 
 `python3 tools/playtest/drywake-audit.py` compares the current tracked assets and packed build report to the last pre-cut tree. It flags stale references to removed Unity assets. It requires the original Git history.
 
-Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise walking up to and driving each machine from its own seat, followed by four independent regional samples. The TSV file records the driver seat, body identity, tick, movement and speed. The tour deliberately stages the approaches. The seat-change film takes the Diver from the starting deck to a second machine in one shot.
+Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise walking up to and driving the ten Belfry machines from their own seats, followed by four independent regional samples. The TSV file records the driver seat, body identity, tick, movement and speed. The tour deliberately stages the approaches. The seat-change film takes the Diver from the starting deck to a second machine in one shot.
 
 Add `-drywakeSprint` to `-drywakeTour` with a fresh output directory for a separate Vandal start, sprint up the tunnel wall, boosted flight and landing. The player saves 300 frames and a driving log.
 
@@ -21,7 +21,7 @@ Use `-drywakeTour "$PWD/Logs/wld/flow" -drywakeFlow` in a fresh directory for a 
 
 Launch the player with `-drywakePreview "$PWD/Logs/wld/preview"` for ten workshop stills at 1280 × 720. Check `result.txt`, `preview.tsv` and the PNGs. The study stages views of Keel, tests the normal placement ray and HUD, then fits the rotated jet, removes it with a simulated impact and issues the same recovery as G then 3 on foot. The camera follows the repaired vehicle to compare sockets.
 
-Run the same tour command with `-drywakeTurn` in place of `-drywakeSprint` for a 210-frame reverse turn on salt. The steering change follows Keel’s actual heading. The car needs to exit in forward motion with the driver and parts intact. Use `tools/test.sh editmode DrywakeHandlingMeasurements` for `Logs/wld/handling.tsv`, a repeatable 60 Hz comparison across all ten rides. Start tests in the background with the C# freeze in place.
+Run the same tour command with `-drywakeTurn` in place of `-drywakeSprint` for a 210-frame reverse turn on salt. The steering change follows Keel’s actual heading. The car needs to exit in forward motion with the driver and parts intact. Use `tools/test.sh editmode DrywakeHandlingMeasurements` for `Logs/wld/handling.tsv`, a repeatable 60 Hz comparison across all eleven rides. Start tests in the background with the C# freeze in place.
 
 For the longer drives, use the same tour command and a fresh output directory for each of these switches. The movies use the native player with scripted analogue inputs at 60 Hz and two ticks per frame.
 
@@ -45,6 +45,21 @@ Create a fresh folder with `mkdir -p Logs/wld/patrol`. Under the [background gua
 Each 174-frame section stages a vehicle and seat beside the western stairs, sets the light and feeds scripted look and driver inputs to normal play. It checks that three wardens arrive, every ride fires and defeats a warden, the driver remains aboard and some return damage lands across the run. The offline check also rejects any escapes on this short scripted route. Inspect actual convergence, pulse visibility, crosshair, lag and warning lines. Test the physical controls separately. This is a three-part study with cuts between starting positions.
 
 To package the evidence together, run `python3 tools/playtest/drywake-review.py STILLS CYCLE PROOF OUTPUT --tour TOUR --wardens Logs/wld/patrol` under the guard. Use the fresh folders from the matched stills, lighting movies, filmed seat exchange and ten-seat tour for the uppercase arguments. Open `OUTPUT/index.html` locally. The three patrol chapter buttons jump to the staged starts. Keep the unedited footage alongside recorded results.
+
+## Sounding Lake
+
+Use the ordinary [Mac build](../../docs/08-tools.md#4-build-and-prove-the-mac-player). For a spoiler-free 15 second dive run the following from the checkout in zsh.
+
+```sh
+mkdir -p Logs/wld
+run="$(mktemp -d "$PWD/Logs/wld/lake.XXXXXXXX")"
+python3 tools/guard-drywake.py --log "$run/guard.log" --timeout 800 --stall 265 \
+  --watch "$run/player.log" --watch "$run" -- "$PWD/Builds/Unity/Drywake.app/Contents/MacOS/Drywake" \
+  -logFile "$run/player.log" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 \
+  -drywakeLake "$run" -drywakeFilm -drywakeTeaser &
+```
+
+After exit 0 check the 450 PNGs and `state.txt`. Encode with `swift tools/drywake-film.swift "$run" lake` under the guard. The clip is silent. Remove both `-drywakeFilm` and `-drywakeTeaser` for the full 1,240-frame run with sampled images. It starts at the public slipway shortcut and scripts aim, boarding, steering, thrust, trim, ejection, swim and helmet view, two fixed ticks per frame. HUD hidden. The short run requires the occupied vehicle past z 1070 below 72 m. The full run requires the swimmer to trigger the encounter. The trace records frame, Diver and Lantern positions, yaw, swimming and encounter time. Check the player log for errors and inspect the images. Keep interior captures private. Run the [manual return](../../docs/QA-PLAYGROUND.md#sounding-lake) for hardware input, audio, navigation and recovery.
 
 ## Inland sea
 

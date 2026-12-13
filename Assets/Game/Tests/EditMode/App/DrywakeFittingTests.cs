@@ -19,11 +19,11 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
-        public void Plans_TenPitches_HaveIndependentSupportsAndWorkingSeats()
+        public void Plans_AllPitches_HaveIndependentSupportsAndWorkingSeats()
         {
             var plans = ReadDesigns();
-            var counts = new[] { 4, 4, 6, 6, 4, 3, 2, 2, 4, 8 };
-            var seats = new[] { 2, 1, 2, 2, 1, 1, 1, 1, 2, 2 };
+            var counts = new[] { 4, 4, 6, 6, 4, 3, 2, 2, 4, 8, 4 };
+            var seats = new[] { 2, 1, 2, 2, 1, 1, 1, 1, 2, 2, 1 };
             Assert.That(plans.Length, Is.EqualTo(counts.Length));
             var mounts = new List<SupportMount>();
             var ids = new HashSet<string>();

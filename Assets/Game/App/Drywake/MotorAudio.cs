@@ -6,6 +6,7 @@ namespace Game.App.Drywake
     [RequireComponent(typeof(AudioSource))]
     internal sealed class MotorAudio : MonoBehaviour
     {
+        readonly LakeSound lake=new LakeSound();
         readonly ExpeditionSound places = new ExpeditionSound();
         volatile float rpm, wind, level, jet, scrub, room, spray;
         readonly float[] echo=new float[3863];
@@ -33,6 +34,7 @@ namespace Game.App.Drywake
         internal void Follow(Valley valley,float throttle,bool quiet)
         {
             var sim=valley.Sim;
+            lake.Follow(sim,quiet);
             var rig=sim.Active;
             emissions=valley.Patrol.Fired;
             charge=!quiet && valley.Patrol.Charging ? valley.Patrol.Age/(float)WardenFlight.Charge : 0;
@@ -113,6 +115,7 @@ namespace Game.App.Drywake
                 sample+=(ring*.055f+chirp)*Mathf.Sin(tone*6.28318f)+chirp*.48f*noise;
                 chirp*=1-32*dt;
                 sample+=places.Mix(dt,noise);
+                sample=lake.Mix(sample,noise,dt);
                 echo[cursor]=sample;
                 cursor=(cursor+1)%echo.Length;
                 burst *= 1-19*dt;

@@ -27,7 +27,7 @@ namespace Game.Tests.EditMode.App
                 "max_air_s\tpitch_deg\troll_deg\tspin_dps\tend_side_mps\tparts_lost\tdriver_lost\n");
             using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
             valley.Step(default);
-            Assert.That(valley.Rides.Length, Is.EqualTo(10));
+            Assert.That(valley.Rides.Length, Is.EqualTo(GarageDesigns.Count));
             foreach (var ride in valley.Rides)
             {
                 foreach (Trial trial in System.Enum.GetValues(typeof(Trial)))

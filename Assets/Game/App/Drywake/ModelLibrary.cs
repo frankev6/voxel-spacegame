@@ -17,6 +17,8 @@ namespace Game.App.Drywake
         {
             material = surface;
             Plans = ReadDesigns(library, meshes);
+            meshes.Add("26",ReefMesh.Tank());
+            meshes.Add("27",ReefMesh.Screw());
         }
 
         internal static List<Fitting>[] ReadDesigns(TextAsset library, Dictionary<string, Mesh> meshes = null)
@@ -61,6 +63,9 @@ namespace Game.App.Drywake
                 var plan = plans[k] = new List<Fitting>();
                 for (int i = input.ReadInt32(); i > 0; --i) plan.Add(Fitting.Read(input));
             }
+            if (plans.Length != GarageDesigns.Lantern) throw new InvalidDataException("Unexpected DW02 plan count.");
+            Array.Resize(ref plans,GarageDesigns.Count);
+            plans[GarageDesigns.Lantern]=Sounding.Tender();
             return plans;
         }
 

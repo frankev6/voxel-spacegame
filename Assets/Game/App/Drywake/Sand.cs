@@ -29,11 +29,11 @@ namespace Game.App.Drywake
             root = parent;
             bank = new VoxelBank(parent,surface,2);
             if (material == null) return;
-            heights = new float[1025*1025];
-            for (int z = -512; z <= 512; ++z)
+            heights = new float[1025*1729];
+            for (int z = -512; z <= 1216; ++z)
             for (int x = -512; x <= 512; ++x)
                 heights[(z+512)*1025+x+512] = Bed(x*Step,z*Step);
-            for (int z = -8; z < 8; ++z)
+            for (int z = -8; z < 19; ++z)
             for (int x = -8; x < 8; ++x) UpdateTile(new Vector2Int(x,z));
         }
 
@@ -100,6 +100,7 @@ namespace Game.App.Drywake
         internal static float Bed(float x,float z)
         {
             float edge = Max(Abs(x),Abs(z));
+            if(z>=840) return Sounding.Grade(x,z,0);
             if (edge <= 52 && (x > -26 || z < 30)) return Foundation(x,z);
             float phase = .029f*x+.012f*z+.72f*Sin(.021f*z)+.47f*Sin(.013f*x-.024f*z);
             float crest = Sin(phase)-.28f*Sin(2*phase)+.09f*Sin(3*phase);
@@ -152,7 +153,7 @@ namespace Game.App.Drywake
                 float saddle=Ease(96,198,x)*(1-Ease(338,440,x));
                 rim=Lerp(rim,Max(38,68+7*crest+5*swell-h),saddle);
             }
-            return BoneChoir.Grade(x,z,h)+rim*Ease(858,1018,edge);
+            return Sounding.Grade(x,z,BoneChoir.Grade(x,z,h)+rim*Ease(858,1018,edge));
         }
 
         static float Foundation(float x,float z)
@@ -165,7 +166,7 @@ namespace Game.App.Drywake
         }
 
         float Vertex(int x,int z) =>
-            heights != null && Abs(x)<=512 && Abs(z)<=512 ? heights[(z+512)*1025+x+512] : Bed(x*Step,z*Step);
+            heights != null && Abs(x)<=512 && z>=-512 && z<=1216 ? heights[(z+512)*1025+x+512] : Bed(x*Step,z*Step);
 
         internal bool Converted(float x,float z) => quarried.Count != 0 &&
             quarried.Contains(new int2(FloorToInt(x/Step),FloorToInt(z/Step)));
@@ -189,7 +190,7 @@ namespace Game.App.Drywake
         {
             float top = Cap(x,z,out _);
             if (!Converted(x,z)) return top;
-            return bank.Top(new Vector3(x,top+.5f,z),top+1-Bedrock,out float y) ? y : Bedrock;
+            return bank.Top(new Vector3(x,top+.5f,z),top+1-Sounding.Bedrock(z),out float y) ? y : Sounding.Bedrock(z);
         }
 
         // Keep a border of untouched, materialised cells at each incision so the walls of a
@@ -217,7 +218,7 @@ namespace Game.App.Drywake
                     // Materialising the border of an incision must preserve the existing
                     // tyre surface and its colour. Only newly exposed rock should be bare.
                     int top = RoundToInt(h*2);
-                    bank.Column(i,j,Bedrock*2,top-1);
+                    bank.Column(i,j,Sounding.Bedrock(j*.5f)*2,top-1);
                     bank.Column(i,j,top-1,top,Crust);
                 }
             }

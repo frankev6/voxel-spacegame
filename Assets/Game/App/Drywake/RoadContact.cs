@@ -137,7 +137,7 @@ namespace Game.App.Drywake
             {
                 var probe = pose.position + pose.rotation*Quaternion.Euler(0,(i-1)*45,0)*Vector3.forward*
                     (i==0 ? 0 : (i<=8?1:2)*(radius+2));
-                if (Mathf.Max(Mathf.Abs(probe.x),Mathf.Abs(probe.z))>1016-radius) continue;
+                if (Mathf.Abs(probe.x)>1016-radius || probe.z<radius-1016 || probe.z>2424-radius) continue;
                 if (!Rocks.Sample(probe+Vector3.up*4,13,out var hit) || hit.Normal.y<.76f) continue;
                 var p = hit.Point+Vector3.up*.22f;
                 // Sample both ends of each tyre. The complete flat fitting box must

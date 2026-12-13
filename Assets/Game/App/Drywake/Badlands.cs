@@ -130,7 +130,7 @@ namespace Game.App.Drywake
             if (!dunes.Converted(centre.x,centre.z))
                 return p.y*Cell <= dunes.Cap(centre.x,centre.z,out _)+.001f;
             if (p.y*Cell > Sand.Bed(centre.x,centre.z)+1) return false;
-            while (--p.y >= Sand.Bedrock*2) if (!stone.Solid(p)) return false;
+            while (--p.y >= Sounding.Bedrock(centre.z)*2) if (!stone.Solid(p)) return false;
             return true;
         }
 
@@ -201,7 +201,7 @@ namespace Game.App.Drywake
             var cell = grid.CellOf(centre);
             if (type < 0)
             {
-                if (!Solid(centre) || centre.y <= Sand.Bedrock+.5f) return false;
+                if (!Solid(centre) || centre.y <= Sounding.Bedrock(centre.z)+.5f) return false;
                 if (!grid.Solid(cell))
                 {
                     dunes?.Expose(centre,0);

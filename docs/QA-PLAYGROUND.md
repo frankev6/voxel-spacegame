@@ -18,6 +18,15 @@ First give the player only the build. Observe what they notice on the service de
 | Explore the Floodline and follow the bank in both directions. Cut a surface with X | Grass fades over distance, shadows move with blades, foam and wake respond to movement. Cut rock exposes fresh bedding | Cross the bank quickly, circle back and check shallow camera angles |
 | Watch the same vehicle through daylight, dusk and night. Use N to sample a change and H for a clean view | Stable paint, intact hardware, readable terrain depth, contact shadows and exhaust | Inspect at the tunnel mouth, on foot in the hall and moving fast. Verify the native comparisons against [the originals](design/wasteland/approved/README.md) |
 
+### Sounding Lake
+
+1. From a clean session press L, face the seat and press F. Check that the view, trim blocks and screws match the real vehicle. Drive between the posts. Look back and brake. Observe the transfer from wheels to screws. Check that air pitch and yaw do not fight water controls.
+2. Hold Q to dive. Release near 84 m and tread in place. Try E to reverse the change. Compare speed under Shift and Space. Aim at the arch with Tab. Use V to see the beam fall across the cut rock and watch a school scatter.
+3. Exit with F, pause midwater and observe drift and sound. Swim into the chamber, back out and return to the same seat. Compare a second approach, keeping the interior out of public preview images. Drive ashore. Check again at night and from the helmet. Confirm muted and unmuted output on real hardware.
+4. Remove a screw. Check turning bias and actual thrust loss. Remove tanks until buoyancy fails. Swim to shore and try recovery. Refit in the workshop and recheck after repair. Cut a roof edge, repeat the swim and confirm the altered hole. Drive Undertow across the original Floodline.
+5. Look along the paired lamps from the driver seat, through the arch in the helmet and along a line of pillars in the dry Belfry. Check the nearest tread and rock seams, then the far silhouettes. Lines and contact shading should wash out with distance. Check that walls cannot be traced through the fog when turning and that the next pair of lamps remains readable.
+6. Keep the lake encounter a surprise. Record exact build, camera changes, input source, any shortcuts and contact or visibility problems separately.
+
 ### Inland sea
 
 Try the three Tab bearings from the service deck before giving directions. Check again in the chase and helmet cameras. Hold Tab on foot near the register, the centre of the skiff walk and the shelf after the answer. Read the inscriptions and check the bearings still fit. Cut the register floor and check that its text disappears. Record any spot where the terrain hides a turn.

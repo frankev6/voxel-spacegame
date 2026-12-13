@@ -10,7 +10,7 @@ Shader "Drywake/Ochre"
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
         HLSLINCLUDE
-        float4 _Almanac, _FloodWind, _RushFocus;
+        float4 _Almanac, _FloodWind, _RushFocus, _Sounding, _LakeAim;
         float3 WindAndWake(float3 p,float4 c,float4 uv)
         {
             if (abs(c.a*255.-9.)<.3)
@@ -30,6 +30,13 @@ Shader "Drywake/Ochre"
                 p.y += uv.x*sin(phase) - uv.y*cos(phase*.71);
                 p.z += uv.z*cos(phase*.54);
             }
+            else if (uv.w == -31.)
+            {
+                float motion=_Almanac.z*uv.z+uv.y;
+                p.x+=uv.x*sin(motion);
+                p.y+=uv.x*.28*cos(motion*1.31);
+                p.z+=uv.x*.49*cos(motion);
+            }
             return p;
         }
         ENDHLSL
@@ -47,6 +54,7 @@ Shader "Drywake/Ochre"
             CBUFFER_START(UnityPerMaterial)
             float _Swatch, _Recovered, _Placement;
             CBUFFER_END
+            #include "WaterLight.hlsl"
             float4 _SortingPulse, _LockerLight;
             struct Varying {
                 float4 clip : SV_POSITION;
@@ -693,6 +701,57 @@ Shader "Drywake/Ochre"
                     float3 tool=_Placement>0 ? float3(.026,.917,.57) : float3(1.,.034,.13);
                     float lightness=saturate(dot(col,float3(.24,.65,.11)));
                     col=lerp(col,tool*(.40+.76*lightness+.22*rim),.51+.23*rim);
+                }
+                // Integrate only the submerged part of the view ray. Paint, local wear,
+                // illumination and the depth handed to the ink pass survive immersion.
+                float3 cam=_WorldSpaceCameraPos;
+                float2 lakeBounds=(i.pos.xz-float2(110,1580))/float2(740,730);
+                if ((i.pos.y<0 && dot(lakeBounds,lakeBounds)<1.02) || _Sounding.x>0.)
+                {
+                    float t=_Almanac.z;
+                    float sub=max(0.,-i.pos.y);
+                    float path=d*saturate((max(0.,-cam.y)+sub)/max(.01,abs(cam.y-i.pos.y)));
+                    float deep=smoothstep(6.,75.,sub);
+                    float cave=(1.-smoothstep(102.,139.,abs(i.pos.x-110.)))*smoothstep(1060.,1100.,i.pos.z)
+                        *(1.-smoothstep(1420.,1455.,i.pos.z))*smoothstep(37.,60.,sub);
+                    float chamber=_Sounding.y;
+                    float2 ca=i.pos.xz+.3*i.pos.y;
+                    float u=sin(ca.x*1.54+.72*t+2.1*sin(.85*ca.y+.31*t));
+                    float w=cos(1.86*ca.y-.49*t+1.45*cos(1.15*ca.x-.35*t));
+                    float wav=abs(u+.65*w+.31*sin(dot(ca,float2(3.2,2.8))+.95*t));
+                    float rays=(1.-smoothstep(.005,.17,wav))*(.1+.9*saturate(n.y))*(1.-smoothstep(24.,59.,d));
+                    float3 fresh=lerp(float3(.21,.92,.88),float3(.105,.46,.74),deep);
+                    float3 ambient=lerp(fresh,float3(.065,.104,.205),cave);
+                    float daylight=(1.-night*.74)*(1.-.55*deep);
+                    float3 dye=col*ambient*(.78+daylight)+pigment*ambient*(.19+.33*saturate(n.y));
+                    dye+=float3(.32,1.,.83)*rays*(.08+pigment)*daylight*(1.-cave);
+                    float cone=smoothstep(.76,.985,dot(-v,_LakeAim.xyz))*(1.-smoothstep(5.,26.,d));
+                    float lamp=cone*(.26+.74*saturate(dot(v,n)))+.34*(1.-smoothstep(0.,7.,d));
+                    dye+=lamp*(pigment+.12*col)*float3(1.15,1.1,.91);
+                    float blood=1.-smoothstep(11.,91.,distance(i.pos,float3(110,-84,1374)));
+                    float rimLight=pow(1.-abs(dot(n,v)),2.);
+                    float redWave=.65+.25*sin(3.*t+.28*i.pos.x+i.pos.y*.12);
+                    dye+=blood*(.10+.90*_Sounding.z)*(pigment+.022)*
+                        (float3(1.3,.24,.065)*redWave+float3(.21,.63,1.)*(rimLight+.45*saturate(-n.z)));
+                    if(kind==1) dye+=pigment*1.78;
+                    float3 haze=WaterVeil(cam,-v,_Sounding,night,t);
+                    float hall=smoothstep(1240.,1315.,cam.z)*chamber;
+                    float turbidity=lerp(1.,1.42,chamber)*(1.-.68*hall);
+                    float3 transmission=exp(-path*float3(.068,.042,.035)*turbidity*(kind==1?.67:1.));
+                    transmission*=1.-smoothstep(37.,78.,path*turbidity);
+                    if(kind==6)
+                    {
+                        float lamina=sin(i.pos.y*3.12+.34*i.pos.x+noise(i.pos*.21)*5.);
+                        dye*=.71+.21*lamina+.16*noise(i.pos*3.);
+                        dye+=float3(.04,.16,.13)*smoothstep(.88,.99,lamina)*daylight*(1.-cave);
+                    }
+                    if(kind==5)
+                    {
+                        float ripple=sin(i.pos.x*8.3+i.pos.z*4.2+3.*sin(.62*i.pos.z)+4.*noise(i.pos*.93));
+                        dye*=.82+.12*ripple+.19*noise(i.pos*12.);
+                    }
+                    float3 water=dye*transmission+haze*(1.-transmission);
+                    col=lerp(col,water,max(smoothstep(.01,.74,sub),_Sounding.x));
                 }
                 // Opaque alpha is private until the contour pass. Pack positive
                 // linear eye depth, reserving one for sky and distant silhouettes.

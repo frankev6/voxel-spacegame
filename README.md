@@ -16,11 +16,11 @@ Drop from the striped edge, aim at a driver’s seat and press **F**. Head strai
 | Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on two wheels or handbrake on other rides |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
-| C | Unused. Pickups near opened lockers are automatic. | Cycle recovered finishes on this ride |
+| C | Dive while swimming. Pickups near opened lockers are automatic. | Cycle recovered finishes on this ride |
 | B | First-person workshop | Exit the seat before working |
 | X | Cut rock or structures outside the workshop | Cut where you look |
 | R, G | Return home, recovery menu | Right nearby, recovery menu |
-| Hold Tab | Home, last ride and three routes | Home and three routes |
+| Hold Tab | Home, last ride and route bearings | Home and route bearings |
 | H, N, Esc | HUD, advance daylight, pause | Same |
 
 Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry the launch angle. If you’re already steering at takeoff, release and tap that key again to roll. Tap W again to dip the nose, or pull up with S. For forward jets use W + Left Shift on the ground or Left Shift alone in midair. Release Left Shift to recharge. Kite fires its lift bells on the first press and burns its rear jets if you hold.
@@ -32,6 +32,19 @@ A passenger seat gives you a ride without steering. Stop and step out on solid g
 **G then 3** repairs the vehicle you last boarded or worked on. It restores lost parts from your build, including your additions and their rotation. Parts you pulled stay off. On foot it brings the vehicle to a clear space nearby. If you’re aboard, you keep your seat and role even if recovery moves the vehicle to clear ground. Use **G then 1** to right the vehicle with its current damage. A confirmed playground reset or reopening the game clears your builds.
 
 In the workshop, scroll through the parts or use 1–9 for the first nine. The preview shows the selected fitting in green when it fits and red when blocked. **Q** rotates. The angle display follows a snapped socket. Left click fits, right click pulls and **E** patches a damaged part on a stopped vehicle. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
+
+## Sounding Lake
+
+Press **L** outside build mode to visit the slipway, or hold **Tab** and follow Lake northeast. Lantern, the eleventh ride, is parked on the bank. Look at its seat and press **F**. Drive between the paired lamps. Release any air controls as you hit the water.
+
+| In the lake | Move | Change depth |
+|---|---|---|
+| Lantern | WASD, Shift for more thrust, Space to slow down | Hold Q to dive or E to rise. Release to trim. |
+| Diver | WASD, look where you want to swim, Shift for a fast kick | C to dive, Space to rise. Keep holding Space to jet out. |
+
+Press **F** to leave Lantern mid-dive. Look at the seat and press **F** again to board. Try **V** for the helmet view. You can stay submerged as long as you like. Hold **Tab** for the arch and the way home. The paired beacons trace a long descent to the entrance, about 84 m below the surface. Follow them around the bend. Listen as you go deeper.
+
+The last two parts in the workshop are the trim tank and marine screw. Tanks provide lift, screws provide thrust. A heavy build can sink even under power. **L** takes you to the bank. To bring Lantern back too, use **G → 2** with Lantern selected. **G → 3** repairs your current build where there is ground and clearance.
 
 ## Three journeys across the old seabed
 

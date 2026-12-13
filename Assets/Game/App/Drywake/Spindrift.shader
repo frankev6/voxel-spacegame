@@ -25,6 +25,8 @@ Shader "Drywake/Spindrift"
             float _Print;
             CBUFFER_END
             float4 _Almanac;
+            float4 _Sounding;
+            #include "WaterLight.hlsl"
             float3 _Daystar, _FloodWind;
             struct Varying { float4 p:SV_POSITION; float4 c:COLOR; float2 uv:TEXCOORD0; float3 world:TEXCOORD1; float2 plume:TEXCOORD2; };
             Varying Vert(float3 p:POSITION, float4 c:COLOR, float4 uv:TEXCOORD0)
@@ -164,8 +166,30 @@ Shader "Drywake/Spindrift"
                         float foam=(1.-smoothstep(.23,.92,abs(across)))*(.25+.47*foamSeed+.14*chop);
                         return half4(white*(.48+rim*.53),i.c.a*saturate((rim*.69+foam)*(.32+.9*lather)));
                     }
+                    float2 inlet=(q-float2(110.,1580.))/float2(740.,730.);
+                    bool lake=dot(inlet,inlet)<1.11;
+                    if(lake)
+                    {
+                        float2 drift=q*float2(.84,1.51)+reach;
+                        float a=saltNoise(drift+float2(.37,-.43)*t);
+                        float b=saltNoise(drift.yx*1.78+float2(-.3,.8)*t+shear);
+                        float c=saltNoise(drift*float2(1.8,5.)-float2(.17,.57)*t);
+                        swell=(a-.5)*1.7;
+                        chop=b*2.-1.;
+                        curl=lerp((c-.5)*2.,chop*.57,smoothstep(.08,.61,footprint));
+                    }
                     float wind=.54+.069*length(_FloodWind.xz);
                     float3 n=normalize(float3((.052*swell+.068*curl)*wind,1.,(.035*swell+.059*chop)*wind));
+                    if (_WorldSpaceCameraPos.y<0 && q.y>820.)
+                    {
+                        float window=smoothstep(.59,.81,-dot(view,n));
+                        float3 ceiling=lerp(float3(.008,.064,.112),float3(.24,.82,.79),window);
+                        ceiling+=white*(.058*curl+.081*chop+.21*pow(saturate(dot(-view,_Daystar)),18.));
+                        ceiling*=1.-.82*night;
+                        float cover=smoothstep(7.,lerp(54.,29.,_Sounding.y),distanceToEye);
+                        float3 veil=WaterVeil(_WorldSpaceCameraPos,-view,_Sounding,night,t);
+                        return half4(lerp(ceiling,veil,cover),lerp(.96-.18*window,1.,cover));
+                    }
                     float3 bounced=reflect(-view,n);
                     float gleam=pow(saturate(dot(bounced,_Daystar)),74.);
                     float fresnel=pow(1.-saturate(dot(view,n)),3.);
@@ -184,7 +208,14 @@ Shader "Drywake/Spindrift"
                     color+=white*(.29*facet+gleam*1.58);
                     color=lerp(color,white,.57*bank*lace);
                     color=lerp(color,sky,.48*smoothstep(50.,220.,distanceToEye));
+                    if(lake)
+                    {
+                        float glimmer=smoothstep(.46,.86,curl+.42*chop+.25*swell);
+                        color+=white*.58*glimmer*(1.-smoothstep(30.,120.,distanceToEye));
+                        color=lerp(color,float3(.007,.16,.182)*(1.-night*.82),.24*smoothstep(.8,3.,depth));
+                    }
                     float blend=.18+.45*smoothstep(.005,.34,depth)+.24*fresnel+.31*gleam;
+                    if(lake) blend+=.24*smoothstep(1.,5.,depth);
                     return half4(color,saturate(blend*(1.-.53*bank)+.36*bank*lace));
                 }
                 if (_Print>3.5)
@@ -271,6 +302,7 @@ Shader "Drywake/Spindrift"
             CBUFFER_END
             float4 _Almanac;
 
+            float4 _Sounding;
             TEXTURE2D_X_FLOAT(_PlateDepth);
             TEXTURE2D_X(_PlateColor);
 
@@ -391,8 +423,13 @@ Shader "Drywake/Spindrift"
                 // foreground tap. Never paint over the foreground silhouette.
                 float delta=d-foreground-min(.034*d,radius*continuous);
                 float profile=smoothstep(.49,1.77,delta);
-                float solid=1.-smoothstep(15.,54.,foreground);
-                float thread=1.-smoothstep(41.,167.,nearSide);
+                // Attenuate each signal at the distance of the surface that
+                // generated it, including ink on a backdrop behind a near object.
+                float wetEye=max(_Sounding.x,_Sounding.w*(1.-smoothstep(0.,12.,_WorldSpaceCameraPos.y))*.75);
+                float limit=lerp(73.,lerp(27.,19.,_Sounding.y),wetEye);
+                float start=lerp(17.,6.,wetEye);
+                float solid=1.-smoothstep(start,limit*.69,foreground);
+                float thread=1.-smoothstep(start,limit,nearSide);
                 // Trim the dense outer strokes while preserving single-pixel
                 // joints. Light level changes strength, never the pixel radius.
                 float ink=max(profile*solid*lerp(.84,.90,_Almanac.x),fold*thread);
@@ -409,11 +446,12 @@ Shader "Drywake/Spindrift"
                 float contrast=smoothstep(.034,.33,max(dot(cx,cx),dot(cy,cy)));
                 float reflective=saturate(dot(tint,float3(.28,.55,.17)));
                 float creaseInk=contrast*(.82-.48*reflective);
-                float pigmentReach=.13+.45*thread;
+                float pigmentReach=.58*thread;
                 ink=max(ink,creaseInk*pigmentReach);
                 float glow=smoothstep(.92,1.65,dot(paper,float3(.38,.49,.13)));
                 float3 navy=lerp(float3(.009,.004,.024),float3(.001,.0007,.009),_Almanac.x);
                 float ao=cavity(p,d,lWide,rWide,bWide,tWide,inner);
+                ao*=1.-smoothstep(start,limit,d);
                 float coverage=1.-(1.-ink)*(1.-ao);
                 return half4(navy,coverage*(1.-glow*.97));
             }

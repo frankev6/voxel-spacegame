@@ -10,7 +10,7 @@ namespace Game.App.Drywake
         readonly Valley world;
         readonly ModelLibrary art;
         internal Transform Pack => pack;
-        float bend, lean, walk;
+        float bend, lean, walk, swim;
         Transform Piece(string name,Transform parent) => art.Show(name,parent,Vector3.zero);
 
         internal DiverView(Valley valley,ModelLibrary library,Transform parent)
@@ -88,17 +88,24 @@ namespace Game.App.Drywake
             var orient = seated ? GarageDesigns.Orientation(sim.Seat) : Quaternion.identity;
             var rotation=seated ? ride.Root.rotation*orient : body.RenderRotation(alpha);
             var position=seated ? ride.Root.TransformPoint(local)-rotation*origin : body.RenderPosition(alpha);
+            swim=Mathf.Lerp(swim,sim.Swimming && !first ? Mathf.Lerp(14,62,Mathf.Clamp01(speed/4)):0,t);
+            if (!first && sim.Swimming)
+            {
+                var pivot=position+rotation*origin;
+                rotation*=Quaternion.Euler(swim,0,0);
+                position=pivot-rotation*origin;
+            }
             root.SetPositionAndRotation(position,rotation);
             float rest=seated || !sim.DiverGrounded ? 0 : (1-walk)*(1-bend);
             float breath=.006f*Mathf.Sin(sim.Tick*.045f)*rest;
             var pelvisAt=origin+Vector3.up*(seated?0:bob-.035f+.038f*rest+breath);
-            lean=Mathf.Lerp(lean,seated ? (bike?26:5) : sim.Flying?24:walk*10+bend*18,t);
+            lean=Mathf.Lerp(lean,seated ? (bike?26:5) : sim.Swimming ? 0 : sim.Flying?24:walk*10+bend*18,t);
             float steer=sim.Driver ? ride.Motion.Steer : 0;
             var twist=Quaternion.Euler(lean, -stride*8+steer*8, -steer*6-stride*3);
             Pivot(chest,origin,pelvisAt,twist);
             Pivot(pelvis,origin,pelvisAt,Quaternion.Euler(0,stride*9,0));
             var neck=Vector3.up*1.45f;
-            Pivot(helmet,neck,neck,Quaternion.Euler(pitch*.52f-lean*.65f,seated?Mathf.Clamp(yaw,-54,54):0,0));
+            Pivot(helmet,neck,neck,Quaternion.Euler(pitch*.52f-lean*.65f-swim*.82f,seated?Mathf.Clamp(yaw,-54,54):0,0));
             var wind=world.Rocks.Wind(position,sim.Tick/60f);
             // Both tails share one authored knot. Pin it inside the collar and
             // sweep the free ends past the outer edge of the pack.
@@ -117,6 +124,7 @@ namespace Game.App.Drywake
                 var hip=pelvisAt+limb.Hip-origin;
                 var foot=new Vector3(s*.16f,.153f+lift*.165f, s*stride*.294f-s*.105f*(1-walk));
                 if (seated) foot=bike ? new Vector3(s*.295f,.37f,-.105f) : new Vector3(.175f*s,.49f,.472f);
+                else if(sim.Swimming) foot=new Vector3(.16f*s,.14f+.07f*Mathf.Cos(phase),-.15f+.21f*s*Mathf.Sin(phase));
                 else if (!sim.DiverGrounded)
                     foot = new Vector3(s*.235f,.309f+.092f*s,sim.Flying?-.37f:.21f*s);
                 else
@@ -143,6 +151,8 @@ namespace Game.App.Drywake
                 }
                 else if (seated)
                     hand=knee+new Vector3(.02f*s,.132f,-.085f);
+                else if(sim.Swimming && !first)
+                    hand=shoulder+new Vector3(s*(.21f+.12f*Mathf.Sin(phase)),.19f+.28f*Mathf.Cos(phase),.23f-.13f*Mathf.Sin(phase));
                 else if (sim.Flying || !sim.DiverGrounded)
                     hand=new Vector3(s*.54f,1.11f,.34f);
                 else if (build || first)

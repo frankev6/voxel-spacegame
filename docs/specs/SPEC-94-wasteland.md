@@ -585,6 +585,9 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Files:** Drywake runtime, focused tests, proof, player guide and handoff.
 - **Acceptance criteria:** Reach a deep lake, drive and swim below the surface, find and leave the inhabited cave, and preserve the existing Playground routes.
 - **Tests:** Guarded compile, lake and adjacent tests, ordinary native build and inspected dive evidence.
+- **Owner feedback:** The first lake and cave read too small. Keep the crossing at kilometre scale. Test the descending approach, a blind turn and room for vehicles to turn inside the submerged vault. Keep the encounter out of preview footage and avoid the discarded eye motif.
+- **Visibility:** Fade the ink on the geometry that creates each edge. In dry air keep nearby tread and plate seams legible and let distant rock recede. Below the surface lose linework earlier, including silhouettes and contact shading. Looking toward the sky must never restore distant walls. The next pair of lamps should be readable on approach.
+- **MVP bounds:** The waterline stays at world zero. Fittings affect lift and propulsion. Only the lake uses these controls. Swimming has unlimited air for exploration. Flora, animal groups and the encounter react locally. World persistence, population simulation and crew play remain in [SPEC-36](SPEC-36-living-ocean.md).
 
 ## 10. Open questions
 

@@ -41,7 +41,8 @@ Shader "Drywake/Sirocco"
                 float t=frac(p.z);
                 return lerp(weather(layer),weather(layer+offset),t*t*(3.-2.*t));
             }
-            float4 _Almanac;
+            #include "WaterLight.hlsl"
+            float4 _Almanac, _Sounding;
             float3 _Daystar;
             half4 Frag(Varying i):SV_Target
             {
@@ -105,6 +106,8 @@ Shader "Drywake/Sirocco"
                 uint rank=((xy.x^xy.y)&1u)*8u+(xy.y&1u)*4u+((xy.x^xy.y)&2u)+(xy.y&2u)/2u;
                 float dither=(rank/15.-.5)*.020;
                 color=lerp(color,pow(max(0.,sqrt(color)+dither),2.),night);
+                if(_Sounding.x>0.)
+                    color=lerp(color,WaterVeil(_WorldSpaceCameraPos,dir,_Sounding,night,_Almanac.z),_Sounding.x);
                 return half4(color,1);
             }
             ENDHLSL

@@ -71,20 +71,20 @@ namespace Game.App.Drywake
         // actual bed, so the wet edge also runs around piers, tyres and cuts.
         static void Fill(Mesh mesh)
         {
-            const int Span = 674;
+            const int Span = 952;
             var rows = new int[Span*2];
             var mask = new float[Span*2];
             var vertices = new List<Vector3>();
             var weights = new List<Vector2>();
             var indices = new List<int>();
-            for (int z=22;z<=794;z+=2)
+            for (int z=22;z<=2336;z+=2)
             {
                 int row = ((z/2)&1)*Span, last = Span-row;
                 for (int i=0;i<Span;i++)
                 {
                     int k=row+i;
                     rows[k]=-1;
-                    mask[k]=Sand.Brine(i*2-926,z);
+                    mask[k]=Max(Sand.Brine(i*2-926,z),Sounding.Surface(i*2-926,z));
                     if (i==0 || z==22) continue;
                     int j=last+i;
                     if (Max(Max(mask[j],mask[j-1]),Max(mask[k],mask[k-1]))<.16f) continue;

@@ -121,6 +121,7 @@ namespace Game.App.Drywake
             Splinter => new Vector3(0, .605f, 1.5f),
             Needle => new Vector3(0, 1.375f, 1f),
             Vandal => new Vector3(0, 1.35f, 1.5f),
+            Lantern => new Vector3(.647f,1.13f,1.5f),
             Undertow => new Vector3(.5f, 1.356f, 2.75f),
             _ => new Vector3(1.75f, 4.125f, 11.5f)
         };
@@ -150,6 +151,7 @@ namespace Game.App.Drywake
                 Splinter => new Vector3(.50f, 1.375f, -1.5f),
                 Needle => new Vector3(0, 1.375f, -1f),
                 Vandal => new Vector3(.5f, 1.375f, -1.75f),
+                Lantern => new Vector3(.71f,.88f,-1.5f),
                 Undertow => new Vector3(.5f, 1.125f, -2f),
                 _ => new Vector3(1.625f, 4.125f, -10.5f)
             };

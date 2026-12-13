@@ -58,7 +58,7 @@ namespace Game.App.Drywake
                 if (VoxelShape.Touch(rig.Shape.Blob,rig.Body.Local(p),Quaternion.Inverse(rig.Body.Rotation),
                     suit.Blob,ref n,ref d)) return false;
             }
-            return Mathf.Abs(p.x)<1020 && Mathf.Abs(p.z)<1020;
+            return Mathf.Abs(p.x)<1020 && p.z> -1020 && p.z<2428;
         }
 
         internal void Slide(ref Vector3 point,ref Vector3 velocity,Vector3 from)
@@ -116,7 +116,7 @@ namespace Game.App.Drywake
             Vector3 n = default;
             float depth = 0;
             var margin = new Vector3(Mathf.Clamp(body.Position.x,-1017,1017),body.Position.y,
-                Mathf.Clamp(body.Position.z,-1017,1017))-body.Position;
+                Mathf.Clamp(body.Position.z,-1017,2425))-body.Position;
             if (margin.sqrMagnitude > 0)
             {
                 body.Position += margin;

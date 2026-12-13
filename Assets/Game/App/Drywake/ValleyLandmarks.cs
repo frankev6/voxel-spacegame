@@ -71,6 +71,7 @@ namespace Game.App.Drywake
             Belfry.Foundations(works);
             Crossing.Build(works,stone);
             LostFreight.Build(works);
+            Sounding.Build(stone,works);
             stone.Flush();
             works.Flush();
         }
