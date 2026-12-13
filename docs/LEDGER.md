@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 113 | 1 | 248 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 114 | 1 | 248 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -699,7 +699,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-023 | Record MVP acceptance and specify the next game | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-010, WLD-012, WLD-019 | yes | done | codex (gpt-6) | 2026-12-12 | 0ce07caf | [Implementation map](POST-MVP.md) · 12 specifications, 94 future tasks. Planning only. |
 | WLD-024 | Specify amphibious construction and the living ocean | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-023 | yes | done | codex (gpt-6) | 2026-12-12 | 41d707e8 | [Living ocean](specs/SPEC-36-living-ocean.md) · 10 planned TIDE tasks. |
 | WLD-025 | Dive the Playground lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-024 | yes | done | codex (gpt-6) | 2026-12-12 | f969e29d | Solo Sounding Lake, amphibious Lantern and visibility pass. Local Mac player. |
-| WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Solo follow-up on contours, lake surface and underwater light. |
+| WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1479,6 +1479,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-13 — WLD-026 · Sight lines and lake light
+
+Integrated b863b6f5 locally. Frank found the first distance fade stripped visible structures of detail. Preserved dry contours out to the far shelves, restored contact shade and used the actual submerged length and fog extinction for underwater strokes. Added wind-driven surface displacement, bank and sky reflections, a two-sided wake, sun shafts, caustics, lit guide pillars and bubble shading. Physics stays at the existing datum. The initial Metal build rejected a reserved parameter name. The first rendered pass showed repeated stripes. Corrected both, removed a shader warning, fixed the projection sign and recaptured.
+
+**Checks** · spec-required: 5, extra: 4. Guarded compile OK, EditMode 36/36, StandaloneOSX build OK, asset audit 2,827 removed GUIDs and 2,511 packed paths. Compared the [native lake route](../tools/playtest/README.md#sounding-lake) against WLD-025, including all 83 state records in the full run. Verified 51 full-route samples, 450 teaser frames and 19 each at fixed dusk and night, with HUD on at night. Visible terrain retains ink while the bend stays hidden. Additional PlayMode boot 1/1, dry transfer and cut proof (12 images, 1.70 s air, 190 cut and identical tick trace), six park and chase captures at 2048 × 1200 (51 ink frames) and seven comparison pairs with a script check on the slider.
+
+**Evidence** · Apple M5 Pro, Metal, 1280 × 720 scripted chase. The full dive starts at L, switches to helmet view later, and stays private. The 15 s silent film ends before ejection. See `Logs/lake/*26d.log`, `day26d`, `full26d`, `night26d`, `sun26d`, `dry26d` and `ink26d`. Local app, film and `Compare.html` in `~/Documents/Drywake/Sounding WLD-026`. Reflections use screen space and a sky fallback. No Windows, hardware controls, listening or performance run. No push.
 
 ### 2026-12-12 — WLD-025 · Sounding Lake
 
