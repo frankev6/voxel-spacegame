@@ -15,7 +15,9 @@ namespace Game.App.Drywake
         readonly Transform[] roots=new Transform[132];
         readonly Transform[] beds=new Transform[36], schools=new Transform[36];
         readonly Vector3[] habitats=new Vector3[19], flee=new Vector3[19];
-        uint revision;
+        uint revision=uint.MaxValue;
+        readonly Vector4[] lamps=new Vector4[2*Sounding.MarkerPairs];
+        readonly List<Vector3> coordinates=new List<Vector3>(4096);
         readonly Mesh dust;
         readonly Material suspended;
         readonly List<Vector3> motes=new List<Vector3>(4096);
@@ -76,7 +78,7 @@ namespace Game.App.Drywake
             dust=new Mesh{name="Plankton and eddies"};
             dust.MarkDynamic();
             suspended=new Material(smoke);
-            suspended.SetFloat("_Print",7);
+            suspended.SetFloat("_Print",8);
             Make(dust,Vector3.zero,suspended);
             root.gameObject.SetActive(false);
         }
@@ -193,6 +195,12 @@ namespace Game.App.Drywake
             if(revision!=valley.Rocks.Revision)
             {
                 revision=valley.Rocks.Revision;
+                for(int i=0;i<lamps.Length;i++)
+                {
+                    var centre=Sounding.MarkerBase(i/2,i%2==0?-1:1,out _)+Vector3.up*.875f;
+                    lamps[i]=new Vector4(centre.x,centre.y,centre.z,valley.Rocks.Solid(centre)?1:0);
+                }
+                Shader.SetGlobalVectorArray("_ReefLamps",lamps);
                 foreach(var plant in roots) plant.gameObject.SetActive(valley.Rocks.Solid(plant.position));
             }
             for(int i=0;i<shoals.Length;i++)
@@ -260,20 +268,31 @@ namespace Game.App.Drywake
             }
         }
 
-        void Glint(Vector3 p,float width,float height,Color color)
+        void Glint(Vector3 p,float width,float height,Color color,float style=0)
         {
             var x=lens.right*width;
             var y=lens.up*height;
             int n=motes.Count;
-            motes.Add(p-x); motes.Add(p+y); motes.Add(p+x); motes.Add(p-y);
+            motes.Add(p-x-y); motes.Add(p-x+y); motes.Add(p+x+y); motes.Add(p+x-y);
+            coordinates.Add(new Vector3(-1,-1,style)); coordinates.Add(new Vector3(-1,1,style));
+            coordinates.Add(new Vector3(1,1,style)); coordinates.Add(new Vector3(1,-1,style));
             for(int j=0;j<4;j++) colors.Add(color);
             faces.Add(n); faces.Add(n+1); faces.Add(n+2); faces.Add(n+2); faces.Add(n+3); faces.Add(n);
         }
         void Particles(DriveSimulation s,Vector3 p,float t,float wet)
         {
-            colors.Clear(); motes.Clear(); faces.Clear();
+            colors.Clear(); motes.Clear(); faces.Clear(); coordinates.Clear();
             if(wet>0)
             {
+                foreach(var lamp in lamps)
+                {
+                    if(lamp.w<.5f) continue;
+                    Vector3 source=lamp;
+                    var offset=source-p;
+                    float reach=InverseLerp(37,11,offset.magnitude)*InverseLerp(1.6f,4,offset.magnitude);
+                    if(reach>0) Glint(source-offset.normalized*1.1f,4.6f,4.6f,
+                        new Color(.015f,.72f,.84f,.27f*wet*reach),2);
+                }
                 var drift=Sounding.Flow(p,s.Tick);
                 for(int i=0;i<640;i++)
                 {
@@ -297,14 +316,16 @@ namespace Game.App.Drywake
                          -body.Velocity*age*(.38f+.16f*Rand(i+200));
                     float size=(1-age)*(.014f+.031f*Rand(i));
                     if(pos.y<.15f && (pos-p).sqrMagnitude>.6f)
-                        Glint(pos,size,size*1.27f,new Color(.42f,.82f,1,.72f*(1-age)));
+                        Glint(pos,size,size*1.15f,new Color(.42f,.82f,1,.82f*(1-age)),1);
                 }
             }
-            dust.Clear(); dust.SetVertices(motes); dust.SetColors(colors); dust.SetTriangles(faces,0);
+            dust.Clear(); dust.SetVertices(motes); dust.SetColors(colors); dust.SetUVs(0,coordinates); dust.SetTriangles(faces,0);
         }
         public void Dispose()
         {
             Shader.SetGlobalVector("_Sounding",Vector4.zero);
+            System.Array.Clear(lamps,0,lamps.Length);
+            Shader.SetGlobalVectorArray("_ReefLamps",lamps);
             foreach(var mesh in owned) Object.Destroy(mesh);
             Object.Destroy(suspended);
             Object.Destroy(root.gameObject);

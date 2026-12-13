@@ -25,7 +25,8 @@ First give the player only the build. Observe what they notice on the service de
 3. Exit with F, pause midwater and observe drift and sound. Swim into the chamber, back out and return to the same seat. Compare a second approach, keeping the interior out of public preview images. Drive ashore. Check again at night and from the helmet. Confirm muted and unmuted output on real hardware.
 4. Remove a screw. Check turning bias and actual thrust loss. Remove tanks until buoyancy fails. Swim to shore and try recovery. Refit in the workshop and recheck after repair. Cut a roof edge, repeat the swim and confirm the altered hole. Drive Undertow across the original Floodline.
 5. Look along the paired lamps from the driver seat, through the arch in the helmet and along a line of pillars in the dry Belfry. Check the nearest tread and rock seams, then the far silhouettes. Lines and contact shading should wash out with distance. Check that walls cannot be traced through the fog when turning and that the next pair of lamps remains readable.
-6. Keep the lake encounter a surprise. Record exact build, camera changes, input source, any shortcuts and contact or visibility problems separately.
+6. Use [matched captures](../tools/playtest/README.md#sounding-lake) of the slipway and the descent. Compare frames 75, 125, 225, 300 and 350 at the same tick. Look for relief on distant dry rock and fine lines on visible submerged terraces. The camera just above the lake should retain dry-air detail. A wall that has faded into the haze must have no surviving outline. Follow the wake as the last wheel lifts free and when Lantern submerges. Watch moving crests, the far reflection and shafts for repeated stripes or flicker. Repeat in low light with the HUD on.
+7. Keep the lake encounter a surprise. Record exact build, camera changes, input source, any shortcuts and contact or visibility problems separately.
 
 ### Inland sea
 

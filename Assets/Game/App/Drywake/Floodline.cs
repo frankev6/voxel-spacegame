@@ -15,6 +15,7 @@ namespace Game.App.Drywake
         readonly FloodlineRushes grass;
         const int Capacity = 640;
         readonly Crest[] crests = new Crest[Capacity];
+        readonly Trail[] bows = new Trail[GarageDesigns.Count];
         readonly Vector3[] points = new Vector3[4*Capacity];
         readonly Color32[] tones = new Color32[4*Capacity];
         readonly Vector2[] tex = new Vector2[4*Capacity];
@@ -131,6 +132,41 @@ namespace Game.App.Drywake
         {
             if (live==Capacity) { first=(first+1)%Capacity; live--; }
             crests[(first+live++)%Capacity]=crest;
+        }
+
+        // Afloat vehicles leave two connected ribbons even when all wheels
+        // have cleared the bed. Keep history in the same pool as ford spray.
+        internal void Hull(MotorPool ride)
+        {
+            ref var last=ref bows[ride.Design];
+            var body=ride.Body;
+            var velocity=Vector3.ProjectOnPlane(body.Velocity,Vector3.up);
+            float speed=velocity.magnitude;
+            if(!ride.Motion.Water.Wet || body.Position.y< -1.94f || speed<.7f)
+            {
+                last=default;
+                return;
+            }
+            var axis=velocity/speed;
+            var p=body.Position+axis*1.23f;
+            p.y=Sand.WaterLevel+.024f;
+            var side=Vector3.Cross(Vector3.up,axis);
+            float push=Clamp01((speed-.7f)/9)*InverseLerp(-1.94f,-1.4f,body.Position.y);
+            var next=new Trail{Point=p,Time=seconds,Side=side,Width=1.12f,Flow=1.2f+4.5f*push};
+            float gap=(last.Point-p).sqrMagnitude;
+            if(last.Width>0 && seconds-last.Time<.35f && gap<24 && Vector3.Dot(side,last.Side)>.56f)
+            {
+                if(gap<.052f) return;
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    var a=last;
+                    var b=next;
+                    a.Side*=sign;
+                    b.Side*=sign;
+                    Add(new Crest{Start=a,End=b,Amplitude=push});
+                }
+            }
+            last=next;
         }
 
         internal void Roll(int design,int patch,WheelContact c)

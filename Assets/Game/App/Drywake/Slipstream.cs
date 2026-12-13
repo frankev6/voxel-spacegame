@@ -205,6 +205,7 @@ namespace Game.App.Drywake
                 float distance = (ride.Body.Position-body.Position).sqrMagnitude;
                 if (distance > 135*135) continue;
                 var gust = world.Wind(ride.Body.Position+Vector3.up,seconds);
+                flood.Hull(ride);
                 int patch=0;
                 foreach (var c in ride.Motion.Contacts)
                 {

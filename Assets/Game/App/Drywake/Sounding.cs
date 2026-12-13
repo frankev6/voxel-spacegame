@@ -87,6 +87,19 @@ namespace Game.App.Drywake
                 .43f*Cos(.086f*p.x+t*.27f)+pull*(.54f+.76f*Sin(t*.88f)));
         }
 
+        internal const int MarkerPairs=32;
+        // Shared by construction and presentation. A removed lamp must lose
+        // its pool of light without moving the rest of the route.
+        internal static Vector3 MarkerBase(int i,int side,out float bed)
+        {
+            float z=887+15*i;
+            float w=10+Ease(1230,1320,z)*46;
+            float mid=Channel(z)+side*w;
+            bed=Sand.Bed(mid,z);
+            float y=Max(bed+3,-8-80*Ease(893,1080,z))-Ease(1240,1310,z)*12;
+            return new Vector3(mid,y,z);
+        }
+
         internal static void Build(VoxelBank bank,VoxelBank works)
         {
             // A roof of bonded blocks on the shoulders of the submerged canyon.
@@ -147,13 +160,10 @@ namespace Game.App.Drywake
                     works.Box(x+.25f,y+2.5f,z+.25f,x+.75f,y+2.75f,z+.75f,Belfry.Cold);
                 }
                 // Twin rows descending into the trench and on through the turns.
-                for(int i=0;i<32;i++)
+                for(int i=0;i<MarkerPairs;i++)
                 {
-                    float z=887+15*i;
-                    float w=10+Ease(1230,1320,z)*46;
-                    float mid=Channel(z)+side*w;
-                    float bed=Sand.Bed(mid,z);
-                    float y=Max(bed+3,-8-80*Ease(893,1080,z))-Ease(1240,1310,z)*12;
+                    var marker=MarkerBase(i,side,out float bed);
+                    float mid=marker.x,y=marker.y,z=marker.z;
                     bank.Box(mid-1,bed-3,z-1,mid+1,y,z+1);
                     bank.Box(mid-2,y-1,z-2,mid+2,y,z+2);
                     works.Box(mid-.8f,y,z-.8f,mid+.8f,y+1.75f,z+.8f,Belfry.Cold);

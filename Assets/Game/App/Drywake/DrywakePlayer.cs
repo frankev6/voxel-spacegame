@@ -83,7 +83,11 @@ namespace Game.App.Drywake
             string[] args=Environment.GetCommandLineArgs();
             int journey=Array.IndexOf(args,"-drywakeLake");
             if(journey>=0 && journey+1<args.Length)
+            {
                 lakeStudy=new LakeStudy(args[journey+1],Array.IndexOf(args,"-drywakeFilm")>=0,Array.IndexOf(args,"-drywakeTeaser")>=0);
+                if(Array.IndexOf(args,"-drywakeLakeNight")>=0) sky.SetTime(.5f);
+                else if(Array.IndexOf(args,"-drywakeLakeDusk")>=0) sky.SetTime(.229f);
+            }
             preview=WorkshopStudy.Begin(args);
             battle=WardenStudy.Begin(args);
             inland=ExpeditionStudy.Begin(args);
@@ -93,7 +97,7 @@ namespace Game.App.Drywake
                 Array.IndexOf(args,"-drywakeCircuit")>=0, Array.IndexOf(args,"-drywakeFinds")>=0,
                 Array.IndexOf(args,"-drywakeFreight")>=0, Array.IndexOf(args,"-drywakeBowl")>=0,
                 Array.IndexOf(args,"-drywakeGorge")>=0, Array.IndexOf(args,"-drywakeFlow")>=0);
-            if (study!=null || tour!=null || inland!=null || lakeStudy!=null) hud.Toggle();
+            if (study!=null || tour!=null || inland!=null || (lakeStudy!=null && Array.IndexOf(args,"-drywakeLakeHud")<0)) hud.Toggle();
             keys = new PlaygroundActions();
             pitch=12;
             if (!Capturing) motor = gameObject.AddComponent<MotorAudio>();

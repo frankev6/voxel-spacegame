@@ -56,6 +56,14 @@ Shader "Drywake/Ochre"
             CBUFFER_END
             #include "WaterLight.hlsl"
             float4 _SortingPulse, _LockerLight;
+            float4 _ReefLamps[64];
+            float MarkerLight(float4 light,float3 world,float3 normal)
+            {
+                float3 delta=light.xyz-world;
+                float r2=dot(delta,delta);
+                float incidence=saturate(dot(normal,delta)*rsqrt(.01+r2));
+                return light.w*(.18+.82*incidence)*(1.-smoothstep(9.,56.,r2))/(1.+.28*r2);
+            }
             struct Varying {
                 float4 clip : SV_POSITION;
                 float3 pos : TEXCOORD0;
@@ -603,7 +611,23 @@ Shader "Drywake/Ochre"
                 float3 mist=lerp(float3(.79,.411,.198),float3(.67,.139,.094),dusk);
                 mist=lerp(mist,float3(.114,.243,.555),night);
                 col=lerp(col,mist,.26*basin);
-                col=lerp(col,horizon,saturate(haze));
+                // Blue reflected light under the distant dry cliffs keeps
+                // successive shelves distinct across the kilometre-wide lake.
+                float coast=smoothstep(804.,911.,i.pos.z)*smoothstep(94.,275.,d);
+                if (kind==5 && i.pos.z>820. && i.pos.y>0.)
+                {
+                    // Exposed mineral terraces along the high water mark.
+                    float elevation=i.pos.y+.034*i.pos.x+.018*i.pos.z+3.2*noise(i.pos*.034);
+                    float banding=.5+.5*sin(elevation*.71+1.77*sin(.18*elevation));
+                    float stepEdge=smoothstep(.81,.98,banding)*(1.-smoothstep(1.1,4.7,fwidth(elevation)));
+                    float stain=saturate(.57+.25*sin(elevation*.24)+.25*noise(i.pos*.094));
+                    float cliff=smoothstep(.06,.52,1.-n.y)*smoothstep(0.,3.,i.pos.y);
+                    col*=1.-cliff*(float3(.26,.44,.55)*stain+.22*stepEdge);
+                }
+                float3 shelf=lerp(float3(.156,.209,.356),float3(.057,.088,.231),night);
+                float lee=saturate(.55-.42*dot(n,sun.direction)-.24*n.y);
+                col=lerp(col,shelf,coast*(.21+.63*lee));
+                col=lerp(col,horizon,saturate(haze*(1.-.34*coast)));
                 if (kind==5)
                 {
                     float face=duneFace*smoothstep(17.,110.,d)*(1.-.52*haze);
@@ -715,19 +739,39 @@ Shader "Drywake/Ochre"
                     float cave=(1.-smoothstep(102.,139.,abs(i.pos.x-110.)))*smoothstep(1060.,1100.,i.pos.z)
                         *(1.-smoothstep(1420.,1455.,i.pos.z))*smoothstep(37.,60.,sub);
                     float chamber=_Sounding.y;
-                    float2 ca=i.pos.xz+.3*i.pos.y;
-                    float u=sin(ca.x*1.54+.72*t+2.1*sin(.85*ca.y+.31*t));
-                    float w=cos(1.86*ca.y-.49*t+1.45*cos(1.15*ca.x-.35*t));
-                    float wav=abs(u+.65*w+.31*sin(dot(ca,float2(3.2,2.8))+.95*t));
-                    float rays=(1.-smoothstep(.005,.17,wav))*(.1+.9*saturate(n.y))*(1.-smoothstep(24.,59.,d));
-                    float3 fresh=lerp(float3(.21,.92,.88),float3(.105,.46,.74),deep);
-                    float3 ambient=lerp(fresh,float3(.065,.104,.205),cave);
-                    float daylight=(1.-night*.74)*(1.-.55*deep);
-                    float3 dye=col*ambient*(.78+daylight)+pigment*ambient*(.19+.33*saturate(n.y));
-                    dye+=float3(.32,1.,.83)*rays*(.08+pigment)*daylight*(1.-cave);
-                    float cone=smoothstep(.76,.985,dot(-v,_LakeAim.xyz))*(1.-smoothstep(5.,26.,d));
-                    float lamp=cone*(.26+.74*saturate(dot(v,n)))+.34*(1.-smoothstep(0.,7.,d));
+                    float2 slope=WaterSlope();
+                    float2 projection=i.pos.xz-slope*i.pos.y;
+                    float lightPool=WaterBands(projection,t);
+                    float rays=Caustic(projection,t)*(1.-smoothstep(28.,64.,d));
+                    float3 lightDir=normalize(float3(slope.x,1.,slope.y));
+                    float facing=saturate(dot(n,lightDir));
+                    float roof=(1.-cave)*(1.-.89*chamber);
+                    float daylight=(1.-night*.84)*(.28+.72*shade)*roof*exp(-.021*sub);
+                    float3 fresh=lerp(float3(.18,.79,.81),float3(.079,.36,.66),deep);
+                    float3 ambient=lerp(fresh,float3(.056,.104,.212),cave);
+                    float3 dye=(col*.69+pigment*(.15+.29*saturate(n.y)))*ambient;
+                    float3 causticLight=lerp(float3(.74,1.,.79),float3(.14,.84,1.),deep);
+                    float radiance=.28+.81*lightPool+rays*(1.38+1.4*lightPool);
+                    dye+=(.052+pigment)*causticLight*radiance*daylight*(.18+.96*facing);
+                    float edgeLight=pow(1.-saturate(dot(v,n)),3.);
+                    dye+=float3(.047,.43,.56)*edgeLight*daylight*(.21+.64*facing);
+                    float aim=dot(-v,_LakeAim.xyz);
+                    float cone=(.33*smoothstep(.73,.97,aim)+.67*smoothstep(.90,.995,aim))*(1.-smoothstep(6.,35.,d));
+                    float lamp=cone*(.21+.79*saturate(dot(v,n)))+.34*(1.-smoothstep(0.,7.,d));
                     dye+=lamp*(pigment+.12*col)*float3(1.15,1.1,.91);
+                    // A row every 15 metres, with disjoint light radii.
+                    // The lamp positions come from surviving marker voxels.
+                    if(i.pos.z>879. && i.pos.z<1360. && d<64.)
+                    {
+                        int pair=2*(int)clamp(round((i.pos.z-887.)/15.),0.,31.);
+                        float local=MarkerLight(_ReefLamps[pair],i.pos,n)+MarkerLight(_ReefLamps[pair+1],i.pos,n);
+                        dye+=float3(.19,1.38,1.73)*local*(pigment+.054)*(1.-smoothstep(44.,64.,d));
+                    }
+                    if(kind==7)
+                    {
+                        float backlit=saturate(dot(-n,lightDir));
+                        dye+=pigment*(.14+.65*daylight)*(.41+backlit+.73*edgeLight);
+                    }
                     float blood=1.-smoothstep(11.,91.,distance(i.pos,float3(110,-84,1374)));
                     float rimLight=pow(1.-abs(dot(n,v)),2.);
                     float redWave=.65+.25*sin(3.*t+.28*i.pos.x+i.pos.y*.12);
@@ -735,10 +779,8 @@ Shader "Drywake/Ochre"
                         (float3(1.3,.24,.065)*redWave+float3(.21,.63,1.)*(rimLight+.45*saturate(-n.z)));
                     if(kind==1) dye+=pigment*1.78;
                     float3 haze=WaterVeil(cam,-v,_Sounding,night,t);
-                    float hall=smoothstep(1240.,1315.,cam.z)*chamber;
-                    float turbidity=lerp(1.,1.42,chamber)*(1.-.68*hall);
-                    float3 transmission=exp(-path*float3(.068,.042,.035)*turbidity*(kind==1?.67:1.));
-                    transmission*=1.-smoothstep(37.,78.,path*turbidity);
+                    float metres=path*WaterDensity(chamber,cam.z);
+                    float3 transmission=exp(-metres*float3(.066,.041,.034)*(kind==1?.67:1.))*WaterTail(metres.xxx);
                     if(kind==6)
                     {
                         float lamina=sin(i.pos.y*3.12+.34*i.pos.x+noise(i.pos*.21)*5.);
@@ -756,7 +798,7 @@ Shader "Drywake/Ochre"
                 // Opaque alpha is private until the contour pass. Pack positive
                 // linear eye depth, reserving one for sky and distant silhouettes.
                 float eyeDepth=-TransformWorldToView(i.pos).z;
-                return half4(col,saturate(eyeDepth/192.));
+                return half4(col,saturate(eyeDepth/PlateRange));
             }
             ENDHLSL
         }
