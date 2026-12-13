@@ -568,6 +568,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** A new implementer can locate verified starting behaviour, proposed changes, data owners, ordered steps, failure cases, dependencies and native proof for each playable increment. Keep proposed contracts separate from current code.
 - **Tests:** Validate spec structure, dependency graph, links, ledger, cross-system scenarios and handoff.
 
+### WLD-024 — Specify amphibious construction and the living ocean
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-023
+- **Do:** Connect the inland sea to playable diving, amphibious construction and an inhabited ocean.
+- **Files:** Post-MVP design, world, driving, QA, roadmap, ledger and handoff documents.
+- **Acceptance criteria:** Trace a player-built vehicle and a free swimmer from the workshop through a living deep site and back. Specify damage, alternate approaches, recovery and co-op.
+- **Tests:** Check links, dependencies, load and dive arithmetic, shared state and adjacent regression cases.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
