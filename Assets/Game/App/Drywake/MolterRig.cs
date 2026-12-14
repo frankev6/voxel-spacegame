@@ -12,10 +12,12 @@ namespace Game.App.Drywake
         readonly Transform[] petals=new Transform[6];
         readonly Vector3[] centres=new Vector3[8];
         readonly Quaternion[] hinges=new Quaternion[8], buds=new Quaternion[6];
+        readonly MaterialPropertyBlock light=new MaterialPropertyBlock();
+        readonly MeshRenderer[] shell=new MeshRenderer[12];
         Vector2 gaze, turn;
         double lastTick;
-        float age, interest, pitchTime;
-        bool watching, offering;
+        float age, interest, offerAge;
+        bool watching, offering, lit;
 
         internal MolterRig(Transform root)
         {
@@ -24,6 +26,10 @@ namespace Game.App.Drywake
             arm=root.Find("offer");
             wrist=arm.Find("wrist");
             seed=wrist.Find("seed");
+            shell[0]=shop.GetComponent<MeshRenderer>();
+            shell[1]=face.GetComponent<MeshRenderer>();
+            shell[2]=arm.GetComponent<MeshRenderer>();
+            shell[3]=wrist.GetComponent<MeshRenderer>();
             for (int i=0;i<eyes.Length;i++)
             {
                 eyes[i]=face.Find("eye"+i);
@@ -31,12 +37,28 @@ namespace Game.App.Drywake
                 centres[i]=pupils[i].localPosition;
                 fans[i]=face.Find("fan"+i);
                 hinges[i]=fans[i].localRotation;
+                shell[i+4]=fans[i].GetComponent<MeshRenderer>();
             }
             for (int i=0;i<petals.Length;i++)
             {
                 petals[i]=seed.Find("petal"+i);
                 buds[i]=petals[i].localRotation;
             }
+            var p=shop.position;
+            light.SetVector("_ShellOrigin",new Vector4(p.x,p.y,p.z,1/shop.lossyScale.x));
+            foreach (var surface in shell) surface.SetPropertyBlock(light);
+        }
+
+        void SetLight(float wave,float bloom)
+        {
+            // Feed the whole shell one wave, regardless of which joint owns
+            // a plate. The seed lights only the merchant and his counter.
+            if (!lit && wave==0 && bloom==0) return;
+            lit=wave>0 || bloom>0;
+            var p=seed.TransformPoint(Vector3.down*.205f);
+            light.SetFloat("_ShellWave",wave);
+            light.SetVector("_OpenSeed",new Vector4(p.x,p.y,p.z,bloom));
+            foreach (var surface in shell) surface.SetPropertyBlock(light);
         }
 
         internal void Present(DriveSimulation sim,float blend)
@@ -62,7 +84,7 @@ namespace Game.App.Drywake
             {
                 if (d.z<1 || range>24*24) return;
                 watching=true;
-                age=pitchTime=0;
+                age=offerAge=0;
                 offering=false;
             }
             age+=dt;
@@ -76,23 +98,25 @@ namespace Game.App.Drywake
             if (age>=1.85f && range<18*18 && watching && !offering)
             {
                 offering=true;
-                pitchTime=0;
+                offerAge=0;
             }
             if (offering)
             {
-                pitchTime+=dt;
-                if (pitchTime>=12) offering=false;
+                offerAge+=dt;
+                if (offerAge>=12) offering=false;
             }
 
             float nod=Ramp(.12f,.43f,age)-Ramp(.43f,.96f,age);
             float listen=Ramp(.4f,1.2f,age)-Ramp(1.45f,2.5f,age);
-            float lift=Ramp(.22f,1.27f,pitchTime)-Ramp(3.73f,5.05f,pitchTime);
-            float bloom=Ramp(1.18f,1.83f,pitchTime)-Ramp(3.45f,4.16f,pitchTime);
+            float lift=Ramp(.22f,1.27f,offerAge)-Ramp(3.73f,5.05f,offerAge);
+            float bloom=Ramp(1.18f,1.83f,offerAge)-Ramp(3.45f,4.16f,offerAge);
             float breath=Sin(2.55f*age);
             face.localRotation=Quaternion.Euler(interest*new Vector3(
                 .51f*turn.y+8*nod-4*listen+1.25f*breath,
                 .48f*turn.x,7*listen-.105f*turn.x-3*lift));
 
+            float x=Clamp((gaze.x-.36f*turn.x)/29,-1,1);
+            float y=Clamp((gaze.y-.36f*turn.y)/23,-1,1);
             for (int i=0;i<eyes.Length;i++)
             {
                 int pair=i/2;
@@ -107,25 +131,25 @@ namespace Game.App.Drywake
                 // Pupils run ahead of the heavier mask and settle within the
                 // curved cups. Their local Z is the original radius of each eye.
                 var rest=centres[i];
-                float x=Clamp((gaze.x-.36f*turn.x)/29,-1,1);
-                float y=Clamp((gaze.y-.36f*turn.y)/23,-1,1);
                 pupils[i].localPosition=rest+rest.z*interest*new Vector3(.54f*x,-.23f*y,-.024f*x*x);
                 float blink=Max(0,1-Abs(Repeat(t+.82f,4.76f)-1.14f)/.135f);
                 eyes[i].localScale=new Vector3(1,1-.91f*interest*SmoothStep(0,1,blink),1);
             }
             // A short draw back precedes the reach. Counter-rotate at the
             // wrist so the brass lock hangs down as the seed unfurls.
-            float wind=Ramp(0,.22f,pitchTime)-Ramp(.22f,.53f,pitchTime);
+            float wind=Ramp(0,.22f,offerAge)-Ramp(.22f,.53f,offerAge);
             float reach=interest*(lift-.108f*wind);
-            arm.localRotation=Quaternion.Euler(-5*reach,(25-aim.x*.23f)*reach,-28*reach);
+            arm.localRotation=Quaternion.Euler(-5*reach,(15+turn.x*.11f)*reach,-28*reach);
             wrist.localRotation=Quaternion.Euler(10*reach,9*reach,20*reach);
             seed.localRotation=Quaternion.Euler(-7*reach,interest*(73*bloom+9*lift*breath),8*reach);
             for (int i=0;i<petals.Length;i++)
             {
-                float t=pitchTime-.055f*i;
+                float t=offerAge-.055f*i;
                 float open=Ramp(1.07f,1.57f,t)-Ramp(3.32f,3.93f,t);
                 petals[i].localRotation=buds[i]*Quaternion.Euler(-interest*open*(43+5*Sin(5*t)),0,0);
             }
+            float wave=age<2.1f && watching ? age*2.58f : 0;
+            SetLight(wave,interest*bloom*(.91f+.09f*Sin(9*offerAge)));
             if (interest==0) gaze=turn=Vector2.zero;
         }
     }

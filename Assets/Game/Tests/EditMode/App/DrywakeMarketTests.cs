@@ -61,12 +61,16 @@ namespace Game.Tests.EditMode.App
                 var e=edge.localRotation;
                 var p=petal.localRotation;
                 var at=seed.position;
-                var bounds=shop.GetComponent<MeshRenderer>().bounds;
+                var surface=shop.GetComponent<MeshRenderer>();
+                var bounds=surface.bounds;
+                var properties=new MaterialPropertyBlock();
                 void Advance(int ticks)
                 {
                     for (int i=0;i<ticks;i++) rig.UpdatePose(visitor,DriveSimulation.TickDelta);
                 }
                 Advance(31);
+                surface.GetPropertyBlock(properties);
+                Assert.That(properties.GetFloat("_ShellWave"),Is.GreaterThan(0));
                 Assert.That(Quaternion.Angle(fan.localRotation,f),Is.GreaterThan(15));
                 Assert.That(Quaternion.Angle(edge.localRotation,e),Is.LessThan(10));
                 Assert.That(Vector3.Distance(at,seed.position),Is.LessThan(.01f));
@@ -74,8 +78,12 @@ namespace Game.Tests.EditMode.App
                 Assert.That(seed.position.y-at.y,Is.GreaterThan(1));
                 Assert.That(seed.position.z-at.z,Is.GreaterThan(1));
                 Assert.That(Quaternion.Angle(petal.localRotation,p),Is.GreaterThan(32));
-                Assert.That(shop.GetComponent<MeshRenderer>().bounds,Is.EqualTo(bounds));
+                Assert.That(surface.bounds,Is.EqualTo(bounds));
+                surface.GetPropertyBlock(properties);
+                Assert.That(properties.GetVector("_OpenSeed").w,Is.GreaterThan(.75f));
                 Advance(210);
+                surface.GetPropertyBlock(properties);
+                Assert.That(properties.GetVector("_OpenSeed").w,Is.EqualTo(0));
                 Assert.That(Vector3.Distance(at,seed.position),Is.LessThan(.01f));
                 Assert.That(Quaternion.Angle(petal.localRotation,p),Is.LessThan(.1f));
             }

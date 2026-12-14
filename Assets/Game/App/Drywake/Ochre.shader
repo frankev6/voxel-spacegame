@@ -5,6 +5,9 @@ Shader "Drywake/Ochre"
         _Swatch ("Coating", Float) = 0
         _Recovered ("Recovered enamel", Float) = 0
         _Placement ("Workshop validity", Float) = 0
+        [HideInInspector] _ShellOrigin ("Shell origin", Vector) = (0,0,0,0)
+        [HideInInspector] _OpenSeed ("Seed bloom", Vector) = (0,0,0,0)
+        [HideInInspector] _ShellWave ("Crest wave", Float) = 0
     }
     SubShader
     {
@@ -69,6 +72,8 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float _Swatch, _Recovered, _Placement;
+            float4 _ShellOrigin, _OpenSeed;
+            float _ShellWave;
             CBUFFER_END
             #include "WaterLight.hlsl"
             float4 _SortingPulse, _LockerLight;
@@ -161,9 +166,8 @@ Shader "Drywake/Ochre"
                 float3 mint = float3((k>>25)&31u,(k>>20)&31u,(k>>15)&31u)/31.;
                 float3 violet = float3((k>>10)&31u,(k>>5)&31u,k&31u)/31.;
 
-                // One lateral sweep across every independently posed fan and
-                // limb. Convert MarketWalk stop four back to authored metres.
-                float3 shell = (world-float3(218.,6.,-358.))*.265;
+                // All moving joints share a common space for the sweep.
+                float3 shell = (world-_ShellOrigin.xyz)*_ShellOrigin.w;
                 float2 uv = local.xy + local.z*float2(.63,1.63);
                 float grit = .30*duneNoise(uv*3.)+.35*duneNoise(uv*18.)+.35*duneNoise(uv*78.);
                 float facing = saturate(dot(n,view));
@@ -172,7 +176,11 @@ Shader "Drywake/Ochre"
                 float peak = 1.-smoothstep(0.,.24,abs(phase-.047));
                 float3 tint = lerp(mint,violet,smoothstep(-.51,.54,phase));
                 float film = .68+.26*facing+.22*(grit-.5);
-                return tint*(film+.17*peak)+.19*peak*min(mint,violet);
+                // The greeting runs from the brow out along the growth lines.
+                // The hue still comes only from the angle of the viewer.
+                float r = length(shell-float3(-.26,2.6,1.31));
+                float wave = (1.-smoothstep(.03,.47,abs(r-_ShellWave)))*smoothstep(.0,.26,_ShellWave);
+                return tint*(film+.17*peak+.74*wave)+.19*peak*min(mint,violet);
             }
 
             // Components are the mineral tint, ripple slope, dark chips and glints.
@@ -512,6 +520,8 @@ Shader "Drywake/Ochre"
                     col=pigment*1.72;
                     kind=1;
                 }
+                if (_OpenSeed.w>0.)
+                    col+=float3(1.,.269,.052)*MarkerLight(_OpenSeed,i.pos,n)*1.65;
                 float haze=1.-exp2(-.00018*max(0.,d-14.)*pow(d,.35)-.33*smoothstep(15.,150.,d));
                 float cavern=smoothstep(206.,231.,i.pos.z)*(1.-smoothstep(282.,311.,i.pos.z))*
                     (1.-smoothstep(12.,20.,abs(i.pos.x)))*(1.-smoothstep(10.,20.,i.pos.y));

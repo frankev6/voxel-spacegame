@@ -33,9 +33,13 @@ def scale_ring(p,size,c,turn=0):
 def lens(side, x, y, z, size, aperture, warm, index):
     # Nested cups follow the curve of the brow. The pupil slides under the lids.
     eye=2*index+int(side>0)
-    with at((side*x,y,z),(0,-.18*side,.125*x*side),size), part(f'eye{eye}'):
+    # Keep the socket full-sized through a blink. Only the soft iris and
+    # its two rims squeeze shut inside the cup.
+    centre,rotation=(side*x,y,z),(0,-.18*side,.125*x*side)
+    with at(centre,rotation,size):
         oval((0,.14,0),(1.19,.69,1.06),MID,n=20)
         oval((0,0,0),(1.12,.57,.95),DARK,n=20)
+    with at(centre,rotation,size), part(f'eye{eye}'):
         oval((0,-.26,0),(.99,.38,.87),'bf411e' if warm else VEIL,n=24)
         oval((0,-.38,0),(.896,.306,.77),'+cc4309' if warm else '+2094ac',n=28)
         oval((0,-.496,-.035),(.724,.211,.657),'+e77e19' if warm else COLD,n=28)
