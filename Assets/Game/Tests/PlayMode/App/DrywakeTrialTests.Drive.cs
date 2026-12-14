@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Game.App.Drywake;
@@ -55,6 +56,43 @@ namespace Game.Tests.PlayMode.App
             public Vector3 firstTurn,secondTurn;
         }
 
+        [Serializable]
+        class Markers
+        {
+            public float[] hub,rim,rotation,guard,lip;
+            static float[] Point(Vector3 p) => new[]{p.x,p.y,p.z};
+            internal void Read(MotorPool car,Transform wheel,Transform plate)
+            {
+                float[] Local(Vector3 p) => Point(car.Root.InverseTransformPoint(p));
+                guard=Local(plate.position);
+                lip=Local(plate.Find("lip").position);
+                if (!wheel) return;
+                hub=Local(wheel.Find("hub").position);
+                rim=Local(wheel.TransformPoint(Vector3.up*.75f));
+                var q=wheel.parent.localRotation;
+                rotation=new[]{q.x,q.y,q.z,q.w};
+            }
+        }
+
+        [Serializable]
+        sealed class Stroke : Markers
+        {
+            public uint tick,owner,revision;
+            public bool present,reset;
+            public float travel,steer,spin,deltaSpin;
+            public Markers mid;
+        }
+
+        [Serializable]
+        sealed class Trace
+        {
+            public int version=1,hz=60;
+            public string modelSha256,sourceSha256;
+            public string space="Unity rig local",units="travel m, steer and spin deg, deltaSpin deg/tick";
+            public int[] slot={4,0,4};
+            public List<Stroke> samples=new();
+        }
+
         IEnumerator Keel(Transform root,Study entry,string stockSha)
         {
             root.gameObject.SetActive(false);
@@ -80,6 +118,30 @@ namespace Game.Tests.PlayMode.App
             }
             Bind();
             result.original=Contact().Part.Id;
+            var trace=new Trace {modelSha256=entry.sha,sourceSha256=entry.sourceSha256};
+            void Record(bool reset=false)
+            {
+                Assert.That(trace.samples.Count,Is.LessThan(360));
+                var sample=new Stroke {tick=world.Sim.Tick,revision=car.Revision,present=tyre!=null,reset=reset};
+                if(tyre)
+                {
+                    var c=Contact();
+                    sample.owner=c.Part.Id;
+                    sample.travel=c.Travel;
+                    sample.steer=c.Steer;
+                    sample.spin=c.Spin;
+                    sample.deltaSpin=c.SpinRate*DriveSimulation.TickDelta;
+                    if(!reset)
+                    {
+                        car.Pose(.5f,0);
+                        sample.mid=new Markers();
+                        sample.mid.Read(car,tyre,guard);
+                    }
+                }
+                car.Pose(1,DriveSimulation.TickDelta);
+                sample.Read(car,tyre,guard);
+                trace.samples.Add(sample);
+            }
             // One quarter-metre course, only on the right track. The live yard remains untouched.
             for(int x=0;x<4;x++)
             for(int z=0;z<4;z++)
@@ -92,7 +154,12 @@ namespace Game.Tests.PlayMode.App
             Assert.That(world.Sim.Active,Is.SameAs(car),world.Sim.Message);
             Assert.That(world.Sim.Driver,Is.True);
             // Sample the real static lock before accelerating. Then drive over the course.
-            for(int i=0;i<18;i++) world.Step(new DriveInput { Steer=1 });
+            Record(true);
+            for(int i=0;i<18;i++)
+            {
+                world.Step(new DriveInput { Steer=1 });
+                Record();
+            }
             result.steer=Mathf.Abs(Contact().Steer);
             wheel.SnapshotAt(Path.Combine(folder,"snapshot.json"),Contact(),result.steer,car.Revision,stockSha);
             Vector3 Pass()
@@ -102,7 +169,7 @@ namespace Game.Tests.PlayMode.App
                 for(int i=0;i<72;i++)
                 {
                     world.Step(new DriveInput{Throttle=1,Steer=i>=42 ? .55f : 0});
-                    car.Pose(1,DriveSimulation.TickDelta);
+                    Record(i==0);
                     var contact=Contact();
                     maxTravel=Mathf.Max(maxTravel,contact.Travel);
                     Assert.That(Mathf.Abs(tyre.parent.localPosition.y-contact.Mount.Hub.y-contact.Travel),Is.LessThan(.0001f));
@@ -121,7 +188,11 @@ namespace Game.Tests.PlayMode.App
             Assert.That(tyre==null,Is.True);
             Assert.That(car.Motion.Contacts.Count,Is.EqualTo(3));
             Assert.That(car.Shape.Mass,Is.LessThan(result.stockMass));
-            for(int i=0;i<5;i++) world.Step(default);
+            for(int i=0;i<5;i++)
+            {
+                world.Step(default);
+                Record();
+            }
             car.Restore();
             yield return null;
             result.repairTick=world.Sim.Tick;
@@ -133,11 +204,18 @@ namespace Game.Tests.PlayMode.App
             Assert.That(car.Motion.Contacts.Count,Is.EqualTo(4));
             car.Place(start);
             world.Step(default); // Restoring the rig replaced its occupied seat.
-            if(world.Sim.OnFoot) world.Step(Board(world,car));
+            Record(true);
+            if(world.Sim.OnFoot)
+            {
+                world.Step(Board(world,car));
+                Record();
+            }
             Assert.That(world.Sim.Driver,Is.True,world.Sim.Message);
             result.secondTurn=Pass();
             Assert.That(Vector3.Distance(result.secondTurn,result.firstTurn),Is.LessThan(.01f),
                 "Restoring the original mounting changed the repeated turn");
+            var name=frame==0 ? "turn.json" : $"turn-{frame}.json";
+            File.WriteAllText(Path.Combine(folder,name),JsonUtility.ToJson(trace));
             File.WriteAllText(Path.Combine(folder,$"drive-{frame}.json"),JsonUtility.ToJson(result,true));
             car.Place(start);
             car.Pose(1,0);

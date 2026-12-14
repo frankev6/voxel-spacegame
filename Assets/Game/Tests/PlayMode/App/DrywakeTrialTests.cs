@@ -41,7 +41,7 @@ namespace Game.Tests.PlayMode.App
         [Serializable]
         sealed class Study
         {
-            public string file = "", sha = "";
+            public string file = "", sha = "", sourceSha256 = "";
             public float span = 0, offset = 0;
             public TrialFit[] parts = null;
             public Frame[] frames = null;
