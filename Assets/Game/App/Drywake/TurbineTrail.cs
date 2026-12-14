@@ -91,11 +91,13 @@ namespace Game.App.Drywake
         }
 
         internal static Vector3 Port(Transform pack,int sign) => pack.TransformPoint(new Vector3(.25f*sign,.823f,-.334f));
-        internal Vector3 Outlet(int sign) => Port(pack,sign);
+        internal JetOutlets Sockets;
+        internal Vector3 Outlet(int sign) => Sockets?.Pack(sign)?.Position ?? Port(pack,sign);
         internal bool Visible => pack && pack.gameObject.activeInHierarchy;
 
         internal void Render(DriveSimulation sim,Badlands world,float seconds,float frameTime)
         {
+            Sockets?.Begin();
             points.Clear();
             tones.Clear();
             heat.Clear();
@@ -110,8 +112,11 @@ namespace Game.App.Drywake
             {
                 var wind = world.Wind(pack.position,seconds);
                 for (int side = -1; side <= 1; side += 2)
-                    Nozzle(Outlet(side),-pack.up,pack.right,wind,body.Velocity,PackScale,
-                        PackPressure,flying,false,side*1.2f,seconds);
+                {
+                    var port=Sockets?.Pack(side);
+                    Nozzle(Outlet(side),port?.Direction ?? -pack.up,port?.Right ?? pack.right,wind,body.Velocity,
+                        PackScale,PackPressure,flying,false,side*1.2f,seconds,port);
+                }
             }
             // Give the pilot priority even if a workshop build fills every slot.
             if (sim.Active != null) Vehicle(sim.Active,world,seconds);
@@ -143,18 +148,19 @@ namespace Game.App.Drywake
                 bool on = bell ? ride.Motion.Jumping : ride.Motion.Boosting && !ride.Motion.Jumping;
                 float pressure=plumes.Pressure(part,on);
                 if (!pilotLight && pressure<=0) continue;
-                Vector3 axis = -ride.Root.TransformDirection(GarageDesigns.ThrustAxis(part));
-                Vector3 right = ride.Root.TransformDirection(GarageDesigns.Orientation(part)*Vector3.right);
-                Vector3 p = ride.Root.TransformPoint(GarageDesigns.Nozzle(part));
+                var port=Sockets?.Jet(part);
+                Vector3 axis = port?.Direction ?? -ride.Root.TransformDirection(GarageDesigns.ThrustAxis(part));
+                Vector3 right = port?.Right ?? ride.Root.TransformDirection(GarageDesigns.Orientation(part)*Vector3.right);
+                Vector3 p = port?.Position ?? ride.Root.TransformPoint(GarageDesigns.Nozzle(part));
                 // Include the local sweep of the tail around the centre of mass during a slide.
-                Nozzle(p+axis*.009f,axis,right,wind,ride.VelocityAt(p),bell ? 1.24f : 1f,
-                    pressure,on,pilotLight,(part.Id%29)*2.4f,seconds);
+                Nozzle(port!=null?p:p+axis*.009f,axis,right,wind,ride.VelocityAt(p),bell ? 1.24f : 1f,
+                    pressure,on,pilotLight,(part.Id%29)*2.4f,seconds,port);
                 if (count == Ports) return;
             }
         }
 
         void Nozzle(Vector3 p,Vector3 axis,Vector3 right,Vector3 wind,Vector3 velocity,
-            float scale,float pressure,bool firing,bool pilotLight,float phase,float seconds)
+            float scale,float pressure,bool firing,bool pilotLight,float phase,float seconds,JetOutlets.Port port)
         {
             if(Sounding.Submerged(p)) return;
             count++;
@@ -176,6 +182,7 @@ namespace Game.App.Drywake
                 }
             }
             if (pressure<=0) return;
+            if(port!=null) port.Flame=pressure;
             opacity=pressure;
             float widthScale=.17f+.83f*Sqrt(pressure);
             x*=widthScale;

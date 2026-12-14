@@ -22,6 +22,10 @@ namespace Game.App.Drywake
         float splash, wake, churn, swell, washGain;
         uint sequence = 617u, waterSequence = 3701u;
 
+        internal JetOutlets Sockets;
+        internal float JetGain => jet;
+        internal float JetSpool => spool;
+
         void Awake()
         {
             int hz=Mathf.Max(8000,AudioSettings.outputSampleRate);
@@ -44,7 +48,7 @@ namespace Game.App.Drywake
             var gust=valley.Rocks.Wind(body.Position,sim.Tick/60f);
             float load=Mathf.Abs(throttle);
             rpm=rig==null ? 27 : (rig.Design==9 ? 20 : 38)+57*Mathf.Repeat(speed/15f,1)+speed+load*17;
-            jet=!quiet && (sim.Flying || rig!=null && rig.Motion.Boosting) ? .105f : 0;
+            jet=Sockets?.Gain(sim,quiet) ?? (!quiet && (sim.Flying || rig!=null && rig.Motion.Boosting) ? .105f : 0);
             level=quiet || rig==null ? 0 : .046f+.095f*load;
             float pressure=Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,68,speed));
             wind=quiet ? 0 : Mathf.Clamp(.003f*gust.magnitude+.23f*pressure,.007f,.26f);
@@ -70,7 +74,9 @@ namespace Game.App.Drywake
             if (!quiet && sim.Impact>5 && sim.Tick>last+11) { knock++; last=sim.Tick; }
         }
 
-        void OnAudioFilterRead(float[] data, int channels)
+        void OnAudioFilterRead(float[] data, int channels) => Mix(data,channels);
+
+        internal void Mix(float[] data,int channels)
         {
             if (knock != heard) { heard = knock; burst = .7f; }
             if (emissions!=played) { played=emissions; chirp=.16f; }

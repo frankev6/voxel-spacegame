@@ -9,6 +9,7 @@ namespace Game.App.Drywake
         readonly Material shards;
         readonly TreadMarks tracks;
         readonly TurbineTrail burners;
+        internal JetOutlets Sockets { set => burners.Sockets=value; }
         readonly Floodline flood;
         readonly ContactHistory<(Fitting part,float until)> wet = new();
         uint revision;

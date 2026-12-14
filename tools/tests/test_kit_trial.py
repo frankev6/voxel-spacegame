@@ -13,6 +13,10 @@ sys.path.insert(0, str(TOOLS))
 import kit_trial as trial
 
 
+def node(parent='',position=(0,0,0),mesh=''):
+    return dict(parent=parent, position=position, mesh=mesh)
+
+
 class TrialTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
@@ -71,6 +75,37 @@ class TrialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'frame'):
             trial.verify(self.run,self.cases)
 
+        # Correct canvas size but capture stopped immediately after the header.
+        (self.run/'sheet.png').write_bytes(b'\x89PNG\r\n\x1a\n'+struct.pack('>I4sII',13,b'IHDR',640,360))
+        with self.assertRaisesRegex(ValueError,'Incomplete'):
+            trial.verify(self.run,self.cases)
+
+    def test_stock_requires_materialized_lfs(self):
+        self.src.write_bytes(b'version https://git-lfs.github.com/spec/v1')
+        with self.assertRaisesRegex(ValueError,'git lfs pull'):
+            trial.stock_digest(self.src)
+        self.src.write_bytes(b'DW02'+bytes(4))
+        self.assertEqual(trial.stock_digest(self.src),trial.digest(self.src))
+
+    def test_default_span_and_outlet_lift_come_from_exported_sockets(self):
+        bobbin = dict(body=node(),cargo=node('body',(0,.82,0)),
+                      wheel_L=node('body',(-.64,.16,0)),wheel_R=node('body',(.64,.16,0)))
+        self.assertEqual(trial.bobbin_span(bobbin,{}),.64)
+        with self.assertRaisesRegex(ValueError,'wheel_R'):
+            trial.bobbin_span(bobbin,dict(span=.52))
+        bobbin['wheel_L']['parent']='cargo'
+        with self.assertRaisesRegex(ValueError,'wheel_L'):
+            trial.bobbin_span(bobbin,{})
+        outlets = dict(jet_R=node(mesh='R'),jet_L=node(mesh='L'),pack=node(),
+                       exhaust_R=node('jet_R',(0,.073,-.375)),exhaust_L=node('jet_L',(0,0,-.375)),
+                       pack_R=node('pack'),pack_L=node('pack'))
+        self.assertEqual(trial.outlet_lift(outlets,{}),.073)
+        with self.assertRaisesRegex(ValueError,'exhaust_R'):
+            trial.outlet_lift(outlets,dict(lift=.18))
+        outlets['pack_R']['parent']='jet_R'
+        with self.assertRaisesRegex(ValueError,'pack_R'):
+            trial.outlet_lift(outlets,{})
+
     def test_duplicate_part_is_caught_before_launch(self):
         entry = dict(name='wheel',parent='',mesh='wheel')
         self.src.write_bytes(struct.pack('<4sIBcII',b'DWM1',1,1,b'a',3,3)+bytes(60)
@@ -80,14 +115,28 @@ class TrialTests(unittest.TestCase):
 
     def test_wrong_role_missing_guard_moved_hub_and_changed_bake(self):
         from types import SimpleNamespace
-        trial_info = dict(case='keel',controls=[],parts=[])
+        trial_info = dict(case='keel',sourceSha256='recipe',controls=[],parts=[])
+        nodes = dict(tyre=node(position=(1.25,.75,1.75),mesh='tyre'),hub=node('tyre'),
+                     guard=node(position=(1.25,1.875,2.125),mesh='guard'),bolt=node('guard'),
+                     lip=node('guard',(0,.25,0)))
         self.src.with_suffix('.trial.json').touch()
         wheel = dict(id='wheel',node='tyre',mount='hub',profile=6,min=[4,0,4],turn=0,cells=[2,6,6])
         guard = dict(id='plate',node='guard',mount='bolt',profile=2,min=[4,7,7],turn=1,cells=[2,1,3])
         with patch.dict(sys.modules, trial=SimpleNamespace(verify=lambda _:trial_info),
-                        fit=SimpleNamespace(report=lambda data,snapshot: self.fail())):
+                        fit=SimpleNamespace(report=lambda data,snapshot: dict(summary="test"))):
             for parts, error in (([wheel], 'Missing stock'),([dict(wheel,profile=99)], 'needs game code'),
                                  ([dict(wheel,min=[5,0,4])], 'expected'),([wheel,guard],'Stale stock')):
                 trial_info['parts']=parts
                 with self.assertRaisesRegex(ValueError,error):
-                    trial.wheel_fit(self.src,{'tyre','hub','guard','bolt'},dict(stockSha256='bad'))
+                    trial.wheel_fit(self.src,nodes,dict(stockSha256='bad'))
+            # A study can name its controls freely. The actual hierarchy is binding.
+            self.assertEqual(trial.wheel_fit(self.src,nodes,None,dict(lift=1))['offset'],.25)
+            with self.assertRaisesRegex(ValueError,'lip'):
+                trial.wheel_fit(self.src,nodes,None,dict(guard=0))
+            nodes['tyre']['parent']='assembly'
+            with self.assertRaisesRegex(ValueError,'tyre'):
+                trial.wheel_fit(self.src,nodes,None)
+            nodes['tyre']['parent']=''
+            nodes['edge']=nodes.pop('lip')
+            with self.assertRaisesRegex(ValueError,'lip'):
+                trial.wheel_fit(self.src,nodes,None)

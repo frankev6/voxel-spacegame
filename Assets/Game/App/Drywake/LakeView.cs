@@ -375,12 +375,16 @@ namespace Game.App.Drywake
         int cursor;
         uint lastJetTick;
 
-        void Emit(Vector3 port,Vector3 axis,Vector3 velocity,float power,float radius,float t,int steps)
+        internal JetOutlets Sockets;
+
+        void Emit(Vector3 port,Vector3 axis,Vector3 velocity,float power,float radius,float t,int steps,
+            JetOutlets.Port socket=null)
         {
             if(power<=0 || !Sounding.Submerged(port)) return;
             var u=Vector3.Cross(axis,Abs(axis.y)>.88f?Vector3.right:Vector3.up).normalized;
             var v=Vector3.Cross(axis,u);
             int perTick=1+RoundToInt(6*power);
+            if(socket!=null) socket.Bubbles+=steps*perTick;
             for(int j=0;j<steps*perTick;j++)
             {
                 int k=cursor;
@@ -407,7 +411,11 @@ namespace Game.App.Drywake
                 {
                     var axis=-s.PackFlow.normalized;
                     for(int side=-1;side<=1;side+=2)
-                        Emit(TurbineTrail.Port(pack,side),axis,s.Diver.Velocity,.92f,.078f,t,steps);
+                    {
+                        var socket=Sockets?.Pack(side);
+                        Emit(socket?.Position ?? TurbineTrail.Port(pack,side),socket?.Direction ?? axis,
+                            s.Diver.Velocity,.92f,.078f,t,steps,socket);
+                    }
                 }
                 if(s.Tick%9<steps)
                     Emit(s.Diver.Position+Vector3.up*1.56f,Vector3.up,s.Diver.Velocity,.09f,.092f,t,1);
@@ -439,8 +447,10 @@ namespace Game.App.Drywake
                         power=1;
                     }
                     else continue;
-                    var port=ride.Root.TransformPoint(outlet);
-                    Emit(port,-ride.Root.TransformDirection(axis),ride.VelocityAt(port),power,.16f,t,steps);
+                    var socket=Sockets?.Jet(part);
+                    var port=socket?.Position ?? ride.Root.TransformPoint(outlet);
+                    Emit(port,socket?.Direction ?? -ride.Root.TransformDirection(axis),ride.VelocityAt(port),
+                        power,.16f,t,steps,socket);
                 }
             }
 

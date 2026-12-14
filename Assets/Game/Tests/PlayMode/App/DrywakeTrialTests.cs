@@ -42,7 +42,7 @@ namespace Game.Tests.PlayMode.App
         sealed class Study
         {
             public string file = "", sha = "", sourceSha256 = "";
-            public float span = 0, offset = 0;
+            public float span = 0, offset = 0, lift = 0;
             public TrialFit[] parts = null;
             public Frame[] frames = null;
         }
@@ -92,7 +92,7 @@ namespace Game.Tests.PlayMode.App
             player.enabled = false;
             target = new RenderTexture(Width,Height,24);
             lens.targetTexture = target;
-            bool motion=request.cases[0].frames?.Length>0;
+            bool motion=request.scenario=="outlets" || request.cases[0].frames?.Length>0;
             sheet = new Texture2D(Width/2*(motion ? 3 : request.cases.Length), motion ? Height : Height/2,
                                   TextureFormat.RGB24,false);
             foreach (var entry in request.cases)
@@ -111,6 +111,8 @@ namespace Game.Tests.PlayMode.App
                 {
                     if (request.scenario == "keel")
                         yield return Keel(prop.transform, entry, request.stockSha256);
+                    else if (request.scenario=="outlets")
+                        yield return Outlets(prop.transform,entry);
                     else
                     {
                         Assert.That(request.scenario, Is.EqualTo("yard"));
@@ -158,7 +160,7 @@ namespace Game.Tests.PlayMode.App
             }
         }
 
-        IEnumerator Capture(Vector3 eye,Vector3 aim,float fov)
+        IEnumerator Capture(Vector3 eye,Vector3 aim,float fov,string extra=null)
         {
             lens.transform.position=eye;
             lens.transform.LookAt(aim);
@@ -175,7 +177,8 @@ namespace Game.Tests.PlayMode.App
                 RenderTexture.active=target;
                 image.ReadPixels(new Rect(0,0,Width,Height),0,0);
                 image.Apply();
-                File.WriteAllBytes(Path.Combine(folder,$"{frame}.png"),image.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(folder,extra??$"{frame}.png"),image.EncodeToPNG());
+                if(extra!=null) yield break;
                 Graphics.Blit(target,tile);
                 RenderTexture.active=tile;
                 sheet.ReadPixels(new Rect(0,0,Width/2,Height/2),frame%3*(Width/2),sheet.height-(1+frame/3)*(Height/2));

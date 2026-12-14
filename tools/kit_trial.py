@@ -3,6 +3,7 @@ import argparse
 from contextlib import contextmanager
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -24,29 +25,75 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def stock_digest(path):
+    data = path.read_bytes()
+    if len(data) < 8 or data[:4] != b'DW02':
+        raise ValueError('Expected DW02 in Art.bytes. Run git lfs pull if this is a Git LFS pointer.')
+    return hashlib.sha256(data).hexdigest()
+
+
 def describe(model):
-    """Cheap sanity check before paying for an Editor. The importer validates the vertices."""
+    """Read the same parent-first hierarchy as the importer before paying for an Editor."""
     with model.open('rb') as f:
         magic, count = struct.unpack('<4sI', f.read(8))
         if magic != b'DWM1' or not 0 < count <= model.stat().st_size // 70:
             raise ValueError('Expected DWM1 meshes')
+        meshes = set()
         for _ in range(count):
-            f.read(f.read(1)[0])
+            key = f.read(f.read(1)[0]).decode('ascii')
             n, m = struct.unpack('<II', f.read(8))
+            if not key or key in meshes or n < 3 or m < 3 or m % 3:
+                raise ValueError(f'Invalid or duplicate mesh {key}')
+            meshes.add(key)
             f.seek(n*16+m*4, 1)
         nodes = json.load(f)['nodes']
-    seen = set()
+    seen = {}
     for node in nodes:
         key = node['name']
         if not key or key in seen or node['parent'] and node['parent'] not in seen:
             raise ValueError(f'Invalid or duplicate part {key}')
-        seen.add(key)
-    if sum(bool(n.get('mesh')) for n in nodes) != count:
-        raise ValueError('Mesh count differs from hierarchy')
+        seen[key] = node
+    if sorted(n['mesh'] for n in nodes if n.get('mesh')) != sorted(meshes):
+        raise ValueError('Mesh keys differ from hierarchy')
     return seen
 
 
-def wheel_fit(path, names, snapshot):
+def local(nodes, name, parent='', *, mesh=False, expected=None):
+    """Unity Find(name) here only resolves a direct child. Return its local metres."""
+    node = nodes.get(name)
+    if not node or node['parent'] != parent or (mesh and not node['mesh']):
+        raise ValueError(f'Expected {"mesh" if mesh else "node"} {name} directly under {parent or "root"}')
+    xyz = node['position']
+    if len(xyz) != 3 or not all(map(math.isfinite, xyz)):
+        raise ValueError(f'{name} / invalid position')
+    if expected is not None and math.dist(xyz, expected) >= .0001:
+        raise ValueError(f'{name} / position {xyz}, expected {expected}')
+    return xyz
+
+
+def bobbin_span(nodes, controls):
+    local(nodes, 'body')
+    span = local(nodes, 'wheel_R', 'body')[0]
+    if span <= 0:
+        raise ValueError('Grounded Bobbin needs a positive span')
+    local(nodes, 'wheel_R', 'body', expected=(controls.get('span',span),.16,0))
+    local(nodes, 'wheel_L', 'body', expected=(-span,.16,0))
+    local(nodes, 'cargo', 'body', expected=(0,.82,0))
+    return span
+
+
+def outlet_lift(nodes, controls):
+    local(nodes, 'pack')
+    for side in ('L','R'):
+        local(nodes, 'pack_'+side, 'pack')
+        local(nodes, 'jet_'+side, mesh=True)
+    lift = local(nodes, 'exhaust_R', 'jet_R')[1]
+    local(nodes, 'exhaust_L', 'jet_L', expected=(0,0,-.375))
+    local(nodes, 'exhaust_R', 'jet_R', expected=(0,controls.get('lift',lift),-.375))
+    return lift
+
+
+def wheel_fit(path, nodes, snapshot, controls=None):
     import trial
     if not path.with_suffix('.trial.json').is_file():
         raise ValueError('Visual only. Add fitting() to a stock profile or omit --vehicle')
@@ -61,12 +108,17 @@ def wheel_fit(path, names, snapshot):
         key = part['id']
         if profile not in slots:
             raise ValueError(f'{key} / needs game code or a supported slot for {profile}')
-        if part['node'] not in names or part['mount'] not in names:
-            raise ValueError(f'{key} / missing node or mount')
         expected = slots.pop(profile)
         for field, value in zip(('min','cells','turn'), expected):
             if part[field] != value:
                 raise ValueError(f"{key} / {field} {part[field]}, expected {value}")
+        center = [(a+b*.5)*.25 for a,b in zip(part['min'],part['cells'])]
+        local(nodes, part['node'], mesh=True, expected=center)
+        local(nodes, part['mount'], part['node'], expected=(0,0,0))
+        if profile == 2:
+            offset = local(nodes, 'lip', part['node'])[1]
+            if controls and 'guard' in controls and abs(controls['guard']*.25-offset) >= .0001:
+                raise ValueError(f'lip / offset {offset} m disagrees with guard control')
         bindings.append(dict(id=key, status='reused', profile=profile, mount=part['mount']))
     if slots:
         raise ValueError(f'Missing stock profile(s) {sorted(slots)}')
@@ -74,17 +126,14 @@ def wheel_fit(path, names, snapshot):
         raise ValueError('Stale stock snapshot')
     from fit import report
     result = report(data, snapshot)
-    offset = 0
-    for c in data['controls']:
-        if c['name']=='guard' and c['value']:
-            offset = c['value']*.25
-            bindings.append(dict(id='lip', status='changed', stockY=0, studyY=offset))
+    if abs(offset) > .0001:
+        bindings.append(dict(id='lip', status='changed', stockY=0, studyY=offset))
     print(f"{path.stem} · {result['summary']}",flush=True)
     return dict(parts=data['parts'],sourceSha256=data['sourceSha256'],bindings=bindings,
                 offset=offset,fit=result)
 
 
-def export(folder, source, variant, controls, index, vehicle, snapshot, poses):
+def export(folder, source, variant, controls, index, scenario, snapshot, poses):
     path = folder/f'{index}.dwmodel'
     cmd = [sys.executable, str(ROOT/'tools/pv'), str(source),
            *(f'{k}={v}' for k,v in controls.items()), '--variant', str(variant), '--unity', str(path)]
@@ -92,17 +141,18 @@ def export(folder, source, variant, controls, index, vehicle, snapshot, poses):
     with (folder/f'export-{index}.log').open('w') as log:
         settings = dict(os.environ,DRYWAKE_TRIAL_POSES=poses or '')
         subprocess.run(cmd, stdout=log, check=True, timeout=180,env=settings)
-    names = describe(path)
-    span = 0
-    if source.stem == 'bobbin' and variant == 2:
-        span = controls.get('span', .52)
-        if span <= 0 or not {'body','cargo','wheel_L','wheel_R'} <= names:
-            raise ValueError('Grounded Bobbin needs positive span, body, cargo and two wheel pivots')
-    extra = wheel_fit(path,names,snapshot) if vehicle else {}
+    nodes = describe(path)
+    extra = {}
+    if scenario == 'keel':
+        extra = wheel_fit(path, nodes, snapshot, controls)
+    elif scenario == 'outlets':
+        extra.update(outlets=True, lift=outlet_lift(nodes, controls))
+    elif source.stem == 'bobbin' and variant == 2:
+        extra['span'] = bobbin_span(nodes, controls)
     if poses:
         extra['frames'] = json.loads(path.with_suffix('.poses.json').read_text())
     return dict(file=f'Assets/KitTrial-{folder.name}/{path.name}', sha=digest(path),
-                controls=controls, span=span, exportSeconds=monotonic()-start, **extra)
+                controls=controls, exportSeconds=monotonic()-start, **extra)
 
 
 @contextmanager
@@ -144,13 +194,16 @@ def verify(folder, cases):
         raise ValueError('Requested trial missing or failed. Inspect tests.xml')
     if (folder/'receipt').read_text() != folder.name:
         raise ValueError('Stale Unity result')
-    count = 6 if 'frames' in cases[0] else len(cases)
+    count = 6 if 'frames' in cases[0] or cases[0].get('outlets') else len(cases)
     size = (1920,720) if count==6 else (640*count,360)
     for filename, expected in [('sheet',size)] + [(i,(1280,720)) for i in range(count)]:
         with (folder/f'{filename}.png').open('rb') as f:
             header = f.read(24)
-            if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',header[16:]) != expected:
+            if len(header) != 24 or header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',header[16:]) != expected:
                 raise ValueError(f'Unexpected frame {filename}')
+            f.seek(-12, 2)
+            if f.read() != bytes.fromhex('0000000049454e44ae426082'):
+                raise ValueError(f'Incomplete frame {filename}')
     return float(tests[0].get('duration','0'))
 
 
@@ -192,7 +245,7 @@ def main():
     cli.add_argument('study')
     cli.add_argument('controls',nargs='*',help='name=value or up to three paired revisions')
     mode = cli.add_mutually_exclusive_group()
-    mode.add_argument('--scene',choices=['yard'],default='yard')
+    mode.add_argument('--scene',choices=['yard','outlets'],default='yard')
     mode.add_argument('--vehicle',choices=['keel'],help='check the front-right fitting and guard')
     cli.add_argument('--snapshot',type=Path,help='read measured travel limits from a previous vehicle trial')
     cli.add_argument('--variant',type=int)
@@ -216,17 +269,19 @@ def main():
     print(f'{source.stem} · {scenario} · {folder}',flush=True)
     try:
         edits = pairs(args.controls)
-        if args.poses and (args.vehicle or len(edits)!=1):
+        if args.poses and (scenario!='yard' or len(edits)!=1):
             raise ValueError('Choose a single yard study for --poses')
-        if source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
+        if scenario == 'outlets' and len(edits) != 1:
+            raise ValueError('One revision per six-frame outlet trial')
+        if scenario=='yard' and source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
             edits = [dict(span=.52),dict(span=.64)]
         def git(*a):
             return subprocess.check_output(['git',*a], text=True).strip()
         request = dict(id=folder.name, subject=source.stem, source=digest(source), variant=variant,
-                       stockSha256=digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
+                       stockSha256=stock_digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
                        scenario=scenario, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
         snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else None
-        cases = [export(folder,source,variant,edit,i,args.vehicle,snapshot,args.poses) for i,edit in enumerate(edits)]
+        cases = [export(folder,source,variant,edit,i,scenario,snapshot,args.poses) for i,edit in enumerate(edits)]
         if args.vehicle:
             import trial
             for i in range(len(cases)):
@@ -235,6 +290,10 @@ def main():
             raise ValueError('Source changed during export, retry')
         (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
         result = {} if args.check else native(folder,cases)
+        if scenario=='outlets' and not args.check:
+            result['outlets'] = json.loads((folder/'outlets.json').read_text())
+            if (folder/'mix.wav').stat().st_size <= 44:
+                raise ValueError('Missing outlet audio')
         if args.vehicle and not args.check:
             measured = json.loads((folder/'snapshot.json').read_text())
             if measured['stockSha256'] != result['stockSha256']:
