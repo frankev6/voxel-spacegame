@@ -625,6 +625,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** One full-input dry pace between the old walk and sprint. No climb or extra lip assist. Keep normal stairs, jump, pack and wet thrust. Looking at a passenger on an empty vehicle selects its reachable nearby driver. Preserve distant and blocked cases. Show the same answer in the prompt. Distinguish playable mechanics, proposed designs, new hypotheses and Swarm measurements.
 - **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac player, asset audit, native drive, documentation check, offline browser and source coverage checks.
 
+### WLD-030 — Commentable design reviews and lighter capture
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-029
+- **Do:** Give the owner local Shift-click notes on the guide and reusable review pages. Separate test content from design, reduce capture and encoding cost, support preview budgets and evaluate Blender GPU dispatch without moving Unity to Swarm.
+- **Files:** Review tools, capture and encoding tools, field guide, worker guidance, proof, ledger and handoff.
+- **Acceptance criteria:** Open a review, Shift-click text or a diagram, save and reload. Keep the section, location and note available to the next worker. Handle failed writes without losing text. Exclude named test content from the guide. Use stills for visual reviews and short video when motion matters. Preserve full checks when needed and keep the simulation rate independent of footage.
+- **Tests:** Browser review, persistence and failure checks, guide content audit, guarded media comparison, preview tool checks and docs validation.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
