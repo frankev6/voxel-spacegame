@@ -21,7 +21,7 @@ struct Vertex {
     float4 position [[position]];
     float3 rgb [[flat]];
     uint group [[flat]];
-    float3 p;
+    float3 p, rest;
     float3 n [[flat]];
     float glow [[flat]];
 };
@@ -68,21 +68,32 @@ static float3 projectSun(float3 p,constant Camera& c){
     p=(p-c.origin.xyz-c.forward.xyz*c.sunlight.w)/c.origin.w;
     return float3(dot(p,u),dot(p,cross(u,n)),.5+dot(n,p)/6.);
 }
-vertex float4 sunVertex(uint index [[vertex_id]],const device Triangle* ts [[buffer(0)]],constant Camera& c [[buffer(1)]]) {
+vertex float4 sunVertex(uint index [[vertex_id]],const device Triangle* ts [[buffer(0)]],constant Camera& c [[buffer(1)]],
+                         const device float4x4* poses [[buffer(2)]]) {
     const device Triangle& t=ts[index/3];
     float3 p=index%3==0?float3(t.a):index%3==1?float3(t.b):float3(t.c);
-    return float4(projectSun(p,c),1);
+    float4x4 m = poses[t.group >> 2];
+    if (m[3].w == 0) return float4(0,0,2,1);
+    return float4(projectSun((m*float4(p,1)).xyz,c),1);
 }
-vertex Vertex sceneVertex(uint index [[vertex_id]],const device Triangle* ts [[buffer(0)]],constant Camera& c [[buffer(1)]]) {
+vertex Vertex sceneVertex(uint index [[vertex_id]],const device Triangle* ts [[buffer(0)]],constant Camera& c [[buffer(1)]],
+                         const device float4x4* poses [[buffer(2)]]) {
     const device Triangle& t=ts[index/3];
     float3 a=t.a,b=t.b,d=t.c;
-    Vertex v;
-    v.p=index%3==0?a:index%3==1?b:d;
+    Vertex v = {};
+    float4x4 m = poses[t.group >> 2];
+    if (m[3].w == 0) {
+        v.position = float4(0,0,2,1);
+        return v;
+    }
+    // Wear rides with the rest surface while lighting follows both rigid and stretched spans.
+    v.rest=index%3==0?a:index%3==1?b:d;
+    v.p=(m*float4(v.rest,1)).xyz;
     v.position=projectPoint(v.p,c);
-    v.n=normalize(cross(b-a,d-a));
+    v.n=normalize(cross((m*float4(b-a,0)).xyz,(m*float4(d-a,0)).xyz));
     if (dot(v.n,v.p-c.origin.xyz)>0) v.n=-v.n;
     uint k=t.paint;
-    v.group=t.group;
+    v.group=t.group & 3u;
     v.glow=float(k>0xffffffu);
     v.rgb=float3((k>>16)&255u,(k>>8)&255u,k&255u)/255.;
     return v;
@@ -114,11 +125,11 @@ fragment float4 scenePixel(Vertex v [[stage_in]],constant Camera& c [[buffer(1)]
     float spec=pow(saturate(dot(normalize(c.sun.xyz+view),n)),24.f);
     if(!sand)col+=rim*float3(.057,.15,.19)+spec*lit*float3(.33,.27,.22);
     // Dry mineral grit and localised primer showing through painted parts.
-    float2 patch=p.xy+p.z*float2(.63,1.63);
+    float2 patch=v.rest.xy+v.rest.z*float2(.63,1.63);
     float grit=noise(patch*3.)*.30+noise(patch*18.)*.35+noise(patch*78.)*.35;
     col*=1.+(grit-.52)*(sand?.31:.48);
     if (v.group==2) {
-        float streak=noise(float2(p.x+p.z*.69,p.y*.16)*26.);
+        float streak=noise(float2(v.rest.x+v.rest.z*.69,v.rest.y*.16)*26.);
         float chip=smoothstep(.686,.754,grit*.67+streak*.33);
         col=mix(col,float3(.26,.13,.12)*light,chip*.79);
         col+=.13*smoothstep(.85,.92,noise(patch*float2(6.,221.)));

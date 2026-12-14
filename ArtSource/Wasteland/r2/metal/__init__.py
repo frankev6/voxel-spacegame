@@ -1,4 +1,4 @@
-"""Optional Mac stills. Only the shared triangle mesh and palette cross this pipe."""
+"""Mac stills and rigid poses. Send the shared mesh only once per request."""
 import os
 from pathlib import Path
 import struct
@@ -110,27 +110,34 @@ def render(cameras, paints, paths, process=None):
     return draw(cameras, mesh, paths, process, start)
 
 
-def draw(cameras, mesh, paths, process, start):
+def draw(cameras, mesh, paths, process, start, poses=None, step=1):
     if not mesh:
         raise RuntimeError("no triangles")
-    header = struct.pack("<II", len(cameras), len(mesh)//44)
+    if poses is None:
+        poses = np.tile(np.eye(4), (len(cameras),1,1,1))
+    if not 1 <= len(cameras) <= 144 or len(poses) != len(cameras) or poses.shape[2:] != (4,4):
+        raise ValueError('Each frame requires one camera and a transform table')
+    if step not in (1,4) or (step != 1 and (height != 720 or paths)):
+        raise ValueError('Only a motion sheet can request reduced frames')
+    header = struct.pack("<IIII", len(cameras), len(mesh)//44, poses.shape[1], step)
+    prefix = header + b"".join(cameras) + poses.astype('<f4').swapaxes(-1,-2).tobytes()
     print(f"Exported {len(mesh)//44} triangles in {perf_counter()-start:.3f}s")
-    size = width * height * 3
+    size = width * height * 3 // step**2
     if process is None:
         with host() as once:
             try:
-                raw, _ = once.communicate(header + b"".join(cameras) + mesh, timeout=45)
+                raw, _ = once.communicate(prefix + mesh, timeout=45)
             except BaseException:
                 once.kill()
                 raise
             if once.returncode:
                 raise RuntimeError('Metal host failed')
     else:
-        process.stdin.write(header + b"".join(cameras))
+        process.stdin.write(prefix)
         process.stdin.write(mesh)
         process.stdin.flush()
-        raw = process.stdout.read(size * len(paths))
-    if len(raw) != size * len(paths):
+        raw = process.stdout.read(size * len(cameras))
+    if len(raw) != size * len(cameras):
         raise RuntimeError("incomplete RGB readback")
     for i, path in enumerate(paths):
         path.write_bytes(png(raw[i*size:(i+1)*size], width, height, 0 if process else 1))

@@ -79,3 +79,6 @@ def build(variant):
 
 if __name__ == '__main__':
     check()
+    from check_motion import compare, watch
+    compare()
+    watch()

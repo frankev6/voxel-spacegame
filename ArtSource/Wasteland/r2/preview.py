@@ -46,6 +46,7 @@ helpers = {}
 helper_roots = tuple(str(p) + os.sep for p in (here.parent, Path(source).parent))
 base_theme = {}
 last_grade = None
+motion = {}
 
 
 def elapsed():
@@ -144,6 +145,13 @@ def shared(code, values, output, content):
         import fit
         chunks = fit.inspect(recipe, options, chunks)
     if not only:
+        if options.get('poses'):
+            import pose_review
+            if watch and process is None:
+                process = metal.host()
+            pixels, details = pose_review.review(recipe, chunks, views[0], options, output, process)
+            motion.update(details)
+            return 'Metal', pixels
         sky = recipe.get('SKY', ('ffc39c', '287ac9', 'ffe2b7'))
         sun = V(recipe.get('SUN', (-.55, -.7, .8))).normalized()
         cameras = []
@@ -306,6 +314,9 @@ def take(content):
             print('Controls', out.name, values, flush=True)
             engine, raw = shoot(code, values, out, content)
             engines.append(engine)
+            if motion:
+                strips.append(raw)
+                continue
             rgb = read_cycles(out) if raw is None else np.frombuffer(raw, 'u1').reshape(-1,720,1280,3)
             # Views down, experiments across. Average rather than alias fine lines.
             step = 2 if len(views)*len(settings) == 1 else 4
@@ -321,7 +332,7 @@ def take(content):
                 if file.endswith('.py') and file.startswith(helper_roots) and file not in helpers:
                     helpers[file] = Path(file).stat().st_mtime_ns
         result = dict(sig, renderer='/'.join(dict.fromkeys(engines)), image=path.name,
-                      seconds=round(time.time()-float(started), 4), settings=settings, helpers=helpers)
+                      seconds=round(time.time()-float(started), 4), settings=settings, helpers=helpers, **motion)
         publish(result)
         print('READY', elapsed(), path, flush=True)
     except Exception as exc:

@@ -1,8 +1,8 @@
 # Drywake internal modeling and preview spec
 
-**WLD-034.** Write one Python recipe. Use [local previews](#short-feedback-loop) to choose the design and [transfer the selected parts to Unity](#send-a-subject-to-unity) from that same source. Blender is optional for older scenes and specialty lighting.
+Write one Python recipe. Use [local previews](#short-feedback-loop) to choose the design and [transfer the selected parts to Unity](#send-a-subject-to-unity) from that same source. Blender is optional for older scenes and specialty lighting.
 
-[SPEC-82](../../docs/specs/SPEC-82-authoring-tools.md) is the next implementation priority. Its trial runner, fit checks and motion commands are planned. Use the working commands here until each card lands.
+[SPEC-82](../../docs/specs/SPEC-82-authoring-tools.md) tracks the remaining tooling. For a working example, [check a wheel](#check-a-wheel) or [move a rig](#move-a-rig).
 
 ## What the author needs to see
 
@@ -137,9 +137,51 @@ tools/pv counterweight --unity Logs/station.dwmodel
 3. Edit the recipe and export again to the same path. On Mac add `--watch 120` for live preview and replacement on valid saves. Identical output leaves the file untouched. A broken edit leaves the last successful model in place. Check `--peek` for freshness. Restart after changing helpers. Stop a watch targeting Assets before tests, builds or other work requiring frozen inputs.
 4. The transfer supplies rigid visual parts, pigments, material classes and transforms. Unity owns rigging, animation, behaviour, collisions, voxel occupancy and breakage, block IDs, mass, attachment rules and network state. Build those on the imported visual. A prop alone is neither a functional fitting nor breakable terrain. Do a native check before accepting the result. Nothing in this command registers a new game item or changes the stock library.
 
+### Check a wheel
+
+Start from [Keel’s front right](studies/keel_wheel.py). The visual guard moves in 25 cm steps. Its mounting cells stay put. Lower it one step to reproduce a clash, restore it, then compare a [second tread](studies/marsh_wheel.py) on the same hub.
+
+```sh
+tools/pv keel_wheel guard=-1,0 --inspect fit --views 1 3
+tools/pv keel_wheel --inspect seat
+tools/pv marsh_wheel --inspect text
+tools/try keel_wheel guard=0,1 --vehicle keel --check
+```
+
+- View 3 zooms to the smallest sampled gap. Red marks a suspected overlap. Select layers separately with `--inspect cells,faces,axis,sweep`. Use `text` for CPU-only estimates. The report distinguishes trim overhang from moving rubber. The extra cell at Unity `(4,6,7)` is a deliberate failure probe.
+- For new geometry, keep `CASE = 'keel'` and call `fitting` after drawing each part. Give it a unique ID, existing profile and child socket at the fitting centre. Reuse the [slot transform and guard boxes](studies/keel_wheel.py). Override the tyre estimate with `rubber=(half_width, radius)` in metres for a different material. Raw `mesh()` works too. Keep fitting dimensions in **unturned** authoring cells. The turn comes from `at` once.
+- `--check` validates the export. Drop it to [drive and repair the disposable rig](../../docs/08-tools.md#disposable-unity-trials) under the Editor freeze. Give `--inspect fit` a measured `--snapshot "$run/snapshot.json"` from that run. The sweep is advisory. Unity decides whether the workshop accepts a part. Trial JSON stays under `Logs/` and a visual tread never changes physical contact.
+
+### Move a rig
+
+Inspect [Bobbin](studies/bobbin.py) on the ground. Change `span` and check that the pins still meet. For a stretching cable, inspect [Counterweight](studies/counterweight.py) with the tower fixed.
+
+```sh
+tools/pv bobbin span=.64 --variant 2 --poses fold
+tools/pv bobbin span=.64 --variant 2 --poses fold --frame 3
+tools/pv counterweight --variant 1 --poses lift
+tools/try bobbin --poses fold
+```
+
+Choose one design and camera. Metal uploads the triangles once and samples six poses at a locked framing. Read the 960 × 360 sheet left to right, then top to bottom. `--frame` starts at 1. Check `status.json` for pose times, camera and bytes uploaded. Use `--watch 90` while adjusting the driver. For timing, request `--movie` separately for up to six seconds at 720p and 24 fps.
+
+The last command checks rigid poses in Unity. Counterweight’s stretching lines stay in the local preview. Plain `--unity` exports the rest pose.
+
+For a named part `door`, add this driver to its recipe. Time runs from 0 to 1. Loops omit the duplicate endpoint. Each matrix acts in the named pivot’s local axes. [The sampler](r2/poses.py) starts from rest for every frame.
+
+```python
+MOTION = {'open': (1.2, False)}  # seconds, loop
+
+def poses(name, t):
+    from poses import hinge
+    return {'door': hinge((0, 0, 1), 105*t, limits=(0, 95))}
+```
+
+Use `rotor(axis, degrees)`, `slide(axis, metres)` or a direct 4 × 4 matrix. `two_link` gives nested joint rotations and missed distance in metres. Bind a cable with `SPANS = {'line': ('hook', 'anchor')}`. The sampler hides the line when its endpoints meet and rejects a second driver on the same node.
+
 ### Regression checks
 
-Under the guard run `python3 -m unittest discover -s ArtSource/Wasteland/r2`, `python3 ArtSource/Wasteland/r2/check_helpers.py` and on Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. The last one checks linked preview and export, invalid saves, recovery and no-op re-export. To prove actual Unity reimport, produce the two Bobbin files above then run the following with the Editor closed under the [normal guard and freeze](../../docs/08-tools.md#3-compile-and-test).
+Under the guard run `python3 -m unittest discover -s ArtSource/Wasteland/r2`, `python3 ArtSource/Wasteland/r2/check_helpers.py` and on Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. The last one checks linked preview and export, invalid saves, recovery and no-op re-export. For motion on Mac also run `python3 ArtSource/Wasteland/r2/check_motion.py`. To prove actual Unity reimport, produce the two Bobbin files above then run the following with the Editor closed under the [normal guard and freeze](../../docs/08-tools.md#3-compile-and-test).
 
 ```sh
 env DRYWAKE_STUDY="$PWD/Logs/bobbin.dwmodel" DRYWAKE_STUDY_EDIT="$PWD/Logs/bobbin-wide.dwmodel" tools/test.sh editmode DrywakeModelImporterTests

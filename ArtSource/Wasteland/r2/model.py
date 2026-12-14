@@ -139,9 +139,9 @@ def batches(*, subject_only=False, stock=False, rolled=True):
             yield owner, '918c7c' if exposed else color, edges
 
 
-def metal_mesh(chunks):
+def metal_mesh(chunks, owners=None):
     """The native shader takes one packed pigment and wear class per triangle."""
-    for _, color, verts in chunks:
+    for owner, color, verts in chunks:
         rgb, kind = surface(color)
         buf = np.empty((len(verts),11), dtype='<f4')
         for i in range(3):
@@ -149,4 +149,7 @@ def metal_mesh(chunks):
             p[:,0], p[:,1], p[:,2] = verts[:,i,0], verts[:,i,2], -verts[:,i,1]
         buf.view('<u4')[:,3] = int.from_bytes(rgb,'big') | ((kind == 1) << 24)
         buf.view('<u4')[:,7] = 1 if color in _rocks else 2 if color in _wear else 0
+        if owners:
+            # High bits select the transform. The low two bits retain the wear class.
+            buf.view('<u4')[:,7] |= owners.get(owner, 0) << 2
         yield buf.tobytes()

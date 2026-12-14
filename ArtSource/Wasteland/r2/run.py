@@ -56,6 +56,8 @@ def preview(args, cli, options=None):
         cli.error('Use --unity without views or watch for portable export')
     # Old studies that use Blender directly still get their original runner.
     direct = legacy(src)
+    if direct and (options or {}).get('poses'):
+        cli.error('Pose review uses a shared Python study')
     if direct and (export or inspect):
         cli.error('Use the shared modeling helpers for Unity export')
     standalone = renderer == 'fast' and not direct and (sys.platform == 'darwin' or only)
@@ -104,7 +106,8 @@ def preview(args, cli, options=None):
             print(next(s for s in reversed(result) if s.startswith('DRAFT Unity ')))
         for line in dict.fromkeys(s for s in result if s.startswith('FALLBACK ')):
             print(line)
-        print(f"{data['renderer']} {data['seconds']:.3f}s {dest/data['image']}")
+        file = 'motion.mp4' if options.get('movie') else data['image']
+        print(f"{data['renderer']} {data['seconds']:.3f}s {dest/file}")
         return
     for line in result:
         if line.startswith(('DRAFT ', 'FALLBACK ')):

@@ -1,5 +1,5 @@
 // Offscreen stills adapted from cth9191/cpp-motion-guide (MIT, see LICENSE).
-// One triangle upload, one camera buffer per view. Input comes from __init__.py.
+// One mesh, one camera and transform table per frame. Input comes from __init__.py.
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include <cstdio>
@@ -36,7 +36,7 @@ class Renderer {
     id<MTLTexture> color = nil, depth = nil, resolve = nil, atlas = nil;
     id<MTLRenderPipelineState> light = nil;
     id<MTLComputePipelineState> ink = nil;
-    id<MTLBuffer> triangles, readback;
+    id<MTLBuffer> triangles, poses, readback;
     std::vector<unsigned char> rgb = std::vector<unsigned char>(width * height * 3);
 
     id<MTLRenderPipelineState> pipeline(id<MTLLibrary> library, NSString* vertex, NSString* fragment) {
@@ -62,7 +62,7 @@ class Renderer {
         return texture;
     }
 
-    void draw(const Camera& c, NSUInteger size) {
+    void draw(const Camera& c, NSUInteger size, NSUInteger offset, unsigned step) {
         auto command = [queue commandBuffer];
         require(command != nil, "No Metal command buffer");
         auto z = [MTLRenderPassDescriptor renderPassDescriptor];
@@ -75,6 +75,7 @@ class Renderer {
         [sh setRenderPipelineState:light];
         [sh setDepthStencilState:depthTest];
         [sh setVertexBuffer:triangles offset:0 atIndex:0];
+        [sh setVertexBuffer:poses offset:offset atIndex:2];
         [sh setVertexBytes:&c length:sizeof(c) atIndex:1];
         [sh drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:NSUInteger(size)*3];
         [sh endEncoding];
@@ -97,6 +98,7 @@ class Renderer {
             [draw setDepthStencilState:depthTest];
             [draw setCullMode:MTLCullModeNone];
             [draw setVertexBuffer:triangles offset:0 atIndex:0];
+            [draw setVertexBuffer:poses offset:offset atIndex:2];
             const NSUInteger vertices = NSUInteger(size)*3;
             [draw setFragmentTexture:atlas atIndex:0];
             [draw setVertexBytes:&c length:sizeof(c) atIndex:1];
@@ -124,12 +126,25 @@ class Renderer {
         [command waitUntilCompleted];
         require(command.status == MTLCommandBufferStatusCompleted, "Metal command failed", command.error);
         const auto* rgba = static_cast<const unsigned char*>(readback.contents);
-        for (NSUInteger i=0;i<width*height;++i) {
-            rgb[3*i]   = rgba[4*i];
-            rgb[3*i+1] = rgba[4*i+1];
-            rgb[3*i+2] = rgba[4*i+2];
+        if (step == 1) {
+            for (NSUInteger i=0;i<width*height;++i) {
+                rgb[3*i]   = rgba[4*i];
+                rgb[3*i+1] = rgba[4*i+1];
+                rgb[3*i+2] = rgba[4*i+2];
+            }
+        } else {
+            // For the motion sheet average 4x4 blocks before the pipe.
+            for (NSUInteger y=0;y<height;y+=4) for (NSUInteger x=0;x<width;x+=4) {
+                unsigned sum[3] = {};
+                for (unsigned j=0;j<4;++j) for (unsigned i=0;i<4;++i) {
+                    const auto* pixel = rgba + ((y+j)*width+x+i)*4;
+                    for (int k=0;k<3;++k) sum[k] += pixel[k];
+                }
+                for (int k=0;k<3;++k) rgb[3*(y/4*(width/4)+x/4)+k] = sum[k] >> 4;
+            }
         }
-        if (std::fwrite(rgb.data(),1,rgb.size(),stdout) != rgb.size())
+        const auto bytes = rgb.size() / (step*step);
+        if (std::fwrite(rgb.data(),1,bytes,stdout) != bytes)
             throw std::runtime_error("Could not return RGB pixels");
     }
 
@@ -171,18 +186,27 @@ public:
     }
 
     void render() {
-        unsigned views, count;
-        Camera cameras[3];
-        require(std::fread(&views, sizeof(views), 1, stdin) && views && views <= 3 &&
+        unsigned views, count, slots, step;
+        Camera cameras[144];
+        require(std::fread(&views, sizeof(views), 1, stdin) && views && views <= 144 &&
                 std::fread(&count, sizeof(count), 1, stdin) && count &&
+                std::fread(&slots, sizeof(slots), 1, stdin) && slots && slots <= 65536 &&
+                std::fread(&step, sizeof(step), 1, stdin) && (step == 1 || (step == 4 && height == 720)) &&
                 std::fread(cameras, sizeof(Camera), views, stdin) == views, "Invalid preview header");
+        const size_t stride = slots * 16 * sizeof(float);
+        poses = [device newBufferWithLength:stride*views options:MTLResourceStorageModeShared];
+        require(poses && std::fread(poses.contents,stride,views,stdin) == views,"Invalid pose buffer");
         size_t bytes = count * triangleBytes;
         require(bytes <= device.maxBufferLength, "Too many triangles for Metal");
         triangles = [device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
         require(triangles != nil, "Could not allocate the triangle buffer");
         require(std::fread(triangles.contents, 1, bytes, stdin) == bytes, "Incomplete triangle data");
+        const auto* words = static_cast<const unsigned*>(triangles.contents);
+        for (size_t i=0; i<count; ++i)
+            require((words[i*11+7] >> 2) < slots, "Unknown transform slot");
+        std::fprintf(stderr, "GPU geometry uploads=1 bytes=%zu matrices=%zu frames=%u\n", bytes, stride*views, views);
         for (unsigned i = 0; i < views; ++i) {
-            @autoreleasepool { draw(cameras[i], count); }
+            @autoreleasepool { draw(cameras[i],count,i*stride,step); }
         }
         require(!std::fflush(stdout), "Preview pipe closed");
     }
