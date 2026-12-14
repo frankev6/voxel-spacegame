@@ -41,7 +41,13 @@ def indexed(chunks, millimetres=1):
     rows['normal'] = np.rint(normals * (127/np.maximum(length,1e-30))[:,None])[:,None,:]
     start = 0
     for color, verts in chunks:
-        rgb,kind = model.surface(color)
+        if color.startswith('~'):
+            # Keep both RGB555 endpoints intact. Color32.a in 128..191
+            # marks a paired pigment and carries the upper six payload bits.
+            word = model._metal_paint(color).to_bytes(4, 'big')
+            rgb,kind = word[1:],word[0]
+        else:
+            rgb,kind = model.surface(color)
         batch = rows[start:start+len(verts)]
         batch['color'] = tuple(rgb)
         batch['kind'] = kind

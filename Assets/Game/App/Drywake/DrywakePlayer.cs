@@ -42,6 +42,7 @@ namespace Game.App.Drywake
         LightStudy study;
         PlaygroundTour tour;
         ExpeditionView places;
+        MolterRig molter;
         LakeView lake;
         ExpeditionStudy inland;
         LakeStudy lakeStudy;
@@ -89,7 +90,7 @@ namespace Game.App.Drywake
             }
             else
 #endif
-                MarketWalk.Place(market,transform);
+                molter=MarketWalk.Place(market,transform);
             wardens = new WardenView(transform,eye.transform,models,Dust);
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
@@ -375,6 +376,10 @@ namespace Game.App.Drywake
             // Camera-facing effects need the same lens that draws this frame.
             study?.Lens(eye);
             inland?.Lens(eye);
+            molter?.Present(valley.Sim,blend);
+#if UNITY_EDITOR || DRYWAKE_WALK
+            walk?.Present(blend);
+#endif
             lake.Present(valley);
             places.Present(valley,blend);
             var at=building?valley.Pick(Aim(),PilotHud.Types[block],turn):default;

@@ -34,8 +34,9 @@ def shop(name):
         appraiser.build()
     elif name == 'molter':
         import molter
+        from molter_light import Tideglass
         molter.museum(staged=False)
-        molter.molter()
+        molter.molter(Tideglass())
         molter.counter()
     else:
         import merchant
@@ -63,7 +64,7 @@ if __name__ == '__main__':
         for name in names:
             with part(name):
                 shop(name)
-    if tuple(model.nodes) != names or any(parent for parent, _, _ in model.nodes.values()):
+    if tuple(key for key,(parent,_,_) in model.nodes.items() if not parent) != names:
         raise ValueError('Each complete shop must be a single root.')
     data = transfer.encode(model.batches(stock=True, rolled=False))
     transfer.save(dest, data)

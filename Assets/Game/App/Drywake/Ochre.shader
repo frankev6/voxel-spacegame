@@ -152,6 +152,29 @@ Shader "Drywake/Ochre"
                     lerp(hash(float3(id+float2(0,1),5)),hash(float3(id+1.,5)),f.x),f.y);
             }
 
+            // Same RGB555 pair and angle response as draft.metal. All four
+            // bytes of Color32 carry payload, including six bits of the kind.
+            float3 Tideglass(float4 packedColor, float3 world, float3 local, float3 n, float3 view)
+            {
+                uint4 bytes = (uint4)round(packedColor * 255.);
+                uint k = (bytes.a << 24) | (bytes.r << 16) | (bytes.g << 8) | bytes.b;
+                float3 mint = float3((k>>25)&31u,(k>>20)&31u,(k>>15)&31u)/31.;
+                float3 violet = float3((k>>10)&31u,(k>>5)&31u,k&31u)/31.;
+
+                // One lateral sweep across every independently posed fan and
+                // limb. Convert MarketWalk stop four back to authored metres.
+                float3 shell = (world-float3(218.,6.,-358.))*.265;
+                float2 uv = local.xy + local.z*float2(.63,1.63);
+                float grit = .30*duneNoise(uv*3.)+.35*duneNoise(uv*18.)+.35*duneNoise(uv*78.);
+                float facing = saturate(dot(n,view));
+                float shear = .124*sin(dot(shell,float3(2.1,3.3,1.7)))+.07*(grit-.5);
+                float phase = view.x+.13*shell.x+.15*(1.-facing)+shear;
+                float peak = 1.-smoothstep(0.,.24,abs(phase-.047));
+                float3 tint = lerp(mint,violet,smoothstep(-.51,.54,phase));
+                float film = .68+.26*facing+.22*(grit-.5);
+                return tint*(film+.17*peak)+.19*peak*min(mint,violet);
+            }
+
             // Components are the mineral tint, ripple slope, dark chips and glints.
             float4 duneRelief(float2 xz,float compact,float3 view,float3 light,float d)
             {
@@ -480,6 +503,14 @@ Shader "Drywake/Ochre"
                         col+=alloy*float3(.177,.072,.023)*copper*(.81+.28*dusk);
                         col+=alloy*lerp(float3(.017,.073,.119),float3(.014,.193,.274),night)*blue;
                     }
+                }
+                if ((kind & 192) == 128)
+                {
+                    // The study mixes display colours. Decode once before the
+                    // atmospheric passes and keep the normal emission protection.
+                    pigment=pow(max(0.,Tideglass(i.color,i.pos,q,n,v)),2.2);
+                    col=pigment*1.72;
+                    kind=1;
                 }
                 float haze=1.-exp2(-.00018*max(0.,d-14.)*pow(d,.35)-.33*smoothstep(15.,150.,d));
                 float cavern=smoothstep(206.,231.,i.pos.z)*(1.-smoothstep(282.,311.,i.pos.z))*

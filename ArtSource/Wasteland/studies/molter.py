@@ -1,7 +1,8 @@
 """The Museum of Previous Selves. Preview tools/pv molter walk=0 --views 1 2."""
 from math import sin, cos, pi
 from random import Random
-from studio import V, at, mesh, beam, box, rod, brass, light, steel, iron, paint, trim
+from contextlib import nullcontext
+from studio import V, at, part, mesh, beam, box, rod, brass, light, steel, iron, paint, trim
 from pilots import stroke, oval, lock
 import merchant
 
@@ -29,9 +30,10 @@ def scale_ring(p,size,c,turn=0):
                bands=((1.75,TIDE),(2,VEIL),(2.25,JADE),(2.5,PEARL),(3,VIOLET)))
 
 
-def lens(side, x, y, z, size, aperture, warm):
+def lens(side, x, y, z, size, aperture, warm, index):
     # Nested cups follow the curve of the brow. The pupil slides under the lids.
-    with at((side*x,y,z),(0,-.18*side,.125*x*side),size):
+    eye=2*index+int(side>0)
+    with at((side*x,y,z),(0,-.18*side,.125*x*side),size), part(f'eye{eye}'):
         oval((0,.14,0),(1.19,.69,1.06),MID,n=20)
         oval((0,0,0),(1.12,.57,.95),DARK,n=20)
         oval((0,-.26,0),(.99,.38,.87),'bf411e' if warm else VEIL,n=24)
@@ -43,7 +45,8 @@ def lens(side, x, y, z, size, aperture, warm):
             rod((r*cos(t),-.637,r*.88*sin(t)),(.91*cos(t),-.488,.79*sin(t)),
                 .016 if j%3 else .029,OCHRE if warm else TIDE,5,.009)
         u=.366*DESIGN['walk']-.108*side
-        with at((u,-.711+.12*u*u,-.112+.128*DESIGN['walk']),(0,-.302,0)):
+        pupil=(u,-.711+.12*u*u,-.112+.128*DESIGN['walk'])
+        with part(f'pupil{eye}',pupil), at(pupil,(0,-.302,0)):
             oval((0,0,0),(.335,.085,.625),'+ffae39' if warm else COLD,n=18)
             oval((0,-.049,0),(.245,.086,.599),DARK,n=20)
             oval((.117,-.128,.219),(.073,.023,.095),light,n=10)
@@ -124,7 +127,9 @@ def mask(light=None):
         # Paired fans open outwards. The younger shell is still jade at the base.
         for s in BOTH:
             for j,(x,h,r) in enumerate(((1.13,1.12,1.17),(.97,1.39,.82),(.773,1.46,.49),(.434,1.19,.28))):
-                nacre((s*x,-.201+.034*j,.23),(.277,s*r,-.195*s),.381,h+.11*s,.33*s,old=j==0,light=light)
+                hinge=(s*x,-.201+.034*j,.23)
+                with part(f'fan{2*(3-j)+int(s>0)}',hinge):
+                    nacre(hinge,(.277,s*r,-.195*s),.381,h+.11*s,.33*s,old=j==0,light=light)
             for j in range(4):
                 x=.288+.324*j
                 nacre((s*x,-.497+.119*j,.371-.021*j),(.231,s*(.34+.16*j),.07*s),
@@ -141,10 +146,10 @@ def mask(light=None):
                              (.015,.019,.017),BONE if k else GOLD,n=8)
                     stroke([(-.07*s,-.242,-.05,.015),(.026*s,-.308,-.179,.042),
                             (.039*s,-.337,-.32,.01)],GOLD,n=8,samples=3)
-            lens(s,.359,-.471,0,.302,.679,True)
-            lens(s,.892,-.357,.027,.182,.625,False)
-            lens(s,1.248,-.11,.084,.157,.432,False)
-            lens(s,1.502,.057,.189,.126,.231,False)
+            lens(s,.359,-.471,0,.302,.679,True,0)
+            lens(s,.892,-.357,.027,.182,.625,False,1)
+            lens(s,1.248,-.11,.084,.157,.432,False,2)
+            lens(s,1.502,.057,.189,.126,.231,False,3)
             # The brow sweeps up and away instead of following the shell behind.
             stroke([(s*.011,-.504,.28,.066),(s*.33,-.632,.423,.144,.137),
                     (s*.775,-.516,.363,.119,.174),(s*1.261,-.211,.424,.14,.113),
@@ -185,12 +190,12 @@ def mask(light=None):
                     oval(tip,(.039,.033,.059),GLINT,n=10)
 
 
-def living_relic(p,w,col=EMBER,growth=.68):
+def living_relic(p,w,col=EMBER,growth=.68,opens=False):
     with at(p,scale=w):
         # Captive seed, with six filaments boring through a brass lock.
         oval((0,0,.224),(.311,.32,.584),col,n=12)
         for k in range(6):
-            with at(rot=(0,0,pi*k/3)):
+            with at(rot=(0,0,pi*k/3)), part(f'petal{k}',(0,0,-.273)) if opens else nullcontext():
                 stroke([(0,0,-.273,.056),(0,.296,.032,.119),
                         (.182,.299,.587,.052),(.092,.062+growth**3*.27,.766+growth*(.407+.16*sin(k)),.004)],
                        WINE if k%2 else VEIL,n=10,samples=4,bands=((1.5,TIDE),(2,JADE),(2.5,PEARL)))
@@ -208,12 +213,16 @@ def living_relic(p,w,col=EMBER,growth=.68):
             box((0,-.333,-.242),(.19,.11,.158),GOLD,.024)
 
 
-def feeder(knots,size,light=None):
+def feeder(knots,size,light=None,start=0,end=None):
     # Overlapping chitin lips slide over a continuous strand of muscle.
     n=len(knots)-1
     widths=[size*(1-.75*i/n) for i in range(n+1)]
-    stroke([(*p,w) for p,w in zip(knots,widths)],RASPBERRY,n=15,samples=4)
-    for j,(a,b) in enumerate(zip(knots,knots[1:])):
+    # Each hinged section owns the muscle up to the next overlapping cuff.
+    if end is None:
+        end=n
+    stroke([(*knots[i],widths[i]) for i in range(start,end+1)],RASPBERRY,n=15,samples=4)
+    for j in range(start,end):
+        a,b=knots[j:j+2]
         a,b=V(a),V(b)
         v=b-a
         w=widths[j]
@@ -245,6 +254,8 @@ def feeder(knots,size,light=None):
             light.limb(surface,w,j)
         lock(a.lerp(b,.09),a+V((w*.71,-w*1.4,w*1.8))-.09*v,w*.406,
              BONE,bow=(0,-.026,0),bands=((1.5,GOLD),))
+    if end<n:
+        return
     with at(knots[-1],scale=size):
         for k in range(3):
             with at(rot=(0,0,2*pi*k/3)):
@@ -301,13 +312,24 @@ def molter(light=None):
            3.611+1.789*sin(3.66*t)+.123*sin(18*t))
         lock(a,b,.446-.11*t,MID,(-.217,-.198,.216),flat=.89,
              bands=((1,TIDE),(1.6,VIOLET),(2,VEIL),(2.5,JADE)))
-    mask(light)
+    with part('face',(-.26,-.91,2.005)):
+        mask(light)
     # One arm tends the second tray. The outside elbow of the presenting
     # arm rises free of the body. Its three fingers cup a living seed by its cap.
-    feeder([(1.716,-.006,2.277),(2.42,-.456,2.826),(3.15,-.767,2.42),
-            (3.214,-1.047,1.926),(2.783,-1.27,1.57),(2.122,-1.449,1.446),
-            (1.87,-1.61,1.169)],.24,light)
-    living_relic((1.87,-1.61,.903),.271,EMBER)
+    arm=[(1.716,-.006,2.277),(2.42,-.456,2.826),(3.15,-.767,2.42),
+         (3.214,-1.047,1.926),(2.783,-1.27,1.57),(2.122,-1.449,1.446),
+         (1.87,-1.61,1.169)]
+    if light:
+        feeder(arm,.24,light,end=3)
+        with part('offer',arm[3]):
+            feeder(arm,.24,light,start=3,end=5)
+            with part('wrist',arm[5]):
+                feeder(arm,.24,light,start=5)
+                with part('seed',(1.87,-1.61,1.169)):
+                    living_relic((1.87,-1.61,.903),.271,EMBER,opens=True)
+    else:
+        feeder(arm,.24)
+        living_relic((1.87,-1.61,.903),.271,EMBER)
     feeder([(-1.356,-.065,2.482),(-2.525,-.449,2.977),(-3.191,-.762,2.624),
             (-3.236,-1.018,1.786),(-2.651,-1.372,1.323),(-1.827,-1.63,1.347),
             (-1.161,-1.79,1.235),(-.938,-1.846,1.095)],.303,light)

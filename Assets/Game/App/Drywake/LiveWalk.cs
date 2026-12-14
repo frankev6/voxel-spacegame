@@ -16,6 +16,7 @@ namespace Game.App.Drywake
             internal long Stamp;
             internal MarketWalk Stop;
             internal GameObject Root;
+            internal MolterRig Molter;
             internal Bounds Box;
         }
 
@@ -68,6 +69,11 @@ namespace Game.App.Drywake
             return true;
         }
 
+        internal void Present(float blend)
+        {
+            foreach (var slot in slots) slot.Molter?.Present(valley.Sim,blend);
+        }
+
         void Load(int i)
         {
             var slot=slots[i];
@@ -83,6 +89,11 @@ namespace Game.App.Drywake
                     slot.Stop=MarketWalk.Stop(slot.Preset);
                     root.transform.SetLocalPositionAndRotation(slot.Stop.Origin,Quaternion.Euler(0,slot.Stop.Yaw+180,0));
                     root.transform.localScale=Vector3.one*slot.Stop.Scale;
+                    if (slot.Preset==4)
+                    {
+                        var shop=root.transform.GetChild(0);
+                        slot.Molter=shop.Find("face")?new MolterRig(shop):null;
+                    }
                 }
                 else
                 {

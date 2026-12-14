@@ -36,7 +36,7 @@ namespace Game.App.Drywake
             _ => throw new System.ArgumentOutOfRangeException(nameof(i))
         };
 
-        internal static void Place(GameObject model,Transform parent)
+        internal static MolterRig Place(GameObject model,Transform parent)
         {
             var market=Object.Instantiate(model,parent,false).transform;
             for(int i=1;i<=Count;i++)
@@ -46,6 +46,7 @@ namespace Game.App.Drywake
                 shop.SetLocalPositionAndRotation(stall.Origin,Quaternion.Euler(0,stall.Yaw+180,0));
                 shop.localScale=Vector3.one*stall.Scale;
             }
+            return new MolterRig(market.Find("molter"));
         }
 
         // A graded apron, with the gravity well open below its bridge.

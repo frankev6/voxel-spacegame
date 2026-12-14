@@ -26,13 +26,28 @@ class TransferTests(unittest.TestCase):
             np.testing.assert_array_equal(rows['kind'],kind)
             np.testing.assert_array_equal(rows['color'],[[255,224,162]]*3)
 
-    def test_metal_only_angle_colour_keeps_both_endpoints_and_owner(self):
+    def test_angle_colour_keeps_both_endpoints_and_owner(self):
         verts = np.array([[(0.,0.,0.),(1.,0.,0.),(0.,1.,0.)]])
         chunk = next(model.metal_mesh([('plate','~ff00ff:00ff00',verts)], {'plate':7}))
         self.assertEqual(struct.unpack_from('<I',chunk,12)[0], 0x80000000 | (31<<25) | (31<<15) | (31<<5))
         self.assertEqual(struct.unpack_from('<I',chunk,28)[0], 7<<2)
         with self.assertRaisesRegex(ValueError,'iridescent'):
             next(model.metal_mesh([('plate','~ff00ff',verts)]))
+
+    def test_paired_pigment_survives_unity_vertex_layout(self):
+        # The importer reads R, G, B, kind before the three padding bytes.
+        verts = np.array([[(0.,0.,0.),(1.,0.,0.),(0.,1.,0.)]])
+        for key in ('~37ffcb:984bff','~9bffe7:65baff','~000000:000000','~ffffff:ffffff'):
+            chunk = next(model.metal_mesh([('plate',key,verts)]))
+            expected = struct.unpack_from('<I',chunk,12)[0]
+            n,_,body = transfer.indexed([(key,verts)])
+            self.assertEqual(n,3)
+            for i in range(n):
+                r,g,b,kind = struct.unpack_from('4B',body,i*16+9)
+                self.assertEqual(kind & 192,128)
+                self.assertEqual((kind<<24) | (r<<16) | (g<<8) | b,expected)
+        with self.assertRaisesRegex(ValueError,'iridescent'):
+            transfer.indexed([('~ff00ff',verts)])
 
     def test_render_and_export_share_the_same_corners(self):
         with shapes.at((0,2,3), (0,0,pi/2), 2), model.part('base'):

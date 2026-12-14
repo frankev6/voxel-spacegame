@@ -9,18 +9,21 @@ namespace Game.App.Drywake
     internal sealed class DrywakeProof
     {
         readonly string folder;
-        readonly bool film, markets;
+        readonly bool film, markets, molter;
         internal readonly int Width, Height, StepsPerFrame;
         int frame, state, seconds;
         bool exchange, crossed, secondLens, resetForRun;
+        bool left, right;
+        int nearFrames;
         float air;
-        internal bool Hide => frame>2;
+        internal bool Hide => molter || frame>2;
         internal bool Hidden;
         DrywakeProof(string path,string[] args)
         {
             folder=path;
-            markets=Array.IndexOf(args,"-drywakeMarkets")>=0;
-            film=!markets && Array.IndexOf(args,"-drywakeFilm")>=0;
+            molter=Array.IndexOf(args,"-drywakeMolter")>=0;
+            markets=!molter && Array.IndexOf(args,"-drywakeMarkets")>=0;
+            film=!molter && !markets && Array.IndexOf(args,"-drywakeFilm")>=0;
             bool draft=Array.IndexOf(args,"-drywakeDraft")>=0;
             bool review=!film && Array.IndexOf(args,"-drywakeReview")>=0;
             Width=draft ? 960 : review ? 1920 : 1280;
@@ -33,6 +36,7 @@ namespace Game.App.Drywake
         internal static DrywakeProof Begin(string[] args)
         {
             int i=Array.IndexOf(args,"-drywakeProof");
+            if (i<0) i=Array.IndexOf(args,"-drywakeMolter");
             return i>=0 && i+1<args.Length ? new DrywakeProof(args[i+1],args) : null;
         }
 
@@ -40,6 +44,12 @@ namespace Game.App.Drywake
         {
             var s=valley.Sim;
             frame++;
+            if (molter)
+            {
+                first=true;
+                MolterRoute(valley,ref yaw,ref pitch);
+                return;
+            }
             if (markets)
             {
                 MarketRoute(valley,ref yaw,ref pitch);
@@ -159,6 +169,63 @@ namespace Game.App.Drywake
                 }
                 if (state<4 && s.Tick>950) { End(false,"handoff "+state+" at "+s.Diver.Position+" "+s.Message); return; }
             }
+        }
+
+        // -drywakeMolter <folder>. Walk from shortcut four before recording.
+        // Keep the helmet aimed between the crown and the offered seed.
+        void MolterRoute(Valley valley,ref float yaw,ref float pitch)
+        {
+            var sim=valley.Sim;
+            var stop=MarketWalk.Stop(4);
+            string trace=Path.Combine(folder,"gaze.tsv");
+            if (frame==1)
+            {
+                if (!sim.VisitMarket(4)) { End(false,"Molter approach obstructed"); return; }
+                File.WriteAllText(trace,"frame\ttick\tx\ty\tz\tyaw\tpitch\tgrounded\n");
+                File.WriteAllText(Path.Combine(folder,"gaze.fps"),"15\n");
+            }
+            int shot=frame-9;
+            if (shot<0)
+            {
+                yaw=stop.Yaw;
+                pitch=-15;
+                for (int i=0;i<57;i++) valley.Step(new DriveInput { Yaw=yaw, Throttle=1 });
+                return;
+            }
+            var at=sim.Diver.Position-stop.Origin;
+            if (shot==132)
+            {
+                bool settled=sim.OnFoot && sim.DiverGrounded && Mathf.Abs(at.x)<1 && Mathf.Abs(at.z-15.4f)<1;
+                End(left && right && nearFrames>=75 && settled,
+                    $"Molter walk left={left} right={right} nearFrames={nearFrames} settled={settled}");
+                return;
+            }
+
+            // Let the offer start before crossing. Steer towards a shallow arc
+            // through the actual foot solver and pause at the centre on return.
+            for (int i=0;i<StepsPerFrame;i++)
+            {
+                float t=(shot*StepsPerFrame+i)*DriveSimulation.TickDelta;
+                float x=6.2f*Mathf.Sin(2*Mathf.PI*Mathf.InverseLerp(2.6f,8,t));
+                var delta=new Vector3(x-at.x,0,15.4f-.032f*x*x-at.z);
+                var move=Quaternion.Euler(0,-yaw,0)*Vector3.ClampMagnitude(delta,1);
+                valley.Step(new DriveInput { Yaw=yaw, Steer=move.x, Throttle=move.z });
+                at=sim.Diver.Position-stop.Origin;
+                yaw=180+Mathf.Atan2(at.x+.45f,at.z-3.45f)*Mathf.Rad2Deg;
+            }
+            float range=new Vector2(at.x+.45f,at.z-3.45f).magnitude;
+            pitch=-Mathf.Atan2(5.6f,range)*Mathf.Rad2Deg;
+            if (shot==0 && Mathf.Abs(at.z-24)>2) { End(false,"Molter approach short at "+at); return; }
+            if (sim.DiverGrounded && at.z>12 && at.z<17)
+            {
+                nearFrames++;
+                left|=at.x>5;
+                right|=at.x< -5;
+            }
+            var p=sim.Diver.Position;
+            File.AppendAllText(trace,FormattableString.Invariant(
+                $"{shot}\t{sim.Tick}\t{p.x:F3}\t{p.y:F3}\t{p.z:F3}\t{yaw:F2}\t{pitch:F2}\t{sim.DiverGrounded}\n"));
+            Snap($"gaze{shot:D4}");
         }
 
         void MarketRoute(Valley valley,ref float yaw,ref float pitch)
