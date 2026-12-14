@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 131 | 14 | 0 | 1 | 123 | 1 | 270 | 16 |
+| M4 | 128 | 17 | 0 | 1 | 123 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -602,9 +602,9 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | DEV-034 | The district map: teleport between playable places (ADR-0125) | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-028, HUD-016, EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-12-01 | 7a3e0c7b | Daniel's request 2026-12-01; compile clean in the Editor; Daniel checked it: "works great, merge the changes to main" |
 | TST-010 | Owner-directed performance audit and comparative evidence | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-001 | yes | done | lead (gpt-6-astra) | 2026-11-06 | ef1e4d5c | Parallel audit and raw evidence in docs/performance/2026-11-audit.md; rendered capture valid, no FPS speedup claim |
 | TST-011 | Integrated gameplay FPS and end-to-end loading optimization | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-010 | yes | in-progress | lead (gpt-6-astra) | 2026-11-06 |  | Owner correction: actual FPS/game load time; earlier subsystem wins insufficient |
-| KIT-001 | Declare a functional study against an existing profile | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | todo |  |  |  |  |
-| KIT-002 | Replace the throwaway Unity stage | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | todo |  |  |  |  |
-| KIT-003 | Record the cost of a real authoring change | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | WLD-034 | yes | todo |  |  |  |  |
+| KIT-001 | Declare a functional study against an existing profile | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Wheel profile, guard and signed bounds. |
+| KIT-002 | Replace the throwaway Unity stage | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Paired native Bobbin stage and cleanup. |
+| KIT-003 | Record the cost of a real authoring change | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | WLD-034 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Measure the original workflow and freeze comparison cases. |
 | KIT-004 | Inspect occupancy and motion before launching Unity | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-001 | no | todo |  |  |  |  |
 | KIT-005 | Close the loop on a stock Keel | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-002, KIT-004 | no | todo |  |  |  |  |
 | KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | no | todo |  |  |  |  |
