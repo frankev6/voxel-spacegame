@@ -27,6 +27,7 @@ namespace Game.App.Drywake
             Height=Width*9/16;
             StepsPerFrame=film && Array.IndexOf(args,"-drywakeFilm15")<0 ? 2 : 4;
             Directory.CreateDirectory(folder);
+            if (markets) Directory.CreateDirectory(Path.Combine(folder,"molter"));
             Application.runInBackground=true;
         }
         internal static DrywakeProof Begin(string[] args)
@@ -182,6 +183,13 @@ namespace Game.App.Drywake
             }
             else valley.Step(new DriveInput { Yaw=yaw });
             if (step==4) Snap(index+"-approach");
+            // Reuse the same walk and shoulder camera. Turn back only after the counter shot.
+            if (index==4)
+            {
+                if (step==9) { pitch=-17; Snap(Path.Combine("molter","path")); }
+                if (step==12) Snap(Path.Combine("molter","hero"));
+                if (step==16) { yaw=stop.Yaw-180; pitch=-10; Snap(Path.Combine("molter","reverse")); }
+            }
             if (step!=15) return;
             Vector3 at=sim.Diver.Position;
             File.AppendAllText(Path.Combine(folder,"walk.txt"),stop.Name+" "+at+" ground="+sim.DiverGrounded+"\n");

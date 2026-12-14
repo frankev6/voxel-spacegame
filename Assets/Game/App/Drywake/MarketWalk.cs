@@ -28,7 +28,7 @@ namespace Game.App.Drywake
             1 => new("The Inverted",-185,-323,21,-17),
             2 => new("The Tenant",-19,-348,79,-15,19.75f,.265f*.882f),
             3 => new("The Appraiser",100,-358,76,6,-15.5f),
-            4 => new("The Molter",218,-358,81,-6),
+            4 => new("The Molter",218,-358,81,-11),
             5 => new("Underbite",-60,-230,23,-16),
             6 => new("Snip",-20,-230,23,-17),
             7 => new("Tassel",20,-230,23,-14),
