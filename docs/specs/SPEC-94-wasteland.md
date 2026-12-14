@@ -773,6 +773,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Enter stop four and walk towards the counter. See the crest open and the merchant offer the seed. Walk across the counter. Eyes lead the face and respond to player position independently of camera orbit. Tideglass changes hue with view. Walk away or behind the merchant and see a bounded return to rest. No disconnected arms, motion of the old shells or changes to interaction, blocking or the other merchants.
 - **Tests:** Inspect the rig export, pose bounds and player targeting. Compile and exercise market tests. Inspect a short moving native player proof. Keep this a visual interaction without adding a trading system.
 
+### WLD-046 — Give the Molter room to move
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-045
+- **Do:** Correct the head cutting through the living body when tracking the Diver. Give the mantle, feelers and feeding arms independent motion with convincing joints and attached stock. Keep the Tideglass look, gaze, greeting and seed offer.
+- **Files:** Molter source and packed model, Drywake presentation, tests and capture, playtest record and handoff.
+- **Acceptance criteria:** Walk across stop four at helmet height and close to the counter, then wait. The eye line and moving crest clear the shell. The head has a connected throat. Breathing travels along the gills. The arms and soft tissue have distinct actions between offers. The museum, supporting geometry and other merchants stay fixed. Check for detached pieces, clipping and sudden resets when the player leaves.
+- **Tests:** Inspect the packed geometry, compare the other merchants, check extreme tracking and idle attachment, compile, run focused tests and inspect native moving footage and the normal route.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
