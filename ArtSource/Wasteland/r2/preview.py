@@ -146,6 +146,11 @@ def shared(code, values, output, content):
         chunks = fit.inspect(recipe, options, chunks)
     if not only:
         if options.get('poses'):
+            if options.get('trace'):
+                import trial
+                # Match the exporter before loading review-only helpers.
+                options['sourceSha256'] = trial.source_digest(trial._inputs(Path(source)))
+                options['modelSha256'] = hashlib.sha256(transfer.encode(chunks)).hexdigest()
             import pose_review
             if watch and process is None:
                 process = metal.host()

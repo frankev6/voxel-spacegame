@@ -104,7 +104,7 @@ def preview(args, cli, options=None):
             raise SystemExit(f"{data['error']}\nLog {logfile}")
         if export:
             print(next(s for s in reversed(result) if s.startswith('DRAFT Unity ')))
-        for line in dict.fromkeys(s for s in result if s.startswith('FALLBACK ')):
+        for line in dict.fromkeys(s for s in result if s.startswith(('FALLBACK ', 'TRACE '))):
             print(line)
         file = 'motion.mp4' if options.get('movie') else data['image']
         print(f"{data['renderer']} {data['seconds']:.3f}s {dest/file}")

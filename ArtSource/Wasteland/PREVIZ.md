@@ -179,6 +179,17 @@ def poses(name, t):
 
 Use `rotor(axis, degrees)`, `slide(axis, metres)` or a direct 4 × 4 matrix. `two_link` gives nested joint rotations and missed distance in metres. Bind a cable with `SPANS = {'line': ('hook', 'anchor')}`. The sampler hides the line when its endpoints meet and rejects a second driver on the same node.
 
+### Replay a recorded suspension stroke
+
+Use the run folder from `tools/try keel_wheel guard=0,1 --vehicle keel` as `run`. Select the matching design. Each trial records contact, steering, loss and replacement at 60 Hz. Replay reads the trace without launching the game.
+
+```sh
+tools/pv keel_wheel --trace "$run/turn.json"
+tools/pv keel_wheel guard=1 --trace "$run/turn-1.json" --frame 60
+```
+
+The [replay](r2/trace_pose.py) checks every recorded tick and supplied half step against Unity’s rig-local transforms. A sheet selects six moments. To inspect one exact sample, use the printed 1-based index with `--frame`. The number after “owner” identifies the installed wheel. Zero means absent. The ghost chassis stays fixed. This checks the fitted tyre, front guard and child sockets. After a model or helper edit, repeat the trial to obtain a matching trace.
+
 ### Regression checks
 
 Under the guard run `python3 -m unittest discover -s ArtSource/Wasteland/r2`, `python3 ArtSource/Wasteland/r2/check_helpers.py` and on Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. The last one checks linked preview and export, invalid saves, recovery and no-op re-export. For motion on Mac also run `python3 ArtSource/Wasteland/r2/check_motion.py`. To prove actual Unity reimport, produce the two Bobbin files above then run the following with the Editor closed under the [normal guard and freeze](../../docs/08-tools.md#3-compile-and-test).

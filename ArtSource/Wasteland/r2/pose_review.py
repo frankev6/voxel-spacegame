@@ -62,7 +62,11 @@ def review(recipe, chunks, view, options, output, process):
     name, index, movie = options['poses'], options['frame'], options['movie']
     if movie and name in recipe.get('MOTION', {}) and recipe['MOTION'][name][0] > 6:
         raise ValueError('Keep motion reviews within 6 seconds')
-    samples = sequence(recipe, name, fps=24 if movie else None)
+    if options.get('trace'):
+        import trace_pose
+        samples, selected = trace_pose.read(options['trace'],options['modelSha256'],options['sourceSha256'])
+    else:
+        samples = sequence(recipe, name, fps=24 if movie else None)
     count = len(samples)
     if not count or movie and count > 144:
         raise ValueError('Expected a pose or up to 6 seconds at 24 fps')
@@ -74,11 +78,15 @@ def review(recipe, chunks, view, options, output, process):
     cam, eye = camera(recipe, view, bounds)
     if index:
         chosen = [index-1]
+    elif options.get('trace') and len(selected)==6:
+        chosen = selected
     elif movie:
         chosen = list(range(count))
     else:
         chosen = np.rint(np.linspace(0,count-1,6)).astype(int).tolist()
     labels = [dict(index=i+1,time=samples[i]['time'],label=samples[i]['label']) for i in chosen]
+    if options.get('trace'):
+        print('TRACE', ', '.join(f"#{p['index']} {p['label']}" for p in labels))
     poses = table[chosen]
     cameras = [cam]*len(chosen)
     if movie:

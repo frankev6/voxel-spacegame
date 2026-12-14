@@ -25,10 +25,17 @@ cli.add_argument('--unity', type=Path, metavar='FILE.dwmodel',
 cli.add_argument('--inspect', help='fit, text (no GPU), or layers cells,faces,axis,sweep,seat')
 cli.add_argument('--snapshot', type=Path, help='native Keel wheel snapshot for --inspect')
 cli.add_argument('--peek', action='store_true', help='print only a current preview path or fail')
+cli.add_argument('--trace', type=Path, help='verify a Keel 60 Hz trial and review the recorded ticks')
 cli.add_argument('--poses', help='review six poses of a named motion through one camera')
 cli.add_argument('--frame', type=int, help='choose a pose at full 720p, starting at 1')
 cli.add_argument('--movie', action='store_true', help='encode a short 24 fps clip outside the watch')
 args = cli.parse_intermixed_args()
+if args.trace:
+    if args.poses or args.movie or args.watch:
+        cli.error('--trace reviews an exact recorded interval. Choose --frame N to isolate a tick')
+    if not args.trace.is_file():
+        cli.error(f'No recorded trial at {args.trace}')
+    args.poses = 'trace'
 if (args.frame is not None or args.movie) and not args.poses:
     cli.error('choose --poses NAME for a movie or frame')
 if args.poses and (args.peek or args.controls or args.inspect or args.unity or args.renderer in ('cycles','both')
@@ -109,4 +116,6 @@ else:
         if len(options['pairs']) != 1:
             cli.error('choose one design for pose review')
         options.update(poses=args.poses, frame=args.frame, movie=args.movie)
+    if args.trace:
+        options['trace'] = str(args.trace.resolve())
     preview(args, cli, options)
