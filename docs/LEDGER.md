@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 121 | 1 | 256 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 122 | 1 | 256 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -707,7 +707,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-031 | Specify a small internal modeling workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030 | yes | done | codex (gpt-6) | 2026-12-14 | 64879fb7 | [Internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) and author guidance. Design only. |
 | WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | done | codex (gpt-6) | 2026-12-14 | ae321a0a | [Runner and Orison studies](../ArtSource/Wasteland/PREVIZ.md#run-a-shot). Metal on Mac, Cycles fallback. |
 | WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | done | codex (gpt-6) | 2026-12-14 | 9a728b2c | [720p feedback on save](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop), three studies and [timings](08-tools.md#editing-the-model). |
-| WLD-034 | Author once for local previews and Unity | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-033 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Shared authoring and Unity transfer. |
+| WLD-034 | Author once for local previews and Unity | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-033 | yes | done | codex (gpt-6) | 2026-12-14 | 27a56bd5 | [One recipe for Metal and Unity](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Verified real reimport and three staged subjects in Play Mode. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1491,6 +1491,16 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-034 · Shared geometry for previews and Unity
+
+**Integrated locally** · `27a56bd5`. Model in Python with NumPy, preview on Mac Metal and export selected rigid parts to `.dwmodel`. Unity imports the hierarchy, pivots, sockets, surfaces and Ochre material through the production mesh reader. Gameplay, rigging, blocks, collision and breakage remain separate. A normal build uses tracked art. An explicit stock bake also works without Blender. The original Blender scenes and specialty renderer remain available. Updated worker, owner and art guidance including the local commentable guide. No push.
+
+**Verification** · spec-required: 7, extra: 4. With Blender disabled, checked six two-camera recipes, six full 720p frames against WLD-033, paired controls, watch error recovery and unchanged outputs. Verified duplicate, empty, malformed and multi-design rejection. Ran 16 Python geometry and control tests plus the helper checks. Guarded Unity compile clean. With [both Bobbin exports](../ArtSource/Wasteland/PREVIZ.md#regression-checks) supplied, `DrywakeModelImporterTests;DrywakePreviewTests;DrywakeFittingTests` passed 16/16. Reimport moved wheel pivots from ±0.52 to ±0.64 m and retained body mesh identity, the empty cargo socket at 0.82 m and nine meshes. No staging props. `DrywakeBootTests` passed 1/1 after cleanup. Sync, docs, field guide, link and whitespace checks passed.
+
+**Additional checks** · Temporary graphics-enabled PlayMode staging instantiated both revisions, the plant and the hanging station in Drywake with its ordinary lighting and ink. Corrected the staging check to measure height on Unity Y and allow float roundoff. Verified 302 m lift, sling and cabin offsets. Kept the frames in `~/Documents/Drywake/Shared art WLD-034` and removed staging assets and test harness from Assets. The isolated plant and station are visual props only. Scratch bake against DW02 retained 97 keys, all per-mesh pigment and surface sets and ten byte-identical plans, bounds within 1 mm, 22 fewer triangles. The approved Art.bytes is untouched. Legacy mixed, custom-camera and dual-renderer checks passed. The tools suite first hit a transient process-group permission error in the unchanged guard deadline test, then passed 39/39 on a clean rerun. No Windows, packaged player or gameplay release claim.
+
+**Costs** · [Measured on this Mac](08-tools.md#editing-the-model). Six edits per subject and setting. Warm isolated subjects 43–60 ms, full scenes 126–514 ms. Preview error versus the previous Metal images averaged at most 0.91 per RGB channel on a 0–255 scale across each full frame. Flat chamfers and quantization can change small edges. The Unity lighting and wear differ. No measured percentage of total game development saved. Guard evidence under `Logs/wld34/`.
 
 ### 2026-12-14 — WLD-033 · Feedback while modeling
 
