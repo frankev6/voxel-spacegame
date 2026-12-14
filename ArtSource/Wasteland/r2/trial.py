@@ -1,5 +1,6 @@
 """Private fitting study data. Only DWM1 ever crosses the art import boundary."""
 import hashlib
+import os
 import json
 import os
 from pathlib import Path
@@ -94,6 +95,11 @@ def publish(path, data, recipe, variant, seed, content):
         save(path, data)  # Selected art can still go through ordinary import.
         return
     meta = path.with_suffix('.trial.json')
+    # Only the explicit tools/try subprocess requests this private sample file.
+    motion = os.getenv('DRYWAKE_TRIAL_POSES')
+    if motion:
+        frames = rigid_clip(recipe,motion)
+        save(path.with_suffix('.poses.json'), json.dumps(frames,allow_nan=False).encode())
     if not model.fittings:
         save(path, data)
         meta.unlink(missing_ok=True)
@@ -121,3 +127,29 @@ def publish(path, data, recipe, variant, seed, content):
         else:
             save(path, previous)
         raise
+
+def rigid_clip(recipe, name):
+    """Convert rest-to-world pose maps to parent-local Unity poses for disposable trials."""
+    import poses
+    from transfer import _rotation
+    rest = {k: poses.frame(r,p) for k,(_,p,r) in model.nodes.items()}
+    paths = {'': ''}
+    frames = []
+    for sample in poses.sequence(recipe,name):
+        world = {'':np.eye(4)}
+        nodes = []
+        for key,(parent,_,_) in model.nodes.items():
+            paths[key] = (paths[parent]+'/'+key).lstrip('/')
+            posed = sample['matrices'][key] @ rest[key]
+            world[key] = posed
+            local = np.linalg.solve(world[parent],posed)
+            r = local[:3,:3]
+            if not np.allclose(r.T @ r,np.eye(3),atol=1e-7) or np.linalg.det(r)<0:
+                raise ValueError(f'{key} stretches. Use the local pose preview for non-rigid spans.')
+            nodes.append(dict(path=paths[key], p=(_axes@local[:3,3]).tolist(),
+                              q=_rotation(_axes@r@_axes.T), expected=(_axes@posed[:3,3]).tolist(),
+                              hidden=key in sample['hidden']))
+        frames.append(dict(time=sample['time'], label=sample['label'], nodes=nodes))
+    if len(frames)!=6:
+        raise ValueError('The yard stages six poses')
+    return frames

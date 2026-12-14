@@ -2,14 +2,14 @@
 from math import pi, sin, cos
 from studio import Euler, part, socket
 from random import Random
-import kits, crew, selvage
 from studio import at, beam, box, rod, steel, paint, trim, brass, nick, beacon, iron, V
 from mechanics import shell, joint, ivory
 from umbilical import hose
 from panels import cladding
 
-DESIGN = dict(tilt=.234, lift=37., reach=34.)
-VIEWS = [((6,-94,5),(0,0,28),19.5),((-74,-108,71),(0,0,26),21)]
+DESIGN = dict(tilt=.234, lift=37., reach=34., drop=18.)
+VIEWS = [((6,-94,5),(0,0,28),19.5),((-74,-108,71),(0,0,26),21),
+         ((-37,-48,20),(-22,-4,15),31)]
 SKY = ('b2e3dd','2761a3','fff0ae')
 SUN = (-.84,-.61,.62)
 FOG = 203
@@ -85,18 +85,34 @@ def station():
             hose((s*(9+i),-3,0),(s*(14+i),-1,-12),i*2+5,.12,ink)
 
 
+MOTION = {'lift': (2., True)}
+SPANS = {'cable_L': ('hook', 'sling_L'), 'cable_R': ('hook', 'sling_R')}
+SLING = Euler((0,-.36,.1))
+
+
+def poses(name, t):
+    from poses import slide
+    # The cab is tilted. Pay out the line vertically in the station frame.
+    down = SLING.to_matrix().T @ V((0,0,-1))
+    return {'cab': slide(down, DESIGN['drop']*.5*(1-cos(2*pi*t)), limits=(0,32))}
+
+
 def mechanism():
     pivot = V((0,0,DESIGN['lift']))
     turn = Euler((0,DESIGN['tilt'],.06))
+    anchor = V((-20,-3,-9))
+    hook = pivot + turn.to_matrix() @ anchor
+    ends = [("L", V((-1,0,0))), ("R", V((1,0,0)))]
     with at(pivot,turn), part("lift"):
         station()
-        socket("sling",(-20,-3,-9))
+        socket("sling",anchor)
+        for tag, offset in ends:
+            socket("sling_"+tag, anchor + turn.to_matrix().T @ offset)
     # One last car suspended from the sheared arm.
-    hook = pivot + turn.to_matrix() @ V((-20,-3,-9))
-    sling = Euler((0,-.36,.1))
     center = hook + V((0,-1,-15))
-    with at(center,sling), part("cab"):
-        socket("hook",(0,0,5))
+    pin = V((0,0,5))
+    with at(center,SLING), part("cab"):
+        socket("hook",pin)
         shell((0,0,0),(10,7,5.8),paint)
         cladding((0,-3.58,-.4),(7,3),(6,2),[gold,ivory],77)
         for i in range(-3,4):
@@ -104,10 +120,11 @@ def mechanism():
             box((i,-3.8,1.22),(.67,.08,.58),beacon if i<1 else trim)
         box((0,0,-3),(7,5,1),iron)
         for s in (-1,1):
-            beam((s*3,0,2.5),(0,0,5),.38,steel)
+            beam((s*3,0,2.5),pin,.38,steel)
     with part("cables", hook):
-        for i in (-1,1):
-            hose(center + sling.to_matrix() @ V((0,0,5)),hook+V((i,0,0)),.12,.17,ink)
+        for tag, offset in ends:
+            with part("cable_"+tag, hook):
+                hose(center + SLING.to_matrix() @ pin,hook+offset,.12,.17,ink)
 
 
 def build(variant=0):
@@ -119,6 +136,7 @@ def build(variant=0):
 
 
 def bridge():
+    import kits, crew
     box((0,-40,-2.3),(11,79,4),ink)
     for i in range(27):
         y = -79+3*i
@@ -150,6 +168,7 @@ def bridge():
 
 
 def ravine():
+    import selvage
     rng = Random(231)
     pick, r = rng.choice, rng.uniform
     box((0,0,-56),(400,410,2),'14647a')

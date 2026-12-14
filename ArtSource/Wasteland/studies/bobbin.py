@@ -75,7 +75,40 @@ def vanes():
                 rod((-.22,-.036,0),(-.22,.036,0),.015,brass,10)
 
 
+MOTION = {'spin': (.6,True), 'fold': (1.4,False)}
+arms = {}
+
+
+def poses(name,t):
+    import numpy as np
+    from poses import rotor, slide, two_link
+    if name == 'spin':
+        angle = np.interp(t*6,range(7),[0,7,15,22,11,3,0])
+        return {'wheel_'+side:rotor((0,1,0),angle) for side in 'LR'}
+    # Draw the body up toward the cable or crouch on the ground. The rollers
+    # travel along their contact line. Every pin follows the actual built limb.
+    progress = .5-.5*np.cos(2*pi*np.interp(t,[0,.4,1],[0,.5,1]))
+    grounded = arms['L_front'][2][2] < .5
+    lift = (-.11 if grounded else .24)*progress
+    output = dict(body=slide((0,0,1),lift))
+    for tag,(base,knee,tip) in arms.items():
+        side = tag[0]
+        dx = (-1 if side=='L' else 1)*(.06 if grounded else .10)*progress
+        move = V((dx,0,-lift))
+        upper,lower,miss = two_link(base,knee,tip,tip+move)
+        if miss > 1e-5:
+            raise ValueError(f'{tag} misses axle by {miss*1000:.1f} mm')
+        output['arm_'+tag] = upper
+        output['rod_'+tag] = lower
+        if tag.endswith('_front'):
+            carrier = slide((dx,0,-lift),move.length) if move.length else np.eye(4)
+            output['guard_'+side] = carrier
+            output['wheel_'+side] = carrier @ rotor((0,1,0),np.degrees(dx/.16))
+    return output
+
+
 def swift(loaded=False,ground=False):
+    arms.clear()
     span, reach, length = DESIGN['span'], DESIGN['reach'], DESIGN['length']
     body = shell((0,0,.57),(length,.42,.32))
     with at(body.top):
@@ -99,15 +132,20 @@ def swift(loaded=False,ground=False):
                     rod((a,0,axle-.142),(a+.023,0,axle-.142),.023,ivory if j==1 else paint,20)
     for side in (-1,1):
         x = side*span
+        end = 'L' if side<0 else 'R'
         with at((x,0,axle)):
-            guard()
-            with part("wheel_L" if side<0 else "wheel_R"):
+            with part('guard_'+end):
+                guard()
+            with part('wheel_'+end):
                 rim()
         for s in (-1,1):
             hip = body.point(side*.5,s,0)
             knee = (x*.78,s*.25,.34 if ground else .92)
-            with part(("arm_L" if side<0 else "arm_R")+("_front" if s<0 else "_back"),hip):
-                limb(hip,knee,(x,s*.125,axle),.061,paint if side<0 else ivory)
+            tag = end+('_front' if s<0 else '_back')
+            tip = (x,s*.125,axle)
+            arms[tag] = hip,knee,tip
+            with part('arm_'+tag,hip):
+                limb(hip,knee,tip,.061,paint if side<0 else ivory,lower='rod_'+tag)
             hose([hip, (x*.5,s*.258,.481), (x*.35,s*.223,.446),
                   (.02,s*.153,.475)],.014,black)
     for s in (-1,1):

@@ -84,13 +84,14 @@ def wheel_fit(path, names, snapshot):
                 offset=offset,fit=result)
 
 
-def export(folder, source, variant, controls, index, vehicle, snapshot):
+def export(folder, source, variant, controls, index, vehicle, snapshot, poses):
     path = folder/f'{index}.dwmodel'
     cmd = [sys.executable, str(ROOT/'tools/pv'), str(source),
            *(f'{k}={v}' for k,v in controls.items()), '--variant', str(variant), '--unity', str(path)]
     start = monotonic()
     with (folder/f'export-{index}.log').open('w') as log:
-        subprocess.run(cmd, stdout=log, check=True, timeout=180)
+        settings = dict(os.environ,DRYWAKE_TRIAL_POSES=poses or '')
+        subprocess.run(cmd, stdout=log, check=True, timeout=180,env=settings)
     names = describe(path)
     span = 0
     if source.stem == 'bobbin' and variant == 2:
@@ -98,6 +99,8 @@ def export(folder, source, variant, controls, index, vehicle, snapshot):
         if span <= 0 or not {'body','cargo','wheel_L','wheel_R'} <= names:
             raise ValueError('Grounded Bobbin needs positive span, body, cargo and two wheel pivots')
     extra = wheel_fit(path,names,snapshot) if vehicle else {}
+    if poses:
+        extra['frames'] = json.loads(path.with_suffix('.poses.json').read_text())
     return dict(file=f'Assets/KitTrial-{folder.name}/{path.name}', sha=digest(path),
                 controls=controls, span=span, exportSeconds=monotonic()-start, **extra)
 
@@ -141,7 +144,9 @@ def verify(folder, cases):
         raise ValueError('Requested trial missing or failed. Inspect tests.xml')
     if (folder/'receipt').read_text() != folder.name:
         raise ValueError('Stale Unity result')
-    for filename, expected in [('sheet', (640*len(cases),360))] + [(i,(1280,720)) for i in range(len(cases))]:
+    count = 6 if 'frames' in cases[0] else len(cases)
+    size = (1920,720) if count==6 else (640*count,360)
+    for filename, expected in [('sheet',size)] + [(i,(1280,720)) for i in range(count)]:
         with (folder/f'{filename}.png').open('rb') as f:
             header = f.read(24)
             if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',header[16:]) != expected:
@@ -191,6 +196,7 @@ def main():
     mode.add_argument('--vehicle',choices=['keel'],help='check the front-right fitting and guard')
     cli.add_argument('--snapshot',type=Path,help='read measured travel limits from a previous vehicle trial')
     cli.add_argument('--variant',type=int)
+    cli.add_argument('--poses',help='stage six rigid poses from one yard study')
     cli.add_argument('--check',action='store_true',help='only export and validate, no Editor or GPU')
     args = cli.parse_intermixed_args()
     source = recipe(args.study).resolve()
@@ -210,7 +216,9 @@ def main():
     print(f'{source.stem} · {scenario} · {folder}',flush=True)
     try:
         edits = pairs(args.controls)
-        if source.stem=='bobbin' and variant==2 and not args.controls:
+        if args.poses and (args.vehicle or len(edits)!=1):
+            raise ValueError('Choose a single yard study for --poses')
+        if source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
             edits = [dict(span=.52),dict(span=.64)]
         def git(*a):
             return subprocess.check_output(['git',*a], text=True).strip()
@@ -218,7 +226,7 @@ def main():
                        stockSha256=digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
                        scenario=scenario, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
         snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else None
-        cases = [export(folder,source,variant,edit,i,args.vehicle,snapshot) for i,edit in enumerate(edits)]
+        cases = [export(folder,source,variant,edit,i,args.vehicle,snapshot,args.poses) for i,edit in enumerate(edits)]
         if args.vehicle:
             import trial
             for i in range(len(cases)):

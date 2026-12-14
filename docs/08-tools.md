@@ -165,6 +165,10 @@ Run `tools/try keel_wheel guard=0,1 --vehicle keel` in the background with the E
 
 Reuse the printed run folder with `tools/pv keel_wheel guard=-1,0 --inspect fit --snapshot "$run/snapshot.json" --views 1 3`. This compares the sampled sweep with measured limits. To drive the second study run `tools/try marsh_wheel --vehicle keel --snapshot "$run/snapshot.json"`. Its paddles are visual. The game still uses the existing tyre contact shape. A legal mount and a visual clash can coexist. Only a native workshop edit tests whether placing a new block is legal.
 
+### Try a moving assembly
+
+For the native rigid-pose check run `tools/try bobbin --poses fold`. This sends six sampled transforms and one model into an isolated graphics trial, checks parent-relative pivots against the Python world positions and produces a chronological 3 × 2 sheet. It works for a single rigid study with a named motion. An ordinary `--unity` export still contains the rest hierarchy. A trial does not install a runtime animator. Stretched spans such as the Counterweight cables use the local motion preview.
+
 ### Editing the model
 
 [The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.

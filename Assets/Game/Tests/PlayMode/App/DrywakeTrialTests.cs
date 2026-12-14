@@ -17,11 +17,34 @@ namespace Game.Tests.PlayMode.App
     public sealed partial class DrywakeTrialTests
     {
         [Serializable]
+        sealed class Node
+        {
+            public string path="";
+            public float[] p=null,q=null,expected=null;
+            public bool hidden=false;
+
+            internal void Apply(Transform root)
+            {
+                var t=root.Find(path);
+                Assert.That(t,Is.Not.Null,path);
+                t.gameObject.SetActive(!hidden);
+                t.SetLocalPositionAndRotation(new Vector3(p[0],p[1],p[2]),new Quaternion(q[0],q[1],q[2],q[3]));
+                var actual=root.InverseTransformPoint(t.position);
+                Assert.That(Vector3.Distance(actual,new Vector3(expected[0],expected[1],expected[2])),
+                    Is.LessThan(.0002f),path);
+            }
+        }
+
+        [Serializable]
+        sealed class Frame { public Node[] nodes=null; }
+
+        [Serializable]
         sealed class Study
         {
             public string file = "", sha = "";
             public float span = 0, offset = 0;
             public TrialFit[] parts = null;
+            public Frame[] frames = null;
         }
 
         [Serializable]
@@ -69,7 +92,9 @@ namespace Game.Tests.PlayMode.App
             player.enabled = false;
             target = new RenderTexture(Width,Height,24);
             lens.targetTexture = target;
-            sheet = new Texture2D(Width / 2 * request.cases.Length, Height / 2, TextureFormat.RGB24, false);
+            bool motion=request.cases[0].frames?.Length>0;
+            sheet = new Texture2D(Width/2*(motion ? 3 : request.cases.Length), motion ? Height : Height/2,
+                                  TextureFormat.RGB24,false);
             foreach (var entry in request.cases)
             {
                 Assert.That(entry.file, Is.EqualTo($"Assets/KitTrial-{request.id}/{frame}.dwmodel"));
@@ -89,7 +114,7 @@ namespace Game.Tests.PlayMode.App
                     else
                     {
                         Assert.That(request.scenario, Is.EqualTo("yard"));
-                        yield return Yard(prop.transform,entry.span);
+                        yield return Yard(prop.transform,entry.span,entry.frames);
                     }
                 }
                 finally { Object.Destroy(prop); }
@@ -101,7 +126,7 @@ namespace Game.Tests.PlayMode.App
             File.WriteAllText(Path.Combine(folder,"receipt"),request.id);
         }
 
-        IEnumerator Yard(Transform root,float span)
+        IEnumerator Yard(Transform root,float span,Frame[] samples)
         {
             if (span>0)
             {
@@ -118,7 +143,19 @@ namespace Game.Tests.PlayMode.App
             var aim=span>0 ? root.TransformPoint(-.042f,.44f,0) : bounds.center;
             var eye=span>0 ? root.TransformPoint(1.5f,1.49f,-3.1f) :
                 aim+root.TransformDirection(new Vector3(.5f,.4f,-1).normalized)*bounds.extents.magnitude*3.1f;
-            yield return Capture(eye,aim,span>0 ? Camera.FocalLengthToFieldOfView(48,36f*9/16) : 40);
+            float fov=span>0 ? Camera.FocalLengthToFieldOfView(48,36f*9/16) : 40;
+            if(samples==null || samples.Length==0)
+            {
+                yield return Capture(eye,aim,fov);
+                yield break;
+            }
+            Assert.That(samples.Length,Is.EqualTo(6));
+            for(int i=0;i<samples.Length;i++)
+            {
+                frame=i;
+                foreach(var node in samples[i].nodes) node.Apply(root);
+                yield return Capture(eye,aim,fov);
+            }
         }
 
         IEnumerator Capture(Vector3 eye,Vector3 aim,float fov)
@@ -141,7 +178,7 @@ namespace Game.Tests.PlayMode.App
                 File.WriteAllBytes(Path.Combine(folder,$"{frame}.png"),image.EncodeToPNG());
                 Graphics.Blit(target,tile);
                 RenderTexture.active=tile;
-                sheet.ReadPixels(new Rect(0,0,Width/2,Height/2),frame*Width/2,0);
+                sheet.ReadPixels(new Rect(0,0,Width/2,Height/2),frame%3*(Width/2),sheet.height-(1+frame/3)*(Height/2));
             }
             finally
             {

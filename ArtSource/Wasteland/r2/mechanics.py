@@ -1,6 +1,7 @@
 """Mechanical studies in local metres. Combine freely with mesh(), beam() and at()."""
+from contextlib import nullcontext
 from math import hypot
-from studio import V
+from studio import V, part
 from studio import beam, brass, iron, mesh, nick, paint, rod, rubber, steel
 
 ivory, black = 'ffebbc', '10162a'
@@ -70,22 +71,23 @@ def joint(center, radius, color=steel, depth=None):
     pivot(*center, radius, radius if depth is None else depth, color)
 
 
-def limb(hip, knee, tip, radius=.06, color=paint):
+def limb(hip, knee, tip, radius=.06, color=paint, *, lower=None):
     """Pinned upper arm and twin telescopic rods between supplied joint centers."""
     a,b,c = map(V, (hip,knee,tip))
     r = radius
     mid = b.lerp(c,.57)
     beam(a,b,r*1.18,steel,r*1.34,.11*r)
     beam(a.lerp(b,.22),a.lerp(b,.7),r*1.48,color,r*1.48,.15*r)
-    beam(b,mid,r*1.24,color,r*1.02,.12*r)
-    beam(mid,c,r*.68,iron,r*.77,.07*r)
-    side = (c-b).normalized().cross(V((1,0,0)))
-    if side.length < .1:
-        side = (c-b).normalized().cross(V((0,0,1)))
-    for sign in (-1,1):
-        v = side.normalized() * (.68*sign*r)
-        rod(b+v, c+v, .14*r, nick, 12)
-        rod(b+v, mid+v, .23*r, iron, 12)
     joint(a, r, steel)
     joint(b, r, color)
-    joint(c, r*.72, iron, r*.93)
+    with part(lower,b) if lower else nullcontext():
+        beam(b,mid,r*1.24,color,r*1.02,.12*r)
+        beam(mid,c,r*.68,iron,r*.77,.07*r)
+        side = (c-b).normalized().cross(V((1,0,0)))
+        if side.length < .1:
+            side = (c-b).normalized().cross(V((0,0,1)))
+        for sign in (-1,1):
+            v = side.normalized() * (.68*sign*r)
+            rod(b+v, c+v, .14*r, nick, 12)
+            rod(b+v, mid+v, .23*r, iron, 12)
+        joint(c, r*.72, iron, r*.93)
