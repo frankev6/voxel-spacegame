@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 136 | 1 | 271 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 137 | 1 | 271 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -722,7 +722,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | done | codex (gpt-6) | 2026-12-14 | 9a728b2c | [720p feedback on save](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop), three studies and [timings](08-tools.md#editing-the-model). |
 | WLD-034 | Author once for local previews and Unity | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-033 | yes | done | codex (gpt-6) | 2026-12-14 | 27a56bd5 | [One recipe for Metal and Unity](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Verified real reimport and three staged subjects in Play Mode. |
 | WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 64df8dc2 | [SPEC-82](specs/SPEC-82-authoring-tools.md) prioritised before content. KIT-001–003 ready. Documentation only. |
-| WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Reconcile the private comments, refresh the field guide and verify the same review link. |
+| WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 8b738f33 | [Mechanics review](design/wasteland/field-guide/index.html), interactive relic and control studies, four merchant options and annotation continuity. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1393,10 +1393,12 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Resolved. Frank rejected all three replacement models. Keep the Unity blocks, change the silhouette and explore the interior in WLD-028. |
 | 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Resolved in 472ddb34. Wait near the inner lip. Preserve recovery and session finds. |
 | 521 | 2026-12-13 | SPEC-94, WLD-029 | What is a nearby driver and a single dry pace? | 2.25 m between seats within clear 4.3 m reach. Try 7.5 m/s. | Lead | Implemented in 152708ce. Check with a player. |
-| 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Proposed in the field guide. |
+| 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Superseded by WLD-036 and entry 526. |
 | 523 | 2026-12-14 | SPEC-82, WLD-035 | What goes ahead of new content? | Authoring and iteration tools. | Owner | Frank prioritised implementation of the tools on 14 December. Start KIT-001–003. |
 | 524 | 2026-12-14 | SPEC-82, KIT-001 | How much trial metadata ships? | None. Keep DWM1 and DW02 unchanged until a production contract has a consumer and an accepted decision. | Lead with RIG-001 | |
 | 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | KIT-013 uses `--then` to share a frozen backdrop across trials in one guarded session. Fit and static yard accept up to three revisions apiece. Close the Editor before native trials. |
+| 526 | 2026-12-14 | SPEC-94, WLD-036 | Which post-MVP ideas remain in scope? | Inventory shortcuts, four self-managed relic slots, player or vehicle effects, three distinct traversal choices and a free-built home. | Owner | [Scope changes](POST-MVP.md) override earlier logistics, suits and upgrade tracks. Story, world and loop remain open. |
+| 527 | 2026-12-14 | SPEC-94, WLD-036 | Which merchant and characters should enter play? | Keep four [merchant options](design/wasteland/field-guide/index.html#market) and three silhouette studies available. | Owner | No variant selected. |
 
 ## Measurements
 
@@ -1509,6 +1511,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-036 · Mechanics review
+
+**Local change** · `8b738f33` separates repeatable mechanics, playable combinations, proposed content and open questions. The [review](design/wasteland/field-guide/index.html) demonstrates relic transfers, seat choices, map and charge behaviour. Four [merchant portraits](design/wasteland/field-guide/index.html#market) use the local procedural study. The presets, starter sketches and portraits remain options. The scope notes in [Beyond the playground](POST-MVP.md) supersede the original logistics and chapter example. No player or build changes.
+
+**Checks** · spec-required: 7, extra: 3. Inspected the original review address on desktop and narrow screens. Opened all 19 saved comments against visible targets and verified the sidecar checksum. Tested Shift-click on a zoomed image without saving. Tested relic moves and swaps, seat cases, map, held depletion and gallery keys. A separate charge test exercised early release, zero, lockout through 20% and auto-restart. Both exports include matching JPEGs, three fonts and licences. The portable copy excludes private access and notes. Six review server tests passed. Documentation check passed for 52 specs and 775 tasks. Local evidence is in `Logs/guide036` and `Logs/kit/guide-final036.log`.
 
 ### 2026-12-14 — KIT-010 through KIT-013 · Build and break
 
