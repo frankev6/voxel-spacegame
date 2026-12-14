@@ -1,5 +1,5 @@
 """Rock and living nacre around the six discarded shells. Dimensions in game metres."""
-from math import sin, cos, sqrt, pi
+from math import sin, cos, sqrt, pi, ceil
 from random import Random
 from studio import at, box
 from pilots import stroke
@@ -170,13 +170,59 @@ def reef(plate):
                     stroke([(0,-.21,0,.04),(.83*s+sin(turn)*1.2,-.66,.97,.17),
                             (sin(turn)*length*.68+.33*s,-.11,cos(turn)*length*.68,.04)],
                            SEA,n=7,samples=3)
+    # Flared, overlapping shields over the exposed ribs. They stop short
+    # of the dorsal path. Silica needles break through on only one side.
     for s in SIDES:
-        for j in range(12):
-            d=65-j*7
+        for j in range(10):
+            d=65-j*8.6+1.72*s
             r,h=section(d)
-            x=s*(r+1.48)
-            plate((x,-d,2.15),(-.13,s*(.71+.21*sin(j)),s*1.47),
-                  3.42,8.7+4.2*cos(j*4+s),.47,old=j%4==1)
+            angle=.45+.14*sin(1.72*j+s)
+            x=s*(r+1.51)*cos(angle)
+            z=(h+4)*(.32+.68*sin(angle))-.93
+            with at((x,-d,z),(.0,s*(.39+.21*sin(j)),s*pi*.5)):
+                size=10+6.5*sin(j*.62+s)**2+10*(s<0 and j in (2,3,7))
+                plate((0,0,0),(.46*s,0,0),5.1,size,-.47*s,old=j%4==1)
+                plate((2,.22,1),(.85*s,.24*s,0),3.21,size*.73,.49*s)
+            for k in range(3):
+                # Start in the weathered slope and curl back over the roof.
+                a=.72+k*.28
+                x=s*(r+2)*cos(a)
+                z=(h+4)*(.32+.68*sin(a))
+                w=2.7+.67*cos(j)
+                with at((x,-d,z),(.0,.0,s*1.57)):
+                    plate((0,0,-1),(.45*s,-.7,.0),w,5+3*cos(j*.71)+1.93*k,.71,
+                          old=k==0 and j%3==0)
+            x=s*(r+3)
+            plate((x,-d,4),(-.81*s,-.26,1.57*s),3.4,14+5*cos(j*4+s),.39)
+        # Splayed cheek plates shelter the entrance. A matching broken
+        # rosette continues down the scree on the far side of the chamber.
+        for j in range(7):
+            plate((s*(16.65+j*1.14),-70+j*1.04,3.62+.7*j),
+                  (.21,s*(.21+j*.13),-.37*s),3.4,20-1.27*j+3.6*sin(j),-.33*s,old=j%3==2)
+            plate((s*(1+j*3.43),21+.47*j,15-1.01*j),
+                  (-.34,-s*(.16+.09*j),pi),4.77,24+5*cos(j*1.8)-j,.32,old=j%4==1)
+
+
+def outcrops(rng):
+    # MarketWalk samples the same two-metre ledges around the outside.
+    # Each face carries a thin, offset seam under the cap of blue basalt.
+    for d in range(-41,71,2):
+        r,h=section(d)
+        for i in range(-45,46,2):
+            if d>=-18 and abs(i)<ceil(r)+2:
+                continue
+            run=sqrt(max(0,abs(i)-r+5)**2+max(0,-d-9)**2)
+            lip=26+3.1*sin(.41*i+.21*d)+2.35*cos(.37*d-.62*i)
+            rise=round(4*h*(.95+.19*cos(i*.33+d*.18))*max(0,1-run/lip))/4
+            if rise<=0:
+                continue
+            box((i,-d,.5*rise-.5),(2.04,2.04,rise+1),rng.choice(ROCK))
+            for j in range(3):
+                z=rise*(.96-.32*j)
+                w=rng.uniform(2.14,2.57)
+                box((i,-d,z-.28),(w,w,rng.uniform(.24,.68)),
+                    rng.choice(('673a4b','78504a','75506a','405874','3c4562')))
+            box((i,-d,rise-.18),(1.91,1.92,.48),rng.choice(('354773','41617c','56466d')))
 
 
 def cavern(plate):
@@ -186,3 +232,4 @@ def cavern(plate):
         chamber(plate)
         canopy(rng)
         reef(plate)
+        outcrops(rng)

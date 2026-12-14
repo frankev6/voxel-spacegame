@@ -281,8 +281,10 @@ namespace Game.App.Drywake
             for (int i=0;i<lures.Length;i++)
             {
                 float tick=clock*2.41f+i*1.55f;
+                // Lift the long side clear of the sorting hand on a deep bow.
+                float lift=i==1?.89f*Max(0,tilt):0;
                 lures[i].localRotation=stalks[i]*Quaternion.Euler(
-                    -.46f*tilt+wake*(5*Cos(tick)-4),-.54f*swivel,
+                    -.46f*tilt-lift+wake*(5*Cos(tick)-4),-.54f*swivel,
                     9*wake*Sin(tick)-.41f*trail);
             }
         }

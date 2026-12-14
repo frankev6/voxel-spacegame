@@ -47,6 +47,8 @@ namespace Game.Tests.EditMode.App
             MarketWalk.BlockOut(bank,1<<3);
             Assert.That(Solid(0,8,-17),Is.True);
             Assert.That(Solid(0,8,-15),Is.False);
+            Assert.That(Solid(1,6,-21),Is.True,"Rear rock terraces");
+            Assert.That(Solid(1,6,-43),Is.False,"Clear beyond the terraces");
             foreach (int side in new[]{-1,1})
             {
                 Assert.That(Solid(side*26,2,11),Is.True,"Inner chamber wall");

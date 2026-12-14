@@ -156,6 +156,23 @@ namespace Game.App.Drywake
                         centre.y+RoundToInt(top/cell));
                 }
             }
+
+            // Each exterior ledge is two metres across. Match the artist's
+            // terrace tops, leaving the thin mineral crust as decoration.
+            for (int d=-41;d<71;d+=2)
+            {
+                float t=SmoothStep(0,1,InverseLerp(68,19,d));
+                float r=15+10*t,h=20+11*t;
+                for (int i=-45;i<=45;i+=2)
+                {
+                    if (d>=-18 && Abs(i)<CeilToInt(r)+2) continue;
+                    float x=Max(0,Abs(i)-r+5), z=Max(0,-d-9);
+                    float lip=26+3.1f*Sin(.41f*i+.21f*d)+2.35f*Cos(.37f*d-.62f*i);
+                    float rise=h*(.95f+.19f*Cos(i*.33f+d*.18f))*Max(0,1-Sqrt(x*x+z*z)/lip);
+                    if (rise<cell*.5f) continue;
+                    bank.Box(origin.x+i-1,origin.y,origin.z+d-1,origin.x+i+1,origin.y+rise,origin.z+d+1);
+                }
+            }
         }
     }
 
