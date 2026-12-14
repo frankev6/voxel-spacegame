@@ -699,6 +699,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Contrast three distinct playable body plans with visible jetpacks and a way to sit. Compare four shop and vendor pairs against a human-sized reference. Preserve review access, existing fitting identities, flight behaviour and authored history.
 - **Tests:** Verify review media and pins, responsive layout, content references and fitting identity. Compile and exercise affected Unity paths when changed.
 
+### WLD-038 — Diver, organic pilot studies and responsive traders
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-037
+- **Do:** Restore the Diver as the fourth choice alongside more natural Jackal, Kestrel and Brine studies. Keep the original four stalls and introduce three new giant traders. Show how a trader looks down and follows a moving customer.
+- **Files:** Procedural studies, field guide, direction, handoff, verification and ledger.
+- **Acceptance criteria:** Compare all four pilots in motion and seated. Present seven distinct merchants. Move a customer to either side of a stall and see the eyes follow, including when the customer returns. Keep the existing review address, comments and game intact.
+- **Tests:** Verify framed images, motion, controls and note targeting on desktop and narrow screens. Check the offline copy and documentation.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.

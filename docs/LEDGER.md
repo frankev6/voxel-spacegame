@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 138 | 1 | 272 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 138 | 1 | 273 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -724,6 +724,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 64df8dc2 | [SPEC-82](specs/SPEC-82-authoring-tools.md) prioritised before content. KIT-001–003 ready. Documentation only. |
 | WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 8b738f33 | [Mechanics review](design/wasteland/field-guide/index.html), interactive relic and control studies, four merchant options and annotation continuity. |
 | WLD-037 | Distinct pilots and large alien shops | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-036 | yes | done | codex (gpt-6) | 2026-12-14 | 72ad550e | [Pilots](design/wasteland/field-guide/index.html#content) and [traders](design/wasteland/field-guide/index.html#market) for review. Jump jet and Switchyard in `9ef99e00`. |
+| WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Preserve the Diver and demo trader gaze in the review. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
