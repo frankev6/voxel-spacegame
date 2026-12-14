@@ -66,7 +66,7 @@ namespace Game.App.Drywake
                     }
                     // Look along the catwalk while stepping round the support post.
                     float heading = gate >= 3 ? 81 : Atan2(delta.x, delta.y) * Rad2Deg;
-                    return Walk(new Vector3(delta.x, 0, delta.y), heading, gate == 1 ? 15 : 5, gate < 4);
+                    return Walk(new Vector3(delta.x, 0, delta.y), heading, gate == 1 ? 15 : 5);
                 case Leg.Cabin:
                     var seat = truck.Parts.Find(GarageDesigns.Driver);
                     var eye = s.Diver.Position + Vector3.up * 1.56f;
@@ -145,13 +145,13 @@ namespace Game.App.Drywake
         static DriveInput Pedal(float value) =>
             new DriveInput { Throttle = value, AirControl = Vector3.right * value };
 
-        DriveInput Walk(Vector3 direction, float heading, float pitch, bool sprint = false)
+        DriveInput Walk(Vector3 direction, float heading, float pitch)
         {
             look = MoveTowardsAngle(look, heading, 2.25f);
             tilt = MoveTowards(tilt, pitch, .9f);
             direction.y = 0;
             var move = Quaternion.Euler(0, -look, 0) * Vector3.ClampMagnitude(direction, 1);
-            return new DriveInput { Throttle = move.z, Steer = move.x, Yaw = look, Pitch = tilt, Boost = sprint };
+            return new DriveInput { Throttle = move.z, Steer = move.x, Yaw = look, Pitch = tilt };
         }
 
         DriveInput End(DriveSimulation sim, bool ok, string reason)

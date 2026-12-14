@@ -6,6 +6,12 @@ Use the app from the candidate’s build log. Record revision, build path, machi
 
 First give the player only the build. Observe what they notice on the service deck, how they find a seat, what they try after landing and where they get stuck. Record their words and the route they actually chose. Then run the checks below. A scripted exchange establishes that the path works. It cannot establish that a new player found it.
 
+## WLD-029 · Movement and seats
+
+Hold full forward on level flooring. Press and release Shift without changing the 7.5 m/s pace. Try the upper stair, walk into the side of Vandal’s raised bay, then jump and jet over it. Look for a grab, a snap over a high edge or an unexpected recharge. Check that Shift still works in flight on a vehicle and underwater on the Diver. Check Esc for the right controls.
+
+Aim squarely at the passenger from Keel’s left door in each camera. Expect **Drive** and steering on F. Try again with only the passenger in reach, a barrier blocking the driver, a distant rear row and a second vehicle alongside. Expect the reachable local seat or a refusal. Record the actual seat and prompt together. A Forge find in range still takes F while its prompt is up.
+
 ## Focused routes
 
 | Start and action | Look for | Failure to try |

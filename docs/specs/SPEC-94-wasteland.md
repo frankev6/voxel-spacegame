@@ -24,7 +24,7 @@ This document records the original slice. For work deferred by §2 read [Beyond 
 
 You start on the service deck above a yard full of machines. You can see a high dune through the open doors, hear sand rattling across the roof and watch dust coming off the crest. Take the steps to the Keel or hop the rail and feather the pack down beside Needle. Pick a landmark and go.
 
-On the way back, a bad landing tears off a guard. Leave the damaged car where it stopped. Climb to the roof, take a bike through the gallery, then come back in the crawler to see the same drop from below. The car, its missing plate and the hole in the wall are still there. Nothing assigned this outing. That freedom is the first slice.
+On the way back, a bad landing tears off a guard. Leave the damaged car where it stopped. Jet to the roof, take a bike through the gallery, then come back in the crawler to see the same drop from below. The car, its missing plate and the hole in the wall are still there. Nothing assigned this outing. That freedom is the first slice.
 
 **Current slice.** Start on foot with ten rides and a vertical, editable hideout. Three rigs carry interchangeable mounts for an optional fight. Judge tyre contact, wind, dust, camera, landing and recovery on a free drive first. The patrol should add a fresh challenge without interrupting that drive.
 
@@ -217,11 +217,11 @@ The Keel should be quick to understand and rewarding to correct. Give the driver
 
 ### 5.2 The Diver is the player
 
-- **Locomotion.** Accelerate into a walk or sprint, turn on planted feet, step over modest block edges and slide down slopes too steep to stand on. Include a forgiving jump buffer, a brief grounded grace period, tunable air steering, a small mantle and landing recovery proportional to impact. A low step cannot strand a player out of fuel.
+- **Locomotion.** Accelerate into a single full-input 7.5 m/s pace with proportional analog control, turn on planted feet, step over modest block edges and slide down slopes too steep to stand on. Include a forgiving jump buffer, a brief grounded grace period, tunable air steering, ordinary steps up to 0.39 m and landing recovery proportional to impact. A low step cannot strand a player out of fuel. Remove player climbing, ledge grabs and the extra held-jump step. Preserve tap jump and powered flight.
 - **Animation.** The helmet, scarf, harness, heavy boots and pack keep the [Diver silhouette](../design/wasteland/r2/img/diver.jpg). Animate pelvis, torso, arms, knees, feet and head independently. Match stride to actual speed and ground, plant feet on uneven surfaces and hands on controls. Show takeoff, fall, brace, slide, steering, bike lean and dismount. Swapping two rigid statues or bobbing a static mesh fails.
 - **Pack.** Jump once on a tap. Holding continues into thrust with a clear ignition, steerable acceleration, conserved horizontal momentum, fuel feedback and a soft cutoff. Let the pilot feather the descent and recover fuel on safe support, including a moving deck. Avoid infinite thrust from grazing walls. Exhaust moves grit only near the surface.
 - **Perspective.** V swaps between first and third person on foot and in a seat. Preserve orientation, aim and control through the swap. In first person show hands, tool or bars, dashboard and useful sight lines. Keep the pack, face, visor and seat mesh clear of the camera. The chase camera retracts under an arch, then returns smoothly. On dismount, keep the pilot clear of the rolling tyres. When the camera cannot see the pilot past the departing vehicle, use the helmet view until the shoulder remains clear, then restore the chosen view. Provide restrained motion and shake settings.
-- **Interaction.** F targets a visible, reachable seat with an unobstructed approach. Show machine, seat and action near the target. Driver, passenger, saddle and exposed controls have distinct anchors. Resolve ambiguous targets by aim and distance with a stable tie-break. Never board through a wall. Occupying a passenger seat grants no steering.
+- **Interaction.** F targets a visible, reachable seat with an unobstructed approach. Show machine, seat and action near the target. Driver, passenger, saddle and exposed controls have distinct anchors. Resolve the aimed seat by aim and distance with a stable tie-break. For an unmanned vehicle prefer its closest clear driver position within 4.3 m of the eye and 2.25 m of the selected seat. Otherwise keep the selected seat. Prompt and F use the same query. The nearby Forge find prompt retains priority until DVR-001. Never board through a wall. Occupying a passenger seat grants no steering.
 - **Exit at speed.** Test the preferred side, alternate side and safe roof clearance. If all fail, remain seated and explain why. On exit inherit the velocity of the actual seat point, including rotation, then add the eject impulse. The released rig continues to roll, collide, tumble or settle. Jet input may continue immediately. Transfer onto moving decks in their local frame and inherit the correct point velocity on departure.
 
 ### 5.3 Breakage you can drive through
@@ -275,7 +275,7 @@ Keep useful muscle memory from the first drive. Actions go through input binding
 | Action | On foot | In a vehicle |
 |---|---|---|
 | WASD, mouse | Move and look | Throttle, brake, reverse, steer and look |
-| Left Shift, Space | Sprint, tap to jump or hold for pack | Forward jets with W on ground or independently in flight, brake on bikes or slide on cars. Space slows spin in flight |
+| Left Shift, Space | Shift jets underwater only. Tap Space to jump or hold for pack | Forward jets with W on ground or independently in flight, brake on bikes or slide on cars. Space slows spin in flight |
 | W/S, A/D, Q/E in flight | Use pack controls | Pitch, roll, yaw. Release and press a held W/S or A/D key again to command that axis |
 | F, V | Use aimed seat, change view | Exit or eject, change view |
 | B, number keys, pointer | Build, choose part, place or remove. Show the rotation binding. | Leave the seat for build mode |
@@ -422,7 +422,7 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Depends on:** `WLD-002`, `WLD-003`, `WLD-004`
 - **Do:** B. Complete the traversable hideout, three exits, short local loop and initial wind, dust and contact presentation. Furnish the space at humanoid scale.
 - **Files:** Belfry geometry, terrain, surface shaders, effects and site tests
-- **Acceptance criteria:** Frame the first two rides at spawn. Reach every pitch on foot. Exit the hall in a heavy rig. Climb the roof and find an alternate return by sight.
+- **Acceptance criteria:** Frame the first two rides at spawn. Reach every pitch on foot. Exit the hall in a heavy rig. Reach the roof by stairs and find an alternate return by sight.
 - **Tests:** DrywakeYardTests for occupied pitch bounds, aisle clearance and safe spawn. Review a HUD-free walk, bike run and return.
 
 ### WLD-008 — Make damage, refitting and terrain edits change play

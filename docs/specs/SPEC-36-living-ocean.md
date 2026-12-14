@@ -52,6 +52,8 @@ Proposed internal data. Obtain an accepted ADR before changing any binding write
 
 ### 5.1 Cut the coast first
 
+**Recheck against the live lake before carving.** The proposed shelf centre below is south of Sounding. Its original northern radius ends at Z 740. [Sounding](../../Assets/Game/App/Drywake/Sounding.cs) begins testing its own footprint beyond Z 799 and switches bedrock at Z 812. The existing ramp is at (110,1,837). Preserve the continuous dive to Forge and its return. Survey both dry and flooded intervals before joining any two basins. A neighbouring coastline alone does not establish flow or a navigable passage. Keep the feeding family and mill distinct from Forge.
+
 Survey the proposed basin centred on (230,670) in world X,Z with initial radii 120 m east and 70 m north, datum Y 0. Keep the floor above −48 m, with a first deep floor at −42 m. Reserve space for player cuts above the current −64 m bound. Verify the terrain and every route in a clean world before freezing coordinates. Record relocated anchors, measured driving widths and the revised layout version together.
 
 | Approach or layer | Build it | What the player reads |
@@ -115,7 +117,7 @@ Change the ride target at 2 m/s, positive down. Release holds the selected depth
 
 Free swimming starts at 3 m/s horizontal and 2 m/s vertical relative to flow, diagonal input normalized. Scale by 80/(80 + DVR extra kg). A powered kick targets 5 m/s for up to 36 ticks using the existing pack fuel drain, then needs release. Use bubbles and stronger strokes. Preserve enough passive motion with empty fuel and 32 kg of load to swim against the strongest required current of 0.8 m/s. Remove dry jet flame on flooded outlets. Keep the suit's own light and a high-contrast depth scale even when the pack is bare.
 
-Check the actual capsule, both top mounts, two rear mounts and held article against the roof and walls. Allow hand interaction under the same DVR range and occlusion rules. Stand or mantle from shallow support. Do not hop repeatedly at a waterline. A submerged exit inherits point motion once. Sweep both sides and above. On voluntary failure stay seated and identify the obstruction. If the seat breaks, follow DUO forced release using the last clear water sample before dry fallback. Let another player hold the rig while the swimmer works. Leave coasting velocity intact if both jump.
+Check the actual capsule, both top mounts, two rear mounts and held article against the roof and walls. Allow hand interaction under the same DVR range and occlusion rules. Walk onto shallow support. Provide a graded way out with ordinary steps no higher than 0.39 m and clearance for the loaded suit. Do not hop repeatedly at a waterline. A submerged exit inherits point motion once. Sweep both sides and above. On voluntary failure stay seated and identify the obstruction. If the seat breaks, follow DUO forced release using the last clear water sample before dry fallback. Let another player hold the rig while the swimmer works. Leave coasting velocity intact if both jump.
 
 Track a short ribbon of last clear positions for retracing in silt. Invalidate through a new obstruction. Retain a confirmed return to the last safe shore for a stuck swimmer after ordinary escape fails. Preview where hand cargo will remain. Apply HAUL custody and existing recovery limits. Never return a vehicle or duplicate recovered parts just because the actor surfaced. Check for valid loaded bounds before the old fall reset.
 
@@ -200,7 +202,7 @@ Expose in the development overlay the water interval and revision at each probe,
 - **Depends on:** TIDE-001, DVR-004, UXD-002
 - **Do:** Add §5.5 immersion, swimming, controls, interactions, camera sampling and safe escape. Include basic clear water rendering for the first descent. Test at zero fuel before tuning the pack.
 - **Files:** DriveDiver, DriveSimulation, PlaygroundActions, input contexts, Diver presentation and capsule fixtures.
-- **Acceptance criteria:** Walk in, dive to the vault, pick up a test sample, swim through the open shaft and mantle out in first and third person.
+- **Acceptance criteria:** Walk in, dive to the vault, pick up a test sample, swim through the open shaft and walk out on the graded shore in first and third person.
 - **Tests:** Hold jump across the boundary, change device, test a loaded pack, brush a ceiling, interrupt a hold, cut the bottom out and return to a dry pocket.
 
 ### TIDE-003 — Build a machine that floats by displacement

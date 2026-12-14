@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-A friend joins while you are fixing a truck. They finish the rail, climb onto the moving deck, jump across to a bike and cut a return route through the stone. You can take that opening on the way home even if they disconnect. Each player can point to who is driving, what broke and where a rejected part went.
+A friend joins while you are fixing a truck. They finish the rail, jet onto the moving deck, jump across to a bike and cut a return route through the stone. You can take that opening on the way home even if they disconnect. Each player can point to who is driving, what broke and where a rejected part went.
 
 ## 2. Scope
 
@@ -95,6 +95,7 @@ Use the existing private world setup and disposal. Keep shared structural change
 
 ### 5.3 Two bodies and one ride
 
+- Pick the targeted vehicle and seat first. Only on an empty vehicle, promote a passenger target to the closest clear driver within 2.25 m of the target and 4.3 m of the eyes. Retain the targeted seat on occupied rides or if the driver is occluded or distant. Show the resolved role before F. Include both seats and the occupancy generation. Recheck the promotion on the authoritative tick. If another player boards or the aperture closes, reject the stale result and refresh the prompt. Never redirect a losing claim to a different seat.
 - **F** requests an explicit board or exit against the sampled seat and control generation. Recheck the 4.3 m reach, eye line, window, clearance, grid revision, fitting identity and vacancy. For simultaneous claims compare the same starting vacancy, reserve in actor order and reject the loser visibly. A seat vacated this tick becomes available next tick. A second driver fitting cannot grant a second steering channel. A passenger can look, change view with **V** and exit.
 - On exit try the preferred side, opposite side and roof. Check both Divers, tyre sweep and overhead room. Stay seated on voluntary failure. Apply velocity at the actual socket, including angular velocity about the mass centre, then the normal eject impulse. Preserve coasting and the existing stopped-driver parking test. A passenger exit cannot park the ride.
 - During seat destruction preserve the last valid socket and body motion. Follow an explicit surviving seat remap on a split only if it still has valid occupancy and clearance. Otherwise eject once, falling back to a validated safe point and then home. Keep the actor out of collision until safe placement succeeds. Never silently assign a replacement seat.

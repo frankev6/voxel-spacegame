@@ -8,12 +8,12 @@ A solo, block-built driving playground in a destructible wasteland. You start on
 
 ## First drive
 
-Drop from the striped edge, aim at a driver’s seat and press **F**. Head straight across the sleepers, through the arch and over the shelf. Keep the nose level on the way down. Take the tunnel or turn onto the salt. Eject while rolling and use the pack to arrest your fall.
+Drop from the striped edge, aim at a seat and press **F**. On an empty ride a clear driver seat close to you and the seat you targeted takes priority. Read the role in the prompt. Head straight across the sleepers, through the arch and over the shelf. Keep the nose level on the way down. Take the tunnel or turn onto the salt. Eject while rolling and use the pack to arrest your fall.
 
 | Input | On foot | Driving |
 |---|---|---|
 | WASD, mouse | Move and look | Drive and look |
-| Left Shift, Space | Sprint, jump or hold for jets | Thrust, brake on two wheels or handbrake on other rides |
+| Left Shift, Space | One dry pace. Shift jets underwater. Tap Space to jump or hold for jets | Thrust, brake on two wheels or handbrake on other rides |
 | W/S, A/D, Q/E in flight | Steer the pack with WASD | Pitch, roll, yaw. Space slows rotation |
 | F, V | Enter a seat, switch camera | Exit, switch camera |
 | C | Dive while swimming. Pickups near opened lockers are automatic. | Cycle recovered finishes on this ride |

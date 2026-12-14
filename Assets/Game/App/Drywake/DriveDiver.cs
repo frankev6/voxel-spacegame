@@ -15,6 +15,16 @@ namespace Game.App.Drywake
         Vector3 supportVelocity;
         uint lastTransfer;
 
+        const float SeatReach = 4.3f, DriverNeighbourhood = 2.25f;
+        const float DryPace = 7.5f, StepHeight = .39f;
+
+        static Vector3 Opening(MotorPool ride, Fitting seat) =>
+            ride.Body.Transform(GarageDesigns.Seat(seat)) + Vector3.up*.41f;
+
+        bool ClearOpening(MotorPool ride, Fitting seat, Vector3 eye, Vector3 socket, float distance) =>
+            !world.Trace(eye,(socket-eye)/distance,distance-.12f,out _,ride) &&
+            !ride.BlocksWindow(eye,socket,seat);
+
         internal bool FindSeat(Ray aim, out MotorPool choice, out Fitting seat)
         {
             choice = null;
@@ -27,22 +37,38 @@ namespace Game.App.Drywake
                 foreach (var part in ride.Parts)
                 {
                     if (!GarageDesigns.IsSeat(part.Type)) continue;
-                    var socket = ride.Body.Transform(GarageDesigns.Seat(part)) + Vector3.up*.41f;
+                    var socket = Opening(ride,part);
                     Vector3 reach = socket-eye, sight = socket-aim.origin;
                     float d = reach.magnitude;
-                    if (d > 4.3f || d < .01f) continue;
+                    if (d > SeatReach || d < .01f) continue;
                     float facing = Vector3.Dot(aim.direction,sight.normalized);
                     if (facing < (d < 2 ? .24f : .78f)) continue;
-                    float error = (1-facing)*14 + d*.4f + (GarageDesigns.Driver(part) ? 0 : .13f);
-                    if (error >= best || world.Trace(eye,reach/d,d-.12f,out _,ride)) continue;
-                    // Permit a low sill and tyre. A panel across the top of the opening blocks access.
-                    if (ride.BlocksWindow(eye,socket,part)) continue;
+                    float error = (1-facing)*14 + d*.4f;
+                    if (error >= best || !ClearOpening(ride,part,eye,socket,d)) continue;
                     choice = ride;
                     seat = part;
                     best = error;
                 }
             }
-            return choice != null;
+            if (choice == null) return false;
+            // In solo the only occupied ride is Active. First pick what was
+            // aimed at, then look for a reachable driver in that seat group.
+            if (choice == Active || GarageDesigns.Driver(seat)) return true;
+            var target = GarageDesigns.Seat(seat);
+            float nearest = float.MaxValue;
+            foreach (var part in choice.Parts)
+            {
+                if (!GarageDesigns.Driver(part)) continue;
+                if ((GarageDesigns.Seat(part)-target).sqrMagnitude > DriverNeighbourhood*DriverNeighbourhood)
+                    continue;
+                var socket = Opening(choice,part);
+                float d = (socket-eye).magnitude;
+                if (d < .01f || d > SeatReach || d >= nearest || !ClearOpening(choice,part,eye,socket,d))
+                    continue;
+                nearest = d;
+                seat = part;
+            }
+            return true;
         }
 
         internal bool TryBoard(SeatRequest request, MotorPool ride, Fitting seat)
@@ -181,14 +207,13 @@ namespace Game.App.Drywake
             var facing = Quaternion.Euler(0,input.Yaw,0);
             Vector3 move = facing * Vector3.ClampMagnitude(new Vector3(input.Steer,0,input.Throttle),1);
             float dt = TickDelta;
-            float speed = input.Boost ? 8.45f : 5.25f;
             var horizontal = Vector3.ProjectOnPlane(v,Vector3.up);
             if (DiverGrounded)
-                horizontal = Vector3.MoveTowards(horizontal,move*speed,dt*(move.sqrMagnitude>.1f ? 32 : 41));
+                horizontal = Vector3.MoveTowards(horizontal,move*DryPace,dt*(move.sqrMagnitude>.1f ? 32 : 41));
             else if (move.sqrMagnitude>.01f)
             {
                 float along = Vector3.Dot(horizontal,move);
-                horizontal += move*Mathf.Clamp((Flying ? 15 : speed)-along,0,(Flying?16:9)*dt);
+                horizontal += move*Mathf.Clamp((Flying ? 15 : DryPace)-along,0,(Flying?16:9)*dt);
             }
             v = horizontal + Vector3.up*v.y;
             grace = DiverGrounded ? .105f : grace-dt;
@@ -220,7 +245,7 @@ namespace Game.App.Drywake
             {
                 grounded=false;
                 var next = p + v*(dt/steps);
-                float step = DiverGrounded && !jump ? .39f : .12f;
+                float step = DiverGrounded && !jump ? StepHeight : .12f;
                 if (world.Floor(next+Vector3.up*step,step+(DiverGrounded?.38f:.055f),out var hit,out var support)
                     && v.y+carried.y <= hit.Velocity.y+.01f)
                 {
@@ -241,20 +266,19 @@ namespace Game.App.Drywake
                 }
                 if (!world.Free(next))
                 {
-                    bool climb = false;
-                    if (stride.sqrMagnitude > .1f)
+                    bool stepped = false;
+                    if (DiverGrounded && !jump && !Flying && stride.sqrMagnitude > .1f)
                     {
-                        float limit = input.Jump ? .96f : .39f;
-                        for (float h = .125f; h <= limit; h+=.125f)
+                        for (float h = .125f; h <= StepHeight; h+=.125f)
                         {
                             var above = next+Vector3.up*h;
                             if (!world.Free(above) || !world.Free(p+Vector3.up*h)) continue;
                             next=above;
-                            climb=true;
+                            stepped=true;
                             break;
                         }
                     }
-                    if (!climb) world.Slide(ref next,ref v,p);
+                    if (!stepped) world.Slide(ref next,ref v,p);
                 }
                 p = next;
             }

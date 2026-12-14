@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 116 | 1 | 251 | 14 |
+| M4 | 118 | 15 | 0 | 1 | 116 | 1 | 251 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -530,7 +530,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WPN-019 | Charge beam delivery (owner request 2026-11-08) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-007, WPN-009, WPN-018 | yes | done | claude (claude-opus-5-5) | 2026-11-14 | d16085cc | Owner request 2026-11-08; weapon `wpn_charge_lance` on block `weapon_charge_lance`; 41/41 focused tests; owner checked live and asked to merge it to main (2026-11-14) |
 | ABL-006 | Emergency repairs | [SPEC-24](specs/SPEC-24-abilities.md) | M4 | frontier | ABL-005, DMG-019, DMG-020 | yes | done | lead (claude-opus-5-5) | 2026-10-18 | — | Engines first, 35% of what is missing, 150 E, 90 s, hull items for pilots; lost bricks and blocks rebuilt; scenarios `emergency_repair`, `emergency_repair_brick`. |
 | DVR-001 | Unify hand targeting and contextual prompts | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
-| DVR-002 | Make the loaded body climb actual moving lips | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001 | no | todo |  |  |  |  |
+| DVR-002 | Keep loaded movement clear on steps and moving decks | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001 | no | todo |  |  |  |  |
 | DVR-003 | Model the shell and its four independent faces | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001, RIG-002 | no | todo |  |  |  |  |
 | DVR-004 | Add devices and load response | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-002, DVR-003 | no | todo |  |  |  |  |
 | DVR-005 | Permit a second Diver to service the pack | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004, DUO-006, HAUL-003 | no | todo |  |  |  |  |

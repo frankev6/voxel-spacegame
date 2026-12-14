@@ -18,6 +18,75 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void PassengerAim_OnlyPromotesAClearLocalDriverOnTheSameRide()
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim = valley.Sim;
+            var keel = valley.Rides[GarageDesigns.Keel];
+            var passenger = keel.Parts.Find(p => GarageDesigns.IsSeat(p.Type) && !GarageDesigns.Driver(p));
+            var driver = keel.Parts.Find(GarageDesigns.Driver);
+
+            Ray Check(Vector3 offset, Fitting expected)
+            {
+                var socket = keel.Body.Transform(GarageDesigns.Seat(passenger)) + Vector3.up*.41f;
+                var eye = socket + offset;
+                sim.Diver.Position = eye - Vector3.up*1.56f;
+                var ray = new Ray(eye, socket-eye);
+                Assert.That(sim.FindSeat(ray, out var selected, out var seat), Is.True);
+                Assert.That(selected, Is.SameAs(keel));
+                Assert.That(seat, Is.SameAs(expected), $"From {eye}");
+                return ray;
+            }
+
+            // A rear row within reach of the Diver, but too far from the wheel.
+            var rear = new Fitting(passenger.Type, passenger.Min + new Unity.Mathematics.int3(0,0,-12), passenger.Size);
+            keel.Parts.Add(rear);
+            var front = passenger;
+            passenger = rear;
+            Check(new Vector3(-1.6f,.25f,.2f), rear);
+            passenger = front;
+            keel.Parts.Remove(rear);
+            // The two front seats are neighbours but only one is inside the reach sphere.
+            Check(new Vector3(-3.9f,.2f,0), passenger);
+            var aim = Check(new Vector3(-1.8f,.25f,-1.4f), driver);
+            valley.Step(new DriveInput { Interact = true, Aim = aim });
+            Assert.That(sim.Active, Is.SameAs(keel));
+            Assert.That(sim.Seat, Is.SameAs(driver));
+            Assert.That(sim.Driver, Is.True);
+        }
+
+        [Test]
+        public void DryPace_ShiftHasNoEffectAndOrdinaryStairsStillWork()
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim = valley.Sim;
+            sim.Diver.Position = new Vector3(-2.5f,5.01f,-12);
+            for (int i = 0; i < 72; i++)
+            {
+                valley.Step(new DriveInput { Throttle = -1, Boost = i >= 30 && i < 45 });
+                if (i >= 22 && i < 50)
+                    Assert.That(sim.Diver.Velocity.z, Is.EqualTo(-7.5f).Within(.01f), $"Tick {i}");
+            }
+            Assert.That(sim.Diver.Position.y, Is.GreaterThan(5.45f));
+            Assert.That(sim.Flying, Is.False);
+        }
+
+        [Test]
+        public void HeldPackBeforeIgnition_DoesNotPullBootsUpTheRaisedBay()
+        {
+            using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
+            var sim = valley.Sim;
+            // Approach the side of Vandal's first 75 cm riser at speed.
+            sim.Diver.Position = new Vector3(14.45f,.01f,-31);
+            sim.Diver.Velocity = Vector3.right*7.5f;
+            sim.DiverGrounded = true;
+            for (int i=0; i<7; i++) valley.Step(new DriveInput { Steer=1, Jump=true });
+            Assert.That(sim.Flying, Is.False);
+            Assert.That(sim.Diver.Position.y, Is.LessThan(.15f));
+            Assert.That(sim.Diver.Position.x, Is.LessThan(15));
+        }
+
+        [Test]
         public void Seats_EachDriverMovesOneRide_ExitCoastsAndRevisitsTheSameBody()
         {
             using var valley = new Valley(DrywakeFittingTests.ReadDesigns());
