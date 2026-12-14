@@ -645,6 +645,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** An author can find the existing drawing functions, extend them for an unusual shape, choose a preview path and tell whether the total work went down. Separate measured times from estimates. This task delivers the spec only.
 - **Tests:** Verify the example against source, cross-check the recorded timings, check links and run the documentation checks.
 
+### WLD-032 — Pilot the internal preview workflow
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-031
+- **Do:** Implement the [modeling spec](../../ArtSource/Wasteland/PREVIZ.md). Exercise it on a fresh companion, a new planet biome and an abandoned futuristic launch site.
+- **Files:** ArtSource/Wasteland, tools guide, handoff and ledger.
+- **Acceptance criteria:** From a Python shot, request one draft, related cameras and a revision. Inspect the same edit in the optional preview and Blender. Keep the subject, colours and framing intact. Show the actual renderer, timings and limitations. A missing accelerator or unsupported feature must leave a usable Blender route. Keep all three studies out of game content.
+- **Tests:** Compare the three paired studies and a fresh revision, check reuse and fallback, validate the private review and run documentation checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
