@@ -80,6 +80,9 @@ namespace Game.Tests.EditMode.App
                 Advance(208);
                 Assert.That(seed.position.y-at.y,Is.GreaterThan(1));
                 Assert.That(seed.position.z-at.z,Is.GreaterThan(1));
+                var crest=shop.Find("mantle/face/fan7").GetComponent<MeshRenderer>();
+                Assert.That(seed.position.z,Is.GreaterThan(crest.bounds.max.z),
+                    "The open seed should come forward of the crown for a visitor at centre");
                 Assert.That(Quaternion.Angle(petal.localRotation,p),Is.GreaterThan(32));
                 Assert.That(surface.bounds,Is.EqualTo(bounds));
                 surface.GetPropertyBlock(properties);

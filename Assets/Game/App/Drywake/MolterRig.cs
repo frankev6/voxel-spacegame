@@ -201,14 +201,17 @@ namespace Game.App.Drywake
                 blink=Lerp(resting,blink,interest);
                 eyes[i].localScale=new Vector3(1,1-.91f*wake*SmoothStep(0,1,blink),1);
             }
-            // A short draw back precedes the reach. Counter-rotate at the
-            // wrist so the brass lock hangs down as the seed unfurls.
+            // Unfold forward before lifting. Give the crest extra room when
+            // he turns towards this shoulder, then draw back below the fan.
             float wind=Ramp(0,.22f,offerAge)-Ramp(.22f,.53f,offerAge);
             float reach=interest*(lift-.108f*wind);
-            shoulder.localRotation=Quaternion.Euler(1.8f*breath*wake,2*sway+4*reach,-1.4f*sway+2*reach);
-            arm.localRotation=Quaternion.Euler(-5*reach,(13+turn.x*.11f)*reach+2.1f*sway,
-                -29*reach+2.5f*wake*Sin(1.69f*clock-.49f));
-            wrist.localRotation=Quaternion.Euler(10*reach+3*sway,9*reach,20*reach-3*sway);
+            float unfold=interest*(Ramp(.07f,.86f,offerAge)-Ramp(4.04f,5.14f,offerAge));
+            float clearance=Max(0,lean)/42;
+            shoulder.localRotation=Quaternion.Euler(1.8f*breath*wake-13*reach,
+                2*sway-10*unfold+(10-7*unfold)*clearance,-1.4f*sway+2*reach);
+            arm.localRotation=Quaternion.Euler(-5*reach,(48+turn.x*.07f)*unfold+2.1f*sway,
+                -7*reach+2.5f*wake*Sin(1.69f*clock-.49f));
+            wrist.localRotation=Quaternion.Euler(18*reach+3*sway,-6*unfold,2*reach-3*sway);
             seed.localRotation=Quaternion.Euler(-7*reach,interest*(73*bloom+9*lift*breath),8*reach);
             for (int i=0;i<petals.Length;i++)
             {
@@ -216,7 +219,7 @@ namespace Game.App.Drywake
                 float open=Ramp(1.07f,1.57f,t)-Ramp(3.32f,3.93f,t);
                 petals[i].localRotation=buds[i]*Quaternion.Euler(-interest*open*(43+5*Sin(5*t)),0,0);
             }
-            TendSeeds(wake,sway,breath);
+            TendSeeds(wake,sway,breath,clearance);
             float wave=age<2.1f && watching ? age*2.58f : 0;
             SetLight(wave,interest*bloom*(.91f+.09f*Sin(9*offerAge)));
             if (interest==0) gaze=turn=Vector2.zero;
@@ -262,7 +265,7 @@ namespace Game.App.Drywake
             }
         }
 
-        void TendSeeds(float wake,float sway,float breath)
+        void TendSeeds(float wake,float sway,float breath,float clearance)
         {
             // While the presenting arm settles, the other wrist rolls the
             // blue seed forward. The little hand feels along the counter.
@@ -275,7 +278,7 @@ namespace Game.App.Drywake
                 -10*inspect+5*wake*Sin(2.17f*clock));
             float check=Repeat(clock,5.31f);
             float tap=wake*(Ramp(1.37f,1.83f,check)-Ramp(2.32f,3.01f,check));
-            sorter.localRotation=Quaternion.Euler(3*shift,2.77f*sway,3*shift+4*tap);
+            sorter.localRotation=Quaternion.Euler(3*shift,2.77f*sway+6*interest+13*clearance,3*shift+4*tap);
             hand.localRotation=Quaternion.Euler(-7*tap-4*sway,5*shift+15*tap,
                 -17*tap-4.5f*wake*Sin(2.81f*clock));
 
