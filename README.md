@@ -35,7 +35,9 @@ In the workshop, scroll through the parts or use 1–9 for the first nine. The p
 
 ## Market scale walk
 
-On foot outside build mode, press **1–8** to jump to a stall. Walk up with **W**, look around with the mouse and switch to helmet view with **V**. **R** takes you home. All eight are south of the Switchyard. They're static displays for judging scale. Trading is still a proposal.
+On foot outside build mode, press **1–8** to jump to a stall. Walk up with **W**, look around with the mouse and switch to helmet view with **V**. **R** takes you home. All eight are south of the Switchyard. The stalls are for exploring at player scale. Trading is still a proposal.
+
+At **4**, walk through the six shed shells and stop a few strides short of the counter. Watch the Molter’s crown as he notices you. Move sideways and his eyes will follow. Give him a few seconds to show you what opens inside the amber seed.
 
 | Key | Market | Key | Market |
 |---|---|---|---|

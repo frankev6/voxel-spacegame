@@ -1,5 +1,15 @@
 # The Switchyard · Native playtest
 
+## WLD-045 · Tideglass
+
+| He notices the Diver | The seed opens |
+|---|---|
+| ![A fan of blue-green plates opens over the Molter’s amber eyes.](molter-greeting.jpg) | ![His eyes turn towards the approaching Diver and the open amber seed lights his shell.](molter-bloom.jpg) |
+
+At **4** on foot, walk under the six shells, look up and pause a few steps before the counter. The Molter blinks in pairs and fans out his crest. He lifts the amber seed and turns it as six petals open. Move past him and his eyes lead the turn of his head. The Tideglass veins respond to viewing angle. Only the living animal and his offering are rigged. The blue seed stays attached to the feeding tube.
+
+Frames 13 and 62 come from the same [scripted approach](../../../08-tools.md#export-the-illustrated-guide) on the M5 Pro Mac player at `c553093c`. The recording starts after the walk through the old shells. It uses a helmet view aimed at the counter, 1280 × 720, four fixed steps per captured frame. The Diver moved 6.13 m to either side and came back to centre. All 132 frames were grounded. Checked the look at both sides, the blink, the crown and the unfurling. EditMode covered high and rear targets. The packed and live markets returned identical positions at all eight counters. This is a visual encounter. Trading remains out of scope.
+
 ## WLD-043 · The Molter
 
 | Under the old shells | Across the counter |
@@ -10,7 +20,7 @@ These are reduced frames from the 1920 × 1080 Mac player at `871b1dde` on Apple
 
 The [scripted market walk](../../../08-tools.md#export-the-illustrated-guide) skips travel between sites, walks at 60 Hz with the ordinary shoulder camera and hides the HUD. All eight visits ended grounded at the previous coordinates. The Molter counter view is 9.6 m from the origin of the stall, at the same pitch as WLD-039. Both amber eyes now fit. The script also turns the camera back toward the exit. The six arches and both edges of the path remain visible.
 
-The seller and stock are fixed scale models. Only the [illustrated guide](../field-guide/index.html#molter) moves the eyes with the customer. No individual item collision or trading was added. Local full-size frames, logs and test results are in `Logs/molter043/`.
+At this earlier revision the seller and stock were fixed scale models. Only the [illustrated guide](../field-guide/index.html#molter) moved the eyes with the customer. No individual item collision or trading was added. Local full-size frames, logs and test results are in `Logs/molter043/`.
 
 ## WLD-040 · Live model changes
 

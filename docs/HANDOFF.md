@@ -2,13 +2,17 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-045 · Tideglass in the market
+
+The local Mac player at `Builds/Unity/Drywake.app` and its walkaround build include `c553093c`. Press **4** and follow the archway to the counter. Pause as the crown opens and move to either side. [Player views](design/wasteland/playground/README.md#wld-045--tideglass) · [Reproduce the walk](08-tools.md#export-the-illustrated-guide) · [Rig](../Assets/Game/App/Drywake/MolterRig.cs). The Diver is the gaze target. The camera changes the hue of the veins. The field guide keeps its earlier illustrated gaze study. No trading or individual item collision. Mac verified. Windows remains untested for this change.
+
 ## WLD-044 · Molter light studies
 
 Frank picked **Tideglass** in the [three-pattern study](../ArtSource/Wasteland/studies/molter_light.py). Run `python3 tools/drywake-molter.py` on Mac to rebuild the local interactive comparison. This review left the player and the field guide at WLD-043.
 
 ## WLD-043 · The Molter
 
-The Mac player at `Builds/Unity/Drywake.app` includes `871b1dde`. Press **4** on foot outside the workshop. Follow the six earlier shells to the blue seed in his claw. [Player views and checks](design/wasteland/playground/README.md#wld-043--the-molter) · [Responsive concept](design/wasteland/field-guide/index.html#molter) · [Source](../ArtSource/Wasteland/studies/molter.py). Keep the full market export and the field guide views together when changing the model. Gaze tracking remains in the guide.
+The previous market at `871b1dde` introduced the polished sculpt. Press **4** on foot outside the workshop. Follow the six earlier shells to the blue seed in his claw. [Player views and checks](design/wasteland/playground/README.md#wld-043--the-molter) · [Responsive concept](design/wasteland/field-guide/index.html#molter) · [Source](../ArtSource/Wasteland/studies/molter.py). Keep the full market export and the field guide views together when changing the model.
 
 ## WLD-042 · Modeling guidance
 
@@ -26,7 +30,7 @@ For a static size check, run `tools/try --walk market` or `tools/try bobbin inve
 
 ## WLD-039 · Market walk
 
-Walk south from the Switchyard or use **1–8** on foot outside the workshop to visit the eight traders. The arrivals face each counter. The Tenant’s ramp, the Appraiser’s descending bridge, the Molter’s six shells and Double Take’s stairs are walkable. Use V for helmet view and R to return home. The [shared import](08-tools.md#export-the-illustrated-guide) places static art against simple voxel supports. The walk tests scale. These stands have no commerce, gaze animation or destructible detailing.
+Walk south from the Switchyard or use **1–8** on foot outside the workshop to visit the eight traders. The arrivals face each counter. The Tenant’s ramp, the Appraiser’s descending bridge, the Molter’s six shells and Double Take’s stairs are walkable. Use V for helmet view and R to return home. The [shared import](08-tools.md#export-the-illustrated-guide) places the art against simple voxel supports. The walk tests scale. Only stop four has in-game gaze tracking. The stands have no commerce or destructible detailing.
 
 ## WLD-038 · Pilots and traders
 

@@ -16,6 +16,8 @@ From the starting deck, press a number from 1 to 8 outside the workshop. Check t
 
 At **4**, look for the Molter’s tilted face between the shells. Follow the seed from a closed red bud to an open blue one. Check that the brass teeth on each display increase from one to six. Look up from the last stretch of path to see both amber eyes. Trace the feeding vein to the blue seed. The wrist bands should sit against the plates. Turn around to check the route out. [Native examples](design/wasteland/playground/README.md#wld-043--the-molter).
 
+**Tideglass encounter.** Walk in from stop four. At about 24 m the Molter nods and blinks in pairs. Watch a ripple open from the centre of the crown. Stay inside 18 m and wait for the amber seed to lift, open and fold back into the claw. Check the elbow and wrist from the side. The blue seed stays in the other claw. Walk across his view and jet upwards. The pupils should move before the head. Turn the camera around a stationary Diver. The viewing angle should affect the colour of the shell without pulling his gaze off the Diver. Walk out past 29 m or behind his face to let him settle. Return and check that the greeting plays again. No movement should carry the counter or the six old shells along with it.
+
 This is a scale test with simple blocking. Detailed props, limbs and cables have no individual collision. The stalls are static, without trade or damage. For the scripted version see [the guide export notes](08-tools.md#export-the-illustrated-guide).
 
 ## WLD-029 · Movement and seats
