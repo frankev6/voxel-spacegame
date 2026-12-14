@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 142 | 1 | 277 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 143 | 1 | 277 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -728,7 +728,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | done | codex (gpt-6) | 2026-12-14 | ce036881 | [Eight walkable market studies](design/wasteland/playground/README.md#wld-039--market-walk). |
 | WLD-040 | Live walkaround for authoring studies | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 27eca397 | [Live walk and timings](design/wasteland/playground/README.md#wld-040--live-model-changes). |
 | WLD-041 | Sculpt Forge outside and within | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028, WLD-040 | yes | done | codex (gpt-6) | 2026-12-14 | 6c863ddf | Private day and night dives · 12 finds and exit |
-| WLD-042 | Carry the Forge modeling standard into future work | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038, WLD-041 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Modeling guidance |
+| WLD-042 | Carry the Forge modeling standard into future work | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038, WLD-041 | yes | done | codex (gpt-6) | 2026-12-14 | cd18721e | [Illustrated modeling standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1409,6 +1409,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 529 | 2026-12-14 | SPEC-25, SPEC-94, WLD-038 | Who stays in the review? | Keep the Diver as a fourth option alongside the three specialists. Retain all four merchants and build the five approved alien concepts. Show their gaze follow the player below. | Owner | [Pilot pairs](design/wasteland/field-guide/index.html#content) and [nine stalls](design/wasteland/field-guide/index.html#market) are studies. No production selection of the additions. See 530. |
 | 530 | 2026-12-14 | SPEC-94, WLD-039 | Which traders should enter the scale walk? | Retire the Many from the guide and source. Keep the four other new traders and four originals. Walk the same eight in Unity at the size implied by the illustrated Diver. | Owner | Supersedes 529 for the trader list. The [current review](design/wasteland/field-guide/index.html#market) retains gaze movement. The in-game stalls are static. |
 | 531 | 2026-12-14 | SPEC-94, WLD-041 | What belongs in Forge’s stomach? | Swallowed creatures, previous travellers, wreckage and loose belongings caught in digestive folds. No platforms. Match the finish of the latest four merchants inside and out. | Owner | Supersedes the salvage ledges and their hidden supports. The encounter stays in the solo Playground. |
+| 532 | 2026-12-14 | SPEC-94, WLD-042 | Which models set the standard for future work? | Follow the finish of the WLD-041 Forge and the four newer merchants. Give each new model its own silhouette and purpose. | Owner | [Modeling guidance](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) applies to new work. WLD-028’s earlier mesh is historical. |
 
 ## Measurements
 
@@ -1521,6 +1522,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-042 · Modeling guidance
+
+**Local change** · `cd18721e` puts the [illustrated standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) in the design guide, links it from author and reviewer entry points and retires conflicting lake directions. The merchant studies illustrate form. The six approved plates still govern light and materials. Forge captures remain private.
+
+**Verification** · spec-required: 3, extra: 2. Checked the relative links, anchors and named functions. Inspected the four close and four wide views and checked the rendered table. Ledger sync, documentation and whitespace checks passed. A fresh three-view Metal preview showed the open bite from both sides. The at-rest export matched the tracked model byte for byte. Evidence in `Logs/model042`. Documentation only. The WLD-041 player remains current.
 
 ### 2026-12-14 — WLD-041 · Forge and the swallowed travellers
 
