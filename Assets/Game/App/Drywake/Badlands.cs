@@ -227,6 +227,33 @@ namespace Game.App.Drywake
             return true;
         }
 
+#if UNITY_EDITOR
+        // Ordered construction is resolved before publication. A full stamp can
+        // contain thousands of cells. Share Edit's collapse and mesh flush once.
+        internal int StampTrial(Dictionary<int3,byte> rock,Dictionary<int3,byte> metal)
+        {
+            seeds.Clear();
+            footings.Clear();
+            void Stamp(VoxelBank bank,Dictionary<int3,byte> cells,List<int3> check)
+            {
+                foreach(var pair in cells)
+                {
+                    int3 p=pair.Key;
+                    var centre=bank.Centre(p);
+                    if(!bank.Solid(p) && Solid(centre))
+                        throw new InvalidOperationException("Occupied site cell "+centre);
+                    bank.Column(p.x,p.z,p.y,p.y+1,pair.Value);
+                    check.Add(p);
+                }
+            }
+            Stamp(stone,rock,seeds);
+            Stamp(works,metal,footings);
+            return Resolve(default,0);
+        }
+
+        internal byte? TrialTint(bool rock,Vector3 p) => (rock?stone:works).TintAt(p);
+#endif
+
         internal Vector3 Wind(Vector3 p,float seconds)
         {
             float gust = .5f+.5f*Sin(.024f*p.x+.009f*p.z-seconds*1.1f+1.7f*Sin(.013f*p.z-seconds*.39f));

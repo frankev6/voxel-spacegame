@@ -95,6 +95,19 @@ def publish(path, data, recipe, variant, seed, content):
         return
     meta = path.with_suffix('.trial.json')
     # Only the explicit tools/try subprocess requests this private sample file.
+    if os.getenv('DRYWAKE_TRIAL_SITE'):
+        site = recipe.get('SITE')
+        if not site or recipe.get('CASE') != 'works':
+            raise ValueError('Use a works study with a SITE recipe')
+        nodes = [item['node'] for item in site['details']]
+        if len(set(nodes))!=len(nodes) or set(nodes)!={k for k,(parent,*_) in model.nodes.items() if not parent}:
+            raise ValueError('Each exported site detail needs exactly one support binding')
+        source = Path(recipe['__file__'])
+        if source.read_bytes()!=content:
+            raise ValueError(f'{source.name} changed while exporting')
+        files = _inputs(source)
+        info = dict(site,modelSha256=_digest(data),inputs=files,sourceSha256=source_digest(files))
+        save(path.with_suffix('.site.json'),json.dumps(info,allow_nan=False,separators=(',',':')).encode())
     motion = os.getenv('DRYWAKE_TRIAL_POSES')
     if motion:
         frames = rigid_clip(recipe,motion)

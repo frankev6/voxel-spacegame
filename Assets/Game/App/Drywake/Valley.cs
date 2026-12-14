@@ -151,6 +151,10 @@ namespace Game.App.Drywake
             Sim.ImpactAt(rig,speed,point,n,false);
         }
 
+#if UNITY_EDITOR
+        internal void ResetTrialDebris() => ClearChunks();
+#endif
+
         public void Dispose()
         {
             session.Dispose();

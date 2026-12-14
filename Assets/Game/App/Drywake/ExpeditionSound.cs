@@ -8,6 +8,8 @@ namespace Game.App.Drywake
         volatile float first,second,third,answer,cable,drop;
         float a,b,c,d,e,f,phase,counter,rumble;
 
+        internal float DropGain => drop;
+
         internal void Follow(Valley world,Vector3 at,bool muted)
         {
             var j=world.Journeys;
@@ -19,7 +21,7 @@ namespace Game.App.Drywake
             var ferry=world.Rocks.Crossing;
             cable=muted?0:Mathf.Clamp01(1-Vector3.Distance(at,ferry.Position)/112f)*
                 (.18f+Mathf.Clamp01(ferry.Velocity.magnitude/8));
-            drop=muted || !j.Water ? 0 : Mathf.Clamp01(1-Vector3.Distance(at,HighWaterMark.Leak)/19f)*
+            drop=muted || !j.Water ? 0 : Mathf.Clamp01(1-Vector3.Distance(at,j.Leak)/19f)*
                 Mathf.Clamp01((55-world.Sim.Tick%60)/12f)*Mathf.Clamp01((world.Sim.Tick%60-37)/3f);
         }
 

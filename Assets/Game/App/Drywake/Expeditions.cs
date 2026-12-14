@@ -17,6 +17,7 @@ namespace Game.App.Drywake
         internal int Answer { get; private set; } = -1;
         internal bool Open { get; private set; }
         internal bool Water { get; private set; }
+        internal Vector3 Leak { get; set; } = HighWaterMark.Leak;
         internal string Hint { get; private set; }
         internal string Inscription { get; private set; }
         internal int Calls { get; private set; }
@@ -50,7 +51,7 @@ namespace Game.App.Drywake
             if (Answer>=0 && ++Answer>=Passage) { Answer=-1; rest=360; }
             if (rest>0) --rest;
             Beat=(int)(sim.Tick%Measure);
-            Water=(p-HighWaterMark.Leak).sqrMagnitude<100*100 && rocks.Solid(HighWaterMark.Leak);
+            Water=(p-Leak).sqrMagnitude<100*100 && rocks.Solid(Leak);
             horns=0;
             Open=false;
             if ((p-BoneChoir.Stage).sqrMagnitude<180*180)
@@ -75,7 +76,7 @@ namespace Game.App.Drywake
                     Hint=Open ? "Three voices   /   Follow the blue lamps up" : "X   Cut the salt from the silent horn";
                 else if ((p-Ribs).sqrMagnitude<58*58) Hint="Bone Choir   /   Follow the wind posts";
             }
-            else if ((p-HighWaterMark.Leak).sqrMagnitude<19*19) Hint="Fourth berth   /   Follow the copper";
+            else if ((p-Leak).sqrMagnitude<19*19) Hint="Fourth berth   /   Follow the copper";
             else if ((p-HighWaterMark.Seal).sqrMagnitude<12*12 && rocks.Solid(HighWaterMark.Seal))
                 Hint="X   Cut the damp salt";
             else if ((p-HighWaterMark.Exit).sqrMagnitude<10*10 && rocks.Solid(HighWaterMark.Exit))

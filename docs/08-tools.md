@@ -183,6 +183,14 @@ Inspect `outlets.json` for gain targets and fresh emissions. The exposed nozzle 
 
 Only for timing, prefix the same trial with `DRYWAKE_TRIAL_FRAMES=1` and encode the resulting sequence under the guard with `swift tools/drywake-film.swift "$run" flow`. This records the first 150 simulation ticks at 20 fps as a silent 2.5-second clip. Keep the longer mixer check separate.
 
+### Cut a test crossing
+
+Run `tools/try crossing --scene works --seed 17 --check` from the checkout root for the CPU export. Add `pipe=2` to shift the leak by half a metre. For a native trial remove `--check` and use the [single Editor procedure](#disposable-unity-trials). One site per run. The fixture occupies the level patch west of the hall. Only the disposable Valley receives the stamps.
+
+The [recipe](../ArtSource/Wasteland/studies/crossing.py) supplies signed integer boxes in Unity X, Y up, Z. The minimum is inclusive, size counts cells and type is a tint. Works cells are 0.25 m and stone cells are 0.5 m. A type of −1 removes earlier cells. For custom trim name a part and bind its visibility to one or more bank cells with `support`. Check both the solid and the trim in the cut view. Cables use either surviving pin. The ramp rests on its own foundations.
+
+Inspect `0.site.json`, `site-result.json` and `sheet.png` together. The trial samples the live drip and its audio target at tick 43, removes the copper, cuts the two pins in sequence and restores the cell set. A repeat cut must remove nothing. The first pin leaves the deck in place. The second should open the trace through the deck and clear the collision shape. The cuts use precise scripted cell edits. The stock player and save data never receive the test site.
+
 ### Editing the model
 
 [The first two authoring passes](specs/SPEC-82-authoring-tools.md) are available. Site checks are phase 3. Use the [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) to account for authoring and inspection time.

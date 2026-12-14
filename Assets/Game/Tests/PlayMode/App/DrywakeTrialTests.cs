@@ -44,6 +44,7 @@ namespace Game.Tests.PlayMode.App
             public string file = "", sha = "", sourceSha256 = "";
             public float span = 0, offset = 0, lift = 0;
             public TrialFit[] parts = null;
+            public Site site = null;
             public Frame[] frames = null;
         }
 
@@ -92,7 +93,7 @@ namespace Game.Tests.PlayMode.App
             player.enabled = false;
             target = new RenderTexture(Width,Height,24);
             lens.targetTexture = target;
-            bool motion=request.scenario=="outlets" || request.cases[0].frames?.Length>0;
+            bool motion=request.scenario is "outlets" or "works" || request.cases[0].frames?.Length>0;
             sheet = new Texture2D(Width/2*(motion ? 3 : request.cases.Length), motion ? Height : Height/2,
                                   TextureFormat.RGB24,false);
             foreach (var entry in request.cases)
@@ -109,7 +110,9 @@ namespace Game.Tests.PlayMode.App
                 var prop = Object.Instantiate(model);
                 try
                 {
-                    if (request.scenario == "keel")
+                    if (request.scenario == "works")
+                        yield return Crossing(prop.transform,entry.site);
+                    else if (request.scenario == "keel")
                         yield return Keel(prop.transform, entry, request.stockSha256);
                     else if (request.scenario=="outlets")
                         yield return Outlets(prop.transform,entry);

@@ -133,18 +133,30 @@ def wheel_fit(path, nodes, snapshot, controls=None):
                 offset=offset,fit=result)
 
 
+def site_data(path):
+    import trial
+    site = json.loads(path.with_suffix('.site.json').read_text())
+    if (site['version'] != 1 or site['modelSha256'] != digest(path)
+            or site['sourceSha256'] != trial.source_digest(site['inputs'])):
+        raise ValueError('Stale site or inputs. Export the study again.')
+    return site
+
+
 def export(folder, source, variant, controls, index, scenario, snapshot, poses):
     path = folder/f'{index}.dwmodel'
     cmd = [sys.executable, str(ROOT/'tools/pv'), str(source),
            *(f'{k}={v}' for k,v in controls.items()), '--variant', str(variant), '--unity', str(path)]
     start = monotonic()
     with (folder/f'export-{index}.log').open('w') as log:
-        settings = dict(os.environ,DRYWAKE_TRIAL_POSES=poses or '')
+        settings = dict(os.environ,DRYWAKE_TRIAL_POSES=poses or '',
+                        DRYWAKE_TRIAL_SITE='1' if scenario=='works' else '')
         subprocess.run(cmd, stdout=log, check=True, timeout=180,env=settings)
     nodes = describe(path)
     extra = {}
     if scenario == 'keel':
         extra = wheel_fit(path, nodes, snapshot, controls)
+    elif scenario == 'works':
+        extra['site'] = site_data(path)
     elif scenario == 'outlets':
         extra.update(outlets=True, lift=outlet_lift(nodes, controls))
     elif source.stem == 'bobbin' and variant == 2:
@@ -194,7 +206,7 @@ def verify(folder, cases):
         raise ValueError('Requested trial missing or failed. Inspect tests.xml')
     if (folder/'receipt').read_text() != folder.name:
         raise ValueError('Stale Unity result')
-    count = 6 if 'frames' in cases[0] or cases[0].get('outlets') else len(cases)
+    count = 6 if 'frames' in cases[0] or cases[0].get('outlets') or 'site' in cases[0] else len(cases)
     size = (1920,720) if count==6 else (640*count,360)
     for filename, expected in [('sheet',size)] + [(i,(1280,720)) for i in range(count)]:
         with (folder/f'{filename}.png').open('rb') as f:
@@ -264,10 +276,11 @@ def main():
     cli.add_argument('study')
     cli.add_argument('controls',nargs='*',help='name=value or up to three paired revisions')
     mode = cli.add_mutually_exclusive_group()
-    mode.add_argument('--scene',choices=['yard','outlets'],default='yard')
+    mode.add_argument('--scene',choices=['yard','outlets','works'],default='yard')
     mode.add_argument('--vehicle',choices=['keel'],help='check the front-right fitting and guard')
     cli.add_argument('--snapshot',type=Path,help='read measured travel limits from a previous vehicle trial')
     cli.add_argument('--variant',type=int)
+    cli.add_argument('--seed', type=int, help='set the works study seed (also accepts seed=N)')
     cli.add_argument('--poses',help='stage six rigid poses from one yard study')
     cli.add_argument('--check',action='store_true',help='only export and validate, no Editor or GPU')
     args = cli.parse_intermixed_args()
@@ -280,6 +293,10 @@ def main():
             cli.error('--snapshot needs --vehicle')
         args.snapshot = args.snapshot.resolve()
     scenario = args.vehicle or args.scene
+    if args.seed is not None:
+        if scenario!='works':
+            cli.error('--seed needs --scene works')
+        args.controls.append(f'seed={args.seed}')
     os.chdir(ROOT)
     base = ROOT/'Logs/try'
     base.mkdir(parents=True,exist_ok=True)
@@ -290,8 +307,8 @@ def main():
         edits = pairs(args.controls)
         if args.poses and (scenario!='yard' or len(edits)!=1):
             raise ValueError('Choose a single yard study for --poses')
-        if scenario == 'outlets' and len(edits) != 1:
-            raise ValueError('One revision per six-frame outlet trial')
+        if scenario in ('outlets','works') and len(edits) != 1:
+            raise ValueError(f'One revision per six-frame {scenario} trial')
         if scenario=='yard' and source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
             edits = [dict(span=.52),dict(span=.64)]
         def git(*a):
@@ -309,6 +326,13 @@ def main():
             raise ValueError('Source changed during export, retry')
         (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
         result = {} if args.check else native(folder,cases)
+        if scenario=='works' and not args.check:
+            site = site_data(folder/'0.dwmodel')
+            proof = json.loads((folder/'site-result.json').read_text())
+            if proof['seed'] != site['seed'] or proof['modelSha256'] != cases[0]['sha']:
+                raise ValueError('Site evidence does not match this run')
+            result['works'] = proof
+            print(f"seed {site['seed']} · {proof['cells']} cells · {proof['lost']} lost at final cut · restored")
         if scenario=='outlets' and not args.check:
             result['outlets'] = json.loads((folder/'outlets.json').read_text())
             if (folder/'mix.wav').stat().st_size <= 44:

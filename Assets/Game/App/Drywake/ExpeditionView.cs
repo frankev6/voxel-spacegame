@@ -92,6 +92,8 @@ namespace Game.App.Drywake
             }
         }
 
+        internal int DripGlints { get; private set; }
+
         internal void Present(Valley world,float blend)
         {
             var j=world.Journeys;
@@ -107,9 +109,11 @@ namespace Game.App.Drywake
                 for (int i=0;i<3;i++)
                     Pulse(BoneChoir.Horn(i)-Vector3.forward*.6f,j.Voice(i),1.1f);
             }
+            DripGlints=0;
             if (j.Water)
             {
-                Vector3 p=HighWaterMark.Leak;
+                int first=points.Count;
+                Vector3 p=j.Leak;
                 float t=(world.Sim.Tick%60+blend-1)/60f;
                 if (t<.63f)
                     Glint(p-Vector3.up*(.14f+5*t*t),.047f,.065f+t*.15f,new Color(.29f,.93f,1,.93f));
@@ -122,6 +126,7 @@ namespace Game.App.Drywake
                         Glint(q,.07f,.02f,new Color(.52f,.89f,1,1-f));
                     }
                 }
+                DripGlints=(points.Count-first)/4;
             }
             glow.enabled=points.Count>0;
             if (!glow.enabled) return;
