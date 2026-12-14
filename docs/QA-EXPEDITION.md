@@ -1,6 +1,6 @@
 # Drive an Expedition candidate
 
-Use this field route as the [proposed systems](specs/SPEC-35-progression.md) become playable. It describes expected behaviour. For the accepted solo build use [QA-PLAYGROUND](QA-PLAYGROUND.md). Mark an absent feature **Unavailable** and name the missing task. A release claim requires the applicable checks on the exact candidate.
+**Historical route · WLD-036.** The [mechanics review](design/wasteland/field-guide/index.html) retires this route’s physical hauling and fixed home upgrades. Rework the route once the loop is decided. For the accepted solo build use [QA-PLAYGROUND](QA-PLAYGROUND.md).
 
 > **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
 

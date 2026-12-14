@@ -20,13 +20,13 @@ Frank accepted the solo MVP’s visuals and existing mechanics on 12 December 20
 
 Measure [time from brief to verified result](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost), commands, token use where available, retries and visual quality. A 2–3× improvement is a target. Keep the simple paths available regardless of the timing result.
 
-## What the next expedition must prove
+## WLD-036 · What draws you back?
 
-A new driver can choose a destination by sight, bring an identifiable part back and name what changed because they fitted it. The strongest signal is a voluntary second departure. At checkpoint 3, try [one ferry, two sockets and two leads](specs/SPEC-35-progression.md#55-measure-pacing-and-freedom) before tuning a whole economy. Preserve this experiment as separate from the engineering route that tests both sockets.
+Use the [mechanics review](design/wasteland/field-guide/index.html#trip) to discuss why you leave, what changes your build and why you would return. The world, story and loop are open. [Current direction](POST-MVP.md) supersedes conflicting tasks and examples below.
 
-## Proposed playable checkpoints
+## Earlier checkpoint proposal · on hold
 
-When player work resumes, read down for the proposed integration order. Each card in §9 of its spec is one scoped assignment. Use the [ledger](LEDGER.md) for the actual dependencies and claim.
+This table preserves dependencies for reference. Reconcile each track with the review before claiming work. The old freight and home progression example is retired.
 
 | Checkpoint | Implement in this order within the track | Demonstrate before expanding |
 |---|---|---|

@@ -47,10 +47,15 @@ function pathFor(el){
 const textOf=e=>(e?.innerText||e?.getAttribute('aria-label')||e?.getAttribute('alt')||'').replace(/\s+/g,' ').trim().slice(0,240)
 const frac=(v,size)=>Math.round(Math.max(0,Math.min(1,v/Math.max(1,size)))*10000)/10000
 function locate(ev){
- const leaf=ev.target.closest('svg,video,img,canvas')||ev.target.closest('p,li,h1,h2,h3,h4,button,small,summary,td,th,figcaption,blockquote,pre,label,a')||ev.target
+ let leaf=ev.target.closest('svg,video,img,canvas')||ev.target.closest('p,li,h1,h2,h3,h4,button,small,summary,td,th,figcaption,blockquote,pre,label,a')||ev.target
+ // Keep zoomed image notes on the same picture after the gallery closes.
+ const bounds=leaf.getBoundingClientRect()
+ const dialog=leaf.closest('dialog[open]')
+ const original=dialog&&leaf.dataset.reviewOriginal&&document.getElementById(leaf.dataset.reviewOriginal)?.querySelector('img')
+ if(original){dialog.close();leaf=original;leaf.scrollIntoView({block:'center',behavior:'instant'})}
  const a=leaf.closest('article[id],details[id],[data-review-id],section[id],figure[id],[id]')||leaf
  const s=leaf.closest('section')||leaf.closest('article[id],main,header,footer')||document.body
- const bounds=leaf.getBoundingClientRect(),now=new Date().toISOString()
+ const now=new Date().toISOString()
  const cp=document.caretPositionFromPoint?.(ev.clientX,ev.clientY)
  const range=cp?null:document.caretRangeFromPoint?.(ev.clientX,ev.clientY)
  const para=cp?.offsetNode||range?.startContainer,off=cp?.offset??range?.startOffset
@@ -66,6 +71,10 @@ function target(note){
   const base=document.getElementById(note.anchor)||document
   e=Array.from(base.querySelectorAll('p,li,td,button,summary,h1,h2,h3,h4,small,figcaption,svg')).find(n=>textOf(n)===note.quote)
  }
+ // A rewritten page can explicitly point old selections at the new discussion.
+ // Use the saved position within a section to distinguish split topics.
+ if(!e&&note.anchor)e=Array.from(document.querySelectorAll('[data-review-from]')).find(
+   marker=>marker.dataset.reviewFrom===note.anchor&&note.y<=Number(marker.dataset.reviewUntil??1))
  return e
 }
 function place(){
@@ -108,7 +117,8 @@ function edit(n,jump=false){
  row.append(save,button('Cancel',()=>{dirty=false;cache('draft',null);close()}))
  if(n.rev)row.append(button(n.state==='open'?'Resolve':'Reopen',()=>submit(n.state==='open'?'resolved':'open')))
  area.append(loc,input,row,node('small','⌘ / Ctrl + Enter to save. Esc keeps a draft.'))
- if(!el||!el.getClientRects().length)setMessage('This spot is filtered out or has changed. The original text is above.')
+ if(el?.hasAttribute('data-review-from'))setMessage('This section was revised. Your original selection is shown above.')
+ else if(!el||!el.getClientRects().length)setMessage('This spot is filtered out or has changed. The original text is above.')
  input.focus({preventScroll:true});place()
 }
 async function submit(state){

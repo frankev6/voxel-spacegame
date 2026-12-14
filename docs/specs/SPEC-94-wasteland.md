@@ -702,8 +702,9 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
 | 5 | Which anatomy best fits Forge? | Resolved. Frank kept native block modeling and requested a sleeping giant with a traversable mouth. | Owner |
 | 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
-| 7 | What counts as nearby and what is the new dry pace? | Try 7.5 m/s. Prefer a driver within 2.25 m of the targeted seat and 4.3 m of the Diver's eye with a clear opening. | Lead |
-| 8 | How should we test the next trip and item shortcuts? | Compare an unprompted second departure after the same ferry recovery. Try shortcuts to reachable property. Keep both as proposals. | Owner |
+| 7 | What counts as nearby and what is the new dry pace? | WLD-029 uses 7.5 m/s, 2.25 m between seats and 4.3 m from the eye. WLD-036 requests easier targeting on both sides of the empty cab while retaining reach and obstruction checks. | Lead |
+| 8 | How should we test the next trip and item shortcuts? | Use inventory shortcuts. The [review](../design/wasteland/field-guide/index.html#trip) keeps the reason to leave and return open. The earlier ferry and hoist example is retired. | Owner |
+| 9 | Which merchant and starter characters should we build? | Keep [the choices](../design/wasteland/field-guide/index.html#content) as studies. Test distinct traversal and silhouettes. No production selection yet. | Owner |
 
 ## 11. References and final playtest
 

@@ -1,60 +1,37 @@
 #!/usr/bin/env python3
-"""Refresh the content-free task index, validate links and optionally export one offline HTML file."""
+"""Check the mechanics review and optionally export a single offline HTML file."""
 import argparse
 import base64
 import html
-import json
 import mimetypes
 import re
 from review_pages import publish
 from pathlib import Path
 
-from docs_model import expand_deps, load_ledger_rows, load_specs, task_index
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/design/wasteland/field-guide"
-AREAS = "RIG DVR HAUL HOME DUO KEEP PROG CIV RAID WILD TIDE UXD MATE".split()
+IMAGES = GUIDE / "img"
 
 
-def index():
-    specs = load_specs()
-    by_num = {s.num: s for s in specs}
-    tasks = task_index(specs)
-    rows, _ = load_ledger_rows()
-    cards = {}
-    for area in AREAS:
-        for key in sorted(k for k in tasks if k.startswith(area + "-")):
-            task, = tasks[key]
-            row = rows[key]
-            deps = sorted(expand_deps(task, by_num, tasks))
-            ready = row["Status"] == "todo" and all(rows[k]["Status"] == "done" for k in deps)
-            if row["Title"] != task.title or (row["Status"] == "todo" and (row["Ready"] == "yes") != ready):
-                raise SystemExit(f"Stale ledger for {key}. Run tools/ledger-sync.py first.")
-            cards[key] = dict(spec=task.spec[5:], tier=task.tier, deps=deps, ready=ready,
-                              status=row["Status"])
-    return cards
-
-
-def validate(page, cards):
+def validate(page):
     excluded = re.search(r"\b(playground|belfry|keel|needle|vandal|forge|undertow|saltbed|breakwater|chorus|cistern|choir|(?-i:Ballast))\b",
-                         page + json.dumps(cards), re.IGNORECASE)
+                         page, re.IGNORECASE)
     if excluded:
         raise SystemExit(f"Remove test content from the review near {excluded[0]!r}")
-    references = re.findall(r"""['"]([A-Z]+-\d{3})['"]""", page)
-    missing = set(references) - set(cards)
-    areas = {c.split("-")[0] for c in references}
-    if missing or set(AREAS) - areas:
-        raise SystemExit(f"Unresolved cards {missing} or uncovered areas {set(AREAS) - areas}")
-    counts = {}
-    for key in ("RIG-003", "HAUL-007", "KEEP-004", "RAID-005", "PROG-007"):
-        stack, seen = [key], set()
-        while stack:
-            current = stack.pop()
-            if current in cards and current not in seen:
-                seen.add(current)
-                stack.extend(cards[current]["deps"])
-        counts[key] = len(seen)
-    print(f"{len(areas)} areas, {len(cards)} tasks, {sum(c['ready'] for c in cards.values())} ready", counts)
+    ids = re.findall(r'\bid="([^"]+)"', page)
+    links = set(re.findall(r"""href=['"]#([^'"]+)['"]""", page))
+    if len(set(ids)) != len(ids) or links - set(ids):
+        raise SystemExit(f"Duplicate IDs or broken links {links - set(ids)}")
+    if 'data-key=' in page or 'ledger.js' in page:
+        raise SystemExit("Keep the review key and the implementation backlog out of this page.")
+    images = set(re.findall(r'<img src="([^"]+)"', page))
+    for rel in images:
+        item = (GUIDE / rel).resolve()
+        if item.parent != IMAGES or not item.is_file() or item.suffix.lower() not in {".jpg", ".png"}:
+            raise SystemExit(f"Missing or unexpected illustration {rel}")
+    print(f"{len(links)} local targets and {len(images)} illustrations.")
+    return images
 
 
 def data_uri(path):
@@ -65,44 +42,36 @@ def data_uri(path):
     return "data:" + mime + ";base64," + base64.b64encode(content).decode("ascii")
 
 
-def export(page, script, output):
+def export(page, images, output):
     if output.resolve() == GUIDE / "index.html":
         raise SystemExit("Choose a destination outside the source page.")
     fonts = ROOT / "Assets/Game/UI/Theme/Fonts"
     ofl = "".join("<pre>" + html.escape((fonts / name / "OFL.txt").read_text()) + "</pre>"
                   for name in ("Inter", "JetBrainsMono"))
     page = re.sub(r'(<div id="licenses">).*?</div>', lambda m: m[1] + ofl + "</div>", page)
-    page = page.replace('<script src="ledger.js"></script>', "<script>" + script + "</script>")
+    for rel in images:
+        page = page.replace(f'src="{rel}"', f'src="{data_uri(GUIDE / rel)}"')
     for rel in set(re.findall(r"""['"](\.\./[^'"]+\.ttf)['"]""", page)):
         asset = (GUIDE / rel).resolve()
         if fonts not in asset.parents:
             raise SystemExit("Unexpected font path")
         page = page.replace(rel, data_uri(asset))
-    if re.search(r"""(?:src=|href=|url\()['"]\.\.""", page):
+    if re.search(r"""(?:src=|href=|url\()['"](?!data:|#)""", page):
         raise SystemExit("Offline package still references a local resource.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(page)
+    output.write_text(page, encoding="utf-8")
     print(output.name, output.stat().st_size, "bytes")
 
 
 def main():
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--refresh", action="store_true", help="Write ledger.js from the current spec and ledger.")
     args.add_argument("--output", type=Path, help="Export the offline copy.")
     args.add_argument("--portable", action="store_true", help="Omit the private Mac review link for sharing.")
     opt = args.parse_args()
-    cards = index()
-    page = (GUIDE / "index.html").read_text()
-    validate(page, cards)
-    script = ("// Generated by tools/drywake-field-guide.py --refresh\nconst ledger = "
-              + json.dumps(cards, ensure_ascii=False, indent=2).replace("<", r"\u003c") + ";\n")
-    dest = GUIDE / "ledger.js"
-    if opt.refresh:
-        dest.write_text(script)
-    if not dest.exists() or dest.read_text() != script:
-        raise SystemExit("Task snapshot differs. Check the design text and run with --refresh to update it.")
+    page = (GUIDE / "index.html").read_text(encoding="utf-8")
+    images = validate(page)
     if opt.output:
-        export(page, script, opt.output)
+        export(page, images, opt.output)
         if not opt.portable:
             publish(opt.output, "guide")
 

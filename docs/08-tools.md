@@ -280,7 +280,7 @@ For variants use `--frames 1,12,24`. Use `--mode review` for up to eight samples
 
 ### Check render hardware
 
-[The field guide](design/wasteland/field-guide/index.html#tools) separates Blender work from native player capture and encoding. Use the [factory probe](../tools/drywake-render-probe.py) for a device check without loading game art or writing a rendered file. From the repo root, run a guarded background command with the executable and backend for the specific machine. For a PC with one supported NVIDIA device use `OPTIX`. For the Mac use `METAL`. Run one job per physical device. Two host names can reach the same hardware.
+For archived Blender scenes use the [factory probe](../tools/drywake-render-probe.py) for a device check without loading game art or writing a rendered file. From the repo root, run a guarded background command with the executable and backend for the specific machine. For a PC with one supported NVIDIA device use `OPTIX`. For the Mac use `METAL`. Run one job per physical device. Two host names can reach the same hardware.
 
 ```sh
 python3 tools/guard-drywake.py --log "$run/probe.log" --timeout 600 --stall 300 -- \
@@ -314,7 +314,11 @@ The lead runs `tools/ledger-sync.py` to refresh task metadata, readiness and cou
 
 ### Export the illustrated guide
 
-[The source page](design/wasteland/field-guide/index.html) reads a [task snapshot](design/wasteland/field-guide/ledger.js). `python3 tools/drywake-field-guide.py` verifies its dependencies and excludes named fixtures. After intentional changes check the prose and diagrams, use `--refresh` and review the diff. For the private edition use `--output "$HOME/Documents/Drywake/Field Guide WLD-029/Drywake - The Second Trip.html"`. Use `--portable` with a separate path to share a copy without access to comments.
+[The mechanics review](design/wasteland/field-guide/index.html) covers player decisions. Keep task dependencies in the [ledger](LEDGER.md). Run `python3 tools/drywake-field-guide.py` to check local targets, image paths and named test fixtures. Use `--output "$HOME/Documents/Drywake/Field Guide WLD-029/Drywake - The Second Trip.html"` to replace the registered review in place with embedded portraits, fonts and licences. Use `--portable` with a **separate** path for a shareable copy without review access.
+
+Keep IDs stable. If a rewrite retires an anchor, give its new location a visible marker with `data-review-from="old-id"`. For a split topic, give the first marker a fractional `data-review-until` and put the other marker later in the page. The overlay tries the original text first. Verify each jump from Comments and keep the saved records intact. In a gallery, set the enlarged image’s `data-review-original` to its source figure ID so a Shift-click returns to that picture.
+
+For the merchant study use [the source](../ArtSource/Wasteland/studies/merchant.py) with `tools/pv merchant --variant 0` through `--variant 3` under the normal preview guard. Keep the comparison framing and scale figure consistent across all four.
 
 ### Comments on private HTML
 

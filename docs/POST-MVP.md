@@ -4,13 +4,13 @@
 
 **Authoring · WLD-035 · 14 December.** Use [SPEC-82](specs/SPEC-82-authoring-tools.md) for the internal tools. The KIT tasks sit outside the thirteen game proposals and their field guide. The [four examples](../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials) cover all three passes. The [roadmap](ROADMAP.md) gives each pass a concrete demonstration.
 
-**Scope under review · WLD-030.** Frank is revising the loop and cutting mechanics. Treat the plans below as proposals. All current Playground content is for testing. Consult the [review notes](08-tools.md#comments-on-private-html) before changing scope.
+**Scope review · WLD-036.** [Current owner direction](design/wasteland/field-guide/index.html) supersedes conflicting proposals below. Keep loot in inventory, use hotbar shortcuts, let players equip their own four relic slots and build their home with blocks. Character choice changes traversal. Retire hand carrying, cargo racks and spills, winches, towing, scripted home upgrades, suit swaps and mandatory buddy fitting. Hold crew, reputation and campaign work until the world and loop are settled.
 
-Build a game where the most memorable part of a car is the story of how you got it home. Start with the wheel you made. End the first chapter with a scarred lift pad you can recognise both under that car and on the workshop hoist.
+The historical examples below describe the previous design. Preserve useful work on shared editing, identity, damage and persistence independently of that design. All current Playground content is for testing.
 
 [Order of work](ROADMAP.md) · [Task status](LEDGER.md) · [Current application](01-architecture.md) · [Field test](QA-EXPEDITION.md) · [Working agreements](04-workflow.md)
 
-**[Open the illustrated field guide](design/wasteland/field-guide/index.html)** for the live baseline, the proposed second trip, a searchable mechanics and dependency index, and the tooling investigation. WLD-029 removes the player climb and dry sprint, clarifies nearby boarding and proposes a physical inventory shortcut trial. WLD-025 through WLD-028 already deliver the separate Sounding Lake experiment.
+**[Open the illustrated field guide](design/wasteland/field-guide/index.html)** for the playable baseline, requested mechanics, combinations, concept options and open loop questions. The proposed inventory and control changes are browser demonstrations. WLD-029 already removed the player climb and dry sprint and added nearby driver priority. WLD-025 through WLD-028 delivered the separate Sounding Lake experiment.
 
 ## What is settled
 

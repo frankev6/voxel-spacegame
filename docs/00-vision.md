@@ -4,9 +4,9 @@ You are a Diver living above a disused cable interchange. Drop into the yard, pi
 
 ## Why come home
 
-Look out from the Belfry and choose a place you cannot explain. Fit one working vehicle for the trip. Get out where the wheels stop helping. Learn something, open a way through or recover hardware you can bring back. A hard return should feel different with the prize aboard. At home, put it to work and see what it lets you try next.
+The [mechanics review](design/wasteland/field-guide/index.html#trip) asks what draws you out, why you would return and what should survive a bad trip. One possibility is that a discovery changes which routes you can reach. Try the same relic on your character and on your vehicle. Would either choice make you head out again?
 
-The first proposed test gives you one scarred pad. It can raise the workshop lift or help your loaded axle over a ridge. Leave either choice in place. The best evidence that this works is a player preparing a second expedition without being assigned one. [See the illustrated guide](design/wasteland/field-guide/index.html) and [chapter proposal](specs/SPEC-35-progression.md#54-early-chapter-called-the-last-share).
+Frank wants inventory shortcuts, four self-managed backpack slots, relics that work on a player or vehicle, three characters with different traversal and a hideout players shape with blocks. The samples in the review explore how that might feel.
 
 > **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
 
@@ -18,4 +18,4 @@ The first proposed test gives you one scarred pad. It can raise the workshop lif
 - **The first lap stands on its own.** Handling, flight, recovery, weather, sound and the view from the seat carry the game. A patrol is an invitation. A player can spend a whole session exploring without taking it.
 - **Show the result in motion.** Judge weight on landing, approach speeds on real terrain, the readability of contacts and the same paint under changing light. A chart can establish a regression. A drive can reveal why it matters.
 
-The current product is the solo [Belfry playground](specs/SPEC-94-wasteland.md). Long-term plans include shared building, a friend fitting a two-cell pack, boarding moving vehicles, salvage and raids. These remain design goals. The active player has session builds, local seat authority and no online lobby or campaign save. [Beyond the playground](POST-MVP.md) specifies how these goals become playable, starting with a vehicle built from scratch. See [the roadmap](ROADMAP.md).
+The current product is the solo [Belfry playground](specs/SPEC-94-wasteland.md). The Diver can edit vehicles in a session and move on a moving deck. Online play, persistent worlds, inventory and relics are future work. The [earlier proposals](POST-MVP.md) need a scope check against the review before implementation. See [the roadmap](ROADMAP.md).

@@ -20,7 +20,7 @@ Read the numbered guides in order before implementation. The design, architectur
 
 **[Authoring and iteration tools](specs/SPEC-82-authoring-tools.md)** · Start with the [four examples](../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials). They cover fit, motion, effects and [routes through destructible sites](08-tools.md#cut-a-test-crossing). Future player mechanics remain under review.
 
-Use [the implementation brief](POST-MVP.md) to choose among the thirteen proposed post-MVP specifications. [The roadmap](ROADMAP.md) gives the playable order. [The Expedition drive](QA-EXPEDITION.md) covers future combined tests. Keep the Playground manual checks for the current build.
+Start with [the current mechanics review](design/wasteland/field-guide/index.html). Check the scope changes in [the implementation brief](POST-MVP.md) before adopting an older proposal. The [original checkpoints](ROADMAP.md) and [Expedition drive](QA-EXPEDITION.md) are on hold. Use the Playground manual checks for the current build.
 
 ## During implementation
 

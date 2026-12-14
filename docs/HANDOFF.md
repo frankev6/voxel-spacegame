@@ -2,6 +2,12 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-036 · Mechanics review
+
+Read [the revised guide](design/wasteland/field-guide/index.html) before using older proposals. The [inventory](design/wasteland/field-guide/index.html#inventory), [control examples](design/wasteland/field-guide/index.html#body), characters and four merchant options are review material. The game still has the solo palette, current driver assist and current recharge behaviour. A broader empty-cab target and recovery after full depletion at 20% are requested fixes.
+
+Keep physical hauling, rack handling, towing, fixed home upgrades, suit swaps and friend-only pack editing out of the plan. The owner wants inventory, a separate hotbar, four self-managed pack slots, relics, three characters with distinct traversal and a free-built home. Hold crew, reputation and campaign assumptions until the world and loop are decided. Keep the same private review path and original notes. [Export and comment instructions](08-tools.md#export-the-illustrated-guide).
+
 ## Start after KIT-013
 
 **[Authoring tools](specs/SPEC-82-authoring-tools.md) phases 1–3 are available.** Use the [modeling guide](../ArtSource/Wasteland/PREVIZ.md) for pose sheets and fitting studies and [native trials](08-tools.md#disposable-unity-trials) for actual contact, motion and outlets. The fixtures run in PlayMode. No new study has been installed as game content.
@@ -32,11 +38,11 @@ For review use [small previews](08-tools.md#preview-budgets). Keep routine QA in
 
 ## Retained WLD-029 evidence
 
-Read [The second trip](design/wasteland/field-guide/index.html) for the playable baseline, proposed mechanics and task references. The updated offline edition and prior WLD-029 evidence are in `~/Documents/Drywake/Field Guide WLD-029`. Rebuild the guide from [the documented tools](08-tools.md#export-the-illustrated-guide). The snapshot covers 104 tasks in 13 proposals. The ledger remains authoritative.
+Prior WLD-029 evidence and the current [mechanics review](design/wasteland/field-guide/index.html) are in `~/Documents/Drywake/Field Guide WLD-029`. Keep the original filename for annotation continuity. Use the ledger for task status.
 
 Player code `152708ce` sets a single full-input 7.5 m/s dry pace, removes the elevated held-jump assist and favours a clear local driver on an empty ride. Preserve normal steps, jump, flight and both wet and vehicle thrust. Check [the route](QA-PLAYGROUND.md#wld-029--movement-and-seats) in both views. This candidate passed automated Mac checks. Manual feel and Windows coverage for these changes remain open.
 
-Expedition remains a design. Observe a self-chosen second trip before prescribing the two-installation QA sequence. The proposed hotbar references physical items and needs a playtest. The existing Forge pickup stays on F until DVR-001 introduces Use. A ledger-ready card does not mean that every design choice has been adopted. The earlier GPU diagnostics ran on both hosts.
+Expedition remains an earlier proposal. The existing Forge pickup uses F. WLD-036 supersedes the physical inventory shortcut trial.
 
 ## Retained WLD-028 evidence
 

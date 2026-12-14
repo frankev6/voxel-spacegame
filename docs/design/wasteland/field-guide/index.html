@@ -10,119 +10,166 @@
 @font-face{font-family:Jet;src:url("../../../../Assets/Game/UI/Theme/Fonts/JetBrainsMono/FNT_JetBrainsMono-Regular.ttf")}
 :root{--ink:#142431;--cream:#f7f2e6;--white:#fffdf6;--orange:#f75527;--rust:#ac340f;--teal:#1c6769;--sea:#9be4d4;--rule:#c9c7b8;--mute:#4e5f62;--mono:Jet,monospace;scroll-padding-top:86px}
 *{box-sizing:border-box}
-body{background:var(--cream);color:var(--ink);margin:0;font:17px/1.6 Inter,sans-serif}
-a{color:inherit;text-underline-offset:4px}p{margin:0 0 1em}a:hover{text-decoration-thickness:2px}
-h1,h2,h3,h4{margin:0;line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
-h1{font-size:clamp(55px,6.85vw,112px);letter-spacing:-.074em;font-weight:800;line-height:.93}
-h2{font-size:clamp(40px,4.6vw,76px);margin:.3em 0 .45em;max-width:23ch;letter-spacing:-.06em}
-h3{font-size:clamp(24px,2.15vw,34px);margin:0 0 .5em}h4{font-size:21px;letter-spacing:-.03em;margin-bottom:.4em}
-figure{margin:0}img,video,svg{display:block;width:100%;height:auto}
-.wrap{width:min(1320px,91%);margin:auto}
-.tag,figcaption,.meta,small,.badge,summary b,nav a,button,.button,label,select,.chip,output{font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.07em}
-.tag,.meta{color:var(--rust);display:flex;gap:12px;align-items:center}
-.tag:before{content:"";height:12px;width:30px;background:repeating-linear-gradient(-58deg,var(--orange) 0 4px,transparent 4px 7px)}
-.meta,small,figcaption{color:var(--mute)}figcaption{margin-top:12px;font-size:11px;letter-spacing:.045em}
-header,.night{background:var(--ink);color:var(--cream)}
-.night .tag{color:#ff976a}.night .meta,.night small,.night figcaption{color:#b5c9cf}
-header{position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff21}
-nav,nav div,.brand,.line,.controls,.action,.switch{display:flex;align-items:center}
-nav{justify-content:space-between;gap:26px;min-height:64px}
-nav select{display:none}nav div{overflow:auto;gap:26px;scrollbar-width:thin}
-nav a{white-space:nowrap;text-decoration:none;padding:14px 0;color:#c1cdd1;letter-spacing:.03em}
-nav a:hover,nav .here{color:#ff996c}
-.brand{font:900 22px Inter;letter-spacing:-.06em;gap:10px;color:var(--cream)}
-.brand svg{width:34px}.progress{height:3px;position:absolute;bottom:-1px;left:0;background:var(--orange)}
-.hero{display:grid;grid-template-columns:38% 62%;align-items:center;padding:clamp(36px,4vw,72px) 0 42px}
-.hero p{max-width:34ch;color:#d4dfe3;margin:24px 0;font-size:clamp(17px,1.37vw,21px)}
-.hero h1{margin-top:20px}.hero h1 span,.flare{color:#ff7544}
-.hero article{padding-right:24px}.hero figure{position:relative}
-
-.hero figcaption,.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-button,.button,select,input{cursor:pointer;color:inherit;font:inherit;background:transparent;border:1px solid var(--rule);padding:12px 16px;border-radius:4px}
-button,.button,select{font:13px/1.35 var(--mono);text-transform:none;letter-spacing:0}
-button:hover,.button:hover{border-color:var(--rust);background:#fbdcc5;color:var(--ink)}
-.button{text-decoration:none;display:inline-flex;align-items:center;gap:14px;border-color:transparent;background:var(--orange);color:#111f28;font-weight:bold}
-button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
-.night button{border-color:#ffffff50}.night button[aria-pressed=true]{background:var(--sea);color:var(--ink);border-color:var(--sea)}
-:focus-visible{outline:3px solid #2696ee;outline-offset:4px}
-.switch{gap:6px;flex-wrap:wrap}.switch button{padding:8px 13px}
-.action{gap:22px;flex-wrap:wrap}.action>a+a{font-size:15px}
-.ribbon{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff30}
-.ribbon div{padding:21px 28px 28px 0;font-size:15px;color:#c6d6da}.ribbon strong{display:block;color:var(--sea);margin-bottom:5px}
-section{padding:clamp(54px,6vw,94px) 0}section+section{border-top:1px solid var(--rule)}
-.lead{font-size:clamp(19px,1.6vw,24px);max-width:68ch;line-height:1.48;letter-spacing:-.018em;margin:0 0 32px}
-.sub{max-width:76ch}.cols,.three,.split,.atlas,.diagram{display:grid;gap:clamp(22px,3.5vw,56px);grid-template-columns:repeat(2,minmax(0,1fr))}
-.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2vw}.split{grid-template-columns:1.15fr 1fr}.space{margin-top:40px}
-.paper{background:var(--white)}.box,.diagram{padding:clamp(20px,2.5vw,38px);border:1px solid var(--rule);border-radius:6px}
-.box>p:last-child,.diagram p:last-child,.note p:last-child{margin-bottom:0}
-.diagram{align-items:center;background-color:#1b3442;background-image:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:24px 24px;border:none}
-.diagram .switch{margin:20px 0}.diagram h3,.box h3{margin-top:8px}
-.diagram .meta,.night .diagram .meta{color:var(--sea)}.diagram p{font-size:16px}
-#route{padding:26px 0 6px}.road{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
-.road div{position:relative;border-top:2px solid var(--ink);padding-top:20px}
-.road div:before{position:absolute;content:"";top:-7px;left:0;background:var(--orange);width:12px;height:12px;transform:rotate(45deg)}
-.road b{font:13px var(--mono);color:var(--rust);display:block;margin-bottom:7px}
-.road p,.three p,details p,.atlas p,.compact{font-size:15px}
-.note{margin-top:28px;border-left:4px solid var(--orange);background:#f0e4cf;padding:20px 24px}.note strong{color:var(--rust)}
-.night .note{background:#233945}.night .note strong{color:#ffae78}
-.strip{display:flex;align-items:center;gap:12px;margin:18px 0}
-.strip span{height:9px;background:var(--rule);flex:1}.strip i{display:block;height:100%;background:var(--teal)}
-.strip strong{font:15px var(--mono);width:9ch;text-align:right}.strip b{font-size:14px;width:10ch}
-
-kbd,.chip,.badge{border-radius:3px;font:13px var(--mono);background:#eee7d8;color:var(--ink);padding:3px 7px;white-space:nowrap}
-.chip,.badge{font-size:11px;letter-spacing:.035em;text-transform:uppercase;display:inline-block}
-.badge{background:#d9f1e8;color:#135d58}.idea{background:#ffdfbe;color:#8b330d}.grey{background:#e0e5e6;color:#435363}
-.controls{gap:8px;flex-wrap:wrap;margin:24px 0}
-.controls label{position:absolute;width:1px;height:1px;overflow:hidden}
-input{min-width:0;flex:auto;cursor:text;background:var(--white);font-size:16px}select{background:var(--white);padding:14px 12px;max-width:100%}
-output{color:var(--teal);padding:8px}
-.atlas{gap:0 3vw}.atlas article{border-top:1px solid var(--rule);padding:22px 0 18px}
-.atlas h3{font-size:24px;letter-spacing:-.035em;margin:0 0 12px}.atlas p{margin:0 0 10px}
-.atlas .between{margin-bottom:12px}.atlas a{font:12px var(--mono);color:var(--teal)}
-
-.inset{background:#233945;border-left:3px solid var(--sea);padding:18px 20px;margin:16px 0}
-.night .badge{background:#a7edde}.night p{color:#d0dce0}
-.night a{color:var(--sea)}.night .button{color:#102130}
-details{border-top:1px solid var(--rule);padding:0 0 4px}
-summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:15px 0;list-style:none;line-height:1.35;font-weight:600}
-summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-left:auto;font:21px var(--mono)}
-details[open]>summary:after{content:"−"}summary b{color:var(--rust);letter-spacing:0;min-width:9ch}
-details p{max-width:88ch}details[open]{border-color:var(--teal)}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
-td,th{padding:13px 12px 13px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-th{color:var(--teal);font:12px/1.45 var(--mono);text-transform:uppercase}
-td:first-child{font-weight:600}td:last-child,th:last-child{padding-right:0}
-#added td:first-child{width:21%}
-#tools .three{margin:28px 0}#tools .three div{border-top:2px solid var(--teal);padding-top:18px}
-#tools h3{margin-top:1.35em}#tools .box h3{margin-top:0}
-.bar{display:grid;align-items:center;grid-template-columns:9ch 1fr 6ch;gap:15px;font:13px var(--mono);margin:12px 0}
-.bar i{background:var(--sea);height:12px;min-width:6px}
-#work details .chip{margin:0 10px 12px 0}#work details a{font:13px var(--mono);color:var(--teal);display:inline-block;margin-right:12px}
-.atlas article:target{box-shadow:inset 0 3px var(--orange)}
-#work details:target{border-left:4px solid var(--orange);padding-left:14px}
-footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
-[hidden]{display:none!important}
-@media(max-width:1030px){.road{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:42% 58%}.hero p{font-size:16px}.hero .action{gap:12px}.hero figcaption{gap:6px}.hero .switch button{font-size:12px;padding:6px 9px}nav div{gap:18px}.ribbon div{padding-right:18px}.wrap{width:92%}.three{gap:16px}}
-@media(max-width:800px){:root{scroll-padding-top:66px}nav{gap:12px;min-height:56px}nav .brand{padding:0;font-size:18px}nav div{display:none}nav select{display:block;max-width:55%;color:var(--cream);background:var(--ink);padding:8px 10px;border-color:#ffffff50}nav a{padding:10px 0}.hero,.cols,.split,.diagram,.three,.atlas{grid-template-columns:1fr}.hero{gap:30px}.hero h1{font-size:clamp(56px,12vw,92px)}.hero h1 br{display:none}.hero h1 span:before{content:" "}.hero p{max-width:50ch;margin:18px 0}.hero article{padding:0}.ribbon{grid-template-columns:1fr;gap:15px;padding:20px 0 30px}.ribbon div{padding:0}.ribbon strong{display:inline;margin-right:5px}.road{grid-template-columns:1fr 1fr}body{font-size:16px}.three{gap:22px}.wrap{width:90%}.bar{gap:6px}.controls input{width:100%}.controls select{flex:1}td,th{font-size:13px;overflow-wrap:anywhere}#added table,#added tbody,#added tr,#added td{display:block}#added td{width:auto!important;border:0;padding:5px 0}#added tr{padding:14px 0;border-top:1px solid var(--rule)}#added thead{display:none}#added td:nth-child(2):before{content:"Requested · ";font-weight:600}#added td:nth-child(3):before{content:"Proposed · ";font-weight:600;color:var(--rust)}.badge,.chip{white-space:normal}summary{font-size:15px}.switch{gap:4px}.switch button{padding:9px 10px}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media print{header,.action,.switch,.controls,video,footer details{display:none!important}section{padding:22px 0}.night,.night p,.night small,.diagram,.night .meta,.night .tag,.night a,.inset{background:white!important;color:#13232c!important}.diagram svg{background:#1b3442}.atlas article,figure,tr,details{break-inside:avoid}.wrap{width:100%}.hero h1{font-size:58px}body{font-size:13px}}
-</style>
-</head>
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+button{cursor:pointer;color:inherit;font:inherit;background:none;border:none;padding:0}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff824d;outline-offset:4px}
+svg,img{display:block;width:100%;height:auto}
+h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3{font-weight:650;line-height:1.05;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(3.2rem,6vw,5.7rem);line-height:.98}
+h2{font-size:clamp(2.2rem,4vw,3.65rem);margin:14px 0 20px}
+h3{font-size:1.44rem;letter-spacing:-.032em;line-height:1.16}
+h3+p,p+p{margin-top:10px}
+p{max-width:68ch;text-wrap:pretty}
+small,figcaption{display:block;font-size:.88rem;line-height:1.5;color:var(--mute)}
+.wrap{width:min(1152px,calc(100% - 100px));margin:auto}
+.night,header{background:var(--ink);color:var(--cream)}
+.night small,.night figcaption,.night p{color:#c6d9dc}
+.eyebrow,.brand,.tag,.key{font:12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.11em}
+.eyebrow,.key{color:var(--rust)}
+.night .eyebrow,.night .key{color:var(--sea)}
+header{position:sticky;top:0;z-index:3;border-bottom:1px solid #405460}
+header .wrap,nav,.brand,.rail{display:flex;align-items:center;gap:20px}
+header .wrap,.rail{justify-content:space-between}
+.brand{letter-spacing:.16em;font:600 17px Inter;gap:10px}
+.brand svg{width:35px}
+nav{overflow-x:auto;white-space:nowrap;scrollbar-width:thin;gap:clamp(16px,2vw,34px)}
+nav a,.brand,.go{text-decoration:none}
+nav a{color:#c6d9dc;font-size:.88rem;padding:21px 0 18px;border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current]{color:white;border-color:var(--orange)}
+section{padding:clamp(52px,6vw,90px) 0;border-bottom:1px solid var(--rule)}
+.hero,.two,.three,.bench,.gallery{display:grid;gap:clamp(22px,3vw,48px);grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{align-items:center;grid-template-columns:1fr 1.04fr;gap:16px;padding:60px 0}
+.hero h1{margin:20px 0}
+.hero span{color:#ff8355}
+.hero p{max-width:42ch;font-size:1.12rem}
+.go,.action{display:inline-block;padding:12px 17px;background:#ff784a;color:#13232f;font-weight:600;border-radius:4px}
+.go{margin:25px 20px 0 0}
+.go:hover,.action:hover{background:#ffac7f}
+.intro{font-size:clamp(1rem,1.5vw,1.2rem);max-width:69ch}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.space{margin-top:38px}
+.rule{border-top:1px solid var(--rule);padding-top:22px}
+.night .rule{border-color:#456271}
+.lead{font-size:1.14rem}
+article,figure,.note{position:relative}
+[data-review-from]{position:absolute;top:22px;left:-19px;height:1px;width:1px;pointer-events:none}
+.tag{font-size:.72rem;letter-spacing:.06em;background:#d5ebe0;color:#14544e;padding:5px 8px;border-radius:2px;display:inline-block}
+.tag.future{background:#fbe1cd;color:#902d10}
+#save .tag{background:#e7e4f3;color:#51477b}
+.bench{background:#192f3d;padding:clamp(18px,3vw,40px);border-radius:10px;grid-template-columns:.96fr 1.04fr;gap:40px}
+.bench h3{margin:14px 0}
+.rail{gap:8px;flex-wrap:wrap}
+.line{color:var(--sea);text-decoration:underline;text-underline-offset:4px;font-size:.9rem}
+.holdings,.targets,.choices{display:flex;gap:8px;flex-wrap:wrap}
+.holdings{margin:14px 0 26px}
+.holdings button,.targets button,.choices button{border:1px solid #6a8790;background:#102331;border-radius:4px;padding:9px 12px;font-size:.92rem}
+.holdings button{display:flex;gap:8px;align-items:center;flex:1;min-width:max-content}
+.holdings svg,.targets svg{width:38px;height:38px;flex:none}
+.holdings button[aria-pressed=true],.choices button[aria-pressed=true]{background:var(--sea);color:var(--ink);border-color:var(--sea)}
+.bench button:hover{border-color:#ff8258}
+.targets{margin:10px 0 16px;flex-wrap:nowrap}
+.targets button{flex:1;min-width:0;padding:7px 0;font:12px var(--mono);color:#b5cfd5}
+.targets svg{display:block;margin:2px auto 6px}
+.targets button.selected{color:#ffd59a;border-color:#ff966d;background:#493b39}
+.targets button:last-child{margin-left:8px;flex:1.45}
+.stats{padding:0;margin:12px 0;list-style:none;font-size:.95rem;font-variant-numeric:tabular-nums}
+.stats li{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #425969;padding:7px 0;align-items:center}
+.stats li b{font:12px var(--mono);color:var(--sea)}
+.stats li.off,.stats li.off b{color:#a3b8bf}
+.stats li.off span{text-decoration:line-through}
+strong{font-weight:600}
+#result{font-weight:600;color:var(--sea)}
+#rules{background:var(--white)}
+.row{display:grid;grid-template-columns:132px minmax(160px,1fr) 2.85fr;gap:20px;align-items:baseline;padding:19px 0;border-top:1px solid var(--rule)}
+.row h3{font-size:1.21rem}
+.row p{margin:0}
+.row .tag{justify-self:start}
+.row .tag.part{color:#4a5153;background:#e9e6da}
+.group{margin:34px 0 13px}
+.combo{padding:24px;background:#e5ede5;border-radius:6px}
+.combo .key{color:var(--teal);display:block;margin-bottom:12px}
+#body .two{align-items:center}
+#body article+article{margin-top:52px;padding-top:42px}
+.choices{margin:22px 0}
+#seattext{min-height:6.5em}
+#seattext strong{color:var(--sea)}
+.map{position:relative;background:#243f4e;border-radius:8px;overflow:hidden}
+.map .terrain{transition:opacity .2s}
+.map #chart{opacity:0;transition:opacity .2s}
+.map.open #chart{opacity:1}
+.map.open .terrain,.map.open .gauge{opacity:0}
+.gauge{position:absolute;bottom:8%;left:40%;width:20%;height:7px;background:#0b1a22;border-radius:4px;box-shadow:0 0 0 2px #152638}
+.gauge i{display:block;background:#84f3e7;width:100%;height:100%;border-radius:4px}
+.gauge:after{content:"";position:absolute;left:20%;top:-2px;height:11px;width:2px;background:white}
+.gauge.wait i{background:#ff8a58}
+#boost{touch-action:none;user-select:none;-webkit-user-select:none}
+#boost:disabled{opacity:.5;cursor:default}
+#state{font:13px var(--mono);color:var(--sea)}
+#content .three svg{background:#e3e4d9;border-radius:6px;margin-bottom:18px}
+.gallery{gap:32px;margin-top:32px}
+.gallery button{display:block;border-radius:6px;overflow:hidden;width:100%}
+.gallery button:hover{outline:3px solid var(--orange)}
+.gallery figcaption{font-size:1rem;color:var(--ink);margin-top:14px}
+.gallery h3{margin-bottom:8px}
+.gallery .key{font-size:1rem;margin-right:6px}
+dialog{background:var(--ink);color:white;padding:12px;width:min(1340px,96vw);border:0;border-radius:6px}
+dialog::backdrop{background:#07131de6}
+dialog img{width:auto;max-width:100%;max-height:75vh;margin:0 auto 12px}
+dialog button{padding:6px 14px;border:1px solid #769196;border-radius:4px}
+#trip{background:#d8ebe2}
+footer{padding:28px 0 86px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:930px){
+ .wrap{width:calc(100% - 76px)}
+ .hero{grid-template-columns:1fr .85fr}
+ .hero .go{display:table;margin-bottom:18px}
+ .bench{grid-template-columns:1fr;gap:28px}
+ .row{grid-template-columns:106px 1fr 1.8fr}
+ .brand{font-size:0;gap:0}
+ .three{gap:24px}
+}
+@media(max-width:720px){
+ .hero,.two,.three,.gallery{grid-template-columns:1fr}
+ .hero{padding:38px 0 26px}
+ .hero svg{max-height:280px}
+ .three{gap:30px}
+ .row{grid-template-columns:1fr auto;gap:10px}
+ .row h3{grid-row:1}
+ .row p{grid-column:1/-1}
+ .row .tag{grid-column:2;grid-row:1}
+ .brand svg{width:25px}
+ header .wrap{width:calc(100% - 30px);gap:12px}
+ nav a{font-size:.82rem;padding:16px 0 13px}
+ .wrap{width:calc(100% - 62px)}
+ .targets,.holdings{gap:5px}
+ .holdings button{flex-direction:column;gap:2px;font-size:.83rem;padding:7px 4px}
+ .targets button{font-size:clamp(10px,3vw,12px)}
+ .bench .stats li{gap:6px}
+ .targets button:last-child{margin-left:0}
+ .bench{padding:15px;margin-left:-10px;margin-right:-10px}
+ .targets svg{max-width:100%}
+ .action{padding:10px}
+ #seattext{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
 <body id="top">
-<header><nav class="wrap" aria-label="Field guide">
-<a href="#top" class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path fill="#ff6537" d="M0 26 14 2h9L9 26zm13 0L27 2h15L28 26h-9l9-16-7 7-5 9z"/></svg>DRYWAKE</a>
-<div><a href="#trip">01 Loop</a><a href="#body">02 Controls</a><a href="#mechanics">03 Mechanics</a><a href="#cargo">04 Inventory</a><a href="#added">05 My additions</a><a href="#tools">06 Tools</a><a href="#work">07 Specs</a></div>
-<select id="mobile" aria-label="Jump to chapter"><option value="#top">Chapters</option></select></nav><div class="progress" aria-hidden="true"></div></header>
+<header><div class="wrap"><a href="#top" class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path fill="#ff6537" d="M0 26 14 2h9L9 26zm13 0L27 2h15L28 26h-9l9-16-7 7-5 9z"/></svg>DRYWAKE</a>
+<nav aria-label="Chapters">
+<a href="#inventory">Inventory</a><a href="#rules">Mechanics</a><a href="#examples">Combinations</a><a href="#body">Controls</a><a href="#content">Characters</a><a href="#market">Merchants</a><a href="#trip">Game loop</a>
+</nav></div></header>
 <main>
-<div class="night"><div class="wrap">
-<div class="hero"><article>
-<div class="tag">Design review &nbsp; / &nbsp; 030</div>
-<h1>The next<br><span>trip.</span></h1>
-<p>What if the most exciting thing about finding a part was deciding where it goes? Try one idea for the return journey, then weigh in on the mechanics behind it.</p>
-<div class="action"><a class="button" href="#trip">Try the first choice ↘</a><a href="#mechanics">Browse mechanics</a></div>
-</article>
-<figure>
-<svg viewBox="0 0 720 440" role="img" aria-label="Exploded view of a reusable module. Lift the orange component clear of the frame, fit it to another mount and lock it in place.">
+<div class="night"><div class="hero wrap">
+<div class="note"><i data-review-from="tools" data-review-until=".5"></i>
+<div class="eyebrow">Mechanics review &nbsp; / &nbsp; 14 Dec 2026</div>
+<h1>Your pack<br>or <span>your ride?</span></h1>
+<p>You find a relic that softens a landing. Put it on your back for the jump down, or fit it to the bike for the ride out. Which bonuses go with it?</p>
+<a class="go" href="#loadout">Try the relics ↓</a><a href="#market">Compare four merchants</a>
+</div>
+<svg viewBox="0 0 720 440" role="img" aria-label="An orange relic block above a metal socket.">
 <defs>
 <pattern id="layout" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#85dbcf" opacity=".115"/></pattern>
 <linearGradient id="plate"><stop stop-color="#e1ffef"/><stop offset="1" stop-color="#70b3b6"/></linearGradient>
@@ -153,70 +200,79 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <path d="M-96 53L-78 44 -42 62 -60 71ZM96 53L78 44 42 62 60 71Z" fill="#c2f9db"/>
 </g></g>
 <g stroke="#a6e8d9" fill="none" stroke-width="1.7"><path d="M25 58H170L236 91M695 179H560L490 149M25 353H126L201 314"/><path d="M535 115V264M528 254L535 264 542 254" stroke="#ff7544" stroke-width="3"/></g>
-<g fill="#e4f2e7" style="font:15px Jet"><text x="25" y="48">01 / RELEASE</text><text x="695" y="169" text-anchor="end">02 / MOVE</text><text x="25" y="343">03 / FIT</text></g>
+<g fill="#e4f2e7" style="font:15px Jet"><text x="25" y="48">RELIC</text><text x="695" y="169" text-anchor="end">CONTACTS</text><text x="25" y="343">SOCKET</text></g>
 </svg>
-<figcaption><span>Reusable hardware &nbsp; / &nbsp; Concept diagram</span><span>01 — 03</span></figcaption>
-</figure></div>
-<div class="ribbon"><div><strong>Working rules</strong>One pace on foot. Jump or fly to gain height. Take the wheel if the driver seat is close and free on an empty vehicle.</div><div><strong>Open for review</strong>49 candidate mechanics, from holding an object to building with a friend. Each can be kept, changed or cut.</div><div><strong>Open question</strong>Should a successful trip change what you can build, where you can go, or both? The loop below is a proposal.</div></div>
-
 </div></div>
-<section id="trip"><div class="wrap">
-<div class="tag">01 &nbsp; / &nbsp; Proposed game loop</div>
-<h2>What makes you turn back?</h2>
-<p class="lead">Give the player a reason to care about the way home. The empty carrier clears a shelf on the way out. Loaded with a fragile part, you can hear the rear suspension bottom out. That shortcut you opened on foot suddenly matters.</p>
-<div class="road" id="route">
-<div><b>01 / See</b><h4>A lead</h4><p>Spot a heavy load moving through a gap your own vehicle barely clears. How is it staying level?</p></div>
-<div><b>02 / Fit</b><h4>One rig</h4><p>Leave space for the find. Take a winch if you expect to pull it out of the cut. A narrow bike makes a better scout.</p></div>
-<div><b>03 / Learn</b><h4>Get close</h4><p>Board moving freight or trade for a matching part. Check where it connects before deciding how to move it.</p></div>
-<div><b>04 / Return</b><h4>More weight</h4><p>Latch the part to your rack. Take a longer, safer route or risk the short way over uneven ground.</p></div>
-<div><b>05 / Decide</b><h4>One socket</h4><p>Raise the workshop hoist or fit the part beneath the rear axle. Whichever you choose leaves the other socket empty.</p></div>
-<div><b>06 / Notice</b><h4>A new route</h4><p>Try that tight gap again. If it works, what would you carry through it next?</p></div>
+<section id="inventory"><div class="wrap">
+<div class="eyebrow">01 &nbsp; / &nbsp; Requested mechanics</div>
+<h2>Inventory &amp; relics</h2>
+<p class="intro">Today you can choose from a free palette of parts. The next step is to own the things you find and decide where to use them.</p>
+<div class="three space">
+<article id="pickup"><i data-review-from="mechanic-01"></i><h3>Pick it up</h3><p>Collect a loose item and it goes straight into inventory. You can keep swimming, flying or driving without handling each item along the way.</p></article>
+<article id="shortcuts"><i data-review-from="mechanic-08"></i><h3>Put it on the hotbar</h3><p>Assign an item to a shortcut. Select that slot to use or place it. Removing a shortcut leaves the item in inventory. The four pack slots are separate.</p></article>
+<article id="equipment"><i data-review-from="mechanic-18"></i><h3>Choose where it works</h3><p>Equip a relic in one of your four backpack slots or place it as a block on a vehicle. Moving it frees its old slot. Removing it returns the same relic to inventory.</p></article>
 </div>
-<div class="diagram night space">
-<figure><svg viewBox="0 0 560 328" role="img" aria-label="The carrier, the marked lift pad and the receiving hoist. Select a destination to move the one pad.">
-<defs><g id="pad"><rect width="80" height="23" rx="3" fill="#f9552d" stroke="#ffca8d" stroke-width="2"/><path d="M6 5h68v5H6zM11 20h58" fill="#532c2b" stroke="#ffc290"/><path d="M54 3q-10 12 4 14" fill="none" stroke="#fff4b9" stroke-width="4"/></g>
-<g id="tyre"><circle r="34" fill="#11202a" stroke="#c1d2d4" stroke-width="5"/><circle r="23" stroke="#637e84" fill="none" stroke-dasharray="2 5" stroke-width="12"/><circle r="13" stroke="#fd8155" fill="#1b3442" stroke-width="3"/><path d="M0 -9v18M-9 0H9" stroke="#8ee0d9" stroke-width="3"/></g></defs>
-<g stroke="#95bcc5" fill="none"><path d="M8 263H553M8 267H553M347 54h195v12H347zM511 66v164m18-164v164M361 66v164m18-164v164" stroke-width="2"/><path d="M361 70l18 18-18 18 18 18-18 18 18 18-18 18 18 18-18 18 18 18M511 70l18 18-18 18 18 18-18 18 18 18-18 18 18 18-18 18 18 18M404 65v52h12m70-52v52h-12"/><path d="M414 106h62v18h-62z" stroke-width="2"/><path d="M444 124v31q20 2 4 16-9 4-12-6" stroke="#ffc380" stroke-width="4"/>
-<path d="M349 232h192v14H349zM357 246v16m178-16v16" stroke-width="5"/>
-<path d="M24 197v-36h126l15-55h65l37 57h39l16 35v11H31z" fill="#365861" stroke-width="3"/>
-<path d="M170 160l9-43h42l30 43z" fill="#142431"/><path d="M150 160h118m-79 0v43m-36-42v43M25 171h99m-94 17h95M30 159v-11h110v11m-27 73h48" stroke-width="3"/>
-<path d="M27 194h20l5-10h63l8 10h78l9-10h63l10 10h31" stroke="#eb7041" stroke-width="7"/></g>
-<use href="#tyre" x="84" y="227"/><use href="#tyre" x="250" y="227"/>
-<g fill="#aadacc" style="font:13px Jet"><text x="25" y="34">01 / CARRIER</text><text x="347" y="34">02 / WORKSHOP</text><text x="24" y="298" id="mass">LOADED</text><text x="348" y="298" id="hoist">LIFT IDLE</text></g>
-<g stroke="#9bd4cb" stroke-dasharray="5 5" fill="none"><rect x="44" y="121" width="80" height="23"/><rect x="123" y="214" width="80" height="23"/><rect x="405" y="205" width="80" height="23"/></g>
-<use id="where" href="#pad" x="44" y="121"/>
-</svg><figcaption>Illustration &nbsp; / &nbsp; One module · three possible locations</figcaption></figure>
-<div><div class="meta">Test a tradeoff &nbsp; / &nbsp; Example</div>
-<h3>Where does your first pad go?</h3>
-<div class="switch" id="placement"><button aria-pressed="true">On the rack</button><button aria-pressed="false">On the hoist</button><button aria-pressed="false">Under the rig</button></div>
-<div aria-live="polite" id="tradeoff"></div>
-<small>Move the same part between three mounts. Which use would make you want to head back out?</small></div>
+<article class="night bench space" id="loadout">
+<div>
+<div class="rail"><div class="eyebrow">Inventory mockup</div><button id="reset" class="line">Reset</button></div>
+<h3>Choose a relic</h3>
+<div class="holdings" id="items"></div>
+<div class="eyebrow">Move to a slot or the vehicle</div>
+<div class="targets" id="slots"></div>
+<button id="stash" class="line">Return to inventory</button>
+<small style="margin-top:14px">An occupied slot swaps the two relics in this mockup. The vehicle shows one sample mounting point. You control all four pack slots.</small>
 </div>
-<div class="cols space"><article><h3>What I’d keep from the original pitch</h3>
-<p>Getting a part by intercepting a moving crew should be the most memorable way to acquire it. You can board at speed, decide how to release the cargo and chase it if it lands badly. A safe purchase alone could never tell that story.</p>
-<p>I’d also let a curious driver earn equivalent hardware by learning how a place works. If a player spends an evening restoring a waterway or finding a hidden entrance, the next trip should reflect it. A useful shortcut or a piece of knowledge is a real reward.</p></article>
-<article><h3>Where the current plan is weak</h3>
-<p>Repeatable work could make exploration less attractive. If doing the easiest job over and over buys every part safely, a risky journey has to offer something money cannot buy.</p>
-<p>Try letting an observant player find a better route, while a bold one gets equipment earlier. Keep a modest way to earn repairs on foot if a trip goes badly.</p></article></div>
-<div class="note"><strong>How I’d test the loop.</strong> Offer one useful module and two working mounts. Watch what players choose without advice. Ask where they intend to go next, then let them drive. If everyone makes the same choice or waits for an objective marker, change the tradeoff before adding more rewards.</div>
-<small>Design references &nbsp; / &nbsp; Specs 15, 35, 95, 97–99</small>
-
+<div aria-live="polite" aria-atomic="true" id="details">
+<div class="eyebrow" id="rarity"></div>
+<h3 id="relic"></h3><p id="function"></p>
+<ul id="stats" class="stats"></ul><p id="result"></p>
+</div>
+</article>
+<div class="two space">
+<article id="roll"><i data-review-from="mechanic-09"></i><h3>What stays with a relic?</h3>
+<p>The block type gives it a function. Ordinary relics roll random bonus stats when found. Common gives one bonus. Rarer relics give more. Relics should be hard to find, especially Uniques. Each Unique has a hand-designed function and six to ten chosen bonuses.</p></article>
+<article id="fit"><h3>What changes when you move it?</h3>
+<p>Only bonuses that suit the wearer or vehicle apply. The others stay on the relic. Move it back and they work again. You manage your own four slots in the inventory screen, even when playing alone.</p>
+<p><small>The three sample blocks, stats and values above are proposals for comparison. Inventory size, hotbar length and intermediate rarities are open.</small></p></article>
+</div>
 </div></section>
-<section class="paper" id="body"><div class="wrap">
-<div class="tag">02 &nbsp; / &nbsp; Playable in WLD-029</div>
-<h2>Walk up. Press F. Drive.</h2>
-<div class="cols">
-<div><p class="lead">You have one pace on dry ground. Hold forward and you have enough speed to move around the yard without holding a second key.</p>
-<div class="strip"><b>Old walk</b><span><i style="width:62%;background:#899695"></i></span><strong>5.25 m/s</strong></div>
-<div class="strip"><b>New pace</b><span><i style="width:88.76%;background:#f75527"></i></span><strong>7.50 m/s</strong></div>
-<div class="strip"><b>Old sprint</b><span><i style="width:100%;background:#899695"></i></span><strong>8.45 m/s</strong></div>
-<p class="compact">I chose 7.50 m/s as a first tuning pass. These are level-ground targets at full input. You still accelerate, turn and brake. A light touch on an analog stick can ease you into position. Shift still powers vehicle thrust and underwater jets.</p></div>
-<div><h3>How to get over a wall</h3><p>Walk up ordinary steps, tap <kbd>Space</kbd> to jump or hold it to ignite the pack. A full ledge grab existed only in the plan. The live collision code did allow extra height while holding jump. That shortcut is out too. A grounded step reaches 39 cm.</p>
-<p>Required routes now call for ordinary stairs, a stopped-deck ramp or a graded shore. Tall shortcuts can still reward a well-timed jet. On moving ground the player keeps the motion of the deck when leaving it.</p>
-<small>Specs 25, 36, 65, 94, 96, 97, 99</small></div>
+<section id="rules"><div class="wrap">
+<div class="note"><i data-review-from="tools"></i><div class="eyebrow">02 &nbsp; / &nbsp; Mechanics</div>
+<h2>What can I do?</h2>
+<p class="intro">Playable means you can do it in the current solo build. Partial means a specific piece is missing. Planned covers requested additions, including the inventory and relics above. A proposal is an idea for review.</p></div>
+<div class="eyebrow group">Movement &amp; interaction</div>
+<article class="row" id="traverse"><span class="tag ">Playable</span><h3>Move on foot</h3><p>Move at one pace, jump, take ordinary steps and hold Space for the jetpack. Jet across a gap or fly up to a ledge.</p></article>
+<article class="row" id="water"><span class="tag ">Playable</span><h3>Swim &amp; dive</h3><p>Swim up and down, drift with the current and propel yourself with the pack underwater.</p></article>
+<article class="row" id="driving"><span class="tag ">Playable</span><h3>Drive &amp; steer</h3><p>Brake, slide, boost on the ground or in the air and adjust your angle before landing. Vehicle parts change how the machine responds.</p></article>
+<article class="row" id="board"><span class="tag ">Playable</span><h3>Enter &amp; exit</h3><p>Aim and press F to take a reachable seat. Eject at speed and keep your momentum. The empty vehicle keeps rolling. <a href='#body'>See the two control fixes.</a></p></article>
+<article class="row" id="damage"><span class="tag ">Playable</span><h3>Fight &amp; break blocks</h3><p>Use a vehicle’s fitted mounts from the driver seat. Hits can break individual blocks, expose a gap or disable a working part. On foot, use the cutter to open a path.</p></article>
+<article class="row" id="restore"><i data-review-from="mechanic-19"></i><span class="tag ">Playable</span><h3>Recover a ride</h3><p>Restore your vehicle nearby. Its repair keeps the changes you made to the build in this session.</p></article>
+<div class="eyebrow group">Building &amp; equipment</div>
+<article class="row" id="place"><span class="tag ">Playable</span><h3>Edit in first person</h3><p>Aim at a face, preview the actual part, rotate it and place or remove it. Combine tough Foundry plates and lighter Trestle framing on the same grid.</p></article>
+<article class="row" id="start"><span class="tag part">Partial</span><h3>Build a vehicle</h3><p>Today you can refit a parked ride. Starting with one block and making your own vehicle from scratch is still missing.</p></article>
+<article class="row" id="home"><i data-review-from="mechanic-20"></i><span class="tag part">Partial</span><h3>Build a hideout</h3><p>You can already add and break individual blocks in the world. The goal is to shape the whole place you call home that way. Want another floor or a wider entrance? Build it yourself. You decide what counts as an upgrade.</p></article>
+<article class="row" id="save"><span class="tag future">Proposal</span><h3>Save &amp; reopen</h3><p>Leave the game and come back to your character, inventory, vehicle and the changes you made at home. Exactly what persists elsewhere depends on the larger loop.</p></article>
+<div class="eyebrow group">People &amp; exploration</div>
+<article class="row" id="choose"><span class="tag future">Planned</span><h3>Pick a character</h3><p>At the start of a playthrough, choose one of <a href='#content'>three characters</a>. Each has a distinct body, a different jetpack and a reason to take a different route.</p></article>
+<article class="row" id="navigate"><span class="tag part">Partial</span><h3>Read a map</h3><p>Today you can check bearings. Add a <a href='#navigation'>map</a> to see where you are and how the terrain connects, then put it away for an unobstructed view.</p></article>
+<article class="row" id="deal"><span class="tag future">Planned</span><h3>Trade</h3><p>Compare what a merchant wants with what you’ll receive. Accept to exchange items from inventory or walk away and keep them. Pricing and currency are open.</p></article>
+<article class="row" id="cooperate"><span class="tag future">Planned</span><h3>Play together</h3><p>Join a friend, work on the same vehicle at the same time and ride together. Each seat holds one player. The driver steers while the passenger is free to get out, even at speed.</p></article>
+<article class="row" id="companion"><span class="tag future">Planned</span><h3>Equip a companion</h3><p>Fit one block to a companion’s 1×1 mount. It follows you on foot and keeps up or rides along when you drive. Its shape and how it travels are undecided.</p></article>
+</div></section>
+<section id="examples"><div class="wrap">
+<div class="note"><i data-review-from="atlas" data-review-until=".85"></i><div class="eyebrow">03 &nbsp; / &nbsp; Combinations already possible</div>
+<h2>What can I pull off?</h2></div>
+<p class="intro note"><i data-review-from="mechanic-30"></i>These are things you can try today by combining the rules above. Each works without a special action prompt.</p>
+<div class="two space">
+<article id="transfer" class="combo"><i data-review-from="mechanic-29"></i><div class="key">Eject + fly + land</div><h3>Switch rides at speed</h3><p>Pull alongside a moving vehicle. Eject, use the pack to cross the gap, then land on its deck. Walk forward as the deck moves underneath you. The trick is matching speed before your boots touch down.</p></article>
+<article id="amphibian" class="combo"><div class="key">Build + buoyancy + thrust</div><h3>Turn a car into an amphibian</h3><p>Fit trim tanks and underwater screws to a parked ride. Drive in on wheels, adjust depth, then use the screws to move against the current. The same machine can drive out on the other bank.</p></article>
 </div>
-<div class="diagram night space">
-<figure>
+</div></section>
+<section id="body" class="night"><div class="wrap">
+<div class="eyebrow">04 &nbsp; / &nbsp; Requested changes · interactive mockups</div>
+<h2>Less fiddling mid-drive</h2>
+<article class="two" id="seats">
+<figure><i data-review-from="body"></i>
 <svg viewBox="0 0 538 306" role="img" aria-label="Overhead boarding examples. Amber marks the aimed passenger and teal shows the selected seat.">
 <g stroke="#79a8b5" stroke-width="2" fill="#142431"><rect x="48" y="77" width="75" height="34" rx="7"/><rect x="48" y="239" width="75" height="34" rx="7"/><rect x="358" y="77" width="75" height="34" rx="7"/><rect x="358" y="239" width="75" height="34" rx="7"/><path d="M30 101H415L476 137V217L415 249H30Z" fill="#254856"/><path d="M61 116h328l39 23v69l-39 23H61z"/><path d="M396 127v92M160 116v115m108-115v115" stroke-dasharray="5 6"/></g>
 <g id="chairset" fill="#365969" stroke="#86b6bf" stroke-width="2">
@@ -228,292 +284,286 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <path id="wall" d="M290 175H389" stroke="#ff6f47" stroke-width="8" visibility="hidden"/>
 <g style="font:13px Jet" fill="#cff4f4"><text x="30" y="23">F / AIM FROM HERE</text><text x="30" y="297">REAR</text><text x="303" y="297">DRIVER</text></g>
 </svg>
-<figcaption>Boarding rule &nbsp; / &nbsp; Amber = aim &nbsp; · &nbsp; Mint = where you sit</figcaption></figure>
-<div><div class="meta">Try a seat &nbsp; / &nbsp; Diagram</div>
-<div class="switch" id="seatcase"><button aria-pressed="true">Front row</button><button aria-pressed="false">Back of bus</button><button aria-pressed="false">Blocked</button></div>
-<div id="seattext" aria-live="polite"></div>
-<small>The bus is a design example. In future co-op, an occupied vehicle keeps explicit seat selection. If another player wins the seat, refresh the prompt and ask for a fresh press.</small></div></div>
-
-</div></section>
-
-<section id="mechanics"><div class="wrap">
-<div class="tag">03 &nbsp; / &nbsp; Mechanics still to build</div>
-<h2>What will I actually do?</h2>
-<p class="lead">These are candidates for the next design pass. Review each independently. The examples illustrate how a rule might feel and leave the actual world, cast and story open.</p>
-<p class="sub"><span class="badge">Proposed</span> means the mechanic has a working design in the post-MVP specs. <span class="badge idea">New trial</span> marks a fresh recommendation. <span class="badge grey">Optional</span> needs a separate choice. No item below is a claim that the feature ships in the current player.</p>
-<p class="compact">Filter by subject or action. The code beside a mechanic opens its related work item. New trials link to the nearest existing area.</p>
-<div class="controls"><label for="query">Find a mechanic</label><input id="query" type="search" placeholder="Search carry, hotbar, building, merchants, co-op…" autocomplete="off"><select id="topic" aria-label="Filter mechanics by subject"><option value="">All subjects</option></select><button id="clear">Clear</button><output id="found" aria-live="polite"></output></div>
-<div class="atlas" id="atlas"></div><p id="empty" hidden>Nothing matches both filters. Clear the search to show every mechanic.</p>
-</div></section>
-
-<section class="night" id="cargo"><div class="wrap">
-<div class="tag">04 &nbsp; / &nbsp; Proposed inventory</div>
-<h2>Where is the thing?</h2>
-<p class="lead">Inventory should answer that question. The existing workshop picker chooses a shape. The proposed inventory shows the actual object, whose hands it’s in, whether it fits and how you can move it.</p>
-<div class="cols">
-<div class="box" style="border-color:#49616d">
-<div class="meta">Load desk &nbsp; / &nbsp; Select one article</div>
-<div class="switch" id="item" style="margin:18px 0"><button aria-pressed="true">Relay</button><button aria-pressed="false">Regulator</button><button aria-pressed="false">Lift pad</button></div>
-<div id="load" aria-live="polite"></div>
-<div class="inset" id="loadResult"></div><small>Hand limit 18 kg · Pack 26 kg · Combined 32 kg · Rack 80 kg of cargo. Case capacity 8 kg plus 4 kg tare. Check shape and reach too.</small></div>
-<div><h3>Four mounts, one weight limit</h3><figure><svg viewBox="0 0 460 180" role="img" aria-label="A two-cell pack with two orange upper sockets and two blue rear sockets"><g stroke="#9be4d4" stroke-width="2" fill="#244653"><path d="M107 72L166 25H354L295 72V155H107Z"/><path d="M295 72L354 25V108L295 155Z"/><path d="M107 72H295M201 155V72L260 25" fill="none"/><path fill="#ff7544" d="M142 61L173 36H225L194 61ZM236 61L267 36H319L288 61Z" stroke="#ffce99"/><rect x="128" y="89" width="52" height="48" rx="4"/><rect x="222" y="89" width="52" height="48" rx="4"/><path d="M30 117H127M321 49H423" stroke-dasharray="4 4"/></g><g fill="#f7f2e6" style="font:14px Jet"><text x="30" y="109">REAR</text><text x="392" y="41">TOP</text></g></svg></figure>
-<p class="compact" style="margin-top:18px">For example, a friend could place a full survey case, a lamp and an assist bell for 21 kg. A 9 kg lookout would push that to 30 kg, over the pack limit. Even a free fourth face can refuse a fitting. A wearer can disable or shed the load.</p>
-<p class="compact">A heavier pack could reduce your pace. For example, a 12 kg full case would reduce a 7.50 m/s target to 6.60 m/s. It would also cost jump height and fuel. This is weight you decide to carry.</p></div>
+<figcaption>Orange shows your aim. Mint shows where you sit.</figcaption></figure>
+<div><h3>Let me take the wheel</h3>
+<p>The current assist can still land you in the passenger seat. Widen the area you can aim at from either side of an empty cab. Prioritise a reachable driver seat. Always show the seat that F will take.</p>
+<div id="cases" class="choices" role="group" aria-label="Try a boarding situation"><button>Empty cab</button><button>Rear row</button><button>Partition</button><button>Driver seated</button></div>
+<p id="seattext" aria-live="polite"></p>
+</div></article>
+<article class="two rule" id="navigation">
+<div class="note"><i data-review-from="atlas"></i>
+<h3>A map when you need it</h3>
+<p>Open a map to check your position, heading and possible routes. Close it and keep only a small charge bar in view. Show short prompts when you can act on something.</p>
+<h3 class="space">Get thrust back at empty</h3>
+<p>Today, holding Space for the jetpack or Shift for vehicle boost can leave you stuck at zero. Let the meter refill even if the button stays down. After a full drain, wait for 20% charge and fire again if still held.</p>
+<p>Release before empty and you can use the remaining charge straight away.</p></div>
+<figure>
+<div class="map" id="map">
+<svg viewBox="0 0 520 300" role="img" aria-label="Proposed compact charge bar and a foldaway contour map">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#397a9a"/><stop offset="1" stop-color="#ffc689"/></linearGradient>
+<path id="shore" d="M-40 172Q60 130 110 180T240 235T315 135T440 68T590 174"/>
+<path id="bank" d="M-10 99Q64 85 126 132T214 147T241 47T325 -12"/></defs>
+<g class="terrain">
+<path fill="url(#sky)" d="M0 0h520v300H0z"/><circle fill="#ffebbc" cx="333" cy="112" r="33"/>
+<path fill="#ba8970" d="M0 170V84h63v15h45v26h41v-12h27V93h10v-8h49v31h37v27h22v24h60v-35h44V87h39v-7h5v-6h50v-9h28v112z"/>
+<path fill="#83565a" d="M0 16h82v26h20v39h25v48h53v27h67v39H0zM520 52h-57v29h-22v34h-12v20h-57v64h148z"/>
+<path fill="#442f43" d="M0 16h42v41h44v80h36v55H0zM520 82h-40v12h-19v42h-31v22h-19v35h109z"/>
+<path fill="#f6af6e" d="M0 166h520v134H0z"/><path fill="#b97456" d="m0 174 210 20 12 19-107 3-86 29 220 55H0zM520 189l-162 40 115 71h47z"/>
+<path stroke="#945a46" fill="none" stroke-width="3" stroke-dasharray="3 2" d="M166 300Q165 240 275 207T312 166M329 300Q302 225 339 194T314 166"/>
+<g stroke="#182334" stroke-width="4"><path fill="#b33e2d" d="M115 300v-55h35v-29h42v-17h135v17h43v29h35v55"/>
+<path fill="#ff6836" d="M150 217h220v40H150z"/><path fill="#487484" d="M183 195h154v37H183z"/>
+<path fill="#182334" d="M109 236h48v64h-48zM363 236h48v64h-48zM176 248h168v44H176z"/>
+<path stroke="#a8efeb" d="M187 219h146M127 251h20m226 0h20"/></g></g>
+<g id="chart"><rect width="520" height="300" fill="#213c48"/><g fill="none">
+<g stroke="#5e8288"><use href="#shore" y="50"/><use href="#shore" y="68"/><use href="#shore" y="88"/><use href="#shore" y="112"/><use href="#shore" y="140"/>
+<use href="#bank"/><use href="#bank" y="-16"/><use href="#bank" y="-27"/><use href="#bank" y="-48"/><use href="#bank" y="-77"/><use href="#bank" y="-95"/></g>
+<use href="#shore" stroke="#236f81" stroke-width="42"/><use href="#shore" stroke="#76c4c1" stroke-width="2"/>
+<path stroke="#fbebc3" stroke-width="4" stroke-dasharray="8 5" d="M-2 124Q92 104 134 184T282 195T357 98T471 59L530 72"/>
+<path stroke="#fbebc3" stroke-width="2" d="M285 196Q343 221 392 167T473 60"/>
+</g><path d="m173 209 21-31 2 38-12-12z" stroke="#142431" stroke-width="3" fill="#ff784a"/>
+<g fill="#f7efe3" font-family="Jet" font-size="15"><text x="176" y="241">YOU</text><text x="485" y="36">N</text></g></g>
+</svg>
+<div class="gauge" role="meter" aria-label="Charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
 </div>
-<div class="space">
-<div class="meta">My trial &nbsp; / &nbsp; Four shortcuts on foot</div>
-<h3 style="margin-top:12px">Put the patch kit on 3.</h3>
-<div class="switch" id="shortcut"><button aria-pressed="true">1 &nbsp; Empty</button><button aria-pressed="false">2 &nbsp; Relay</button><button aria-pressed="false">3 &nbsp; Patch kit</button><button aria-pressed="false">4 &nbsp; Unloaded</button></div>
-<div class="inset" id="helptext" aria-live="polite"></div>
-<div class="cols compact"><p><strong>Bind from inspection.</strong> On foot, select a hand or worn-case item. A number previews what using it would do. Confirm with Use. Check the same hands, weight, clearance and permission as a direct handoff. The four keys store references. An empty slot adds zero capacity.</p>
-<p><strong>Give the same key one job at a time.</strong> In the workshop, 3 picks a shape. In recovery, G then 3 still repairs. In walking mode, 3 points to your kit. Release the key between modes. On controller, use the labelled action list. Measure lost selections and time to patch against the version without shortcuts.</p></div>
-<small>Specs 25 §3 · 65 §5.2 · 97 §§5.1–5.2 &nbsp; / &nbsp; Keyboard actions shown here are proposals</small></div>
+<div class="rail" style="margin:16px 0"><button class="line" aria-pressed="false" id="openmap">Open map</button><button class="action" id="boost">Hold for thrust</button><span id="state" role="status">Ready</span></div>
+<figcaption>Hold the button through empty. The white mark shows where thrust returns. Both devices follow this rule. The timing and map are illustrative.</figcaption>
+</figure>
+</article>
 </div></section>
-
-<section id="added"><div class="wrap">
-<div class="tag">05 &nbsp; / &nbsp; Design authorship</div>
-<h2>What I added to the brief.</h2>
-<p class="lead">You set the direction. I filled in a number of rules, story beats and fallback systems. This is where I’d draw the line between those requests and my own choices.</p>
-
-<table class="space"><thead><tr><th>Area</th><th>What you asked for</th><th>My additions and current recommendation</th></tr></thead><tbody>
-<tr><td>Body</td><td>A humanoid with a pack, one speed and no climbing.</td><td>I added dry sprint and a generous jump step to the player, then specified a hand-over-edge pull with timed phases. The full pull stayed on paper. All three are out. Keep jump grace, buffered taps and steps.</td></tr>
-<tr><td>Pack and suits</td><td>Four attachment faces, friend-only fitting, extra weight, an escape from pranks and distinct characters.</td><td>I specified the ten-second P offer, J release, mass limits, a lookout, a case and two cosmetic suit silhouettes. Keep the wearer’s veto. Test whether the offer feels fussy when both players are already standing together.</td></tr>
-<tr><td>Construction</td><td>Interchangeable blocks, light and heavy kits, building from eye level and editing together.</td><td>I added the bare chassis test, generator, storage cell, cooler, steering setup, design files and repeat-lap comparisons. Keep the first drive simple. Add a warning for insufficient power before teaching heat management.</td></tr>
-<tr><td>Getting paid</td><td>Heist other groups and bring parts home. You also asked about merchants and a hotbar.</td><td>I added the scarcity rules, one carrier, chits, stock, physical quotes, service alternatives, a manual trolley and repair recipes. Staffed counters were in the plan. Four shortcuts are new here. Travelling vendors remain undecided.</td></tr>
-<tr><td>Consequences</td><td>Destructible home, a world worth exploring and co-op heists.</td><td>I proposed three working crews, witnessed incidents, surrender, repair work, shared-wallet consent and a sheltered fallback when home is ruined. Keep local consequences. Test purchase confirmations before making friends approve every expensive part.</td></tr>
-<tr><td>World and story</td><td>Large traversable discoveries with lore, varied terrain, life and underwater exploration.</td><td>I proposed shifting weather, runoff, animal routes, notes that connect clues and choices that physically change a place. Test whether a player can learn a route from the world without reading a checklist.</td></tr>
-<tr><td>Staying together</td><td>Two friends can share a rig, build and split up. A follower idea has one socket.</td><td>I proposed private invites, saved permissions, a 30-second reconnect allowance, and three ways a follower could move. Keep the follower optional. No production companion or exoplanet has been selected.</td></tr>
-<tr><td>Finishing work</td><td>Polish and reliable Mac and Windows play.</td><td>I added remapping, controller focus, accessibility, localization checks, a recovery path for damaged saves, package tests and unassisted observation. Keep the safety checks early. Defer elaborate menus until the hands and vehicle feel right.</td></tr>
-</tbody></table>
-<div class="note"><strong>Decisions I’d leave open.</strong> How much pressure should a return journey carry? Try occasional pursuit tied to a crew that saw the loss. How scarce should the first useful component be? Let the player move it freely and make the next one require a different kind of outing. How deep should the economy go? Start with a few visible goods at each counter. Record which stories and tradeoffs actually survive play.</div>
-</div></section>
-<section class="paper" id="tools"><div class="wrap">
-<div class="tag">06 &nbsp; / &nbsp; Production notes</div>
-<h2>From the preview to Unity</h2>
-<p class="lead">Start with the small review sheet from <code>tools/pv</code>. Inspect the 720p image for detail. Show one to three images, going up to 1080p for detail. Use a short 720p clip when timing or interaction is the point. Tests stay with the team. Use the same Python model for the local Metal preview and Unity. Test a study in a disposable Unity session with <code>tools/try</code> on Mac. Export the chosen parts with <code>--unity</code>. Blender and Swarm are outside the current Mac workflow.</p>
-<div class="split">
-<div><h3 style="margin-top:0">Where the time went</h3>
-<p>A past Unity run spent 171.7 seconds capturing frames and 99.1 seconds encoding them. Those waits sit outside Blender. I would measure them separately so a faster Blender job gets credit only for the work it can accelerate.</p>
-<p>That 92.5-second route produced 2,775 frames. For a new object I’d stop at the useful angles. For a new interaction I’d record the few seconds around the action. Keep longer sequences for regression cases that need continuity.</p>
-<p>We timed a smaller, identical test at three sizes. The quick stills run took 22.1 seconds, compared with 26.7 for the original 720p film run. The player still did every gameplay check. The bigger win was avoiding 187 film frames and all encoding. When we do need video, the revised encoder took 1.45 seconds instead of 3.56 on those 187 frames.</p>
-<small>Historical guard logs · Individual seconds, excluding setup and review</small></div>
-<div class="night box"><div class="meta">WLD-028 / Recorded seconds</div>
-<div class="bar"><b>Compile</b><i style="width:6.64%"></i>11.4</div>
-<div class="bar"><b>Build</b><i style="width:23.3%"></i>40.0</div>
-<div class="bar"><b>EditMode</b><i style="width:45.7%"></i>78.5</div>
-<div class="bar"><b>PlayMode</b><i style="width:20.15%"></i>34.6</div>
-<div class="bar"><b>Capture</b><i style="width:100%;background:#ff8657"></i>171.7</div>
-<div class="bar"><b>Verify</b><i style="width:17.65%"></i>30.3</div>
-<div class="bar"><b>Encode</b><i style="width:57.72%;background:#ff8657"></i>99.1</div>
-<div class="bar"><b>Audio</b><i style="width:3.73%"></i>6.4</div>
-<p class="compact" style="margin:22px 0 0">The orange bars are Unity capture and movie encoding. A faster Cycles renderer leaves both untouched.</p></div></div>
-<h3>Earlier Blender experiment · retained measurements</h3>
-<p class="sub">I ran the same in-memory Blender factory scene through Newton Ops on two machines. The command runner dispatched Blender and reported completion. At the time, its placement score considered host speed, slots, workload preferences, memory, disk, I/O and load. I found no render-specific device selection or scheduling by physical GPU.</p>
-<div class="tablewrap"><table>
-<thead><tr><th>Machine</th><th>Backend / Blender</th><th>First large frame</th><th>Next three frames</th><th>Warm median</th></tr></thead>
-<tbody><tr><td>Windows · RTX 3060, 12 GB</td><td>OptiX / 5.1.0</td><td>11.96 s</td><td>11.67 · 11.65 · 11.37 s</td><td>11.65 s</td></tr>
-<tr><td>Mac · M5 Pro, 20 GPU cores</td><td>Metal / 5.2.2 LTS</td><td>44.78 s</td><td>25.87 · 26.79 · 26.44 s</td><td>26.44 s</td></tr></tbody>
-</table></div>
-<p class="compact space"><strong>2.27× on this test.</strong> Both jobs ran concurrently. Each used Cycles, 2048 × 1200, 24 samples, three bounces, denoising on, adaptive sampling off, four CPU threads and only the named GPU selected for Cycles. Timing wrapped each render call, including denoising. No game files, saved images, upload or download were involved. The full jobs took 47.4 and 126.4 seconds. Blender versions differ. The production scenes have different geometry, shaders and compositor work.</p>
-<details><summary>Why a one-frame benchmark would have misled me</summary>
-<p>In the first small test, 640 × 360 at 32 samples with denoising off, the Mac took 170.68 seconds for the first frame and 0.47 for the second. A fresh process repeated it at 0.65 and 0.40. Windows took 1.48 and 0.25. The outlier is real. The timings alone cannot tell us exactly which startup operation caused it. Time fresh starts, warm repeats and the entire delivered batch separately.</p>
-<p>The native Windows and WSL host aliases reported the same GPU fingerprint. Counting advertised slots independently could dispatch two jobs onto one device. The Windows disk also reported about 87% in use at inspection. Check capacity on the actual destination before sending gigabytes of frames.</p>
-<p>To repeat the measurements, run the included <code>tools/drywake-render-probe.py</code> in Blender’s factory startup scene. The short mode printed 0.412 s warm on Metal and 0.243 s on OptiX when checked again. In a shell with Blender on the path, use the following from the game repository. Use OPTIX on the PC and METAL on the Mac. Add <code>--quick</code> at the end for the small check.</p>
-<pre>blender --background --factory-startup -t 4 --python-exit-code 1 --python tools/drywake-render-probe.py -- METAL</pre>
-<p>Source inspection covered Newton revision e30be7d8f, <code style="overflow-wrap:anywhere">packages/newton-ops/src/ops.ts</code>, host definitions, snapshot handling and the job supervisor. Device checks used the Blender preferences and scene device together, as described in the <a href="https://docs.blender.org/manual/en/5.1/render/cycles/gpu_rendering.html">Cycles GPU guide</a>. Keep file loading and render arguments in the intended order when scripting the <a href="https://docs.blender.org/manual/en/4.0/advanced/command_line/arguments.html">Blender command line</a>.</p></details>
-
-<p><strong>Earlier Blender test.</strong> A local command asked Newton to run independent Blender jobs on both GPUs. A new 640 × 360 diagnostic clocked 0.392 seconds warm on Metal and 0.264 on OptiX. The art test required matching Blender releases. Each machine needed its own copy of the input and kept its output locally.</p>
-<h3>Archived proposal for a shared render queue</h3>
-<div class="three">
-<div><h4>1 · Find real devices</h4><p>Let each host report its Blender build, supported Cycles backends, physical device identity, available memory, scratch space and whether someone is using the GPU. Group aliases by the device. Start with one render at a time per physical GPU. Reserve a device for interactive work when requested.</p></div>
-<div><h4>2 · Stage a small scene</h4><p>Declare the renderer version, shot, camera, frame range, seed, samples, colour transform, compositor, output size and format. Collect permitted dependencies by content hash. Resolve LFS objects and linked textures first. Reuse verified copies. Reject missing files or an incompatible build before queueing.</p></div>
-<div><h4>3 · Schedule whole shots</h4><p>Estimate queue delay, transfer, scene open, startup, render and return. Send independent stills to whichever host will deliver soonest. Keep one continuous shot together until adjacent frames agree across devices. Split at shot boundaries or tested ranges. Keep simulations on baked, identical inputs.</p></div>
-<div><h4>4 · Return proof</h4><p>Each worker writes to its own staging directory. Check frame number, pixel dimensions, readability and checksum, then publish an output once. Record build, device, wall time, peak memory and the input manifest. Collect a small contact sheet first and verify full files on return.</p></div>
-<div><h4>5 · Survive a lost PC</h4><p>If a host disappears, reconcile the completed frames, retire its lease and requeue only missing work. A late duplicate cannot replace an accepted frame. Flag out-of-memory or CPU fallback explicitly. Change quality only in a separately labelled preview. Stop the job cleanly on cancel.</p></div>
-<div><h4>6 · Prove a real win</h4><p>Match Blender versions and settings. Time six independent stills locally, on the PC and split. Compare edges, paint, grain and compositor output. For optional clips, inspect adjacent frames across each handoff. Count wall time through the last checked file.</p></div>
+<section id="content"><div class="wrap">
+<div class="eyebrow">05 &nbsp; / &nbsp; Proposed content</div>
+<div class="note"><i data-review-from="mechanic-11"></i><h2>Three ways to travel</h2>
+<p class="intro">Choose a character for the playthrough. You should recognise a friend by their outline across a valley and see a different way through the same terrain on your next run.</p></div>
+<p class="note space"><i data-review-from="mechanic-31"></i><strong>First sketches.</strong> The three distinct characters and their different packs are the brief. These names, silhouettes and abilities are suggestions to try.</p>
+<div class="three space">
+<article id="character-1">
+<svg viewBox="0 0 240 190" aria-label="Kite silhouette study" role="img">
+<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
+<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M88 87 24 43H4V55L50 106H72V132H88ZM152 87 216 43H236V55L190 106H168V132H152Z"/><path stroke="#ffda93" stroke-width="4" d="M43 68 84 94M197 68 156 94"/>
+<path fill="#182f3d" d="M104 53V33H117V27H131V36H139V66H104Z M90 71H152V94H145V124H98V101H90ZM84 82H70V115H79V132H90ZM157 82H170V115H161V132H150Z M100 123H114V174H88V164H100ZM128 123H142V164H154V174H128Z"/><path stroke="#8ceadd" stroke-width="6" d="M111 47h28"/>
+<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">01</text></svg>
+<h3>Kite · Cross the gap</h3><p>Long folding fins open from a narrow back. The pack trades height for forward glide. Pick this one if you’d rather cross a valley in a single arc.</p>
+</article>
+<article id="character-2">
+<svg viewBox="0 0 240 190" aria-label="Jack silhouette study" role="img">
+<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
+<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M51 34H85V115H93V131H43V115H51ZM155 34H189V115H197V131H147V115H155Z"/><path stroke="#ffda93" stroke-width="4" d="M52 100H84M156 100H188"/>
+<path fill="#182f3d" d="M97 72V51H107V43H136V51H144V82H97ZM85 85H155V137H85ZM87 91H65V118H91ZM153 91H175V118H149ZM91 137H113V173H78V160H91ZM127 137H149V160H162V173H127Z"/><path stroke="#8ceadd" stroke-width="6" d="M104 64h38"/>
+<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">02</text></svg>
+<h3>Jack · Go straight up</h3><p>A short body hangs between two tall exhausts. One powerful vertical burst gets you onto a high shelf. You have little time to correct the landing.</p>
+</article>
+<article id="character-3">
+<svg viewBox="0 0 240 190" aria-label="Bell silhouette study" role="img">
+<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
+<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M53 79V53H79V67H161V53H187V79H195V111H45V79ZM28 115H62V139H28ZM178 115H212V139H178Z"/><path stroke="#ffda93" stroke-width="4" d="M50 85H190M31 127H58M182 127H209"/>
+<path fill="#182f3d" d="M86 68V39H94V28H105V21H135V28H146V39H154V68ZM75 74H165V103H151V136H89V103H75ZM73 79H46V111H73ZM167 79H194V111H167ZM91 136H113V174H79V162H91ZM127 136H149V162H161V174H127Z"/><path stroke="#8ceadd" stroke-width="6" d="M94 50H146"/>
+<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">03</text></svg>
+<h3>Bell · Stop in midair</h3><p>A low, wide pack surrounds a domed helmet. Short pulses in opposite directions let you brake and hold position near a small opening. Long crossings cost more charge.</p>
+</article>
 </div>
-<div class="note"><strong>Original adoption proposal.</strong> Try the six-shot batch three times, including one cold start and one deliberate interrupted job. Require no missing frames, no visible change at a device boundary and a meaningful delivered-time improvement. I’d start with a 25% target. If transfers erase the win, keep small previews local and send longer batches. No Newton code, installations or persistent host settings changed in this pass.</div>
-
 </div></section>
-
-<section id="work"><div class="wrap">
-<div class="tag">07 &nbsp; / &nbsp; Implementation index</div>
-<h2>Where would we start?</h2>
-<p class="lead">Test construction, player inputs and shared control together. Start with an empty chassis. Then try bringing a part home before investing in a full progression system.</p>
-<div class="split">
-<div><h3>Two ways to start</h3><p>Use an empty pad to test whether building is understandable. In a separate trial, offer a running vehicle so the first trip can start immediately. Which beginning makes the first modification feel earned?</p>
-<p class="compact">The integration review currently reaches almost every card, including ocean and co-op verification. Solo play remains a goal. The five companion cards sit outside that review. I’d run the early trip experiment separately and preserve those later checks.</p></div>
-<div class="night box"><div class="meta">Cards involved, including the named card</div><div id="bars"></div><small>Each bar counts unique dependencies inside these 13 specs. Shared work counts once within a bar. Totals overlap. They measure scope, never days.</small></div>
+<section id="market"><div class="wrap">
+<div class="eyebrow">06 &nbsp; / &nbsp; First merchant · four alternatives</div>
+<div class="note"><i data-review-from="mechanic-05"></i><h2>The only stall for 1,000 km</h2>
+<p class="intro">You know you’re getting ripped off. You also know how far it is to the next merchant. Which of these four would you still stop for?</p></div>
+<p>Open a picture to compare close-ups. The small figure sets the scale. The landscape is a backdrop for the study.</p>
+<div class="gallery">
+<figure id="merchant-a">
+<button aria-label="Enlarge Underbite"><img src="img/0-underbite.jpg" width="1280" height="720" alt="A broad green merchant under a striped awning with one gold tusk and an orange ring."></button>
+<figcaption><h3><span class="key">A</span> Underbite</h3>One hand covers the price marks. He waits for you to name the first number.</figcaption></figure>
+<figure id="merchant-b">
+<button aria-label="Enlarge Snip"><img src="img/1-snip.jpg" width="1280" height="720" alt="An amber mantis holds up two glowing samples, with a second pair of arms at the counter."></button>
+<figcaption><h3><span class="key">B</span> Snip</h3>The two samples look identical. His top hands keep you comparing them while the bottom pair count your change.</figcaption></figure>
+<figure id="merchant-c">
+<button aria-label="Enlarge Tassel"><img src="img/2-tassel.jpg" width="1280" height="720" alt="A deep purple, tentacled merchant leans across stacked drawers with gold rings on its arms."></button>
+<figcaption><h3><span class="key">C</span> Tassel</h3>Every arm is busy. One curls around the part you just paid for while another asks for a second coin.</figcaption></figure>
+<figure id="merchant-d">
+<button aria-label="Enlarge Double Take"><img src="img/3-double-take.jpg" width="1280" height="720" alt="Two pale, long-necked bird heads share one huge body in a blue coat."></button>
+<figcaption><h3><span class="key">D</span> Double Take</h3>One head promises a discount. The other acts scandalised. They’ve been doing this together for years.</figcaption></figure>
 </div>
-<div class="space"><h3>Find a spec or task</h3><p id="snapshot"></p>
-<div class="controls"><label for="taskquery">Search work items</label><input id="taskquery" type="search" placeholder="Try HAUL-007 or SPEC-35…" autocomplete="off"><select id="area" aria-label="Filter task area"><option value="">All specs</option></select><button id="ready" aria-pressed="false">Ready only</button><button id="reset">Clear</button><output id="count" aria-live="polite"></output></div>
-<div id="cards"></div><p id="none" hidden>No matching task. Clear the selection to see all 13 specifications.</p></div>
+<dialog aria-label="Merchant close-up" aria-describedby="portrait"><img alt=""><div class="rail"><button id="prev">← Previous</button><strong id="portrait"></strong><button id="next">Next →</button><button id="closeup">Close</button></div></dialog>
+</div></section>
+<section id="trip"><div class="wrap">
+<div class="eyebrow">07 &nbsp; / &nbsp; Game loop · open for review</div>
+<h2>Why take the next trip?</h2>
+<p class="intro note"><i data-review-from="trip"></i>One possibility is that exploration changes how you travel. You spot a place you can’t reach, try a route, find something useful and change your build. Now a route you passed earlier looks possible.</p>
+<div class="three space">
+<article id="motivation" class="rule"><i data-review-from="mechanic-25"></i><h3>What draws you out?</h3><p>Is a strange shape on the horizon enough, or should you know something about what you might find there before you set out?</p></article>
+<article id="reason" class="rule"><h3>Why come home?</h3><p>If you can fit a relic the moment you find it, what would make you turn back? Is the freedom to build a home you want to revisit enough?</p></article>
+<article id="stakes" class="rule"><i data-review-from="mechanic-27"></i><h3>What stays with you?</h3><p>If a trip goes badly, what should you keep? How much does the answer change what you’re willing to risk bringing along?</p></article>
+</div>
+<p class="space"><strong>Still open</strong> &nbsp; The world, story, rewards, risks and larger purpose of a playthrough. None of the sketches above commits us to a particular answer.</p>
 </div></section>
 </main>
-<footer class="night"><div class="wrap">
-<div class="between"><div class="tag">Drywake / WLD-030 · December 2026</div><a href="#top">Back to the top ↑</a></div>
-<p>Based on 13 post-MVP proposals, the task ledger and the dry movement and boarding changes in WLD-029. The diagrams illustrate rules under review. All examples and tuning values can change.</p>
-
-<details><summary>Fonts and licences</summary><div id="licenses"><a href="../../../../Assets/Game/UI/Theme/Fonts/Inter/OFL.txt">Inter</a> · <a href="../../../../Assets/Game/UI/Theme/Fonts/JetBrainsMono/OFL.txt">JetBrains Mono</a> · SIL Open Font License 1.1</div></details>
-</div></footer>
-<script src="ledger.js"></script>
+<footer class="wrap"><div class="rail"><a href="#top">Back to the top ↑</a><details><summary>Fonts · SIL Open Font License</summary><div id="licenses"></div></details></div></footer>
+<svg width="0" height="0" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="block" viewBox="0 0 42 42"><path fill="currentColor" stroke="#152535" stroke-width="1.5" d="M2 12 21 2 40 12V30L21 40 2 30Z"/><path fill="#162736" opacity=".36" d="M40 12 21 22V40L40 30Z"/><path fill="none" stroke="#152535" stroke-width="2" d="M2 12 21 22 40 12M21 22V40"/>
+<path fill="#fff0bc" d="M8 12 21 5 34 12 21 19Z"/><path fill="#192f3d" d="M14 12 21 8 28 12 21 16Z"/></symbol>
+</defs>
+</svg>
 <script>
-const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q))
-function pick(id,run){
- const buttons=all('#'+id+' button')
- function set(at){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===at)));run(at)}
- buttons.forEach((b,i)=>b.onclick=()=>set(i))
- set(0)
+'use strict'
+const $=s=>document.querySelector(s)
+const nav=[...document.querySelectorAll('nav a')]
+const chapters=nav.map(a=>$(a.hash))
+function highlight(){
+ const active=innerHeight+scrollY>=document.documentElement.scrollHeight-2?chapters.at(-1):chapters.filter(s=>s.getBoundingClientRect().top<=120).pop()
+ nav.forEach((a,i)=>{if(chapters[i]===active)a.setAttribute('aria-current','location')
+ else a.removeAttribute('aria-current')})
 }
+addEventListener('scroll',highlight,{passive:true})
+highlight()
 
-pick('placement',i=>{
- const [x,y,kg,lift,note]=[
- [44,121,'LOADED','Lift idle','Keep the module strapped down and you can deliver it elsewhere. It occupies the rack but gives you no lift yet.'],
- [405,205,'UNLOADED','Lift ready','Raise the vehicle to reach a damaged bracket. The rack is free, but the rear axle still struggles when you haul another load.'],
- [123,214,'FITTED','Lift idle','The rack is free and the module stays aboard. Power it to help the axle clear high ground. You give up the workshop lift for now.']
- ][i]
- $('#where').setAttribute('x',x);$('#where').setAttribute('y',y);$('#mass').textContent=kg;$('#hoist').textContent=lift.toUpperCase();$('#tradeoff').innerHTML='<p>'+note+'</p>'
-})
-pick('seatcase',i=>{
- $('#aimmark').setAttribute('transform',i===1?'translate(-231 0)':'translate(0 0)')
- $('#selected').setAttribute('x',i===1?82:313);$('#selected').setAttribute('y',i===0?188:132)
- $('#wall').setAttribute('visibility',i===2?'visible':'hidden')
- $('#seattext').innerHTML=['<h3>F &nbsp; / &nbsp; Drive</h3><p>You aimed at the front passenger seat. The vehicle is empty. The driver is within 2.25 m of that seat, within 4.3 m of your eyes and accessible. You take the wheel.</p>','<h3>F &nbsp; / &nbsp; Passenger</h3><p>You aimed at a reachable rear seat. The cab is too far forward. Stay in the rear row, even if the rest of the bus is empty.</p>','<h3>F &nbsp; / &nbsp; Passenger</h3><p>A solid panel blocks the driver opening. Keep the reachable passenger seat. If both openings are blocked, neither is a valid target. A driver on the vehicle next door cannot win this check.</p>'][i]
-})
-pick('item',i=>{
- const [name,dims,move,why]=[
- ['6 kg relay','One hand · Small part','Take it by hand or stow it in a compatible survey case.','This one fits the weight and size limits. A 4 kg empty case with this relay attached weighs 10 kg. Bring it to the bench or use it for service work.'],
- ['16 kg regulator','4 × 2 × 4 cells · Oversize','Use the service sled, a rack or a winch.','You have enough strength. Both hands can only manage 3 × 3 × 3 cells. Turning the unit still leaves two sides too long. Clear the transfer path first.'],
- ['44 kg lift pad','6 × 2 × 6 cells · Heavy','Reverse the open rack to within 1.75 m.','Hold the relative speed below 1 m/s and check the path. If it fell off the rail, pull it clear with a winch. It occupies the entire rack volume even though the rack could support more weight.']
- ][i]
- $('#load').innerHTML='<h3>'+name+'</h3><small>'+dims+'</small><p style="margin-top:16px">'+move+'</p>';$('#loadResult').textContent=why
-})
-pick('shortcut',i=>$('#helptext').textContent=['This slot has no item bound. Open inspection near a real object to find out where it is.','The relay is in your free hand. Use on the correct service tray previews a handover. Nothing leaves the hand until the counter accepts it.','The kit is in your worn case. Point at the damaged fitting, read how much health you would restore, then confirm. The kit is spent once.','A friend unloaded the marked article. The shortcut goes dim and shows its last place. Walk to the stand to collect it or bind something else.'][i])
-const mechanics=[
-
-['Hands & gear','Carry and put down','HAUL-003','Take a small part in one hand, or commit both hands to a bulkier object up to 18 kg. Two busy hands block cutting and building. Find a stable place to set it down or explicitly stow it before boarding.'],
-["Building","Build from an empty pad","RIG-003","Join structural blocks, mount wheels, add a seat and supply power. Check steering, drive and clearance for the rider. Then drive the vehicle you just made."],
-['Hands & gear','Inventory and storage','HAUL-001','Every real item has one location. It can be in a grip, case, rack, shelf, vehicle, workshop or loose on the ground. Inspect condition, dimensions, load and the next valid transfer. Two people reaching for it cannot produce two copies.'],
-['Hands & gear','Hotbar and workshop shortcuts','UXD-002','Try four on-foot shortcuts to things in reach. A slot goes dim if the object moves. Keep shape selection in build mode and numbered recovery actions inside G. The workshop picker works today. General item shortcuts would be new.','New trial'],
-['Trade & crews','Trading with merchants','PROG-003','At a staffed post, inspect the actual stock, price, condition and output tray. A quote lasts 15 seconds and holds no stock. Bring the payment and leave room for the goods. An expired quote or a full tray leaves your wallet alone.'],
-['Co-op','Private co-op for two','DUO-002','Invite one friend to your world. They arrive on foot with their own character. You can work side by side, take separate routes or have one player scout from the roof while the other drives. The first two-person test uses a trusted local network. Public matchmaking is outside that test.'],
-["Hands & gear","Use what you point at","DVR-001","On foot outside the workshop, E would take, place or unlatch the closest usable thing in reach. A wall blocks your hand. Reserve F for seats and show which action is available before the press."],
-['Hands & gear','Carry through narrow spaces','DVR-002','Check the head, hands, case and pack when walking up ordinary stairs or moving on a deck. If the case hits the roof, set it down or find a wider route. Jump or use the pack to gain height.'],
-['Co-op','Fit a friend’s jetpack','DVR-005','Offer the horizontal 2×1 pack for ten seconds. A second player can fit its two rear and two top faces while you stand together. You can close the offer or shed the gear. You cannot install a device on your own back.'],
-['Hands & gear','Choose pack devices','DVR-004','A case carries one sample. A lamp helps your friend see a landing. An assist bell trades fuel for lift, and a lookout marks a visible hazard. Show the weight, seat fit and blocked outlets before the friend commits.'],
-["Hands & gear","Change suits","DVR-006","Choose between different silhouettes while keeping the same reach, controls and physical limits. Check how each fits on a bike, in a cab and alongside loaded gear."],
-['Building','Mix structural kits and fittings','RIG-002','Use heavy plate for an exposed wheel guard and open frame for a light roof. Rotate the actual piece at its socket. Even an open frame needs room. Show a reason when a brace would block a tyre, seat or thruster outlet.'],
-['Building','Set up the chassis','RIG-004','Decide which axle steers and where the weight sits. Compare the same braking line with an empty rack and with a loaded tail. Move heavy hardware toward the middle if the rear runs out of travel.'],
-['Building','Power, heat and lift','RIG-005','Install a dynamo, storage cell or cooler. As available power runs short, lift takes priority over drive, boost and lamps. One pad helps an axle. A light, properly balanced four-pad machine can hover.'],
-['Building','Inspect damage and rebuild','RIG-006','Lose a critical support and see what detached, what still works and what is missing. A repair can use the intended build as a reference. A saved drawing can never create the missing metal under scarcity rules.'],
-['Building','Save drawings and compare runs','RIG-008','Save the layout between launches, inspect a layer in the editor, change the wheel setup and drive the same test route. Compare where you scraped or bottomed out. A drawing can outlive a wrecked vehicle.'],
-["Hauling & home","Free real salvage","HAUL-002","Trace the connections on a buried part. Release its fasteners carefully or cut a supporting block. A rush can drop the part and damage the hardware you came for."],
-['Hauling & home','Load and spill a rack','HAUL-004','Back an open shoe up to loose freight. Match speed, clear the path and watch the latch close across the item. If the rack breaks, the part carries its motion into the world. Follow its landing and recover it.'],
-['Hauling & home','Winch and tow','HAUL-005','Fit a winch and a lug to pull something awkward out of a ditch. Keep the cable clear through the cut. If you lose the last ride, borrow the manual service trolley and recover the same load.'],
-['Hauling & home','Build up the workshop','HOME-001','Reuse the structural kit to build floors, storage, access and supports in the home yard. Cut away a support and deal with what drops. Keep a small service apron reachable even after the rest of the workshop collapses.'],
-['Hauling & home','Run a workshop','HOME-003','Connect fixtures to the service supply. Clear the lift and dock the carrier before raising it. Feed real packets to a bench or press. If the output is blocked, keep the inputs safe until there is room.'],
-["Hauling & home","Pay for repairs","HAUL-006","Patch a damaged fitting or bring a broken core to the workshop. Review the material cost before agreeing. Preserve its history through repair and see the remaining wear."],
-["Progress","Choose how to start","PROG-001","Compare unrestricted building with a scarce start. Try one running vehicle, tools and an empty rack. Other layouts are drawings. Spare machines stay physically where you leave them."],
-['Progress','Learn and make parts','PROG-002','Inspect useful hardware, learn how to reproduce it and turn scrap into fittings. A found part can work immediately. Breaking and rebuilding something costs material, so collecting working gear has value.'],
-["Trade & crews","Meet working road crews","CIV-003","Watch crews transport goods, maintain equipment or repair a route. They have work to do before you take a job. Damage on the road can delay the delivery that would restock a counter."],
-['Trade & crews','Build standing through service','CIV-006','Repair a turnaround, deliver a relay or work a loading shift. Earn access to real stock or a scarce part. If a service site is already fixed, check its marked points. An emergency foot job keeps a stranded driver in the game.'],
-['Trade & crews','Deal with local consequences','CIV-005','A crew can notice a missing item without knowing who took it. Witnesses, reports and the disputed item shape a local response. Return it, surrender or deal with the consequences later. Ordinary travel should remain possible.'],
-['Heists','Follow a lead','RAID-001','Compare a freight stub with marks at the wreck, then look for a matching clamp on the road. The board tells you when the crew was last seen, the size of the load and the risk. You can discover the opportunity out in the world.'],
-["Heists","Board moving freight","RAID-003","Pull up alongside, eject and feather your pack while your vehicle carries on. Free cargo in motion or ride until the next stop. If you miss, recover and choose another approach."],
-['Co-op','Catch moving cargo','RAID-006','Have your friend bring the receiver alongside and match speed. Hold contact for three quarters of a second before you release the last clip. If you lose alignment, the pad falls where it falls. Solo, use the unloading rail at the stop.'],
-["Heists","Intercept fixed machinery","RAID-007","Choose a route based on your load and clearance. Trace how a machine moves its cargo. Stop it where a sled can reach, release the part and get it back out."],
-['Heists','Complete a physical delivery','RAID-005','Get clear of the pursuit, stop the load on a compatible stand and uncouple the tow. Decide whether to keep it, return it or hand it over. The receipt pays once. Driving through the workshop gate alone finishes nothing.'],
-
-['World','Follow moving weather','WILD-003','Read a dust front peeling over the crest or rain collecting on the roof. Take shelter, wait or drive around it. Water can fall through a hole you cut, and wet tracks can outlast the storm.'],
-['World','Change the ground','WILD-004','Open a drain, redirect a shallow pool or uncover sediment. Return later to see which tracks dried and which changes remained. Preserve the road and the cuts as distant terrain streams in around another player.'],
-['World','Keep field notes','WILD-005','Record the entrance you actually used, a route you crossed and a mechanism you operated. Discover matching marks in either order. Knowledge can make a visit useful even when you leave empty-handed.'],
-["World","Choose a way up","WILD-006","Compare a long drive, a stepped route on foot and a jetpack shortcut. A heavy part might rule out the fastest way back. Learn which path will fit before committing to the lift."],
-["World","Revisit old places","WILD-007","Discover a shortcut or alter a support. Find the change on a return visit and use it to travel somewhere you could only see from a distance before."],
-['World','Read animal tracks','WILD-008','Follow signs of a travelling herd. Observe where they shelter and listen for the answering call. A quiet approach should reveal something that driving straight at them would interrupt.'],
-["Ocean","Build your own amphibian","TIDE-003","Build for displacement, ballast, trim and power. Placement and damage change how each side floats. An open frame takes on water, so reserve space for sealed buoyancy."],
-['Ocean','Cross the ocean shelf','TIDE-004','Drive through surf, dive, hold depth, step out underwater and swim back to the same seat. Try a damaged tank, a stopped motor and a mechanical purge under a ceiling. Leave a safe route out on foot or swimming.'],
-["Ocean","Read underwater life","TIDE-006","Watch small animals move with the current. Look for a shift in feeding or sheltering behaviour. Use the movement as a clue to a safe passage or a nearby disturbance."],
-["Ocean","Find an underwater route","TIDE-007","Read the current, follow wildlife or open a submerged passage. Check whether a vehicle can turn around inside it. Leave the seat and swim through a gap if you need a closer look."],
-['Co-op','Share seats and one build','DUO-006','Drive while a friend rides or ejects. At a stop, each can add a different fitting to the same vehicle. If you both reach for one socket, one edit wins and the other person sees the changed result with their item intact.'],
-['Co-op','Travel apart and reconnect','DUO-008','Leave one player at the workshop while the other cuts a far tunnel. Both see the change when they arrive. On disconnect, drop hand cargo once and reserve fitted gear for 30 seconds. A returning guest resumes on foot.'],
-['Progress','Save a changed world','KEEP-004','Choose a saved world, continue it or return to a checkpoint. Preserve cuts, wear, parked rigs, discoveries, installed items and the world clock. Three rotating autosaves and a readable backup protect a good save from an interrupted write.'],
-["Progress","Leave a lasting mark","PROG-005","Choose where limited hardware will do the most good. Revisit the result, change your mind and move it. Remember the first choice without paying the same reward again."],
-["Hands & gear","Bring a companion","MATE-004","Give a follower one 1×1 mount. Test whether it can follow, wait, dock and return while the player moves at speed. Compare running and flying before deciding whether to include a companion.","Optional"],
-['Controls & access','Remap and drive on a controller','UXD-002','Switch between keyboard and controller, adjust sensitivity and invert axes. Help should display the current binding. Opening the workshop or leaving a seat must consume the old press before its new action can fire.'],
-['Controls & access','Tune comfort and recover settings','UXD-005','Adjust motion and sound, read text at different sizes and distinguish important cues without colour alone. Preview a change and cancel it. Test help, layout and reset on packaged Mac and Windows players.']
+// One instance per item. The sample stats stay on that item when its target changes.
+const relics=[
+ {label:'Breakfall',kind:'Landing damper',rarity:'Unique · hand-designed',color:'#ff7742',
+ effect:'Cushions the first hard impact when you land.',stats:[
+ ['Softer impacts','both'],['Faster recharge','both'],['Longer jetpack burns','pack'],
+ ['More control in flight','pack'],['Faster swimming','pack'],['More suspension travel','vehicle']]},
+ {label:'Draft',kind:'Intake',rarity:'Common · example roll',color:'#76dcd1',
+ effect:'Converts a stretch of fast travel into a brief boost.',stats:[['Better tyre grip','vehicle']]},
+ {label:'Slipstream',kind:'Intake',rarity:'Rarer · example roll',color:'#be9aef',
+ effect:'Converts a stretch of fast travel into a brief boost.',stats:[
+ ['Faster swimming','pack'],['Faster underwater thrust','both'],['More wheel torque','vehicle']]}
 ]
-const clean=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'')
-function options(sel,list){for(const value of new Set(list))$(sel).add(new Option(value,value))}
-options('#topic',mechanics.map(row=>row[0]))
-function filterMechanics(){
- const q=clean($('#query').value),area=$('#topic').value
- const rows=mechanics.filter(row=>(!area||row[0]===area)&&clean(row.join(' ')).includes(q))
- $('#atlas').innerHTML=rows.map(row=>{const [tag,name,id,copy,status='Proposed']=row;return '<article id="mechanic-'+String(mechanics.indexOf(row)+1).padStart(2,'0')+'"><div class="between"><span class="badge '+(status==='Proposed'?'':status==='Optional'?'grey':'idea')+'">'+status+' · '+tag+'</span><a href="#'+id+'">'+id+' ↘</a></div><h3>'+name+'</h3><p>'+copy+'</p></article>'}).join('')
- $('#found').textContent=rows.length+' of '+mechanics.length;$('#empty').hidden=!!rows.length
+const slotLabels=['Pack 1','Pack 2','Pack 3','Pack 4','Vehicle']
+const locations=[0,4,-1]
+let selected=0
+function icon(item){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('aria-hidden','true')
+ svg.setAttribute('viewBox','0 0 42 42')
+ if(item){svg.style.color=item.color;svg.innerHTML='<use href="#block"/>'}
+ else svg.innerHTML='<path d="M12 21h18M21 12v18" stroke="currentColor" stroke-width="2"/>'
+ return svg
 }
-$('#query').oninput=$('#topic').onchange=filterMechanics
-$('#clear').onclick=()=>{$('#query').value=$('#topic').value='';filterMechanics()}
-filterMechanics()
-const ids=Object.keys(ledger)
-const areas=[...new Set(ids.map(i=>i.split('-')[0]))]
-options('#area',areas)
-function preceding(id,seen=new Set()){
- if(!ledger[id]||seen.has(id))return seen
- seen.add(id)
- for(const dep of ledger[id].deps)preceding(dep,seen)
- return seen
+function buttons(parent,labels,fn){
+ return labels.map((label,i)=>{
+  const b=document.createElement('button')
+  b.onclick=()=>fn(i)
+  b.textContent=label
+  $(parent).append(b)
+  return b
+ })
 }
-for(const id of ['RIG-003','HAUL-007','KEEP-004','RAID-005','PROG-007']){
- const n=preceding(id).size
- $('#bars').insertAdjacentHTML('beforeend','<div class="bar"><b>'+id+'</b><i style="width:'+100*n/ids.length+'%"></i>'+n+'</div>')
+const items=buttons('#items',relics.map(r=>r.label),i=>{selected=i;render()})
+const slots=buttons('#slots',slotLabels,destination=>{
+ const other=locations.indexOf(destination)
+ if(other>=0)locations[other]=locations[selected]
+ locations[selected]=destination
+ render()
+})
+$('#stash').onclick=()=>{locations[selected]=-1;render()}
+$('#reset').onclick=()=>{locations.splice(0,3,0,4,-1);selected=0;render()}
+function render(){
+ const item=relics[selected],slot=locations[selected]
+ const host=slot<0?'inventory':slot===4?'vehicle':'pack'
+ items.forEach((button,i)=>{
+  button.setAttribute('aria-pressed',i===selected)
+  button.replaceChildren(icon(relics[i]),relics[i].label)
+  button.title=slotLabels[locations[i]]||'In inventory'
+ })
+ slots.forEach((button,i)=>{
+  const occupant=relics[locations.indexOf(i)]
+  button.replaceChildren(icon(occupant),slotLabels[i])
+  button.classList.toggle('selected',slot===i)
+  button.title=button.ariaLabel=slotLabels[i]+' · '+(occupant?.label||'Empty')+' · Fit '+item.label
+ })
+ $('#stash').disabled=slot<0
+ $('#stash').textContent=slot<0?'In inventory':'Return to inventory'
+ $('#rarity').textContent=item.rarity
+ $('#relic').textContent=item.label+' / '+item.kind
+ $('#function').textContent=item.effect
+ $('#stats').replaceChildren()
+ let count=0
+ item.stats.forEach(([text,where])=>{
+  const active=slot>=0&&(where==='both'||where===host)
+  const li=document.createElement('li'),title=document.createElement('span'),status=document.createElement('b')
+  title.textContent=text
+  status.textContent=(active?'✓ ':'– ')+where
+  if(active)count++
+  else li.className='off'
+  li.append(title,status)
+  $('#stats').append(li)
+ })
+ $('#result').textContent=slot<0?'Stored · function and bonuses inactive':slotLabels[slot]+' · '+count+' of '+item.stats.length+(item.stats.length===1?' bonus active':' bonuses active')
 }
-$('#snapshot').textContent=ids.length+' cards across '+areas.length+' specs. '+ids.filter(id=>ledger[id].ready).length+' were ready to start at this snapshot. Open a card for its tier, readiness and direct dependencies. The live ledger decides what is ready today.'
-const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-for(const key of ids){
- const r=ledger[key], el=document.createElement('details');el.id=key
- el.innerHTML='<summary><b>'+key+'</b><span>SPEC-'+r.spec+'</span></summary><span class="chip">'+r.tier+'</span><span class="badge '+(r.ready?'':'grey')+'">'+(r.ready?'Ready':r.status==='done'?'Done':'Needs prior work')+'</span><p><strong>Depends on</strong> &nbsp; '+(r.deps.map(d=>ledger[d]?'<a href="#'+d+'">'+d+'</a>':esc(d)+' · prior work ').join(' ')||'None')+'</p>'
- $('#cards').append(el)
+render()
+const cases=[...document.querySelectorAll('#cases button')]
+function board(i){
+ cases.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+ $('#aimmark').setAttribute('transform',i===1?'translate(-231 0)':'translate(0 0)')
+ $('#selected').setAttribute('x',i===1?82:313)
+ $('#selected').setAttribute('y',i===0?188:132)
+ $('#wall').setAttribute('visibility',i===2?'visible':'hidden')
+ $('#chairset').lastElementChild.style.fill=i===3?'#ff8355':''
+ $('#seattext').innerHTML=[
+ '<strong>F · Drive</strong><br>Aim at the front passenger side. The driver seat is close and clear, so you take the wheel.',
+ '<strong>F · Passenger</strong><br>You’re at the back of a long bus. You take the nearby seat. The empty cab is too far away.',
+ '<strong>F · Passenger</strong><br>A solid panel blocks access to the wheel. The passenger seat is still reachable.',
+ '<strong>F · Passenger</strong><br>In future co-op, a friend already at the wheel keeps their seat. You take the open passenger seat.'
+ ][i]
 }
-let onlyReady=false
-function filterTasks(){
- const q=clean($('#taskquery').value),area=$('#area').value
- let matches=0
- for(const id of ids){
-  const r=ledger[id],show=(!area||id.startsWith(area+'-'))&&(!onlyReady||r.ready)&&clean([id,'SPEC-'+r.spec].join(' ')).includes(q)
-  $('#'+id).hidden=!show;if(show)matches++
- }
- $('#count').textContent=matches+' of '+ids.length;$('#none').hidden=!!matches
- $('#ready').setAttribute('aria-pressed',String(onlyReady))
+cases.forEach((b,i)=>b.onclick=()=>board(i))
+board(0)
+
+const gauge=$('.gauge'),boost=$('#boost')
+let held=false,charge=1,empty=false,frame=0,last=0
+function tick(t){
+ const dt=Math.min(.06,(t-last)/1000)
+ last=t
+ const firing=held&&!empty
+ charge=Math.max(0,Math.min(1,charge+dt*(firing?-.45:.23)))
+ if(charge===0)empty=true
+ if(charge>=.2)empty=false
+ gauge.classList.toggle('wait',empty)
+ gauge.firstElementChild.style.width=charge*100+'%'
+ gauge.setAttribute('aria-valuenow',Math.round(charge*100))
+ $('#state').textContent=empty?'Refilling':held?'Thrusting':charge<1?'Charging':'Ready'
+ frame=held||charge<1?requestAnimationFrame(tick):0
 }
-$('#ready').onclick=()=>{onlyReady=!onlyReady;filterTasks()}
-$('#taskquery').oninput=$('#area').onchange=filterTasks
-function resetTasks(){$('#area').value=$('#taskquery').value='';onlyReady=false;filterTasks()}
-$('#reset').onclick=resetTasks
-filterTasks()
-function openTask(){
- const id=location.hash.slice(1)
- if(/^mechanic-\d{2}$/.test(id)){
-  if(!document.getElementById(id))$('#clear').click()
-  document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'})
-  return
- }
- if(!Object.hasOwn(ledger,id))return
- if($('#'+id).hidden)resetTasks()
- $('#'+id).open=true;$('#'+id).scrollIntoView({block:'start',behavior:'instant'})
+function press(){
+ held=true
+ if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
 }
-addEventListener('hashchange',openTask)
-addEventListener('load',openTask)
-document.addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash)openTask()})
-const mobile=$('#mobile')
-all('nav div a').forEach(a=>mobile.add(new Option(a.textContent,a.hash)))
-mobile.onchange=()=>{location.hash=mobile.value}
-function scrollMark(){
- const current=all('main section').filter(s=>s.getBoundingClientRect().top<130).pop()
- mobile.value=current?'#'+current.id:'#top'
- all('nav div a').forEach(a=>a.classList.toggle('here',!!current&&a.hash==='#'+current.id))
- $('.progress').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%'
+function release(){held=false}
+boost.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||e.shiftKey)return
+ boost.setPointerCapture(e.pointerId)
+ press()
 }
-addEventListener('scroll',scrollMark,{passive:true});scrollMark()
+boost.onpointerup=boost.onpointercancel=boost.onlostpointercapture=boost.onblur=release
+boost.onkeydown=e=>{
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();press()}
+}
+boost.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release()}
+window.addEventListener('blur',release)
+$('#openmap').onclick=()=>{
+ release()
+ const shown=$('#map').classList.toggle('open')
+ $('#openmap').textContent=shown?'Close map':'Open map'
+ $('#openmap').setAttribute('aria-pressed',shown)
+ boost.disabled=shown
+}
+const dialog=$('dialog'),portraits=[...document.querySelectorAll('.gallery button')]
+let which=0
+function enlarge(index){
+ which=(index+portraits.length)%portraits.length
+ const button=portraits[which],image=button.querySelector('img')
+ $('dialog img').src=image.src
+ $('dialog img').alt=image.alt
+ $('dialog img').dataset.reviewOriginal=button.parentElement.id
+ $('#portrait').textContent=button.parentElement.querySelector('h3').innerText
+ if(!dialog.open)dialog.showModal()
+}
+portraits.forEach((b,i)=>b.onclick=()=>enlarge(i))
+$('#prev').onclick=()=>enlarge(which-1)
+$('#next').onclick=()=>enlarge(which+1)
+$('#closeup').onclick=()=>dialog.close()
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowLeft')enlarge(which-1)
+ if(e.key==='ArrowRight')enlarge(which+1)
+}
 </script>
-</body>
-</html>
+</body></html>
