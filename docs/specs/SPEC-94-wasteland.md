@@ -690,6 +690,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** The review distinguishes current play, requested changes, examples and open choices. Existing notes remain intact and addressable. No private data enters source control. Preserve the player.
 - **Tests:** Check anchors, offline media, keyboard and pointer interactions, annotation placement, public and private exports and documentation integrity.
 
+### WLD-037 — Distinct pilots and large alien shops
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-036
+- **Do:** Revisit character shape, specialities, jetpacks and seated fit. Give each merchant a substantial stall at a memorable scale. Apply the owner's naming and design direction across active content and guidance.
+- **Files:** Concept studies, field guide, affected content names, guidance, proof and ledger.
+- **Acceptance criteria:** Contrast three distinct playable body plans with visible jetpacks and a way to sit. Compare four shop and vendor pairs against a human-sized reference. Preserve review access, existing fitting identities, flight behaviour and authored history.
+- **Tests:** Verify review media and pins, responsive layout, content references and fitting identity. Compile and exercise affected Unity paths when changed.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
