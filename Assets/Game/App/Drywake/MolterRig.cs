@@ -49,6 +49,7 @@ namespace Game.App.Drywake
 
             void Surface(Transform joint) => shell.Add(joint.GetComponent<MeshRenderer>());
             cave=root.GetComponent<MeshRenderer>();
+            Surface(mantle);
             Surface(face);
             Surface(shoulder);
             Surface(arm);

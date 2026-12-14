@@ -166,8 +166,8 @@ Shader "Drywake/Ochre"
                 float3 v=_CaveVisitor.xyz;
                 float thread=sin(.81*p.x+.44*p.y+.51*p.z);
                 float ahead=v.z-p.z+.27*abs(v.y-p.y)+.14*abs(v.x-p.x)+.68*thread;
-                float run=smoothstep(-16.,-3.,ahead)*(1.-smoothstep(6.,16.,ahead));
-                float crest=1.-smoothstep(.35,3.4,abs(ahead-5.8));
+                float run=smoothstep(-16.,-3.,ahead)*(1.-smoothstep(10.,24.,ahead));
+                float crest=1.-smoothstep(.35,4.9,abs(ahead-10.3));
                 float chamber=(1.-smoothstep(16.,36.,v.z))*(1.-smoothstep(17.,29.,p.z));
                 float tide=.93+.07*sin(_Almanac.z*2.12+.34*p.y+thread);
                 return (_CaveVisitor.w-1.)*(max(run,chamber)*tide+.53*crest);
@@ -537,7 +537,7 @@ Shader "Drywake/Ochre"
                     float seam=.5+.5*sin(localMetres.z*.7+localMetres.y*.29+localMetres.x*.19);
                     float3 scatter=lerp(float3(.066,.026,.185),float3(.012,.225,.279),seam);
                     float exposure=.39+.61*saturate(.45+.48*n.y+.25*n.z);
-                    col+=passage*exposure*scatter*(.12+1.6*pigment);
+                    col+=passage*exposure*scatter*(.17+1.9*pigment);
                 }
                 if ((kind & 192) == 128)
                 {

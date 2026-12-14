@@ -295,7 +295,30 @@ def carapace(light):
     stroke([(2.15,1.23,-.53,1.47,.962),(1.76,.474,.571,1.222,1.071),
             (1.186,.461,2.147,1.463,1.231),(.051,.281,3.049,1.421,1.131),
             (-1.139,.094,3.476,.988,.831),(-1.893,.617,4.427,.222,.251)],
-           MID,n=30)
+           MID,n=48,samples=9)
+    # Overlapping scutes on the nape. These continue over the hump so the
+    # crown and abalone are joined even when seen from a pack above him.
+    for j in range(10):
+        t=j/9
+        x=-1.81+2.62*t
+        bend=.24*sin(3*t+.09)
+        h=3.64-.84*t
+        edge=-.86+.41*(1-t)**5
+        stroke([(x+.25,edge+.417,h-.52,.091,.08),
+                (x+.04,edge-.017,h-.166,.262,.121),
+                (x-.07,edge-.038,h+.264,.241,.136),
+                (x-bend,edge+.163,h+.643,.326,.143),
+                (x-.219,edge+.654,h+1.24,.219,.139),
+                (x-.181,edge+1.63,h+1.05,.041,.029)],
+               TIDE,n=16,samples=5,bands=((.62,MID),(1.22,'343663'),(2.21,TIDE),
+               (2.64,VEIL),(3.24,JADE),(3.62,VEIL),(4,VIOLET),(4.6,MID)))
+        stroke([(x+.122,edge-.076,h-.29,.004),(x+.023,edge-.15,h-.047,.027),
+                (x-.093,edge-.167,h+.217,.023),(x-bend,edge+.018,h+.656,.034),
+                (x-.234,edge+.543,h+1.163,.003)],
+               grotto.IRIS,n=8,samples=5,bands=((1.2,grotto.SEA),(2.8,grotto.ICE),(3.6,grotto.SEA)))
+        for i in range(3):
+            oval((x+.101-.026*i,edge-.149,h+.009+.089*i),
+                 (.014,.017,.027),JADE if i==0 else grotto.ICE,n=8)
     # Ribbed abalone growth splays over the creature's heavy right-hand lobe.
     # Keep overlapping plates together in small banks. Their hinge is at
     # the buried end. Open an arc for the temple near the top of each bank.
@@ -540,23 +563,34 @@ def husk(idx,depth,radius):
             with at((0,y,0)):
                 stroke([(x+(.051 if j==1 else .023)*sin(z*7),u,z+.059*j,w*.934,w)
                         for x,u,z,w in spine],(TIDE,MID,'316d82')[j],(0,1,0),n=15,samples=4)
-        for k,color in enumerate((VIOLET,FLESH if idx<2 else VEIL,BONE if idx<4 else JADE,PEARL)):
+        for k,color in enumerate((VIOLET,grotto.SEA,BONE if idx<4 else JADE,PEARL)):
             stroke([(x*(1-.019*k),u-w-.006-.009*sin(j),z-.029*k,w*(.238-.028*k))
                     for j,(x,u,z,w) in enumerate(spine)],color,(0,1,0),n=9,samples=4)
-        for k,color in enumerate((VEIL,JADE,BONE)):
+        for k,color in enumerate((VEIL,grotto.IRIS,BONE)):
             stroke([(x*(1-.019*k),u+.203+.062*cos(idx)+w,z+.119-.039*k,w*(.211-.021*k))
                     for x,u,z,w in spine],color,(0,1,0),n=8,samples=4)
         # The old shells keep their chemistry, even on the side facing
         # the exit. A capillary runs along each arch and into the teeth.
-        for side in BOTH:
-            for k in (-1,1):
-                stroke([(x*(1-.047*k),u+side*(w+.022)+(.217+.062*cos(idx) if side>0 else 0),
-                         z-.037*k+.029*side,.011+.008*w) for x,u,z,w in spine],
-                       grotto.SEA if k>0 else grotto.IRIS,(0,1,0),n=7,samples=4)
-        for j,(x,y,z,w) in enumerate(spine[1:-1]):
-            for k in range(3):
-                p=(x+w*.29*(k-1),y-w,z-.21*w)
-                oval(p,(.013,.029,.021),grotto.ICE if k==1 else grotto.SEA,n=8)
+        for back in BOTH:
+            offset=.203+.062*cos(idx) if back>0 else 0
+            def lip(x,y,z,w):
+                return x*.977,y+back*(w*1.195+.011)+offset,z-.059+(.08 if back>0 else 0)
+            stroke([(*lip(x,y,z,w),.013+.041*w) for x,y,z,w in spine],
+                   grotto.IRIS if back>0 else grotto.SEA,(0,1,0),n=8,samples=5,
+                   bands=((1, grotto.ICE),(2,grotto.SEA),(4,grotto.IRIS),
+                          (6,grotto.SEA),(8,grotto.ICE),(9,grotto.IRIS)))
+            for j,p in enumerate(spine[1:-1]):
+                x,y,z=lip(*p)
+                for k in range(3):
+                    oval((x+.039*(k-1),y,z+.044),(.013,.029,.018),
+                         grotto.ICE if k==1 else grotto.SEA,n=8)
+        # The channels under the arch can be read from ground level.
+        for s in BOTH:
+            points=[]
+            for x,y,z,w in spine:
+                points.append((x*.845,y+.105*s,z-w*.86,.019+.011*cos(4*z)))
+            stroke(points,grotto.IRIS,(0,1,0),n=9,samples=4,
+                   bands=((1,grotto.SEA),(3,grotto.ICE),(4,grotto.SEA),(7,grotto.IRIS)))
         # The third molt lost part of the jaw. Even the surviving cups carry
         # uneven chips where the claws pried loose.
         for j in range(7):
@@ -575,7 +609,16 @@ def husk(idx,depth,radius):
                       .276+.13*(1-u*u)+.061*sin(2*j+idx),.21*u,old=idx<3)
             with at((x,-.096,z),(0,.215,0),w):
                 oval((0,0,0),(1.222,.886,1.01),VEIL,n=14)
-                oval((0,-.569,.007),(.946,.41,.766),DARK,n=12)
+                # Recessed gill slits with scalloped rims, no blank black bead.
+                stroke([(-.92,-.42,.07,.039,.05),(-.61,-.556,.107,.48,.41),
+                        (.045,-.622,.093,.661,.47),(.612,-.534,.16,.47,.42),
+                        (.94,-.394,.071,.046,.031)],TIDE,(0,0,1),n=19,samples=4,
+                       bands=((1,grotto.INDIGO),(1.5,VIOLET),(2.5,grotto.INDIGO),(3,TIDE)))
+                for slit in range(4):
+                    u=(slit-1.5)*.306
+                    stroke([(u-.058,-.86,.541,.023),(u,-1.08,.203,.061),
+                            (u+.143,-1.073,-.019,.047),(u+.203,-.856,-.371,.008)],
+                           grotto.SEA if slit%2 else grotto.ICE,n=8,samples=3)
                 stroke([(-1,-.51,.191,.013),(-.687,-.933,-.411,.145),
                         (.028,-.941,-.572,.119),(.798,-.857,-.393,.095),
                         (.969,-.564,.101,.018)],BONE,n=8,samples=3)
@@ -597,7 +640,12 @@ def husk(idx,depth,radius):
             with at((x,-.074,z),(0,s*.271,-s*.441)):
                 oval((0,.073,0),(.199,.142,.218),VEIL,n=14)
                 oval((0,.032,0),(.185,.122,.182),MID,n=12)
-                oval((0,-.025,0),(.136,.099,.141),DARK,n=12)
+                oval((0,-.025,0),(.136,.099,.141),TIDE,n=22)
+                for j in range(4):
+                    u=(j-1.5)*.047
+                    stroke([(u-.021,-.063,.113,.003),(u,-.122,.053,.009),
+                            (u+.029,-.127,-.028,.008),(u+.027,-.093,-.084,.002)],
+                           grotto.IRIS if j%2 else grotto.SEA,n=7,samples=4)
                 stroke([(-.193,-.064,.031,.011),(-.133,-.095,.124,.022),
                         (-.002,-.101,.162,.029),(.104,-.094,.118,.016),
                         (.172,-.069,.068,.004)],BONE,n=8,samples=3,bands=((2,GOLD),))
@@ -607,7 +655,7 @@ def husk(idx,depth,radius):
                     stroke([(0,-.111,.057,.021),(xx,-.152,.019,.015),
                             (xx+.023*(j-1),-.176,-h*.41,.008),
                             (xx+.014,-.158,-h+.061,.006),(xx,-.162,-h,.009)],
-                           OCHRE,n=7,samples=3,bands=((1,BONE),(1.667,GOLD)))
+                           OCHRE,n=7,samples=3,bands=((1,grotto.SEA),(1.667,grotto.ICE)))
                     stroke([(xx,-.162,-h+.074,.008),(xx,-.162,-h+.024,.026),
                             (xx,-.162,-h,.031),(xx,-.162,-h-.036,.008)],
                            TIDE,n=11,samples=3,bands=((.667,BONE),(1.33,FLESH)))

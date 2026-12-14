@@ -267,7 +267,20 @@ namespace Game.App.Drywake
                 Directory.CreateDirectory(checks);
                 File.WriteAllText(trace,"step\ttick\tx\ty\tz\tyaw\tpitch\tgrounded\tstaged\tstill\n");
             }
-            if (step==119) { End(true,"Molter walk, idle, close crossing, flight and retreat"); return; }
+            // The last two inspection views are separate from the film.
+            // Stage the Diver in the air to inspect both sides of the cave.
+            if (step==119 || step==120)
+            {
+                bool front=step==119;
+                sim.Diver.Position=stop.Origin+(front?new Vector3(31,31,108):new Vector3(-43,42,-43));
+                sim.Diver.Save();
+                yaw=front?211:32;
+                pitch=front?19:26;
+                valley.Step(new DriveInput {Yaw=yaw});
+                Snap(Path.Combine("checks",front?"entrance":"rear"));
+                return;
+            }
+            if (step==121) { End(true,"Molter walk, idle, close crossing, flight and retreat"); return; }
             bool stage=step==40 || step==105;
             if (stage)
             {
