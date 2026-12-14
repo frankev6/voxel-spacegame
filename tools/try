@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Export and inspect a trusted Python study in the real yard."""
+from kit_trial import main
+
+if __name__ == '__main__':
+    main()

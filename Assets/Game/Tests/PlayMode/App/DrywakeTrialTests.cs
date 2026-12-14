@@ -1,0 +1,150 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Security.Cryptography;
+using Game.App.Drywake;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Game.Tests.PlayMode.App
+{
+    // Only tools/try supplies a request. All revisions use the same frozen light and camera.
+    public sealed partial class DrywakeTrialTests
+    {
+        [Serializable]
+        sealed class Study
+        {
+            public string file = "", sha = "";
+            public float span = 0;
+        }
+
+        [Serializable]
+        sealed class Request
+        {
+            public string id = "", subject = "", scenario = "";
+            public Study[] cases = null;
+        }
+
+        Scene yard;
+        Camera lens;
+        RenderTexture target;
+        Texture2D sheet;
+        DrywakePlayer player;
+        string folder;
+        int frame;
+        const int Width = 1280, Height = 720;
+
+        [UnityTest]
+        public IEnumerator Stage()
+        {
+            folder = Environment.GetEnvironmentVariable("DRYWAKE_TRIAL");
+            if (string.IsNullOrEmpty(folder)) Assert.Ignore("Run tools/try with a study.");
+            var request = JsonUtility.FromJson<Request>(File.ReadAllText(Path.Combine(folder, "request.json")));
+            Assert.That(request.id, Is.EqualTo(Path.GetFileName(folder)));
+            Assert.That(request.cases.Length, Is.InRange(1,3));
+            Assert.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null));
+            yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
+            yard = SceneManager.GetSceneByBuildIndex(0);
+            yield return null;
+            foreach (var root in yard.GetRootGameObjects())
+                if (root.TryGetComponent<DrywakePlayer>(out var p)) player = p;
+            Assert.That(player, Is.Not.Null);
+            lens = player.transform.Find("Driver").GetComponent<Camera>();
+            yield return null;
+            yield return null;
+            player.enabled = false;
+            target = new RenderTexture(Width,Height,24);
+            lens.targetTexture = target;
+            sheet = new Texture2D(Width / 2 * request.cases.Length, Height / 2, TextureFormat.RGB24, false);
+            foreach (var entry in request.cases)
+            {
+                Assert.That(entry.file, Is.EqualTo($"Assets/KitTrial-{request.id}/{frame}.dwmodel"));
+                using (var digest = SHA256.Create())
+                {
+                    var hash = digest.ComputeHash(File.ReadAllBytes(entry.file));
+                    Assert.That(BitConverter.ToString(hash).Replace("-","").ToLowerInvariant(), Is.EqualTo(entry.sha));
+                }
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(entry.file);
+                Assert.That(model, Is.Not.Null,entry.file);
+                Assert.That(model.GetComponentsInChildren<MeshRenderer>().Length, Is.Positive);
+                var prop = Object.Instantiate(model);
+                try
+                {
+                    Assert.That(request.scenario, Is.EqualTo("yard"));
+                    yield return Yard(prop.transform,entry.span);
+                }
+                finally { Object.Destroy(prop); }
+                frame++;
+                yield return null;
+            }
+            sheet.Apply();
+            File.WriteAllBytes(Path.Combine(folder,"sheet.png"),sheet.EncodeToPNG());
+            File.WriteAllText(Path.Combine(folder,"receipt"),request.id);
+        }
+
+        IEnumerator Yard(Transform root,float span)
+        {
+            if (span>0)
+            {
+                var body = root.Find("body");
+                Vector3 At(string key) => body.Find(key).localPosition;
+                Assert.That(Vector3.Distance(At("wheel_L"),new Vector3(-span,.16f,0)),Is.LessThan(.0001f));
+                Assert.That(Vector3.Distance(At("wheel_R"),new Vector3(span,.16f,0)),Is.LessThan(.0001f));
+                Assert.That(Vector3.Distance(At("cargo"),new Vector3(0,.82f,0)),Is.LessThan(.0001f));
+            }
+            root.SetPositionAndRotation(new Vector3(6,.01f,12),Quaternion.Euler(0,305,0));
+            var renderers=root.GetComponentsInChildren<MeshRenderer>();
+            var bounds=renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            var aim=span>0 ? root.TransformPoint(-.042f,.44f,0) : bounds.center;
+            var eye=span>0 ? root.TransformPoint(1.5f,1.49f,-3.1f) :
+                aim+root.TransformDirection(new Vector3(.5f,.4f,-1).normalized)*bounds.extents.magnitude*3.1f;
+            yield return Capture(eye,aim,span>0 ? Camera.FocalLengthToFieldOfView(48,36f*9/16) : 40);
+        }
+
+        IEnumerator Capture(Vector3 eye,Vector3 aim,float fov)
+        {
+            lens.transform.position=eye;
+            lens.transform.LookAt(aim);
+            lens.fieldOfView=fov;
+            int ink=player.Lighting.InkFrames;
+            yield return null;
+            yield return null;
+            Assert.That(player.Lighting.InkFrames,Is.GreaterThan(ink),"No rendered game frame");
+            var prior=RenderTexture.active;
+            var image=new Texture2D(Width,Height,TextureFormat.RGB24,false);
+            var tile=RenderTexture.GetTemporary(Width/2,Height/2,0);
+            try
+            {
+                RenderTexture.active=target;
+                image.ReadPixels(new Rect(0,0,Width,Height),0,0);
+                image.Apply();
+                File.WriteAllBytes(Path.Combine(folder,$"{frame}.png"),image.EncodeToPNG());
+                Graphics.Blit(target,tile);
+                RenderTexture.active=tile;
+                sheet.ReadPixels(new Rect(0,0,Width/2,Height/2),frame*Width/2,0);
+            }
+            finally
+            {
+                RenderTexture.active=prior;
+                RenderTexture.ReleaseTemporary(tile);
+                Object.Destroy(image);
+            }
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            if (lens) lens.targetTexture=null;
+            if (target) Object.Destroy(target);
+            if (sheet) Object.Destroy(sheet);
+            if (yard.IsValid() && yard.isLoaded) yield return SceneManager.UnloadSceneAsync(yard);
+        }
+    }
+}
+#endif

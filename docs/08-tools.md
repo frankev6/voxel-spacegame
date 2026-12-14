@@ -147,6 +147,12 @@ Pick the cheapest check that answers the question. Keep routine test evidence lo
 
 The verifier retains twelve internal plates. `--stills yard flight driver` selects up to three after a pass in a fresh `share/` folder. The flag selects output, without skipping the other tests. It validates dimensions and film numbering and checks the film duration against the tick trace. Use a player built with WLD-030 or later. The scripted transfer has nine setup frames at either rate. Guarded tests found the same 5.93 seconds of action at both rates. Halving the rate saved 47.6% in sequence PNG bytes. The fixed-bitrate MP4 grew 3.3% with the longer setup.
 
+### Disposable Unity trials
+
+From a clean Editor shutdown on Mac, the lead runs `tools/try bobbin --variant 2 --scene yard` in the background during the [usual freeze](ORCHESTRATION.md#one-editor-channel). This command guards Unity itself. It checks two spans (0.52 and 0.64 m), one invariant cargo socket and fresh graphics frames. Give `span=.55` for one revision or `span=.55,.60,.65` for three. Other named studies open in the same yard with automatic framing. Use `--check` to export and validate without launching Unity.
+
+Read `Logs/try/<run>/result.json`, `request.json` and the matching `sheet.png`. Full 720p frames use zero-based indices. These are staged PlayMode captures. Check `tests.xml`, `guard.log` and `editor.log` on failure. The runner holds the project lock while it stages and removes only its generated models under `Assets/KitTrial-<run>`. If the Editor crashes and the runner reports a leftover directory, confirm Editor exit and check that run’s request before removing its temporary inputs and metadata.
+
 ### Editing the model
 
 [The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.
