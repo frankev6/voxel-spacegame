@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 119 | 1 | 254 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 120 | 1 | 254 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -705,7 +705,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-029 | Expedition field guide and simpler boarding | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028 | yes | done | codex (gpt-6) | 2026-12-14 | abb3eb6b | [Field guide](design/wasteland/field-guide/index.html), Mac player 152708ce, single pace, driver priority and render probe. |
 | WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | done | codex (gpt-6) | 2026-12-14 | 3d7b1ea2 | [Private annotations and preview budgets](08-tools.md#preview-budgets), Blender dispatch, renderer comparison and capture controls. |
 | WLD-031 | Specify a small internal modeling workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030 | yes | done | codex (gpt-6) | 2026-12-14 | 64879fb7 | [Internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) and author guidance. Design only. |
-| WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Modeling and preview pilot. |
+| WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | done | codex (gpt-6) | 2026-12-14 | ae321a0a | [Runner and Orison studies](../ArtSource/Wasteland/PREVIZ.md#run-a-shot). Metal on Mac, Cycles fallback. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1489,6 +1489,16 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-032 · Modeling and preview pilot
+
+**Integrated locally** · `ae321a0a`. One Python recipe builds the subject and stage once for up to three cameras. The optional C++/Metal draft uses one upload. A separate Cycles render checks lighting and finish. Model the Crimp jaw directly, change its single cassette, put it on the Keel, flood the Tide Choir and trace cargo at the derelict Last Tide launch site. These are studies only. No game or Swarm changes. The private [review instructions](08-tools.md#comments-on-private-html) apply to `orison`. Files and timings are in `~/Documents/Drywake/Orison WLD-032`. Nothing pushed.
+
+**Cost of an edit** · Frank asked for time from modeling to the next command and token cost. Three parallel first scripts took 170 s (Crimp), 142 s (Choir) and 223 s (Last Tide). First author revisions took 101, 130 and 205 s respectively. Further lead passes included the Keel, tide change and departure hall lighting. 14 creative jobs produced 57 frames, 62.7 s summed duration with overlap. The first floor hid water. Skipping it fixed the issue. The launch study needed a second silhouette and clearer evidence of age. Metal misses the light spill in the hall. Use Cycles to inspect it.
+
+A paired exercise used the earlier WLD-022 rough runner and the new Metal draft on separate copies of Crimp. Read to first command took 7.00 s. Reviewing both results and issuing the second edit took 11.15 s. Final inspection and recording took 13.14 s. Commands to returned files took 1.35 s twice with Metal versus 3.37 and 3.38 s with the older preset. Total paired wall time was 38.04 s. Keeping the shared work constant implies roughly 34 s with Metal alone. This is an estimate using different draft presets. See [separate equal-size trials](08-tools.md#editing-the-model). The 168 tokens of added modeling lines were common. One guarded command was 49 versus 87 tokens. Two job logs were 234 versus 404 tokens. These are o200k_base text counts only. Actual input, cached and output usage are unknown.
+
+**Checks** · spec-required: 5, extra: 5. Checked paired renders and the reel revision, single assembly and export for multiple views, first-view Metal hashes after fresh launch, direct Blender object and missing-compiler fallbacks, and the private page including comparison, annotation location and 26 loaded images. Extra checks covered camera fallback, rejected invalid view and mixed flags, original book runner, 39/39 Python tests and the documented example. Guarded evidence in `Logs/wld32`. Documentation checks passed with 51 specs and 758 tasks. Metal tested on the M5 Pro only. No Windows run or new Unity build. No performance tuning passes claimed.
 
 ### 2026-12-14 — WLD-031 · Internal modeling tools
 
