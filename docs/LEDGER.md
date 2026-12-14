@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 116 | 1 | 251 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 117 | 1 | 251 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -702,7 +702,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-026 | Retain visible contours and relight Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-025 | yes | done | codex (gpt-6) | 2026-12-13 | b863b6f5 | Restored visible linework, wave and lighting pass. Mac comparison and player local. |
 | WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | done | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jets integrated. Native block direction retained (519). |
 | WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | done | codex (gpt-6) | 2026-12-13 | 472ddb34 | Sleeping Forge, four travellers, twelve finds and a return swim. |
-| WLD-029 | Expedition field guide and simpler boarding | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028 | yes | in-progress | codex (gpt-6) | 2026-12-13 |  | Field guide, pace and boarding. |
+| WLD-029 | Expedition field guide and simpler boarding | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028 | yes | done | codex (gpt-6) | 2026-12-14 | abb3eb6b | [Field guide](design/wasteland/field-guide/index.html), Mac player 152708ce, single pace, driver priority and render probe. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1372,7 +1372,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 518 | 2026-12-12 | SPEC-36, WLD-024 | How demanding and extensive should the ocean be? | Unlimited suit air, connected northeastern shelf to −42 m and two beach approaches first. Tank lift, authored pockets and cut galleries. | Owner | Amphibious driving, swimming and abundant life requested. Scale, breathing, cabin model and tuning are proposals. |
 | 519 | 2026-12-13 | SPEC-94, WLD-027 | Which anatomy should Forge have? | Keep Forge, dark red approach and low pulse. Use the existing red version only for water testing. | Owner | Resolved. Frank rejected all three replacement models. Keep the Unity blocks, change the silhouette and explore the interior in WLD-028. |
 | 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Resolved in 472ddb34. Wait near the inner lip. Preserve recovery and session finds. |
-| 521 | 2026-12-13 | SPEC-94, WLD-029 | What is a nearby driver and a single dry pace? | 2.25 m between seats within clear 4.3 m reach. Try 7.5 m/s. | Lead | In test. |
+| 521 | 2026-12-13 | SPEC-94, WLD-029 | What is a nearby driver and a single dry pace? | 2.25 m between seats within clear 4.3 m reach. Try 7.5 m/s. | Lead | Implemented in 152708ce. Check with a player. |
 | 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Proposed in the field guide. |
 
 ## Measurements
@@ -1486,6 +1486,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-029 · The second trip
+
+**Integrated locally** · `abb3eb6b` includes player `152708ce`. One full-input dry pace of 7.5 m/s, ordinary steps without a pull-up and reachable driver priority within 2.25 m of the selected seat and 4.3 m of the eye. Matched prompt and input. Updated the vision, route checks, control and chapter specs, added the [illustrated guide](design/wasteland/field-guide/index.html) and a repeatable Blender probe. The second departure and four physical shortcuts remain experiments.
+
+**Checks** · spec-required: 9, extra: 3. Guarded compile, Mac build, EditMode 36/36 (DrywakeFleetTests, DrywakeFreightCircuitTests, DrywakeWorkshopTests, DrywakeCisternTests, DrywakeLakeTests, DrywakeFerryTests), PlayMode DrywakeBootTests 1/1, no skips. Audit checked 2,827 removed GUIDs and 2,513 packed paths. Native exchange, crossing, 1.70 s in flight and 190 cells removed. Docs check clean. Browser source checked at 1280 and 390 px with live filters, diagrams, card links and chapter navigation. Guide generator verified 13 areas, 104 cards, 6 ready. Extras covered the offline package, movie decode and GPU comparison.
+
+**Evidence** · `Logs/guide29` and `~/Documents/Drywake/Field Guide WLD-029`. The copied app matches the build. Decoded all 187 consecutive 1280×720 frames at 30 fps and verified the embedded MP4 against the original. Local-file automation unavailable. Validated the offline resources and script syntax independently. On four factory frames at reference resolution the last-three medians were 11.65 s on Windows OptiX and 26.44 s on Mac Metal. Different Blender versions, no Drywake scene throughput claim. Scheduler, fresh Windows player and manual seat feel remain unverified. No push.
 
 ### 2026-12-13 — WLD-028 · Inside Forge
 

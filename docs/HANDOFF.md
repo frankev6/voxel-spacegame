@@ -1,8 +1,16 @@
 # Drywake handoff
 
-**13 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
+**14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-028
+## Start after WLD-029
+
+Read [The second trip](design/wasteland/field-guide/index.html) for the playable baseline, proposed mechanics, authorship, pilot choices and indexed acceptance checks. The offline edition, native exchange clip and verified Mac player are in `~/Documents/Drywake/Field Guide WLD-029`. Rebuild the guide from [the documented tools](08-tools.md#export-the-illustrated-guide). The snapshot covers 104 tasks in 13 proposals. The ledger remains authoritative.
+
+Player code `152708ce` sets a single full-input 7.5 m/s dry pace, removes the elevated held-jump assist and favours a clear local driver on an empty ride. Preserve normal steps, jump, flight and both wet and vehicle thrust. Check [the route](QA-PLAYGROUND.md#wld-029--movement-and-seats) in both views. This candidate passed automated Mac checks. Manual feel and Windows coverage for these changes remain open.
+
+Expedition remains a design. Observe a self-chosen second trip before prescribing the two-installation QA sequence. The proposed hotbar references physical items and needs a playtest. The existing Forge pickup stays on F until DVR-001 introduces Use. A ledger-ready card does not mean that every design choice has been adopted. GPU diagnostics ran on both hosts. Render scheduling is still a proposal.
+
+## Retained WLD-028 evidence
 
 The solo Playground now includes [Sounding Lake](../README.md#sounding-lake), north of the outside lap. Ten machines remain in the Belfry. Press **L** outside build mode for Lantern, the amphibious eleventh, or travel north on foot or wheels. Keep the ending out of previews. Run the [native dive](../tools/playtest/README.md#sounding-lake) and [manual route](QA-PLAYGROUND.md#sounding-lake) when changing water, controls, fog, materials or post-processing. Hold **Shift** underwater for thrust on Lantern or the Diver. The lake uses the river’s lighting and palette with independent waves. Keep the wet optical distance shared by the fog and line passes, and the physics waterline fixed.
 
@@ -10,7 +18,7 @@ Frank kept the native Unity construction and rejected the [Blender replacements]
 
 Four lost travellers carry twelve session finds. F takes one item at a time. Pressure cells affect underwater pack thrust. Vehicle paint IDs 4 through 7 are separate from the three dry wreck lockers. C cycles all unlocked finishes while driving. The Tab display switches to salvage and return bearings inside. Keep the ordinary slipway route and the new `-drywakeSwallow` round trip in lake QA.
 
-The Mac build is `Builds/Unity/Drywake.app` on the WLD-028 checkout. The verified copy and private chapter player `Inside.html` are in `~/Documents/Drywake/Inside Forge WLD-028`. The scripted Mac run covers boarding, ejection, all twelve finds and exit in two lighting conditions. Still check free navigation, retreat and reversing with a human at the controls, audio on hardware and a fresh Windows build. Do not treat the earlier PC play report as coverage for the lake.
+The earlier verified Mac copy and private chapter player `Inside.html` are in `~/Documents/Drywake/Inside Forge WLD-028`. The scripted Mac run covers boarding, ejection, all twelve finds and exit in two lighting conditions. Still check free navigation, retreat and reversing with a human at the controls, audio on hardware and a fresh Windows build. Do not treat the earlier PC play report as coverage for the lake.
 
 Frank accepted the current art and mechanics after about one hour of play. Frank also reports Daniel played successfully on PC for about an hour. These reports close WLD-010, WLD-012 and WLD-019. The build revision of those two sessions is unspecified. Preserve [the solo regression route](QA-PLAYGROUND.md). WLD-021 retains its separate route observations.
 
