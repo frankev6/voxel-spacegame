@@ -1,6 +1,5 @@
 """Private fitting study data. Only DWM1 ever crosses the art import boundary."""
 import hashlib
-import os
 import json
 import os
 from pathlib import Path

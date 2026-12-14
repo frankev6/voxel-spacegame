@@ -42,7 +42,12 @@ if options:
 views = list(map(int, numbers))
 process = None
 reusable = False
-helpers = {}
+dependencies = [options[key] for key in ('trace','snapshot') if options.get(key)]
+if standalone:
+    dependencies.append(model._settings)
+    if not options.get('export_only'):
+        dependencies.extend([metal.here/'draft.mm',metal.here/'draft.metal'])
+helpers = {str(path):Path(path).stat().st_mtime_ns for path in dependencies}
 helper_roots = tuple(str(p) + os.sep for p in (here.parent, Path(source).parent))
 base_theme = {}
 last_grade = None
@@ -126,6 +131,23 @@ def lights():
             for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
 
 
+def remember_imports():
+    # A failed recipe can leave a successfully imported helper in sys.modules.
+    # Preserve the first observed revision, even before any frame is ready.
+    for module in list(sys.modules.values()):
+        file = str(getattr(module, '__file__', ''))
+        if file.endswith('.py') and file.startswith(helper_roots) and file not in helpers:
+            try:
+                helpers[file] = Path(file).stat().st_mtime_ns
+            except FileNotFoundError:
+                helpers[file] = -1
+
+
+def stale_inputs():
+    return any(not Path(p).is_file() or Path(p).stat().st_mtime_ns != stamp
+               for p,stamp in helpers.items())
+
+
 def shared(code, values, output, content):
     global process
     model.reset()
@@ -133,6 +155,7 @@ def shared(code, values, output, content):
     st.rng.seed(seed)
     recipe = {'__file__': source, '__name__': '<run_path>'}
     exec(code, recipe)
+    remember_imports()
     variations.apply(recipe.get('DESIGN', {}), values)
     recipe['build'](int(variant))
     only = options.get('export_only')
@@ -176,6 +199,8 @@ def shared(code, values, output, content):
             print('DRAFT Metal', elapsed(), path, flush=True)
     if target:
         import trial
+        if stale_inputs():
+            raise ValueError('A helper changed. Restart the watch.')
         trial.publish(target, data, recipe, int(variant), seed, content)
         print('DRAFT Unity', elapsed(), target, flush=True)
     if not only:
@@ -331,17 +356,16 @@ def take(content):
         h, w = sheet.shape[:2]
         path = folder/'peek.png'
         path.write_bytes(metal.png(sheet.tobytes(), w, h, 0 if watch else 1))
-        if watch:
-            for module in list(sys.modules.values()):
-                file = str(getattr(module, '__file__', ''))
-                if file.endswith('.py') and file.startswith(helper_roots) and file not in helpers:
-                    helpers[file] = Path(file).stat().st_mtime_ns
+        remember_imports()
+        if stale_inputs():
+            raise ValueError('A helper changed. Restart the watch.')
         result = dict(sig, renderer='/'.join(dict.fromkeys(engines)), image=path.name,
                       seconds=round(time.time()-float(started), 4), settings=settings, helpers=helpers, **motion)
         publish(result)
         print('READY', elapsed(), path, flush=True)
     except Exception as exc:
-        publish(dict(sig, error=f'{type(exc).__name__}: {exc}'))
+        remember_imports()
+        publish(dict(sig, helpers=helpers, error=f'{type(exc).__name__}: {exc}'))
         if not watch:
             raise
         traceback.print_exc()
@@ -370,8 +394,7 @@ else:
                 if last is not None:
                     started = time.time()
                 last = content
-                if any(not Path(p).is_file() or Path(p).stat().st_mtime_ns != stamp_ns
-                       for p, stamp_ns in helpers.items()):
+                if stale_inputs():
                     publish(dict(source=source, hash=hashlib.sha256(content).hexdigest(),
                                  error='A helper changed. Restart the watch.'))
                     break

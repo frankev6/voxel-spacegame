@@ -74,6 +74,26 @@ def build(variant):
         stamp = asset.stat().st_mtime_ns
         subprocess.run([*pv,str(src),'--unity',str(asset)],check=True,timeout=10)
         assert asset.stat().st_mtime_ns == stamp
+        # Changing a dependency invalidates a one-shot preview as well.
+        helper.write_text("plate='1166aa'")
+        folder = path.parent
+        assert 'helper changed' in peek(False)
+        # The first failed save already imported the palette. A subsequent
+        # edit must not export the cached palette with the new source hash.
+        src.write_text(code+"\nraise ValueError('broken first save')")
+        with subprocess.Popen([*pv,str(src),'--watch','20','--unity',str(asset)],
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as worker:
+            folder = Path(worker.stdout.readline().strip())
+            try:
+                assert 'broken first save' in peek(False)
+                helper.write_text("plate='92a245'")
+                src.write_text(code)
+                assert 'helper changed' in peek(False)
+                assert asset.stat().st_mtime_ns == stamp
+            finally:
+                (folder/'stop').touch()
+                worker.wait(8)
+            assert worker.returncode and 'No drafts produced' in worker.stderr.read()
         print('720p, Unity transfer, unchanged output, warm revision, error recovery, dependency freshness, shutdown and paired views passed.')
 
 
