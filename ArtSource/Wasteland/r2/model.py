@@ -13,6 +13,8 @@ _palette = {v['key']: v['hex'] for v in json.loads(_settings.read_text())['palet
 _rocks = set('9b6745 e3b686 ad825d 574843 bd8755 bc7640 954d2b 683720 edbc73 b07a4e 643c29'.split())
 _wear = {'coat','trim','172026','743320','464f51','c5b799'}
 nodes = {}
+sockets = set()
+fittings = {}
 _batches = defaultdict(list)
 _owner = ''
 
@@ -38,13 +40,19 @@ def reset():
     global _owner
     _owner = ''
     nodes.clear()
+    sockets.clear()
+    fittings.clear()
     clear_geometry()
     shapes.reset()
     shapes.emit = _capture
 
 
+def valid_name(name):
+    return isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,100}', name)
+
+
 def _node(name, pivot):
-    if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', name) or name in nodes:
+    if not valid_name(name) or name in nodes:
         raise ValueError(f'Invalid or duplicate part or socket name: {name!r}')
     nodes[name] = (_owner, shapes.point(pivot), shapes.rotation())
 
@@ -71,6 +79,19 @@ def socket(name, center=(0,0,0)):
     """An empty transform, oriented by the enclosing at()."""
     if _owner is not None:
         _node(name, center)
+        sockets.add(name)
+
+
+def fitting(name, *, profile, mount, cells=None, axle=None, travel=None):
+    """Tag this part, including raw mesh() geometry, with an existing stock fit."""
+    if _owner is None:
+        return
+    if not _owner or not valid_name(name) or name in fittings:
+        raise ValueError(f'Expected a part and unique fitting ID for {name!r}')
+    if any(other['node'] == _owner for other in fittings.values()):
+        raise ValueError(f'{_owner} already owns a fitting')
+    import trial
+    fittings[name] = trial.describe(name, _owner, profile, mount, cells, axle, travel)
 
 
 def scenery():

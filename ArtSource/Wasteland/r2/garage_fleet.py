@@ -299,6 +299,80 @@ def wheel_trim(detail=True):
                 box((.237,0,.561),(.008,.032,.026),'706568')
 
 
+def keel_guard():
+    from studio import box, brass, iron, nick, paint, rod, steel, trim
+    # Lower bearing rails visually frame the wheel. The crowns and the grating
+    # remain above full bump. The front guard and its lip share one owner.
+    box((0,0,-.074), (.736,.496,.102), paint, .019)
+    box((0,0,-.024), (.652,.418,.028), trim, .009)
+    for side in (-1,1):
+        box((0, side*.261, -.161), (.735,.034,.206), paint, .011)
+        box((0, side*.281, -.173), (.443,.017,.084), iron, .006)
+        box((0, side*.292, -.173), (.372,.011,.042), paint, .003)
+        for x in (-.267,.267):
+            rod((x,side*.253,-.165),(x,side*.288,-.165),.023,brass,6)
+        # Keep a short rolled metal edge on the bottom of the cast lip.
+        box((0,side*.277,-.253),(.684,.014,.016),nick)
+        for x, length in ((-.276,.067),(-.207,.024),(.234,.109)):
+            box((x,side*.279,-.093),(length,.006,.011),steel,0,(0,.16,0))
+
+
+def keel_truss():
+    from studio import box, brass, iron, nick, paint, rod, steel
+    # A bridge section keeps every transverse rail over the swept tread.
+    # Only the outboard flanges descend below the crown of the tyre.
+    for side in (-1, 1):
+        y = side*.267
+        for z in (-.228, -.036):
+            box((0,y,z),(.731,.054,.048),paint,.006)
+        for x in (-.341,.341):
+            box((x,y,-.132),(.061,.053,.237),steel,.007)
+            for z in (-.227,-.036):
+                rod((x,y,z),(x,side*.309,z),.022,brass,6)
+        rod((-.333,y,-.221),(.333,y,-.037),.024,paint,12)
+        rod((-.333,y,-.037),(.333,y,-.221),.017,steel,10)
+        box((side*.342,0,-.048),(.053,.512,.064),iron,.006)
+        rod((-.326,side*.235,-.065),(.326,-side*.235,-.065),.019,steel,10)
+    for i in range(9):
+        box(((i-4)*.074,0,-.022),(.045,.517,.032),paint,.004)
+    for side in (-1,1):
+        for z in (-.226,-.037):
+            box((0,side*.294,z+.017),(.607,.012,.011),nick)
+
+
+def keel_joint():
+    from studio import beam, box, brass, iron, nick, paint, rod, steel, trim
+    for side in (-1,1):
+        box((side*.084,0,-.086), (.047,.234,.09), steel, .009)
+        rod((side*.114,0,-.084),(side*.135,0,-.084),.022,brass,6)
+    box((0,0,-.045),(.222,.061,.027),paint,.005)
+    # The visible shock end is lower than the keeper. A cast clevis and
+    # backing plate connect both ends of the eye to the sloping bodywork.
+    box((0,0,-.481),(.217,.275,.253),trim,.017)
+    box((0,0,-.567),(.238,.32,.078),iron,.011)
+    rod((-.121,0,-.432),(.121,0,-.432),.074,steel,16)
+    for side in (-1,1):
+        beam((side*.067,0,-.354),(side*.067,side*.172,-.563),
+             .061,steel,.086,.009)
+        rod((side*.113,0,-.432),(side*.133,0,-.432),.046,brass,6)
+        rod((0,side*.08,-.437),(0,side*.159,-.437),.087,iron,16)
+        rod((0,side*.149,-.437),(0,side*.168,-.437),.065,nick,16)
+
+
+def guard_lip():
+    from studio import accent, box, iron, paint, steel
+    box((0,-.37,-.157),(.495,.035,.216),paint,.011)
+    box((0,-.382,-.259),(.485,.029,.025),steel)
+    for side in (-1,1):
+        box((side*.211,-.389,-.157),(.036,.017,.206),accent,.005)
+        for y in (-.169,-.101):
+            box((side*.273,y,-.159),(.015,.035,.174),accent,.005,(.24,0,0))
+    for j in range(5):
+        box((.03+j*.031,-.393,-.156),(.013,.02,.074),iron,.003,(0,.37,0))
+    for x in (-.123,-.071):
+        box((x,-.392,-.156),(.028,.024,.136),accent,.003,(0,-.28,0))
+
+
 def bake(write_mesh):
     """Export individual units. GarageView keeps each trim item on its owner."""
     import expedition
@@ -457,68 +531,13 @@ def bake(write_mesh):
             rod((x,y,-.004), (x,y,.008), .016, brass, 6)
     write_mesh('keelRoof')
 
-    # Lower bearing rails visually frame the wheel. The crowns and the grating
-    # remain above full bump. The front guard and its lip share one owner.
-    box((0,0,-.074), (.736,.496,.102), paint, .019)
-    box((0,0,-.024), (.652,.418,.028), trim, .009)
-    for side in (-1,1):
-        box((0, side*.261, -.161), (.735,.034,.206), paint, .011)
-        box((0, side*.281, -.173), (.443,.017,.084), iron, .006)
-        box((0, side*.292, -.173), (.372,.011,.042), paint, .003)
-        for x in (-.267,.267):
-            rod((x,side*.253,-.165),(x,side*.288,-.165),.023,brass,6)
-        # Keep a short rolled metal edge on the bottom of the cast lip.
-        box((0,side*.277,-.253),(.684,.014,.016),nick)
-        for x, length in ((-.276,.067),(-.207,.024),(.234,.109)):
-            box((x,side*.279,-.093),(length,.006,.011),steel,0,(0,.16,0))
+    keel_guard()
     write_mesh('keelGuard')
-    # A bridge section keeps every transverse rail over the swept tread.
-    # Only the outboard flanges descend below the crown of the tyre.
-    for side in (-1, 1):
-        y = side*.267
-        for z in (-.228, -.036):
-            box((0,y,z),(.731,.054,.048),paint,.006)
-        for x in (-.341,.341):
-            box((x,y,-.132),(.061,.053,.237),steel,.007)
-            for z in (-.227,-.036):
-                rod((x,y,z),(x,side*.309,z),.022,brass,6)
-        rod((-.333,y,-.221),(.333,y,-.037),.024,paint,12)
-        rod((-.333,y,-.037),(.333,y,-.221),.017,steel,10)
-        box((side*.342,0,-.048),(.053,.512,.064),iron,.006)
-        rod((-.326,side*.235,-.065),(.326,-side*.235,-.065),.019,steel,10)
-    for i in range(9):
-        box(((i-4)*.074,0,-.022),(.045,.517,.032),paint,.004)
-    for side in (-1,1):
-        for z in (-.226,-.037):
-            box((0,side*.294,z+.017),(.607,.012,.011),nick)
+    keel_truss()
     write_mesh('keelTruss')
-    for side in (-1,1):
-        box((side*.084,0,-.086), (.047,.234,.09), steel, .009)
-        rod((side*.114,0,-.084),(side*.135,0,-.084),.022,brass,6)
-    box((0,0,-.045),(.222,.061,.027),paint,.005)
-    # The visible shock end is lower than the keeper. A cast clevis and
-    # backing plate connect both ends of the eye to the sloping bodywork.
-    box((0,0,-.481),(.217,.275,.253),trim,.017)
-    box((0,0,-.567),(.238,.32,.078),iron,.011)
-    rod((-.121,0,-.432),(.121,0,-.432),.074,steel,16)
-    for side in (-1,1):
-        beam((side*.067,0,-.354),(side*.067,side*.172,-.563),
-             .061,steel,.086,.009)
-        rod((side*.113,0,-.432),(side*.133,0,-.432),.046,brass,6)
-        rod((0,side*.08,-.437),(0,side*.159,-.437),.087,iron,16)
-        rod((0,side*.149,-.437),(0,side*.168,-.437),.065,nick,16)
+    keel_joint()
     write_mesh('keelJoint')
-
-    box((0,-.37,-.157),(.495,.035,.216),paint,.011)
-    box((0,-.382,-.259),(.485,.029,.025),steel)
-    for side in (-1,1):
-        box((side*.211,-.389,-.157),(.036,.017,.206),accent,.005)
-        for y in (-.169,-.101):
-            box((side*.273,y,-.159),(.015,.035,.174),accent,.005,(.24,0,0))
-    for j in range(5):
-        box((.03+j*.031,-.393,-.156),(.013,.02,.074),iron,.003,(0,.37,0))
-    for x in (-.123,-.071):
-        box((x,-.392,-.156),(.028,.024,.136),accent,.003,(0,-.28,0))
+    guard_lip()
     write_mesh('guardLip')
 
     # The hood scoop sits parallel to the sloped castings. Recessed vanes

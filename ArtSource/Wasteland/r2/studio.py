@@ -24,11 +24,14 @@ if 'bpy' in sys.modules or __name__ == '__main__':
     def socket(name, center=(0,0,0)):
         pass
 
+    def fitting(*args, **kwargs):
+        pass
+
     def scenery():
         return nullcontext()
 else:
     from shapes import V, Euler, at, mesh, rod, box, beam
-    from model import part, socket, scenery
+    from model import part, socket, scenery, fitting
 
 rng = random.Random(1173)
 rand, pick = rng.uniform, rng.choice

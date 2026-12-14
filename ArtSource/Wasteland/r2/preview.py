@@ -120,10 +120,11 @@ def lights():
             for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
 
 
-def shared(code, values, output):
+def shared(code, values, output, content):
     global process
     model.reset()
-    st.rng.seed(1173)
+    seed = 1173
+    st.rng.seed(seed)
     recipe = {'__file__': source, '__name__': '<run_path>'}
     exec(code, recipe)
     variations.apply(recipe.get('DESIGN', {}), values)
@@ -153,18 +154,19 @@ def shared(code, values, output):
         for path in paths:
             print('DRAFT Metal', elapsed(), path, flush=True)
     if target:
-        transfer.save(target, data)
+        import trial
+        trial.publish(target, data, recipe, int(variant), seed, content)
         print('DRAFT Unity', elapsed(), target, flush=True)
     if not only:
         return 'Metal', raw
 
 
-def shoot(code, values, output):
+def shoot(code, values, output, content):
     global sc, study, dest, sky, fog, paints, fast_only, process, reusable, last_grade
     dest = str(output)
     output.mkdir(exist_ok=True)
     if standalone:
-        return shared(code, values, output)
+        return shared(code, values, output, content)
     if reusable:
         # Only a clean fast pass can reuse the empty stage. Never retain the model.
         reusable = False
@@ -294,7 +296,7 @@ def take(content):
         for i, values in enumerate(settings):
             out = folder/chr(65+i) if len(settings) > 1 else folder
             print('Controls', out.name, values, flush=True)
-            engine, raw = shoot(code, values, out)
+            engine, raw = shoot(code, values, out, content)
             engines.append(engine)
             rgb = read_cycles(out) if raw is None else np.frombuffer(raw, 'u1').reshape(-1,720,1280,3)
             # Views down, experiments across. Average rather than alias fine lines.
@@ -322,7 +324,8 @@ def take(content):
 
 
 if not options or options.get('export_only'):
-    shoot(compile(Path(source).read_bytes(), source, 'exec'), settings[0], folder)
+    content = Path(source).read_bytes()
+    shoot(compile(content, source, 'exec'), settings[0], folder, content)
 else:
     # Only run the trusted recipe on save. Never execute adjacent files just because they changed.
     limit = time.monotonic() + watch

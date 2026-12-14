@@ -62,6 +62,9 @@ def encode(chunks):
             by_name[name].append((color,vertices))
     if not by_name:
         raise ValueError('No named geometry. Wrap the subject in with part("body"): before exporting.')
+    for entry in model.fittings.values():
+        if entry['node'] not in by_name:
+            raise ValueError(f"{entry['id']} / missing mesh on {entry['node']}")
     records = bytearray(struct.pack('<4sI',b'DWM1',len(by_name)))
     hierarchy = []
     for name,(parent,origin,turn) in model.nodes.items():
