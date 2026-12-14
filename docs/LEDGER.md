@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 135 | 1 | 270 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 136 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -614,7 +614,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | yes | done | codex (gpt-6) | 2026-12-14 | ad3ac154 | 16 EditMode and four Python tests. Both pipe positions and native collapse verified. |
 | KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | yes | done | codex (gpt-6) | 2026-12-14 | 4a7f13b3 | Seed repeat, empty cluster, independent patches and removal of a real native rock anchor verified. |
 | KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | yes | done | codex (gpt-6) | 2026-12-14 | fd38692e | Both seeds, no plants and the low lintel. Nine native legs, 62 EditMode tests and 61 Python tests. |
-| KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Fresh checkout handoff and amortize repeated Editor launch. |
+| KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | yes | done | codex (gpt-6) | 2026-12-14 | c340cb2e | Clean independent Mac handoff, matched grouped and standalone trials, 104 Python tests and stock player audit. |
 | NET-001 | Spike setup, ADR and plan | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | — | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 68c80533 | spike worktree only |
 | NET-002 | Game.Net module, transport and sessions | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-001 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | transport, handshake, net commands, dev build; spike worktree only |
 | NET-003 | Role policy and the replica boot path | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-002 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | RoleSystemPolicy + test, replica sandbox entry, KeepRunning pause; spike worktree only |
@@ -1395,7 +1395,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Proposed in the field guide. |
 | 523 | 2026-12-14 | SPEC-82, WLD-035 | What goes ahead of new content? | Authoring and iteration tools. | Owner | Frank prioritised implementation of the tools on 14 December. Start KIT-001–003. |
 | 524 | 2026-12-14 | SPEC-82, KIT-001 | How much trial metadata ships? | None. Keep DWM1 and DW02 unchanged until a production contract has a consumer and an accepted decision. | Lead with RIG-001 | |
-| 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | Batch up to three revisions. The initial runner requires a closed Editor. Revisit if import cost dominates. |
+| 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | KIT-013 uses `--then` to share a frozen backdrop across trials in one guarded session. Fit and static yard accept up to three revisions apiece. Close the Editor before native trials. |
 
 ## Measurements
 
@@ -1508,6 +1508,20 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — KIT-010 through KIT-013 · Build and break
+
+**Local integration** · [SPEC-82](specs/SPEC-82-authoring-tools.md) phase 3. Ordered bank stamps, cuts and copper `ad3ac154`. Stable shelf and root streams `4a7f13b3`. Route sweeps and scripted legs `fd38692e`. Grouped trials and independent handoff `319679be`. Isolation, cancellation and scratch imports `c340cb2e`. No fixture installed as game content. Gameplay scope remains under Frank’s review.
+
+**Verification** · spec-required: 4, extra: 5. The four cards cover construction, variation, traversal and the fresh author test. Additional checks cover grouped versus individual evidence, changed order, stale stock, cancellation during staging and a transient macOS guard probe failure during teardown. After that guard fix the full tool suite passed. Unity 6000.6.5f1 compile, 62 focused EditMode passes, one stock boot PlayMode pass, 51 recipe and 53 tool tests, helper, recovery and motion checks. Logs under `Logs/kit/` include `edit3.xml`, `play3.log`, `compile5.log` and `full6.log`.
+
+**Site** · In `Logs/try/tmp6xo7r9zv` and `tmpuss0zqpk` the scripted pipe shift moved the leak 0.50 m. Tick 43 gave 13 glints in each position and changed the audio target from 0.828 to 0.812. Removing copper stopped both. Native seeds 17 and 18, a zero-plant run and both roof heights passed. A standard deck lost 835 cells on pin two. The low lintel added four. In `tmpvg_2cuvr` the grounded Diver stopped at the expected cell on tick 153 and walked through after the cut. The upper lane lost support, the independent 34 m bypass worked both ways and the reset drive matched. The pack reached the 5 m ledge and returned. Outbound setup is staged per route. Both returns are continuous. Losing the elevated road says nothing about escaping the gap.
+
+**Independent author** · [Results and timing boundaries](../ArtSource/Wasteland/PREVIZ.md#kit-013-handoff-and-timings). The clean Mac clone finished the grouped command in 121.02 s including first import. Each deliberately bad input failed and was corrected. The reviewer checked trial pictures, sound, traces and identities. Fixed the fold versus spin instructions, shared study imports, lighting residue and stock and cleanup gaps. The fresh Editor cleared the URP runtime list. Only that exact auto-edit was reversed. Saved the diff and evidence under `Logs/kit/clean/` and removed the disposable clone.
+
+**Iteration** · Six warm 720p crossing edits took 71.50–130.75 ms, median 107.80 ms. Two initial tuning passes, sharing the Editor then its frozen backdrop. Same four briefs on the final code took 78.75 s separately and 34.59 s together. All 17 model, state and audio records matched exactly. See `Logs/kit/cmpverified.log` and the timings above for frame comparisons and limits. No measured token saving.
+
+**Ordinary build** · Stock bake, Mac app `Builds/Unity/Drywake.app` from `319679be`. The later edits affect tools, Editor tests and documentation only. Audit checked 2,827 removed GUIDs and 2,514 packed paths. No trial assets. The packaged run in `Logs/kit/proof3` passed seat exchange, crossing, 1.70 s of airtime and a 190-cell cut. Inspected the yard. No Windows or other GPU run. No public push.
 
 ### 2026-12-14 — KIT-009 · Publication handoff
 

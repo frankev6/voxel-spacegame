@@ -326,3 +326,33 @@ python3 tools/guard-drywake.py --log "$run/manual.log" --timeout 220 --stall 210
 | Stored review output | Six 1280 × 720 frames plus previews | One 960 × 360 sheet, six tiles averaged from 1280 × 720 |
 
 The sheet timing covers 18 warm saves across three watches. Each started at 0.52 m and used spans of 0.64, 0.53, 0.62, 0.57, 0.56 and 0.64 m. Times ranged from 41.8 to 57.4 ms. The six saves at 0.64 m had a median of 47.45 ms. The roughly 6.7× reduction applies to producing a small six-pose review. The earlier workflow also wrote six full images. No new author, inspection or token timing was collected.
+
+### KIT-013 handoff and timings
+
+On 14 December 2026 a second author used [the four trials](#repeat-the-four-trials) from a clean checkout of `319679be`. Mac M5 Pro, macOS 27, Unity 6000.6.5f1, Metal, Python 3.9.6 and NumPy 2.0.2. They started with no Unity Library. The first CPU result arrived after 18.6 s and the first inspected sheet after 29 s. The native command started at +66 s and took **121.02 s** including import, 119.20 s in the Editor guard and 47.04 s in the PlayMode test. Cleanup was checked at +196 s, media and data at +235 s and final hashes at +253 s. These intervals overlap.
+
+| Brief | Deliberate refusal and recovery | Observed result |
+|---|---|---|
+| Fit | Moved the hub one cell in a scratch recipe, then restored it. | Lowered, stock and raised lip estimates were −49.1, +13.2 and +262.0 mm. Each recorded turn replayed 170 ticks and 161 half steps. The repaired rig repeated its turn with the same mass. |
+| Pose | Replaced an unknown clip with `fold`. Recovered a broken save. | The roller positions moved from ±0.64 to ±0.70 m and back, height 0.16 m. Cargo stayed 0.82 m above the body origin. A separate cable spin confirmed guard alignment. An export without a GPU preview matched the staged model byte for byte. |
+| Effects | Reduced a refused 0.5 m outlet shift to 0.25 m. | Dry, split, wet and damaged gain targets were 0.105, 0.0705, 0.036 and 0.018. The replacement changed identity. The author checked flame, bubbles, restart, mute and the 4.13 s mix. |
+| Site | Inserted an unexpected obstruction in a copy, found the cell and removed it. | The low roof stopped the Diver at tick 153. The second cut detached 839 of 23,391 cells. The car dropped through the upper lane at tick 738. Both return legs ran continuously and the restored drive repeated its original finish. |
+
+The author recorded 32 background jobs (11 CPU trials, 16 previews and five regression jobs) plus a grouped native command and five watch inspections. They consulted 15 shipped texts, starting with a 33 KB guide, and roughly 18 KB of logs. Two one-line fixture edits were undone. An extra scratch watch needed a restart for missing sibling imports. That led to the study-directory fallback in `c340cb2e`. Of 48 local and 23 native frames, the author inspected nine and eight at full size respectively, plus eight local and four native sheets. Exact token counts, manual implementation cost, matched WLD-034 worker times and break-even uses are unavailable.
+
+**Six warm saves.** New watch with a cached Metal executable, crossing view 1, seed 17, 1280 × 720, no export. First image and sheet took 237.45 ms. Changing plants to 8, 16, 24, 32, 0 and 19 took 87.65, 104.26, 115.51, 130.75, 71.50 and 111.33 ms from save to matching output. Median **107.80 ms**. The last image matched the starting view byte for byte. The Editor was busy during this sample. There is no earlier matched crossing watch.
+
+**Sharing startup.** On a checkout with a populated Library, run the [grouped command](#repeat-the-four-trials), then each of its four commands separately in reverse order. Compare the same two guard heights, one folding span, one lifted socket and seed 17 with the lowered lintel and shifted pipe. In each case the timer starts at entry to the Python runner and ends after validation, cleanup and readback. It excludes human input, time between invocations, process startup before Python enters the runner, inspection and video encoding.
+
+| Warm trial on `c340cb2e` | Individual elapsed | Of which PlayMode | Export inside group |
+|---|---:|---:|---:|
+| Keel, two guards | 19.99 s | 13.96 s | 0.42 s |
+| Bobbin, six poses | 15.47 s | 9.80 s | 0.29 s |
+| Two outlets and pack | 17.90 s | 12.32 s | 0.19 s |
+| Crossing and nine legs | 25.38 s | 19.00 s | 0.53 s |
+| **Four launches** | **78.75 s** | **55.07 s** | |
+| **One shared launch** | **34.59 s** | **26.76 s** | **1.43 s** |
+
+The four commands became one and saved **about 44 s (2.28×)** in this comparison. Sharing the Editor while still reloading the world took 64.01 s in the first implementation, versus 81.47 s for separate runs. Freezing the backdrop and keeping the simulations independent brought the three warm group observations to 38.04, 36.24 and 34.59 s. The middle observation ran outlets first to expose leaked lighting. The last two runs included the isolation fix. The final grouped session spent 32.95 s in the Editor wrapper including staging, PlayMode and verification. Import, simulation, draw, readback and teardown were not individually timed.
+
+The 17 models, records and sound files were byte-identical across the final group and separate commands. Across 23 full 720p frames the largest per-frame mean absolute RGB channel difference was below 0.555 on a 0–255 scale. Inspect the moving water, skies and debris separately from rigid contacts. No speedup is claimed for a single study, modeling effort or tokens. Two initial tuning passes were used.
