@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 120 | 1 | 255 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 121 | 1 | 255 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -706,7 +706,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | done | codex (gpt-6) | 2026-12-14 | 3d7b1ea2 | [Private annotations and preview budgets](08-tools.md#preview-budgets), Blender dispatch, renderer comparison and capture controls. |
 | WLD-031 | Specify a small internal modeling workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030 | yes | done | codex (gpt-6) | 2026-12-14 | 64879fb7 | [Internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) and author guidance. Design only. |
 | WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | done | codex (gpt-6) | 2026-12-14 | ae321a0a | [Runner and Orison studies](../ArtSource/Wasteland/PREVIZ.md#run-a-shot). Metal on Mac, Cycles fallback. |
-| WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Local modeling and rapid review. |
+| WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | done | codex (gpt-6) | 2026-12-14 | 9a728b2c | [720p feedback on save](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop), three studies and [timings](08-tools.md#editing-the-model). |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1490,6 +1490,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-033 · Feedback while modeling
+
+**Integrated locally** · `9a728b2c`. Frank prefers the local preview for concepts and no longer needs Blender Swarm. Use [tools/pv](../tools/pv), Python geometry, adjustable mounts and local growth and damage helpers. A short watch renders each saved revision, with one compact image available to the worker on demand. Cycles remains the fallback. Keep final game proof in Unity. The two cameras per study and three comparison sheets in `~/Documents/Drywake/Selvage WLD-033` are proposals only. No imported game content, Unity changes or publication.
+
+**Verification** · spec-required: 7, extra: 3. Five control tests, Blender mount and scatter check, paired 720p and recovery smoke, repeat saves with identical inputs, camera and mixed-renderer fallback, original Crimp/Choir/Last Tide regression, three inspected new studies. Extra checks covered interrupted process cleanup, the documented three-width example and link review. Ran Python bytecode checks, the compiled Metal host, `tools/ledger-sync.py`, `tools/check-docs.py` and whitespace checks. Evidence in `Logs/wld33/{qa1,verified,doc2}.log` and `cost.txt`. The signal test deliberately ended the inner guard with 143 and verified no surviving child. The pilot caught a helper name collision, a stale image risk on failure and a wrong mixed-renderer sheet. All three were corrected before the final checks.
+
+**Results** · [Six edits per subject and setting](08-tools.md#editing-the-model), two tuning passes. Isolated median 44–70 ms. Whole-scene median 112–630 ms. No timing includes model inspection unless explicitly indicated. Bobbin took ten author commands and 33 output frames, Selvage six and 14. The station used a two-view tilt comparison, a live session and a separate final launch. Its early crop hid the Diver and the hanging cabin needed repositioning. The mixed development session did not isolate its exact author time. 7,412 study source tokens plus 2,022 in reusable geometry files. The previous three studies used 21,220. Finished code size improved, a general 2–3× time or total token gain remains unproven. The isolated shot is useful for shape work but hides environmental occlusion. No Windows measurements.
 
 ### 2026-12-14 — WLD-032 · Modeling and preview pilot
 
