@@ -22,11 +22,23 @@ cli.add_argument('--controls', action='store_true', help='print literal DESIGN d
 cli.add_argument('--watch', type=int, default=0, metavar='SECONDS', help='refresh on recipe saves for up to 600s')
 cli.add_argument('--unity', type=Path, metavar='FILE.dwmodel',
                  help='export named parts. Add --views or --watch to render as well')
+cli.add_argument('--inspect', help='fit, text (no GPU), or layers cells,faces,axis,sweep,seat')
+cli.add_argument('--snapshot', type=Path, help='native Keel wheel snapshot for --inspect')
 cli.add_argument('--peek', action='store_true', help='print only a current preview path or fail')
 args = cli.parse_intermixed_args()
 if args.unity and (args.peek or args.controls or args.unity.suffix != '.dwmodel'
                    or args.renderer in ('cycles','both')):
     cli.error('--unity takes one .dwmodel path on the shared Python route')
+if args.snapshot and not args.inspect:
+    cli.error('--snapshot requires --inspect')
+if args.inspect:
+    layers = set(args.inspect.split(','))
+    if args.controls or args.peek or args.renderer in ('cycles','both'):
+        cli.error('--inspect uses shared Python studies')
+    if layers - {'fit','cells','faces','axis','sweep','seat','text'}:
+        cli.error('choose --inspect fit, text or a comma-separated list of layers')
+    if 'text' in layers and (args.inspect != 'text' or args.views or args.watch):
+        cli.error('use --inspect text alone for a portable report')
 if args.peek:
     folder = Path(args.recipe)
     try:
@@ -76,4 +88,9 @@ else:
         if len(options['pairs']) != 1:
             cli.error('choose one design to send to Unity')
         options.update(unity=str(args.unity.resolve()), export_only=not (args.views or args.watch))
+    if args.inspect:
+        options['inspect'] = args.inspect
+        options['export_only'] = args.inspect == 'text' or (not args.views and sys.platform != 'darwin')
+        if args.snapshot:
+            options['snapshot'] = str(args.snapshot.resolve())
     preview(args, cli, options)

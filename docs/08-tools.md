@@ -153,6 +153,12 @@ From a clean Editor shutdown on Mac, the lead runs `tools/try bobbin --variant 2
 
 Read `Logs/try/<run>/result.json`, `request.json` and the matching `sheet.png`. Full 720p frames use zero-based indices. These are staged PlayMode captures. Check `tests.xml`, `guard.log` and `editor.log` on failure. The runner holds the project lock while it stages and removes only its generated models under `Assets/KitTrial-<run>`. If the Editor crashes and the runner reports a leftover directory, confirm Editor exit and check that run’s request before removing its temporary inputs and metadata.
 
+### Inspect a fitting on its own
+
+Use `tools/try keel_wheel guard=-1,0,1 --vehicle keel --check` for the same right-front stock mount with three guard heights. This path needs Python and NumPy. It runs on the CPU. The compact report gives the worst sampled pair and signed distance, steer, travel and whether the configured sample budget covered the sweep. For a second tread use `tools/try marsh_wheel --vehicle keel --check`.
+
+In the printed run folder inspect `request.json` for bindings, probe cells, seat opening and estimates. Each `N.dwmodel` has its own `N.trial.json` binding the source and imported mesh digests. An absent, stale or unknown profile fails the trial. Drop `--vehicle keel` to inspect ordinary visual art. Keep private trial files under Logs. A changed guard is a visual edit to the original mounting, so the verdict for a new structural block comes from the workshop separately.
+
 ### Editing the model
 
 [The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.

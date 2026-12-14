@@ -82,7 +82,7 @@ def socket(name, center=(0,0,0)):
         sockets.add(name)
 
 
-def fitting(name, *, profile, mount, cells=None, axle=None, travel=None):
+def fitting(name, *, profile, mount, cells=None, axle=None, travel=None, boxes=(), rubber=None):
     """Tag this part, including raw mesh() geometry, with an existing stock fit."""
     if _owner is None:
         return
@@ -91,7 +91,27 @@ def fitting(name, *, profile, mount, cells=None, axle=None, travel=None):
     if any(other['node'] == _owner for other in fittings.values()):
         raise ValueError(f'{_owner} already owns a fitting')
     import trial
-    fittings[name] = trial.describe(name, _owner, profile, mount, cells, axle, travel)
+    item = trial.describe(name, _owner, profile, mount, cells, axle, travel)
+    if boxes:
+        item['boxes'] = [trial.proxy(*args) for args in boxes]
+    if axle is not None:
+        # Width in the actual mesh includes the asymmetric trim. Keep a
+        # separate envelope for rubber, which sweeps much closer to the guard.
+        _, origin, basis = nodes[_owner]
+        groups = [(color, v) for (owner,color,_),items in _batches.items()
+                  if owner == _owner for v,_ in items]
+        if groups:
+            x = np.einsum('ij,j->i',np.concatenate([v for _,v in groups])-origin,basis[:,0])
+            item['width'] = [float(x.min()),float(x.max())]
+        tyres = [v for color,v in groups if color in ('1c2021','292c2b')]
+        if rubber is None and tyres:
+            points = np.einsum('ij,jk->ik',np.concatenate(tyres)-origin,basis)
+            rubber = abs(points[:,0]).max(), np.linalg.norm(points[:,1:],axis=1).max()
+        if rubber is not None:
+            if len(rubber) != 2 or not all(np.isfinite(v) and 0 < v <= 5 for v in rubber):
+                raise ValueError(f'{name} / provide (half width, radius) in metres')
+            item['rubber'] = list(map(float,rubber))
+    fittings[name] = item
 
 
 def scenery():

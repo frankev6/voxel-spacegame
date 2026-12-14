@@ -21,6 +21,11 @@ settings = options.get('pairs', [{}])
 sys.path[:0] = [str(here), str(here.parent/'treatments'), str(Path(source).parent)]
 standalone = '--standalone' in sys.argv
 sys.argv = ['blender', '--', 'study', dest]
+if standalone:
+    import numpy  # Reuse the installed packages' bytecode before reading local helpers.
+    # A same-size helper edited twice in a second can otherwise have stale .pyc.
+    sys.pycache_prefix = str(folder/'bytecode')
+    sys.dont_write_bytecode = True
 import studio as st
 from studio import *  # r2 parts import the drawing functions from __main__
 import kits, crew, strata, desert
@@ -135,6 +140,9 @@ def shared(code, values, output, content):
     chunks = list(model.batches(subject_only=only))
     if target:
         data = transfer.encode(chunks)
+    if options.get('inspect'):
+        import fit
+        chunks = fit.inspect(recipe, options, chunks)
     if not only:
         sky = recipe.get('SKY', ('ffc39c', '287ac9', 'ffe2b7'))
         sun = V(recipe.get('SUN', (-.55, -.7, .8))).normalized()

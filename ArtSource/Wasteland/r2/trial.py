@@ -9,6 +9,7 @@ import numpy as np
 
 import garage_fleet
 import model
+import shapes
 from transfer import _axes, save
 
 
@@ -48,6 +49,13 @@ def describe(name, node, profile, mount, cells, axle, travel):
                 raise ValueError(f'{name} / {key} expected local {expected}, got {axis}')
             item[key] = (_axes @ axis).tolist()
     return item
+
+
+def proxy(name, center, size):
+    """Explicit enclosing box in rig metres, including the current visual offset."""
+    origin = shapes.point(center)
+    extents = [abs(_axes @ (shapes.point(origin_delta+center)-origin)) for origin_delta in np.diag(size)]
+    return dict(name=name, center=(_axes @ origin).tolist(), size=np.sum(extents,axis=0).tolist())
 
 
 def _digest(data):

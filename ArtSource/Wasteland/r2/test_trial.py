@@ -100,7 +100,13 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(after['lip']['position'], [0,.25,0])
         np.testing.assert_array_equal(meshes['tyre'], raised['tyre'])
         self.assertEqual(raised['guard'][:,2].min() - meshes['guard'][:,2].min(),250)
-        self.assertEqual(data['parts'],trial.verify(self.path)['parts'])
+        new_wheel,new_guard = trial.verify(self.path)['parts']
+        self.assertEqual(wheel,new_wheel)
+        self.assertEqual({k:v for k,v in guard.items() if k!='boxes'},
+                         {k:v for k,v in new_guard.items() if k!='boxes'})
+        self.assertEqual(len(guard['boxes']),len(new_guard['boxes']))
+        for a,b in zip(guard['boxes'],new_guard['boxes']):
+            self.assertAlmostEqual(a['center'][1]+.25,b['center'][1])
 
     def test_raw_mesh_freshness_failure_and_metadata_only_edit(self):
         src = self.path.with_suffix('.py')

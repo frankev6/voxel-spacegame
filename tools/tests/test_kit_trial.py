@@ -44,7 +44,8 @@ class TrialTests(unittest.TestCase):
             self.assertEqual(list(self.assets.iterdir()), [])
 
     def test_busy_and_stale_are_rejected(self):
-        with trial.ProjectLock(self.root, 'other'):
+        from unity_tool_lock import ProjectLock
+        with ProjectLock(self.root, 'other'):
             with patch.dict(os.environ, {'GAME_UNITY_TOOL_LOCK_ROOT':''}):
                 with self.assertRaisesRegex(RuntimeError, 'owns this project'):
                     with trial.staged(self.root,self.run,self.cases):
@@ -76,3 +77,17 @@ class TrialTests(unittest.TestCase):
                              + json.dumps(dict(nodes=[entry,entry])).encode())
         with self.assertRaisesRegex(ValueError,'duplicate part'):
             trial.describe(self.src)
+
+    def test_wrong_role_missing_guard_moved_hub_and_changed_bake(self):
+        from types import SimpleNamespace
+        trial_info = dict(case='keel',controls=[],parts=[])
+        self.src.with_suffix('.trial.json').touch()
+        wheel = dict(id='wheel',node='tyre',mount='hub',profile=6,min=[4,0,4],turn=0,cells=[2,6,6])
+        guard = dict(id='plate',node='guard',mount='bolt',profile=2,min=[4,7,7],turn=1,cells=[2,1,3])
+        with patch.dict(sys.modules, trial=SimpleNamespace(verify=lambda _:trial_info),
+                        fit=SimpleNamespace(report=lambda data,snapshot: self.fail())):
+            for parts, error in (([wheel], 'Missing stock'),([dict(wheel,profile=99)], 'needs game code'),
+                                 ([dict(wheel,min=[5,0,4])], 'expected'),([wheel,guard],'Stale stock')):
+                trial_info['parts']=parts
+                with self.assertRaisesRegex(ValueError,error):
+                    trial.wheel_fit(self.src,{'tyre','hub','guard','bolt'},dict(stockSha256='bad'))

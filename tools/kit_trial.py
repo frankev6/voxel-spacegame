@@ -14,8 +14,6 @@ import tempfile
 from time import monotonic
 from xml.etree import ElementTree
 
-from unity_tool_lock import ProjectLock
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'ArtSource/Wasteland/r2'))
 from run import recipe
@@ -48,7 +46,45 @@ def describe(model):
     return seen
 
 
-def export(folder, source, variant, controls, index):
+def wheel_fit(path, names, snapshot):
+    import trial
+    if not path.with_suffix('.trial.json').is_file():
+        raise ValueError('Visual only. Add fitting() to a stock profile or omit --vehicle')
+    data = trial.verify(path)
+    if data['case'] != 'keel':
+        raise ValueError('Expected a Keel study. Omit --vehicle for visual inspection')
+    # Resolve by profile and position, never by order in a recipe.
+    slots = {6:([4,0,4],[2,6,6],0), 2:([4,7,7],[2,1,3],1)}
+    bindings = []
+    for part in data['parts']:
+        profile = part['profile']
+        key = part['id']
+        if profile not in slots:
+            raise ValueError(f'{key} / needs game code or a supported slot for {profile}')
+        if part['node'] not in names or part['mount'] not in names:
+            raise ValueError(f'{key} / missing node or mount')
+        expected = slots.pop(profile)
+        for field, value in zip(('min','cells','turn'), expected):
+            if part[field] != value:
+                raise ValueError(f"{key} / {field} {part[field]}, expected {value}")
+        bindings.append(dict(id=key, status='reused', profile=profile, mount=part['mount']))
+    if slots:
+        raise ValueError(f'Missing stock profile(s) {sorted(slots)}')
+    if snapshot and snapshot['stockSha256'] != digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'):
+        raise ValueError('Stale stock snapshot')
+    from fit import report
+    result = report(data, snapshot)
+    offset = 0
+    for c in data['controls']:
+        if c['name']=='guard' and c['value']:
+            offset = c['value']*.25
+            bindings.append(dict(id='lip', status='changed', stockY=0, studyY=offset))
+    print(f"{path.stem} · {result['summary']}",flush=True)
+    return dict(parts=data['parts'],sourceSha256=data['sourceSha256'],bindings=bindings,
+                offset=offset,fit=result)
+
+
+def export(folder, source, variant, controls, index, vehicle, snapshot):
     path = folder/f'{index}.dwmodel'
     cmd = [sys.executable, str(ROOT/'tools/pv'), str(source),
            *(f'{k}={v}' for k,v in controls.items()), '--variant', str(variant), '--unity', str(path)]
@@ -61,13 +97,15 @@ def export(folder, source, variant, controls, index):
         span = controls.get('span', .52)
         if span <= 0 or not {'body','cargo','wheel_L','wheel_R'} <= names:
             raise ValueError('Grounded Bobbin needs positive span, body, cargo and two wheel pivots')
+    extra = wheel_fit(path,names,snapshot) if vehicle else {}
     return dict(file=f'Assets/KitTrial-{folder.name}/{path.name}', sha=digest(path),
-                controls=controls, span=span, exportSeconds=monotonic()-start)
+                controls=controls, span=span, exportSeconds=monotonic()-start, **extra)
 
 
 @contextmanager
 def staged(root, folder, cases):
     """Only the owner removes the staged inputs, even on test failure or cancellation."""
+    from unity_tool_lock import ProjectLock
     lockfile = root/'Temp/UnityLockfile'
     with ProjectLock(root, 'tools/try'):
         if lockfile.exists():
@@ -112,6 +150,8 @@ def verify(folder, cases):
 
 
 def native(folder,cases):
+    if sys.platform != 'darwin':
+        raise RuntimeError('Use --check here. The graphics trial requires the Mac Unity runner.')
     editor = subprocess.check_output(['zsh','-c','source tools/_env.sh; unity_editor'],text=True).strip()
     if not Path(editor).is_file():
         raise RuntimeError('Set UNITY_EDITOR to the project Editor')
@@ -146,7 +186,10 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__,epilog='Example: tools/try bobbin span=.52,.64 --variant 2 --scene yard')
     cli.add_argument('study')
     cli.add_argument('controls',nargs='*',help='name=value or up to three paired revisions')
-    cli.add_argument('--scene',choices=['yard'],default='yard')
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument('--scene',choices=['yard'],default='yard')
+    mode.add_argument('--vehicle',choices=['keel'],help='check the front-right fitting and guard')
+    cli.add_argument('--snapshot',type=Path,help='read measured travel limits from a previous vehicle trial')
     cli.add_argument('--variant',type=int)
     cli.add_argument('--check',action='store_true',help='only export and validate, no Editor or GPU')
     args = cli.parse_intermixed_args()
@@ -154,12 +197,17 @@ def main():
     if not source.is_file():
         cli.error(f'No trusted study at {source}')
     variant = args.variant if args.variant is not None else (2 if source.stem=='bobbin' else 0)
+    if args.snapshot:
+        if not args.vehicle:
+            cli.error('--snapshot needs --vehicle')
+        args.snapshot = args.snapshot.resolve()
+    scenario = args.vehicle or args.scene
     os.chdir(ROOT)
     base = ROOT/'Logs/try'
     base.mkdir(parents=True,exist_ok=True)
     folder = Path(tempfile.mkdtemp(dir=base))
     start = monotonic()
-    print(f'{source.stem} · {args.scene} · {folder}',flush=True)
+    print(f'{source.stem} · {scenario} · {folder}',flush=True)
     try:
         edits = pairs(args.controls)
         if source.stem=='bobbin' and variant==2 and not args.controls:
@@ -167,12 +215,30 @@ def main():
         def git(*a):
             return subprocess.check_output(['git',*a], text=True).strip()
         request = dict(id=folder.name, subject=source.stem, source=digest(source), variant=variant,
-                       scenario=args.scene, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
-        cases = [export(folder,source,variant,edit,i) for i,edit in enumerate(edits)]
+                       stockSha256=digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
+                       scenario=scenario, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
+        snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else None
+        cases = [export(folder,source,variant,edit,i,args.vehicle,snapshot) for i,edit in enumerate(edits)]
+        if args.vehicle:
+            import trial
+            for i in range(len(cases)):
+                trial.verify(folder/f'{i}.dwmodel')
         if request['source'] != digest(source):
             raise ValueError('Source changed during export, retry')
         (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
         result = {} if args.check else native(folder,cases)
+        if args.vehicle and not args.check:
+            measured = json.loads((folder/'snapshot.json').read_text())
+            if measured['stockSha256'] != result['stockSha256']:
+                raise ValueError('Stock library changed between export and test')
+            import fit
+            result['drives'] = []
+            for i in range(len(cases)):
+                data = trial.verify(folder/f'{i}.dwmodel')
+                actual = json.loads((folder/f'drive-{i}.json').read_text())
+                actual['fit'] = fit.report(data, measured)
+                result['drives'].append(actual)
+                print(f"{i} · {measured['workshop']} {actual['fit']['summary']}")
         elapsed = monotonic()-start
         result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode')
         (folder/'result.json').write_text(json.dumps(result,indent=2))

@@ -51,11 +51,12 @@ def preview(args, cli, options=None):
         cli.error('Choose one to three distinct views, starting at 1')
     export = (options or {}).get('unity')
     only = (options or {}).get('export_only')
-    if export and not only and sys.platform != 'darwin':
+    inspect = (options or {}).get('inspect')
+    if (export or inspect) and not only and sys.platform != 'darwin':
         cli.error('Use --unity without views or watch for portable export')
     # Old studies that use Blender directly still get their original runner.
     direct = legacy(src)
-    if direct and export:
+    if direct and (export or inspect):
         cli.error('Use the shared modeling helpers for Unity export')
     standalone = renderer == 'fast' and not direct and (sys.platform == 'darwin' or only)
     logs.mkdir(parents=True, exist_ok=True)
@@ -84,6 +85,12 @@ def preview(args, cli, options=None):
             reason = str(error) if isinstance(error, OSError) else '\n'.join(lines[-4:]) or 'Preview failed'
         raise SystemExit(f'{reason}\nLog {logfile}')
     result = logfile.read_text(errors='replace').splitlines()
+    if inspect:
+        for line in result:
+            if line.startswith('FIT '):
+                print(line)
+        if only and not export and any(s.startswith('FIT ') for s in result):
+            return
     if not any(s.startswith('DRAFT ') for s in result):
         raise SystemExit(f'No drafts produced. See {logfile}')
     if only:

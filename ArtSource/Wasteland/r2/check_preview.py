@@ -68,6 +68,9 @@ def build(variant):
         for view in ('fast-1.png','fast-2.png'):
             a,b,c = [(path.parent/letter/view).read_bytes() for letter in 'ABC']
             assert a == c and a != b
+        # The helper changed, even if both writes shared a timestamp.
+        subprocess.run([*pv,str(src),'--unity',str(asset)],check=True,timeout=10)
+        assert asset.read_bytes() != first
         stamp = asset.stat().st_mtime_ns
         subprocess.run([*pv,str(src),'--unity',str(asset)],check=True,timeout=10)
         assert asset.stat().st_mtime_ns == stamp

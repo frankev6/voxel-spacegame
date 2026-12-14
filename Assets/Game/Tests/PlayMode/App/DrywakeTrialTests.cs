@@ -39,6 +39,14 @@ namespace Game.Tests.PlayMode.App
         int frame;
         const int Width = 1280, Height = 720;
 
+        [Test]
+        public void WorkshopRejectsIntrusionInEitherOrder()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/App/Drywake/Art.bytes");
+            using var car=new MotorPool(GarageDesigns.Keel,ModelLibrary.ReadDesigns(art)[GarageDesigns.Keel]);
+            TrialFit.VerifyReservations(car);
+        }
+
         [UnityTest]
         public IEnumerator Stage()
         {

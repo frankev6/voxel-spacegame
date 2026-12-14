@@ -303,10 +303,14 @@ def keel_guard():
     from studio import box, brass, iron, nick, paint, rod, steel, trim
     # Lower bearing rails visually frame the wheel. The crowns and the grating
     # remain above full bump. The front guard and its lip share one owner.
-    box((0,0,-.074), (.736,.496,.102), paint, .019)
+    crown = ((0,0,-.074), (.736,.496,.102))
+    plates = [('crown', *crown)]
+    box(*crown, paint, .019)
     box((0,0,-.024), (.652,.418,.028), trim, .009)
     for side in (-1,1):
-        box((0, side*.261, -.161), (.735,.034,.206), paint, .011)
+        rail = ((0, side*.261, -.161), (.735,.034,.206))
+        plates.append(('lip_in' if side > 0 else 'lip_out', *rail))
+        box(*rail, paint, .011)
         box((0, side*.281, -.173), (.443,.017,.084), iron, .006)
         box((0, side*.292, -.173), (.372,.011,.042), paint, .003)
         for x in (-.267,.267):
@@ -315,6 +319,7 @@ def keel_guard():
         box((0,side*.277,-.253),(.684,.014,.016),nick)
         for x, length in ((-.276,.067),(-.207,.024),(.234,.109)):
             box((x,side*.279,-.093),(length,.006,.011),steel,0,(0,.16,0))
+    return plates
 
 
 def keel_truss():

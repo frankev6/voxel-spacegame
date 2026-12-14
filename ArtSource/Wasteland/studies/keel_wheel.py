@@ -14,6 +14,10 @@ FOG = 32
 
 
 def build(variant):
+    corner_study(variant, DESIGN['guard'])
+
+
+def corner_study(variant, lift, tread=None):
     import kits
     plan = garage.plans()[0]
     corner = [p for p in plan if p[1] >= 0 and p[2] < -3]
@@ -27,13 +31,15 @@ def build(variant):
     with slot(6,4,-10), part('tyre'):
         wheel()
         garage.wheel_trim()
+        if tread:
+            tread()
         socket('hub')
         fitting('keel_wheel', profile=6, mount='hub', axle=(1,0,0), travel=(0,0,1))
     with slot(2,4,-10), part('guard'):
         socket('guard_mount')
-        fitting('keel_guard', profile=2, mount='guard_mount')
-        with at((0,0,DESIGN['guard']*.25)):
-            garage.keel_guard()
+        with at((0,0,lift*.25)):
+            plates = garage.keel_guard()
+            fitting('keel_guard', profile=2, mount='guard_mount', boxes=plates)
             with at(rot=(0,0,-pi/2)):
                 socket('lip')
                 garage.guard_lip()
