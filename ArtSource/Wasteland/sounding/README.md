@@ -1,6 +1,8 @@
-# Sounding Lake studies
+# Sounding Lake studies · archive
 
-Start silhouette options in Blender. These private, original scale studies use the project’s existing studio, Diver and material library. The second view moves closer. The three monster proposals were Shroud, Sounder and Forge. Frank chose Forge. The first [native study](../../../tools/playtest/README.md#sounding-lake) tested three outer shells. Frank wanted changes to the underlying construction. The rejected studies are **Kiln** with a continuous brow and hinged tusks, **Bellows** with a vertical jaw and two breathing chambers, and **Manta** with extended gills and a suspended lower jaw. The approved Diver model stands in for scale. Keep these as history. Frank chose the native Unity block construction for WLD-028. The live geometry uses `Forge.cs` and `LakeView.Forge.cs`.
+For new work use the [current modeling standard](../../../docs/design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) and [Python recipe](../studies/forge_maw.py). The Blender commands below reproduce earlier options.
+
+These private, original scale studies use the project’s existing studio, Diver and material library. The second view moves closer. The three monster proposals were Shroud, Sounder and Forge. Frank chose Forge. The first [native study](../../../tools/playtest/README.md#sounding-lake) tested three outer shells. Frank wanted changes to the underlying construction. The rejected studies are **Kiln** with a continuous brow and hinged tusks, **Bellows** with a vertical jaw and two breathing chambers, and **Manta** with extended gills and a suspended lower jaw. The approved Diver model stands in for scale. WLD-028 kept the native bite and movement. WLD-041 rebuilt the visible animal. See [Unity integration and export](../../../docs/08-tools.md#shared-models).
 
 From the checkout root on macOS with Blender 5.2, use a new log file for each run.
 

@@ -10,7 +10,13 @@ Keep this advice in the [drawing module](r2/shapes.py) and [local guide](README.
 
 > **If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Keep the design you intended. Share a helper when it saves work on another model.
 
-Copy the closest working shot. Read just the helpers you need. Keep dimensions, colours, pose and seed together. Trying a new silhouette should take one file edit, with no C++ rebuild or part registration.
+Open the [Forge and merchant modeling standard](../../docs/design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) before choosing a recipe. Borrow the construction technique that solves your particular shape. Read just the helpers you need. Keep dimensions, colours, pose and seed together. Trying a new silhouette should take one file edit, with no C++ rebuild or part registration.
+
+### Shape a living surface
+
+- Use [`stroke`, `oval` and `lock`](studies/pilots.py) for an articulated limb, swollen joint or tapered fin. Give `stroke` a path of `(x, y, z, widthRadius, depthRadius)` knots in metres. Set `across` to orient the broad side. Vary the two radii separately. Place colour `bands` along the path in knot units. Inspect the bend from the side before adding detail.
+- For a thin folded surface, follow [the Inverted](studies/inverted.py). Sample the membrane and its veins from the same function. For a layered joint, follow [the Molter](studies/molter.py). Keep a flexible core under the moving plates. Use the raw mesh path below whenever a brush forces a simpler shape.
+- For a playable opening, follow [Forge](studies/forge_maw.py). Derive the visible edge from the same dimensions as the [simulation](../../Assets/Game/App/Drywake/Forge.cs). Use [the private preview commands](../../docs/08-tools.md#shared-models) to inspect both sides at rest and open. Export at rest and check the full motion in Unity.
 
 ### Mix levels freely
 
@@ -264,7 +270,7 @@ def build(variant=0):
 ```
 
 - Each view is an eye, target and lens in mm on a 36 mm horizontal sensor. Choose one to three indices starting at 1. The runner calls `build` once and exports one evaluated mesh for all requested cameras. A separate command starts clean. The short loop can also pair up to three designs in one invocation. Keep expensive terrain generation separate from local fittings when it matters.
-- Use the enamel keys or six hex digits. Prefix a custom glow with `+`. Optional `SUN` points toward the light. `SKY` holds horizon, zenith and sunlight hex values. `FOG` sets the approximate haze distance in metres. See [Crimp’s forged claw](studies/crimp.py), [the shared siphon](studies/choir.py) and [launch site](studies/umbilical.py).
+- Use the enamel keys or six hex digits. Prefix a custom glow with `+`. For the lake’s wet shell and luminous tissue use `@rrggbb` and `@+rrggbb` respectively. Metal previews the pigment and emission. Unity supplies the water response and pulse. Optional `SUN` points toward the light. `SKY` holds horizon, zenith and sunlight hex values. `FOG` sets the approximate haze distance in metres. See [Crimp’s forged claw](studies/crimp.py), [the shared siphon](studies/choir.py) and [launch site](studies/umbilical.py).
 - `fast` uses the [C++ / Metal path](r2/metal/draft.mm) adapted from [C++ Motion Guide](https://github.com/cth9191/cpp-motion-guide) under [MIT](r2/metal/LICENSE). It needs a Mac with Metal and clang++. The host builds on demand in `Logs/wld/metal`. The shader loads at runtime. One shadow map, surface wear, outlines, haze and glow colours approximate the scene. Use `cycles` for bounce light, glow spill, physical finishes and custom effects. It tries Metal on Mac and OptiX elsewhere, then CPU. `both` shares the build. Windows has no native preview path in this pilot.
 - For specialty Blender views request `--renderer cycles` explicitly. `both` uses Blender geometry for the comparison. Legacy recipes that directly use `bpy`, `mathutils` or `CYCLES_ONLY` go to the old runner. It falls back to Cycles for unsupported cameras or custom objects. Mark custom shaders with `CYCLES_ONLY` and a reason. A standalone Metal failure is reported. Retry with Cycles if appropriate. Blender-only objects cannot be exported through `--unity`.
 - Each run prints actual renderers, cumulative elapsed time and paths into a new `Logs/wld/r2` folder. The guard records those lines. Check the detailed `preview.log` for compilation, assembly, export and device details. Do not subtract two outputs from a shared run to compare cold launches. See [pilot results](../../docs/08-tools.md#editing-the-model).

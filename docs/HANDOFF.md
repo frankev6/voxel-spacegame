@@ -2,6 +2,10 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-042 · Modeling guidance
+
+Use the [illustrated modeling standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) for monsters and other models. Start from the [shape helpers and working recipes](../ArtSource/Wasteland/PREVIZ.md#shape-a-living-surface). Review the silhouette, the action at Diver height and the reachable reverse side. The playable build and private evidence remain those of WLD-041.
+
 ## WLD-041 · Inside Forge
 
 The local Mac player at `Builds/Unity/Drywake.app` includes `6c863ddf`. Press **L** outside the workshop, take Lantern with **F**, dive with **Q** and follow the lamps. Leave the seat with **F** and swim the bend with **Shift**. Let the bite open, pass through and look back. Four lost travellers and twelve finds hang among the remains of previous meals. Swim beneath the wrecks and take individual finds with **F**. Follow the turquoise tips back and wait by the teeth.
@@ -70,7 +74,7 @@ Expedition remains an earlier proposal. The existing Forge pickup uses F. WLD-03
 
 The solo Playground now includes [Sounding Lake](../README.md#sounding-lake), north of the outside lap. Ten machines remain in the Switchyard. Press **L** outside build mode for Lantern, the amphibious eleventh, or travel north on foot or wheels. Keep the ending out of previews. Run the [native dive](../tools/playtest/README.md#sounding-lake) and [manual route](QA-PLAYGROUND.md#sounding-lake) when changing water, controls, fog, materials or post-processing. Hold **Shift** underwater for thrust on Lantern or the Diver. The lake uses the river’s lighting and palette with independent waves. Keep the wet optical distance shared by the fog and line passes, and the physics waterline fixed.
 
-Frank kept the native Unity construction and rejected the [Blender replacements](../ArtSource/Wasteland/sounding/README.md). In 472ddb34 Forge sleeps in the lower vault. The jaw opens on approach and closes once the Diver clears the lip. The return path follows the paired blue lights. Keep the mouth, camera, vehicle and swimmer queries on the same stepped cross sections in `Forge.cs`. The cave remains excavatable. WLD-041 replaces the shelf supports with compact wreck collision. Decorative anatomy and the remains around each wreck have no separate contact. The creature has no excavation or damage model. A full tide simulation is still outside this slice.
+WLD-028 kept the native encounter after the [early Blender studies](../ArtSource/Wasteland/sounding/README.md). WLD-041 replaced that first mesh. Forge sleeps in the lower vault. The jaw opens on approach and closes once the Diver clears the lip. The return path follows the paired blue lights. Keep the mouth, camera, vehicle and swimmer queries on the same stepped cross sections in `Forge.cs`. The cave remains excavatable. WLD-041 replaces the shelf supports with compact wreck collision. Decorative anatomy and the remains around each wreck have no separate contact. The creature has no excavation or damage model. A full tide simulation is still outside this slice.
 
 Four lost travellers carry twelve session finds. F takes one item at a time. Pressure cells affect underwater pack thrust. Vehicle paint IDs 4 through 7 are separate from the three dry wreck lockers. C cycles all unlocked finishes while driving. The Tab display switches to salvage and return bearings inside. Keep the ordinary slipway route and the new `-drywakeSwallow` round trip in lake QA.
 

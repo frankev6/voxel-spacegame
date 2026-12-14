@@ -2,6 +2,8 @@
 
 ## Modeling a new idea
 
+Start with the [illustrated modeling standard](../../docs/design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects). The four newer traders show different ways to shape a creature. Forge shows how to finish the surfaces a player can reach inside it.
+
 **If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Keep the design you intended. Share a helper when it saves work on another model.
 
 Start with [tools/pv and feedback on save](PREVIZ.md#short-feedback-loop). Use the [original runner](PREVIZ.md#run-a-shot) for a 768 × 450 image or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](r2/shapes.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
