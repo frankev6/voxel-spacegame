@@ -1533,6 +1533,8 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 **Verification** · spec-required: 5, extra: 4. The seven other meshes and eight root transforms matched, with 77 nodes in the combined export. The mesh probe sampled 350 poses with no eye or pupil burial. Attachment tests covered 810 steps. Six transfer tests, compile, 22/22 EditMode, 1/1 PlayMode boot and the packed asset audit passed. Inspected the 294-frame continuous approach and crossing, separate close pass, idle, jet, retreat and two staged exterior views. Decoded 19.6 s at 15 fps. Both Mac players reached all eight counters at identical positions and returned home. The adjacent exchange, crossing, 1.70 s airtime and 190-cell carve passed. Logs in `Logs/molter046/` (G for the final builds, `sweepF` for the unchanged living geometry) and `Logs/walk/tmp28p_z6jt/`. No Windows run. Decorative pieces have no individual collision.
 
+**One-off review capture** · Replayed the same walk in a temporary Mac player at 1920 × 1080, one frame per simulation tick. All 1,176 source frames were distinct and the recorded position and aim matched at all 294 original samples. Normal capture settings and both playable builds are unchanged. See `Logs/molter046/hd60/` and `Logs/molter046/encode60.log`.
+
 ### 2026-12-14 — WLD-045 · The Molter notices the Diver
 
 **Local change** · `e29616d8`, refined in `c553093c`. The chosen veins, gaze, crown wave and blooming seed are in the packed and live markets. The seven other merchant meshes and all eight root transforms matched their previous export. No transaction or collision change. [Player record](design/wasteland/playground/README.md#wld-045--tideglass).
