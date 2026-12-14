@@ -708,6 +708,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Compare all four pilots in motion and seated. Present nine distinct merchants. Show the geography of all five new markets as well as the exchange from a customer’s perspective. Move a customer to either side of a stall and see the eyes follow, including when the customer returns. Keep the existing review address, comments and game intact.
 - **Tests:** Verify framed images, motion, controls and note targeting on desktop and narrow screens. Check the offline copy and documentation.
 
+### WLD-039 — Eight market stalls at player scale
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-038
+- **Do:** Drop the Many from the current review. Bring the other four new traders and all four originals into one quick Unity scale test with the real Diver. Use the existing transfer path. Keep the displays static and leave trading out.
+- **Files:** Market study and import, playground, review page, handoff and ledger.
+- **Acceptance criteria:** From the playable build visit all eight, walk up to the counters and around the stalls at normal scale, switch views and return to the hideout. Keep paths clear of the baked customer and concept backdrops. The removed merchant has no active slot.
+- **Tests:** Verify the eight choices, grounded approaches and return, packed model, native camera and review page.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
