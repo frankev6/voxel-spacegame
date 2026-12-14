@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 136 | 1 | 270 | 13 |
+| M4 | 119 | 14 | 0 | 1 | 136 | 1 | 271 | 14 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -722,6 +722,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | done | codex (gpt-6) | 2026-12-14 | 9a728b2c | [720p feedback on save](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop), three studies and [timings](08-tools.md#editing-the-model). |
 | WLD-034 | Author once for local previews and Unity | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-033 | yes | done | codex (gpt-6) | 2026-12-14 | 27a56bd5 | [One recipe for Metal and Unity](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Verified real reimport and three staged subjects in Play Mode. |
 | WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 64df8dc2 | [SPEC-82](specs/SPEC-82-authoring-tools.md) prioritised before content. KIT-001–003 ready. Documentation only. |
+| WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Reconcile the private comments, refresh the field guide and verify the same review link. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

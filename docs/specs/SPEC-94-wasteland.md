@@ -681,6 +681,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** A new worker can select and verify the first assignments with existing game fixtures. Separate current tools from proposals, define the handoff to gameplay owners and measure complete changes including inspection. Preserve the accepted player.
 - **Tests:** Validate specification and ledger consistency, dependency order, local links and the separate player scope. Check the diff.
 
+### WLD-036 — Revise the illustrated mechanics review
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-030, KIT-013
+- **Do:** Reconcile the owner's annotations with current play. Separate repeatable rules from combinations and proposed content. Demonstrate inventory, relics and the control changes on the page. Present four merchant studies for review. Keep story, world and campaign open.
+- **Files:** Field guide, private review exporter and pin targeting, concept study, documentation and ledger.
+- **Acceptance criteria:** The review distinguishes current play, requested changes, examples and open choices. Existing notes remain intact and addressable. No private data enters source control. Preserve the player.
+- **Tests:** Check anchors, offline media, keyboard and pointer interactions, annotation placement, public and private exports and documentation integrity.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
