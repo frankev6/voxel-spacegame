@@ -20,13 +20,14 @@ namespace Game.Tests.PlayMode.App
         sealed class Study
         {
             public string file = "", sha = "";
-            public float span = 0;
+            public float span = 0, offset = 0;
+            public TrialFit[] parts = null;
         }
 
         [Serializable]
         sealed class Request
         {
-            public string id = "", subject = "", scenario = "";
+            public string id = "", subject = "", scenario = "", stockSha256 = "";
             public Study[] cases = null;
         }
 
@@ -83,8 +84,13 @@ namespace Game.Tests.PlayMode.App
                 var prop = Object.Instantiate(model);
                 try
                 {
-                    Assert.That(request.scenario, Is.EqualTo("yard"));
-                    yield return Yard(prop.transform,entry.span);
+                    if (request.scenario == "keel")
+                        yield return Keel(prop.transform, entry, request.stockSha256);
+                    else
+                    {
+                        Assert.That(request.scenario, Is.EqualTo("yard"));
+                        yield return Yard(prop.transform,entry.span);
+                    }
                 }
                 finally { Object.Destroy(prop); }
                 frame++;

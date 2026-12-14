@@ -159,6 +159,12 @@ Use `tools/try keel_wheel guard=-1,0,1 --vehicle keel --check` for the same righ
 
 In the printed run folder inspect `request.json` for bindings, probe cells, seat opening and estimates. Each `N.dwmodel` has its own `N.trial.json` binding the source and imported mesh digests. An absent, stale or unknown profile fails the trial. Drop `--vehicle keel` to inspect ordinary visual art. Keep private trial files under Logs. A changed guard is a visual edit to the original mounting, so the verdict for a new structural block comes from the workshop separately.
 
+### Test the fitting in the real game
+
+Run `tools/try keel_wheel guard=0,1 --vehicle keel` in the background with the Editor closed. One guarded session loads both models and exercises a disposable Keel on a right-wheel step. It injects fixed-tick controls, breaks and restores a wheel, rebinds the model by slot and repeats the turn. The paired frames show the restored mounts at rest. `drive-0.json` gives the two trajectories’ endpoints, peak compression, mass and changed owner ID. `snapshot.json` records the stock envelope and observed steering lock. A raised guard here is a visual change within the same fitting.
+
+Reuse the printed run folder with `tools/pv keel_wheel guard=-1,0 --inspect fit --snapshot "$run/snapshot.json" --views 1 3`. This compares the sampled sweep with measured limits. To drive the second study run `tools/try marsh_wheel --vehicle keel --snapshot "$run/snapshot.json"`. Its paddles are visual. The game still uses the existing tyre contact shape. A legal mount and a visual clash can coexist. Only a native workshop edit tests whether placing a new block is legal.
+
 ### Editing the model
 
 [The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.
