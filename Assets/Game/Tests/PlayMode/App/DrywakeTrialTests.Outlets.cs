@@ -62,6 +62,13 @@ namespace Game.Tests.PlayMode.App
 
         IEnumerator Outlets(Transform source,Study study)
         {
+            // A disabled boot player cannot republish its ground, headlight and lake
+            // uniforms after this stand. Keep later studies independent of run order.
+            var saved=new[]{"_Underbody","_Bonnet","_RoadBeam","_RoadAim","_FloodWind","_RushFocus",
+                "_ForgeState","_Forge","_Sounding","_LakeAim"}.ToDictionary(key=>key,key=>Shader.GetGlobalVector(key));
+            int tyres=Shader.GetGlobalInteger("_TyresDown");
+            var patches=Shader.GetGlobalVectorArray("_TyrePatch");
+            var lamps=Shader.GetGlobalVectorArray("_ReefLamps");
             source.gameObject.SetActive(false);
             using var art=new ModelLibrary(player.Art,player.Ochre);
             using var world=new Valley(art.Plans,art);
@@ -250,6 +257,10 @@ namespace Game.Tests.PlayMode.App
                 bindings.Clear();
                 Object.Destroy(obj);
                 Object.Destroy(pack.gameObject);
+                foreach(var pair in saved) Shader.SetGlobalVector(pair.Key,pair.Value);
+                Shader.SetGlobalInteger("_TyresDown",tyres);
+                if(patches is {Length:>0}) Shader.SetGlobalVectorArray("_TyrePatch",patches);
+                if(lamps is {Length:>0}) Shader.SetGlobalVectorArray("_ReefLamps",lamps);
             }
         }
     }

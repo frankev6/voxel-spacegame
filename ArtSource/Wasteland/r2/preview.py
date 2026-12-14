@@ -18,7 +18,8 @@ if options:
 folder = Path(dest)
 watch = options.get('watch', 0)
 settings = options.get('pairs', [{}])
-sys.path[:0] = [str(here), str(here.parent/'treatments'), str(Path(source).parent)]
+# A disposable copy can still import shared study pieces. Its local edits take precedence.
+sys.path[:0] = [str(here), str(here.parent/'treatments'), str(Path(source).parent), str(here.parent/'studies')]
 standalone = '--standalone' in sys.argv
 sys.argv = ['blender', '--', 'study', dest]
 if standalone:

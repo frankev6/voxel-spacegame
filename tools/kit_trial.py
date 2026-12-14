@@ -272,6 +272,13 @@ def verify_routes(proof, low):
         previous = trip['end']
 
 
+def validate_requests(runs, stock):
+    for folder,entries in runs:
+        request = json.loads((folder/'request.json').read_text())
+        if request['stockSha256']!=stock or request['cases']!=entries:
+            raise ValueError(f'Stale stock or changed request in {folder}')
+
+
 def native(runs):
     folder,cases = runs[0]
     if sys.platform != 'darwin':
@@ -286,29 +293,45 @@ def native(runs):
            '-testPlatform','PlayMode','-testFilter','Game.Tests.PlayMode.App.DrywakeTrialTests.Stage',
            '-testResults',str(folder/'tests.xml'),'-logFile',str(log)]
     art = ROOT/'Assets/Game/App/Drywake/Art.bytes'
-    original = digest(art)
+    original = stock_digest(art)
+    validate_requests(runs,original)
     start = monotonic()
-    with staged(ROOT,folder,cases,runs[1:]):
-        batch = json.dumps(dict(folders=[str(path) for path,_ in runs]))
-        proc = subprocess.Popen(cmd,env=dict(os.environ,DRYWAKE_TRIAL=batch),stdout=subprocess.DEVNULL)
-        # The guard owns the Editor process group. Let it finish before removing any inputs.
-        def cancel(sig, frame):
+    proc = None
+    cancelled = False
+
+    # Keep cleanup protected even if a signal arrives during staging or readback.
+    def cancel(sig, frame):
+        nonlocal cancelled
+        cancelled = True
+        if proc is not None:
             proc.terminate()
-        handlers = {s:signal.signal(s,cancel) for s in (signal.SIGTERM,signal.SIGHUP,signal.SIGINT)}
-        try:
+
+    handlers = {s:signal.signal(s,cancel) for s in (signal.SIGTERM,signal.SIGHUP,signal.SIGINT)}
+    try:
+        with staged(ROOT,folder,cases,runs[1:]):
+            if cancelled:
+                raise RuntimeError('Cancelled before Unity launch')
+            batch = json.dumps(dict(folders=[str(path) for path,_ in runs]))
+            proc = subprocess.Popen(cmd,env=dict(os.environ,DRYWAKE_TRIAL=batch),stdout=subprocess.DEVNULL)
+            if cancelled:
+                proc.terminate()
+            # The guard owns the Editor process group. Wait for exit before removing inputs.
             if proc.wait() != 0:
                 xml = folder/'tests.xml'
                 reason = ''
                 if xml.exists():
                     reason = ElementTree.parse(xml).findtext('.//test-case/failure/message','').strip()[:400]
                 raise RuntimeError(f'Unity failed. {reason} See {folder}/editor.log')
-        finally:
-            for sig,handler in handlers.items():
-                signal.signal(sig,handler)
-        for path,entries in runs:
-            if path!=folder:
-                shutil.copyfile(folder/'tests.xml',path/'tests.xml')
-            duration = verify(path,entries)
+            validate_requests(runs,original)
+            for path,entries in runs:
+                if path!=folder:
+                    shutil.copyfile(folder/'tests.xml',path/'tests.xml')
+                duration = verify(path,entries)
+    finally:
+        for sig,handler in handlers.items():
+            signal.signal(sig,handler)
+    if cancelled:
+        raise RuntimeError('Trial cancelled')
     if digest(art) != original:
         raise RuntimeError('Art.bytes changed during trial')
     return dict(session=folder.name,editorSeconds=monotonic()-start, caseSeconds=duration, stockSha256=original, testsPassed=1)
@@ -408,11 +431,15 @@ def finish(args,source,folder,request,cases,start,result):
         raise ValueError('Study changed during trial, retry')
     result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode',
                   requestSha256=digest(folder/'request.json'))
+    return source,folder,cases,result
+
+
+def publish(source,folder,cases,result):
     temporary = folder/'result.tmp'
     temporary.write_text(json.dumps(result,indent=2,allow_nan=False))
     temporary.replace(folder/'result.json')
-    print(source.stem,', '.join(c['sha'][:10] for c in cases),result['mode'],f'{elapsed:.2f}s',
-          'checked' if args.check else f"1 test passed · {folder/'sheet.png'}")
+    print(source.stem,', '.join(c['sha'][:10] for c in cases),result['mode'],f"{result['elapsed']:.2f}s",
+          'checked' if result['mode']=='export' else f"1 test passed · {folder/'sheet.png'}")
 
 
 def main():
@@ -429,7 +456,8 @@ def main():
         prepared = [prepare(job) for job in jobs]
         runs = [(folder,cases) for _,_,folder,_,cases in prepared]
         result = {} if prepared[0][0].check else native(runs)
-        for job in prepared:
-            finish(*job,start,result.copy())
+        completed = [finish(*job,start,result.copy()) for job in prepared]
+        for study in completed:
+            publish(*study)
     except (ValueError,RuntimeError,OSError,subprocess.SubprocessError,KeyError,IndexError,struct.error,ElementTree.ParseError) as exc:
         raise SystemExit(f'Trial failed: {exc}') from None

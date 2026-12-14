@@ -83,7 +83,12 @@ def cleanup(proc):
         until = time.monotonic() + 4
         while time.monotonic() < until:
             proc.poll()
-            os.killpg(proc.pid, 0)
+            try:
+                os.killpg(proc.pid, 0)
+            except PermissionError:
+                # macOS can refuse the existence probe while the last member exits.
+                # Treat it as still live and poll again. Never ignore a refused signal.
+                pass
             time.sleep(0.1)
         os.killpg(proc.pid, signal.SIGKILL)
     except ProcessLookupError:

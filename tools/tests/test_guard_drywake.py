@@ -65,6 +65,19 @@ time.sleep(6)
         self.assertIn('NullReferenceException', report)
         self.assertIn('descendant stopped', report)
 
+    def test_transient_denial_during_exit_still_reaps_child(self):
+        import runpy
+        import signal
+        from unittest.mock import Mock, call, patch
+        cleanup = runpy.run_path(str(GUARD))['cleanup']
+        child = Mock(pid=987)
+        with patch('os.killpg',side_effect=[None,PermissionError(),ProcessLookupError()]) as send:
+            cleanup(child)
+        self.assertEqual(send.call_args_list,[call(987,signal.SIGTERM),call(987,0),call(987,0)])
+        child.wait.assert_called_once()
+        with patch('os.killpg',side_effect=PermissionError()), self.assertRaises(PermissionError):
+            cleanup(child)
+
     def test_stall_and_deadline(self):
         code, report = self.run_guard('import time; time.sleep(6)', '--stall', '0.35')
         self.assertEqual(code, 124, report)

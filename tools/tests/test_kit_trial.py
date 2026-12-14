@@ -94,6 +94,30 @@ class TrialTests(unittest.TestCase):
                 trial.main()
             native.assert_not_called()
 
+    def test_stale_group_member_and_cancel_during_copy(self):
+        stock = self.root/'Assets/Game/App/Drywake/Art.bytes'
+        stock.parent.mkdir(parents=True)
+        stock.write_bytes(b'DW02test')
+        data = dict(stockSha256=trial.stock_digest(stock), cases=self.cases)
+        (self.run/'request.json').write_text(json.dumps(data))
+        runs = [(self.run,self.cases)]
+        trial.validate_requests(runs,trial.digest(stock))
+        with self.assertRaisesRegex(ValueError,'Stale stock'):
+            trial.validate_requests(runs,'changed')
+        with self.assertRaisesRegex(ValueError,'changed request'):
+            trial.validate_requests([(self.run,[])],trial.digest(stock))
+        def interrupt(src,dst):
+            dst.write_bytes(src.read_bytes())
+            trial.signal.raise_signal(trial.signal.SIGTERM)
+        with patch.object(trial,'ROOT',self.root), patch.object(trial.sys,'platform','darwin'), \
+             patch.object(trial.subprocess,'check_output',return_value=str(self.src)), \
+             patch.object(trial.shutil,'copyfile',side_effect=interrupt), \
+             patch.object(trial.subprocess,'Popen') as launch:
+            with self.assertRaisesRegex(RuntimeError,'Cancelled before'):
+                trial.native(runs)
+            launch.assert_not_called()
+        self.assertFalse((self.assets/'KitTrial-proof').exists())
+
     def test_busy_and_stale_are_rejected(self):
         from unity_tool_lock import ProjectLock
         with ProjectLock(self.root, 'other'):
