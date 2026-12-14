@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 118 | 1 | 252 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 118 | 1 | 253 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -704,6 +704,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | done | codex (gpt-6) | 2026-12-13 | 472ddb34 | Sleeping Forge, four travellers, twelve finds and a return swim. |
 | WLD-029 | Expedition field guide and simpler boarding | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028 | yes | done | codex (gpt-6) | 2026-12-14 | abb3eb6b | [Field guide](design/wasteland/field-guide/index.html), Mac player 152708ce, single pace, driver priority and render probe. |
 | WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | done | codex (gpt-6) | 2026-12-14 | 3d7b1ea2 | [Private annotations and preview budgets](08-tools.md#preview-budgets), Blender dispatch, renderer comparison and capture controls. |
+| WLD-031 | Specify a small internal modeling workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Authoring and preview spec only. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

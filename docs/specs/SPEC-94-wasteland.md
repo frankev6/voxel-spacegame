@@ -636,6 +636,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Open a review, Shift-click text or a diagram, save and reload. Keep the section, location and note available to the next worker. Handle failed writes without losing text. Exclude named test content from the guide. Use stills for visual reviews and short video when motion matters. Preserve full checks when needed and keep the simulation rate independent of footage.
 - **Tests:** Browser review, persistence and failure checks, guide content audit, guarded media comparison, preview tool checks and docs validation. Compare C++ and Blender on the same art before recommending any change in the authoring workflow.
 
+### WLD-031 — Specify a small internal modeling workflow
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-030
+- **Do:** Write a development-only preview spec for the person or agent authoring Drywake art. Compare Python and C++ for editing, token use and execution. Keep raw geometry and custom helpers available.
+- **Files:** ArtSource/Wasteland documentation, tools guide, handoff and ledger.
+- **Acceptance criteria:** An author can find the existing drawing functions, extend them for an unusual shape, choose a preview path and tell whether the total work went down. Separate measured times from estimates. This task delivers the spec only.
+- **Tests:** Verify the example against source, cross-check the recorded timings, check links and run the documentation checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
