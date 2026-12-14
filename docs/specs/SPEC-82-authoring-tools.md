@@ -21,7 +21,8 @@ Measure success on the **next** wheel, elbow, leaking pipe or bridge. Build the 
 
 - [The current guide](../../ArtSource/Wasteland/PREVIZ.md) covers Python and NumPy, local Metal, watch, compact contact sheets, isolation, controls and GPU-free export. [WLD-034](SPEC-94-wasteland.md) transfers selected rigid geometry, pigments, material classes, local pivots, named sockets and parentage into Unity. Ordinary concept work needs neither Blender nor Swarm.
 - [The importer](../../Assets/Game/Editor/Art/DrywakeModelImporter.cs) reads a `DWM1` visual. The normal game loads the tracked `DW02` library. Neither file currently turns an artist’s hinge into motion or a guard into a removable fitting. A successful preview proves appearance from that camera.
-- `tools/try` now stages a fresh PlayMode test from a recipe. Keel and the Marsh tread use the same live fitting. Bobbin and the outlets exercise rigid motion and emission. Recreate all inputs from the checkout. A prior run folder is only needed to replay that specific run.
+- For [static scale checks](../08-tools.md#live-unity-walkaround) use `tools/try --walk` with up to eight studies. WLD-040 reuses the DWM1 decoder in a separate Mac preview build. Live model changes keep the same valley.
+- For functional checks `tools/try` stages a fresh PlayMode test from a recipe. Keel and the Marsh tread use the same live fitting. Bobbin and the outlets exercise rigid motion and emission. Recreate all inputs from the checkout. A prior run folder is only needed to replay that specific run.
 
 ## 2. Scope
 

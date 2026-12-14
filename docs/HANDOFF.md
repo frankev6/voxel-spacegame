@@ -2,6 +2,10 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-040 · Live Unity walkaround
+
+For a static size check, run `tools/try --walk market` or `tools/try bobbin inverted --walk` in the background. [Setup and controls](08-tools.md#live-unity-walkaround) · [Measured comparison and native images](design/wasteland/playground/README.md#wld-040--live-model-changes). The local Mac has both `Builds/Unity/Walk/Drywake.app` and the regular `Builds/Unity/Drywake.app` from `27eca397`. On another Mac build the walk player once with the guarded `tools/build-drywake.sh --walk`. Save a recipe to update it in place. Keep new art outside Assets until promotion. The preview shortcut and reader are local to this workflow. The regular game still uses the packed market. Windows authoring remains unverified.
+
 ## WLD-039 · Market walk
 
 Walk south from the Switchyard or use **1–8** on foot outside the workshop to visit the eight traders. The arrivals face each counter. The Tenant’s ramp, the Appraiser’s descending bridge, the Molter’s six shells and Double Take’s stairs are walkable. Use V for helmet view and R to return home. The [shared import](08-tools.md#export-the-illustrated-guide) places static art against simple voxel supports. The walk tests scale. These stands have no commerce, gaze animation or destructible detailing.

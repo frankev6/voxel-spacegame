@@ -6,7 +6,7 @@
 
 Start with [tools/pv and feedback on save](PREVIZ.md#short-feedback-loop). Use the [original runner](PREVIZ.md#run-a-shot) for a 768 × 450 image or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](r2/shapes.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
 
-Write the asset once using Python and NumPy. Use [named parts and sockets](PREVIZ.md#send-a-subject-to-unity) to take it to Unity. Local Metal previews and the production mesh bake on Mac work without Blender. The older books below use Blender to reproduce their original plates.
+Write the asset once using Python and NumPy. Use [named parts and sockets](PREVIZ.md#send-a-subject-to-unity) to take it to Unity. For size and spacing, [walk around an export](../../docs/08-tools.md#live-unity-walkaround) and edit it with the player open. Local Metal previews and the production mesh bake on Mac work without Blender. The older books below use Blender to reproduce their original plates.
 
 ## Volume III
 

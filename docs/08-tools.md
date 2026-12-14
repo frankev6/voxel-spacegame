@@ -130,7 +130,7 @@ For six matched views use `-drywakeStudy`. Add `-drywakeFilm` in a separate run 
 
 ### Shared models
 
-For a new model use the [Python to Unity recipe](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Use one source for both outputs. Mark rigid groups with `part` and attachment frames with `socket`. Keep set dressing outside the groups. Under §2's guard run `tools/pv bobbin --variant 2 --views 1 2 --unity Logs/bobbin.dwmodel`. Drop the views to export without a GPU. Use an approved, stable path under Assets for Unity to import the data. Game code belongs on the wrapper. Keep the source, names and .meta stable. Verify the material, hierarchy, collision and action separately. See [checks and reimport](../ArtSource/Wasteland/PREVIZ.md#regression-checks).
+For a new model use the [Python to Unity recipe](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Use one source for both outputs. Mark rigid groups with `part` and attachment frames with `socket`. Keep set dressing outside the groups. Under §2's guard run `tools/pv bobbin --variant 2 --views 1 2 --unity Logs/bobbin.dwmodel`. Drop the views to export without a GPU. For a [live scale check](#live-unity-walkaround) keep exports in Logs. For promotion use an approved, stable path under Assets for Unity to import the data. Game code belongs on the wrapper. Keep the source, names and .meta stable. Verify the material, hierarchy, collision and action separately. See [checks and reimport](../ArtSource/Wasteland/PREVIZ.md#regression-checks).
 
 For an intentional **stock library** change, add `--bake` to `tools/build-drywake.sh`. This replaces tracked art. For a scratch comparison run `python3 ArtSource/Wasteland/r2/geometry.py -- "$run/art.bin"` then `python3 ArtSource/Wasteland/r2/unity_bake.py "$run/art.bin" "$run/Art.bytes"` in order under the guard. Both routes use Python with NumPy. The script runs [geometry.py](../ArtSource/Wasteland/r2/geometry.py) and [unity_bake.py](../ArtSource/Wasteland/r2/unity_bake.py). Inspect `Logs/drywake/art.log` and review the tracked `Art.bytes` change. Recheck the result in the normal player against [the approved plates](design/wasteland/approved/README.md).
 
@@ -146,6 +146,33 @@ Pick the cheapest check that answers the question. Keep routine test evidence lo
 | Motion | Add `--film --fps 15` for the seat sequence. Choose 30 when contacts, fast turns or flicker need it. Keep 60 Hz simulation. Use a real-time check for responsiveness. |
 
 The verifier retains twelve internal plates. `--stills yard flight driver` selects up to three after a pass in a fresh `share/` folder. The flag selects output, without skipping the other tests. It validates dimensions and film numbering and checks the film duration against the tick trace. Use a player built with WLD-030 or later. The scripted transfer has nine setup frames at either rate. Guarded tests found the same 5.93 seconds of action at both rates. Halving the rate saved 47.6% in sequence PNG bytes. The fixed-bitrate MP4 grew 3.3% with the longer setup.
+
+### Live Unity walkaround
+
+For scale, sight lines and silhouette, run a **static study in the real Mac player**. The current checkout already has a local build if `Builds/Unity/Walk/Drywake.app` exists. On a fresh Mac, or after changing C#, the rendering setup or the scene, close the preview, use the [Editor freeze](ORCHESTRATION.md#one-editor-channel) and build it once with the [background guard](#2-running-background-jobs).
+
+```sh
+mkdir -p Logs/wld
+run=$(mktemp -d "$PWD/Logs/wld/build-walk.XXXXXXXX")
+python3 tools/guard-drywake.py --log "$run/build.log" --watch Logs/tools/build-drywake.log \
+  -- tools/build-drywake.sh --walk &
+```
+
+After the build succeeds choose one command. Run it from the project root. Each has its own guard. The player starts at the first subject.
+
+```sh
+tools/try --walk market &                  # All eight in shortcut order
+tools/try bobbin inverted --walk &          # A companion and a merchant
+tools/try inverted --walk --shots &         # One still on load and after each change
+tools/try --walk market --check &           # Scripted walk, sixteen frames, return home and exit
+```
+
+- Walk or fly as the Diver. On foot outside build mode press **1–8** in argument order, **V** for helmet view, **H** for the HUD and **R** for home. Choose any of `inverted tenant appraiser molter underbite snip tassel doubletake`. Each keeps its original Diver scale and existing ramps or supports. Other named studies and trusted local Python paths use authored metres, a centred footprint on the flat apron and a single collision box capped at 24 × 12 × 24 m. Try large structures alone. Check actual interiors and traversal in a [site trial](#cut-a-test-crossing).
+- Save the recipe or an existing local helper. The launcher watches local imports found at startup. Restart when changing the lineup or introducing a dependency. Each successful export atomically replaces one file. Shared edits can re-export several, but byte-identical files stay untouched. A failed edit keeps the previous model. Read `walk.log` for Python failures and `frames.tsv` for native rejections. If a new footprint covers the Diver, step clear and save again.
+- The launcher prints a fresh `Logs/walk/` directory. It holds `lineup.txt`, `walk.log`, `player.log`, `frames.tsv` and any requested captures. The player records the next update after presenting a revision, with frame, position, yaw, pitch and slot. Close the preview to stop watching and discard temporary models. The guard also bounds interactive sessions to two hours and one hour without log or file activity.
+- No Editor, imported asset change or rebuild is needed per art save. Only the walk build and Editor include the file reader. A normal launch still uses the packed market. This path tests static appearance and scale. Use the [functional trials](#disposable-unity-trials) for motion, sockets, fitting, damage and routes. Without `--walk`, the existing `tools/try … --check` still means offline validation.
+
+[Measured on the M5 Pro](design/wasteland/playground/README.md#wld-040--live-model-changes) · A full scripted repeat took 16.8 s against 38.0 s packed. A fresh interactive launch took 14.49 s. Four changes to the Inverted took 0.63–0.75 s each with Unity open. This assumes an existing preview player and the eight authored approaches.
 
 ### Disposable Unity trials
 
@@ -324,7 +351,7 @@ For [merchant previews](design/wasteland/field-guide/index.html#market), use the
 
 When a design is ready, run `python3 tools/drywake-stalls.py inverted` from the project root on the Mac with Metal, NumPy and Pillow. The [script](../tools/drywake-stalls.py) lists the other names with `--help`. It renders 25 positions at 1280 × 720, stores only changed tiles in a WebP and writes both stills to `Logs/wld/stalls/`. Inspect both views. Run the same command with `--install` to copy the stills, WebP and matching tile masks into the source guide. Re-export the registered page. Check the walk in both directions, zoom, the keyboard slider and Shift-click on a close-up. Keep each counter, atlas and mask together when committing.
 
-For the **Unity scale walk**, run `python3 ArtSource/Wasteland/studies/market_walk.py` under the guard. This uses the same eight recipes and DWM1 transfer, leaving out the posed customers and photo backdrops. With the Editor idle, copy `Logs/market039/Market.dwmodel` over `Assets/Game/App/Drywake/Market.dwmodel` and retain its metadata. The scene references this single imported model. [MarketWalk](../Assets/Game/App/Drywake/MarketWalk.cs) matches the poses to the Diver's height and supplies coarse voxel supports. Keep the eight root meshes in shortcut order. Verify with `DrywakeMarketTests`, `DrywakeBootTests` and a built player launched with `-drywakeProof /absolute/new/folder -drywakeMarkets` under the guard. The scripted route jumps between stops, walks each approach at 60 Hz, saves two stills per stop and returns home.
+For static iteration use the [live walkaround](#live-unity-walkaround). To **promote the complete packed market**, run `python3 ArtSource/Wasteland/studies/market_walk.py` under the guard. This uses the same eight recipes and DWM1 transfer, leaving out the posed customers and photo backdrops. With the Editor idle, copy `Logs/market039/Market.dwmodel` over `Assets/Game/App/Drywake/Market.dwmodel` and retain its metadata. The scene references this single imported model. [MarketWalk](../Assets/Game/App/Drywake/MarketWalk.cs) matches the poses to the Diver's height and supplies coarse voxel supports. Keep the eight root meshes in shortcut order. Verify with `DrywakeMarketTests`, `DrywakeBootTests` and a built player launched with `-drywakeProof /absolute/new/folder -drywakeMarkets` under the guard. The scripted route jumps between stops, walks each approach at 60 Hz, saves two stills per stop and returns home.
 
 ### Comments on private HTML
 

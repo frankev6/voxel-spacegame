@@ -24,7 +24,7 @@ Start with [the current mechanics review](design/wasteland/field-guide/index.htm
 
 ## During implementation
 
-Use the [shared modeling guide](../ArtSource/Wasteland/PREVIZ.md) for Python geometry, quick Metal previews and Unity import. See [the tools guide](08-tools.md#editing-the-model) for timings and the separate production bake.
+For a scale check in Unity, [walk around one to eight live studies](08-tools.md#live-unity-walkaround). Use the [shared modeling guide](../ArtSource/Wasteland/PREVIZ.md) for Python geometry, quick Metal previews and Unity import. See [the tools guide](08-tools.md#editing-the-model) for timings and the separate production bake.
 
 Use [orchestration](ORCHESTRATION.md) for parallel work, [the roadmap](ROADMAP.md) for scope, [the design guide](design/DESIGN-GUIDE.md) for visual decisions and [the review checklist](QA-REVIEWER-PROMPT.md) for independent verification. [Manual routes](QA-PLAYGROUND.md), [capture switches](../tools/playtest/README.md) and [native evidence](design/wasteland/playground/README.md) form the playable record.
 

@@ -6,6 +6,10 @@ Use the app from the candidate’s build log. Record revision, build path, machi
 
 First give the player only the build. Observe what they notice on the service deck, how they find a seat, what they try after landing and where they get stuck. Record their words and the route they actually chose. Then run the checks below. A scripted exchange establishes that the path works. It cannot establish that a new player found it.
 
+## WLD-040 · Live study check
+
+From the [walkaround player](08-tools.md#live-unity-walkaround) run `tools/try --walk market --check` for all eight grounded counter visits. Compare the route log against the normal packed market. For live changes, run `tools/try --walk market --shots`, keep the camera still and change a dimension and pigment in a scratch copy of the Inverted recipe in the test checkout. Check the silhouette changes in Unity and the other seven file timestamps stay put. Compare the position and both angles in `frames.tsv`. A malformed replacement in the **scratch session** should leave the old model visible, report rejection and accept the next valid save. Restore the recipe and close the player. Also try `tools/try bobbin --walk` to check an ordinary metre-scale model. Switching to the source editor should leave the model visible. Test workshop key priority and focus pause separately in the usual game.
+
 ## WLD-039 · Market walk
 
 From the starting deck, press a number from 1 to 8 outside the workshop. Check the [stall order](../README.md#market-scale-walk). Each stop should face its own approach with the Diver on solid ground. Walk forward without steering, then stop beside the counter. Cross the ramp at 2, walk down the bridge at 3, pass under all six shells at 4 and take the steps at 8. Check for sideways drift while standing, especially during the moving street's travel. Walk around each stall and compare helmet and shoulder views with V. R should return you to the yard. Numbers must still select blocks in the workshop. The standing customer from the guide must be absent.

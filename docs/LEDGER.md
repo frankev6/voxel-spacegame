@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 140 | 1 | 275 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 141 | 1 | 275 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -726,7 +726,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-037 | Distinct pilots and large alien shops | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-036 | yes | done | codex (gpt-6) | 2026-12-14 | 72ad550e | [Pilots](design/wasteland/field-guide/index.html#content) and [traders](design/wasteland/field-guide/index.html#market) for review. Jump jet and Switchyard in `9ef99e00`. |
 | WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | done | codex (gpt-6) | 2026-12-14 | 98fa112f | Four pilots, five new markets and four returning traders with interactive gaze. |
 | WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | done | codex (gpt-6) | 2026-12-14 | ce036881 | [Eight walkable market studies](design/wasteland/playground/README.md#wld-039--market-walk). |
-| WLD-040 | Live walkaround for authoring studies | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, KIT-013 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Live study player |
+| WLD-040 | Live walkaround for authoring studies | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 27eca397 | [Live walk and timings](design/wasteland/playground/README.md#wld-040--live-model-changes). |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1518,6 +1518,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-040 · Live study walkaround
+
+**Local change** · `27eca397` adds [tools/try --walk](08-tools.md#live-unity-walkaround) and a separate Mac preview player. Reuse the eight market placements or place metre-scale studies on the apron with box collision. Saving an art recipe requires no Editor refresh. [Native comparison](design/wasteland/playground/README.md#wld-040--live-model-changes) includes startup cost and four live edits.
+
+**Verification** · spec-required: 5, extra: 4. Guarded compile, 17 focused EditMode and one PlayMode passed without skips. Both Mac builds passed. The shipping assembly omits the preview reader. All eight fresh DWM1 exports matched the packed mesh and node records. Both scripted walks produced identical grounded stops and 16 paired images, with worst per-image mean RGB error 0.023/255. Repeated walk 16.8 s vs 38.0 s packed. A source change to the Inverted appeared in 0.71 s without moving the Diver or camera. A malformed replacement retained the previous model and the following edit succeeded. Verified generic Bobbin and corrected a pause overlay when switching to the source editor. Two export tests and 13 existing Python trial tests passed. Evidence under `Logs/walk040/` and `Logs/walk/tmplieo74me/`. No Windows run.
 
 ### 2026-12-14 — WLD-039 · Eight stalls at player scale
 

@@ -101,7 +101,9 @@ Keep the geometry in these isolated views identical to the main shot. Use the wh
 
 ## Send a subject to Unity
 
-For an experiment, start with `tools/try bobbin --scene yard`. This [disposable Unity trial](../../docs/08-tools.md#disposable-unity-trials) stages two revisions, checks their pivots and removes its temporary inputs. Add `--check` to validate the export without opening Unity. Use the steps below when saving or promoting a model.
+For silhouette and scale start with `tools/try bobbin --walk`. Use `tools/try --walk market` for the eight traders or pass up to eight names in desired shortcut order. The [live Unity player](../../docs/08-tools.md#live-unity-walkaround) watches saved recipes, swaps changed models and keeps the Diver and camera in place. No changes to Assets or Editor work per edit. Generic studies use metres and simple blocking. The eight merchants reuse their authored approaches. Use the [timings](../../docs/08-tools.md#live-unity-walkaround) when comparing authoring costs.
+
+For a pivot check, start with `tools/try bobbin --scene yard`. This [disposable Unity trial](../../docs/08-tools.md#disposable-unity-trials) stages two revisions, checks their pivots and removes its temporary inputs. Add `--check` to validate the export without opening Unity. Use the steps below when saving or promoting a model.
 
 Give the useful pieces stable names **in the recipe**. Draw the landscape or scale vehicle outside any part. One command can preview and write the selected subject. The mesh comes from the same triangles used for the preview. No image reconstruction, FBX or scene editor.
 

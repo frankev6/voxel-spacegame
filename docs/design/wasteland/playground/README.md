@@ -1,5 +1,29 @@
 # The Switchyard · Native playtest
 
+## WLD-040 · Live model changes
+
+[Launch the walk](../../../08-tools.md#live-unity-walkaround) · [Player checks](../../../QA-PLAYGROUND.md#wld-040--live-study-check)
+
+| Original | Wider folds and changed pigments on save |
+|---|---|
+| ![Original Inverted in the live player](live-walk-base.jpg) | ![The same camera after a scratch edit](live-walk-edit.jpg) |
+
+The two images came from one 1280 × 720 interactive session at `27eca397` on the M5 Pro. In a scratch copy of `inverted.py`, changing the membrane width from `.70+j*.435` to `1.12+j*.690` and three pigments took **0.708 s** from source write to the next update after Unity drew the revision. Restoring the recipe took 0.751 s. After deliberately replacing the first DWM1 file with invalid bytes, the original remained visible. The next edit and restore took 0.686 and 0.626 s. The other seven files retained their timestamps. Position, yaw and pitch stayed fixed. These edits were temporary.
+
+### What the clock includes
+
+| Same eight traders, scripted approaches and return | Packed player | Live walk |
+|---|---:|---:|
+| Export | 3.1 s | 1.66 s |
+| Build regular Mac app | 19.1 s | Reused preview app |
+| Start, walk all eight, capture 16 PNGs and exit | 15.8 s | Included in total |
+| **Total** | **38.0 s** | **16.8 s** |
+
+One paired trial, Unity 6000.6.5f1 on Apple Silicon, with a warm project cache. Packed time sums guarded commands. The single export matched the installed file byte for byte, so the packed route paid no extra import cost. The live time covers one guarded command from fresh exports through exit. Both runs used the same scripted on-foot inputs with skipped render frames between samples. All eight grounded positions matched exactly. The largest per-image mean absolute RGB difference was 0.023 on a 0–255 scale. The regular player assembly excluded both live types.
+
+The separate interactive run reached its first frame **14.49 s** after starting the command, including Python startup. The walk app took 27.8 s to rebuild once, or 60.8 s during heavy load. That setup is shared across content changes. An earlier parallel export comparison under heavy contention took 109 s before launching Unity. Machine load matters. These measurements exclude modeling, integration work and manual review. They describe repeat checks on the existing apron, including the eight pre-existing support shapes. Generic displays use a coarse box. Test a new complex interior separately.
+
+
 ## WLD-039 · Market walk
 
 [Play the scale walk](../../../../README.md#market-scale-walk) · [All eight approaches](market-approaches.jpg) · [At the counters](market-counters.jpg)
