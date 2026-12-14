@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 126 | 15 | 0 | 1 | 127 | 1 | 270 | 13 |
+| M4 | 125 | 15 | 0 | 1 | 128 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -606,8 +606,8 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-002 | Replace the throwaway Unity stage | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 238a39a7 | Bobbin paired graphics 31.15s. Native import 3/3, boot 1/1, runner 5/5. |
 | KIT-003 | Record the cost of a real authoring change | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | dcc8c249 | Matched briefs and six-pose control. See PREVIZ.md. |
 | KIT-004 | Inspect occupancy and motion before launching Unity | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-001 | yes | done | codex (gpt-6) | 2026-12-14 | 8ff8c5b8 | Five fit cases, native reservation test, identical overlay-free export. |
-| KIT-005 | Close the loop on a stock Keel | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-002, KIT-004 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Keel trial with live rebind and repeated drive. |
-| KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | no | todo |  |  |  |  |
+| KIT-005 | Close the loop on a stock Keel | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-002, KIT-004 | yes | done | codex (gpt-6) | 2026-12-14 | 27f35f4e | Keel and Marsh trials with real turn, replacement, rerun. 42 focused regressions. |
+| KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Rig Bobbin and Counterweight with rest-relative motion. |
 | KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
 | KIT-008 | Replay a real drive in the local renderer | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-007 | no | todo |  |  |  |  |
 | KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
@@ -1508,6 +1508,16 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — KIT-001 through KIT-005 · Fit a study, drive it and repair it
+
+**Local work** · [Authoring tools](specs/SPEC-82-authoring-tools.md) phase 1. Python fitting data `48b123b9`, disposable graphics runner `238a39a7`, paired baseline `dcc8c249`, fit inspection `8ff8c5b8` and native Keel drive `27f35f4e`. [Trial commands](08-tools.md#disposable-unity-trials) and [comparison briefs](../ArtSource/Wasteland/PREVIZ.md#repeat-the-authoring-comparison). No change to stock art or gameplay. Only the named profiles and yard fixtures have native trials.
+
+**Verification** · spec-required: 5, extra: 4. All five cards exercised. 27 modeling tests, six trial runner checks and guarded watch recovery. Fixed a stale bytecode case and corrected a test that had compared intentionally moved guard boxes as fixed mounting data. Graphics PlayMode loaded both grounded Bobbin spans and verified the unchanged cargo socket. 42 focused EditMode cases, three importer cases and the subsequent stock boot passed. Native workshop refusal passed in both insertion orders. The overlay export matched its clean control byte for byte. Python bake compared equal with the earlier Python bake. The older tracked library remains untouched.
+
+**Drive** · A disposable simulation used injected controls and real contact, strike and restoration. Workshop placement refused the cell above the tyre. The separate sweep found a 49 mm visual clash one cell down and 13 mm clearance at stock height. Both guards and the Marsh tread reached 134 mm of compression over the step, lost the right-front wheel, restored mass and the new wheel and repeated the turn. Native evidence in `Logs/try/tmpg6cm2d5_` and `Logs/try/tmpku997f0f`. Static frames show the repaired mounts. The new paddles remain visual.
+
+**Costs** · Full tool elapsed times including Unity launch and exit were 31.15 s for paired Bobbin, 31.62 s for the paired Keel and 19.24 s for Marsh. CPU preflight for three guard heights took 0.66 s. The earlier prepared manual Bobbin revision took 25.3 s through review and recovery. These are different tasks. No end-to-end multiplier or billed token count is known. No runtime optimization passes.
 
 ### 2026-12-14 — WLD-035 · Tooling before new content
 
