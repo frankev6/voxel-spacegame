@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 117 | 1 | 252 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 118 | 1 | 252 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -703,7 +703,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-027 | Dive with the pack and revisit Sounding Lake | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-026 | yes | done | codex (gpt-6) | 2026-12-13 | d2557df9 | Water and jets integrated. Native block direction retained (519). |
 | WLD-028 | Swim inside the sleeping Forge | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-027 | yes | done | codex (gpt-6) | 2026-12-13 | 472ddb34 | Sleeping Forge, four travellers, twelve finds and a return swim. |
 | WLD-029 | Expedition field guide and simpler boarding | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028 | yes | done | codex (gpt-6) | 2026-12-14 | abb3eb6b | [Field guide](design/wasteland/field-guide/index.html), Mac player 152708ce, single pace, driver priority and render probe. |
-| WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Review tools and lighter proof. |
+| WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | done | codex (gpt-6) | 2026-12-14 | 3d7b1ea2 | [Private annotations and preview budgets](08-tools.md#preview-budgets), Blender dispatch, renderer comparison and capture controls. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1487,6 +1487,16 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-030 · Comments and quick previews
+
+**Integrated locally** · `3d7b1ea2`. Frank designated all Playground content as test fixtures only. Removed the named content from the guide. Future scope and loop are under review. Routine proof stays internal. Show one to three stills or a short clip for meaningful motion. Private HTML exports include Shift-click pins. Keep the local files, keys and sidecars out of Git.
+
+**Checks** · spec-required: 7, extra: 4. Browser save and reload, failed write with a single recovered note, guide audit (13 areas, 104 cards), native media comparison, Blender device and worker probes, docs verification and matched C++ trials. Additional checks covered compile, DrywakeAttitudeTests 12/12, Mac build with packed asset audit and Python 39/39. Eight private pages registered. The portable guide matches the private body after stripping the widget. Evidence in `Logs/review30`, `~/Documents/Drywake/Field Guide WLD-029` and `~/Documents/Drywake/Renderer Study WLD-030`.
+
+**Measurements** · The first probe exposed the player’s hardcoded 720p override. The rebuilt draft, review and 15 fps sequence took 22.1, 22.4 and 24.6 seconds. All 16 trace samples and results matched WLD-029 at 30 fps. Action stayed 5.93 s. Setup grew by 0.30 s. The 98-frame sequence took 47.6% fewer PNG bytes, the fixed-rate movie 3.3% more bytes. Verified decoded order, dimensions and timestamps. On identical 187-frame inputs median encode went from 3.56 to 1.45 s with peak memory increasing from 130.5 to 169.9 MiB. Encoder and capture changes retained. AVFoundation deprecation warnings remain.
+
+**Boundaries** · Mac Metal and Windows OptiX factory probes passed. A Windows drive-letter cwd staged an unintended temporary task copy. Removed only that 589 MiB copy and verified removal. Retested host-home dispatch. A real 5.2.2 Mac preview passed. Windows still has 5.1.0. No Unity job on Swarm. The Metal study remains a private experiment. Two cached camera stills took about 0.1 s each, excluding geometry export. The wider shot lost shadow and haze. No C++ Windows parity or automatic asset transfer. No push.
 
 ### 2026-12-14 — WLD-029 · The second trip
 

@@ -2,9 +2,15 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-029
+## Start after WLD-030
 
-Read [The second trip](design/wasteland/field-guide/index.html) for the playable baseline, proposed mechanics, authorship, pilot choices and indexed acceptance checks. The offline edition, native exchange clip and verified Mac player are in `~/Documents/Drywake/Field Guide WLD-029`. Rebuild the guide from [the documented tools](08-tools.md#export-the-illustrated-guide). The snapshot covers 104 tasks in 13 proposals. The ledger remains authoritative.
+Local main includes `3d7b1ea2`. The current [field guide](design/wasteland/field-guide/index.html) is for cutting scope and revising the loop. All existing Playground content is testing material. Avoid inferring approval from task readiness. Use `python3 tools/review_pages.py notes guide` for Frank’s pinned comments and `notes renderer` for the separate rendering study. Keep sidecars and registered HTML private. The [instructions](08-tools.md#comments-on-private-html) cover offline recovery and new review pages. On Frank’s Mac, `~/Documents/Drywake/Open review guide.command` restarts the listener and opens the guide.
+
+For review use [small previews](08-tools.md#preview-budgets). Keep routine QA internal. Show one to three inspected stills for significant visual changes. Use a short continuous example to judge motion. The WLD-030 build at `Builds/Unity/Drywake.app` supports selectable proof sizes and 15 fps. No changes to ordinary gameplay. Newton work here is limited to GPU rendering with Blender. Keep Unity local. The [C++ study](08-tools.md#lightweight-rendering-experiment) is a private benchmark, and a production renderer decision is still open.
+
+## Retained WLD-029 evidence
+
+Read [The second trip](design/wasteland/field-guide/index.html) for the playable baseline, proposed mechanics and task references. The updated offline edition and prior WLD-029 evidence are in `~/Documents/Drywake/Field Guide WLD-029`. Rebuild the guide from [the documented tools](08-tools.md#export-the-illustrated-guide). The snapshot covers 104 tasks in 13 proposals. The ledger remains authoritative.
 
 Player code `152708ce` sets a single full-input 7.5 m/s dry pace, removes the elevated held-jump assist and favours a clear local driver on an empty ride. Preserve normal steps, jump, flight and both wet and vehicle thrust. Check [the route](QA-PLAYGROUND.md#wld-029--movement-and-seats) in both views. This candidate passed automated Mac checks. Manual feel and Windows coverage for these changes remain open.
 
