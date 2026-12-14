@@ -663,6 +663,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From a trusted recipe, change a dimension and see attached parts move in a fresh image. Compare three alternatives in one command. Recover from an invalid edit without attributing a stale image to it. Inspect one new companion, biome and structure. Preserve raw modeling, fallback and old shots. Measure actual 720p latency, costs and visual tradeoffs.
 - **Tests:** Check controls, variant isolation, camera and construction behavior, invalid jobs, repeat edits and cleanup, renderer compatibility, visual results and documentation.
 
+### WLD-034 — Author once for local previews and Unity
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-033
+- **Do:** Remove the Blender application from ordinary concept work and reuse the same authored shapes, pigments, pivots and mounting locations in a staged Unity import. Keep older specialty scenes available. Audit active workflow instructions.
+- **Files:** ArtSource/Wasteland, tools/pv, shared mesh reader, Editor import tooling, focused checks, docs and ledger.
+- **Acceptance criteria:** With Blender unavailable, preview and revise a trusted recipe, send its selected subject to Unity from source, and reimport an edit. Preserve local axes, scale, material IDs, grouping and sockets. Exclude staging scenery. Reject malformed data. Preserve existing Art.bytes and gameplay. Distinguish automated transfer from rigging, gameplay and asset approval.
+- **Tests:** Check native previews against previous shots, exercise controls and warm edits, run a real Unity import and refresh with the production mesh reader, validate error handling and existing art, run guarded compilation and documentation checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
