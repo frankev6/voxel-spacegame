@@ -2,9 +2,13 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-043 · The Molter
+
+The Mac player at `Builds/Unity/Drywake.app` includes `871b1dde`. Press **4** on foot outside the workshop. Follow the six earlier shells to the blue seed in his claw. [Player views and checks](design/wasteland/playground/README.md#wld-043--the-molter) · [Responsive concept](design/wasteland/field-guide/index.html#molter) · [Source](../ArtSource/Wasteland/studies/molter.py). Keep the full market export and the field guide views together when changing the model. Gaze tracking remains in the guide.
+
 ## WLD-042 · Modeling guidance
 
-Use the [illustrated modeling standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) for monsters and other models. Start from the [shape helpers and working recipes](../ArtSource/Wasteland/PREVIZ.md#shape-a-living-surface). Review the silhouette, the action at Diver height and the reachable reverse side. The playable build and private evidence remain those of WLD-041.
+Use the [illustrated modeling standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) for monsters and other models. Start from the [shape helpers and working recipes](../ArtSource/Wasteland/PREVIZ.md#shape-a-living-surface). Review the silhouette, the action at Diver height and the reachable reverse side. Keep the WLD-041 Forge reveal captures private.
 
 ## WLD-041 · Inside Forge
 

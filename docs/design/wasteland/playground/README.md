@@ -1,5 +1,17 @@
 # The Switchyard · Native playtest
 
+## WLD-043 · The Molter
+
+| Under the old shells | Across the counter |
+|---|---|
+| ![The path leads between sockets holding spare parts and growing seeds.](molter-path.jpg) | ![At the counter the amber eyes, tilting brow, feeding vein and blue seed are visible together.](molter-counter.jpg) |
+
+These are reduced frames from the 1920 × 1080 Mac player at `871b1dde` on Apple M5 Pro, Unity 6000.6.5f1. The build used a clean checkout and the packed market. Press **4** on foot outside the workshop and follow the path. The view at arrival tilts up five degrees farther so the first crown fits. Look up at the last arch and walk closer to see the vein meet the seed. **R** returns to the Switchyard.
+
+The [scripted market walk](../../../08-tools.md#export-the-illustrated-guide) skips travel between sites, walks at 60 Hz with the ordinary shoulder camera and hides the HUD. All eight visits ended grounded at the previous coordinates. The Molter counter view is 9.6 m from the origin of the stall, at the same pitch as WLD-039. Both amber eyes now fit. The script also turns the camera back toward the exit. The six arches and both edges of the path remain visible.
+
+The seller and stock are fixed scale models. Only the [illustrated guide](../field-guide/index.html#molter) moves the eyes with the customer. No individual item collision or trading was added. Local full-size frames, logs and test results are in `Logs/molter043/`.
+
 ## WLD-040 · Live model changes
 
 [Launch the walk](../../../08-tools.md#live-unity-walkaround) · [Player checks](../../../QA-PLAYGROUND.md#wld-040--live-study-check)

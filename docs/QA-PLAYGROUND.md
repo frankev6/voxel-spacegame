@@ -14,6 +14,8 @@ From the [walkaround player](08-tools.md#live-unity-walkaround) run `tools/try -
 
 From the starting deck, press a number from 1 to 8 outside the workshop. Check the [stall order](../README.md#market-scale-walk). Each stop should face its own approach with the Diver on solid ground. Walk forward without steering, then stop beside the counter. Cross the ramp at 2, walk down the bridge at 3, pass under all six shells at 4 and take the steps at 8. Check for sideways drift while standing, especially during the moving street's travel. Walk around each stall and compare helmet and shoulder views with V. R should return you to the yard. Numbers must still select blocks in the workshop. The standing customer from the guide must be absent.
 
+At **4**, look for the Molter’s tilted face between the shells. Follow the seed from a closed red bud to an open blue one. Check that the brass teeth on each display increase from one to six. Look up from the last stretch of path to see both amber eyes. Trace the feeding vein to the blue seed. The wrist bands should sit against the plates. Turn around to check the route out. [Native examples](design/wasteland/playground/README.md#wld-043--the-molter).
+
 This is a scale test with simple blocking. Detailed props, limbs and cables have no individual collision. The stalls are static, without trade or damage. For the scripted version see [the guide export notes](08-tools.md#export-the-illustrated-guide).
 
 ## WLD-029 · Movement and seats
