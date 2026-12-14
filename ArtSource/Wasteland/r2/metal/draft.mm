@@ -62,7 +62,7 @@ class Renderer {
         return texture;
     }
 
-    void draw(const Camera& c, NSUInteger size, NSUInteger offset, unsigned step) {
+    void draw(const Camera& c, NSUInteger size, NSUInteger offset, unsigned step, unsigned iridescent) {
         auto command = [queue commandBuffer];
         require(command != nil, "No Metal command buffer");
         auto z = [MTLRenderPassDescriptor renderPassDescriptor];
@@ -101,6 +101,7 @@ class Renderer {
             [draw setVertexBuffer:poses offset:offset atIndex:2];
             const NSUInteger vertices = NSUInteger(size)*3;
             [draw setFragmentTexture:atlas atIndex:0];
+            [draw setFragmentBytes:&iridescent length:sizeof(iridescent) atIndex:0];
             [draw setVertexBytes:&c length:sizeof(c) atIndex:1];
             [draw drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:vertices];
         }
@@ -111,6 +112,7 @@ class Renderer {
         [post setTexture:color atIndex:0];
         [post setTexture:depth atIndex:1];
         [post setTexture:resolve atIndex:2];
+        [post setBytes:&iridescent length:sizeof(iridescent) atIndex:0];
         [post dispatchThreads:MTLSizeMake(width,height,1) threadsPerThreadgroup:MTLSizeMake(16,8,1)];
         [post endEncoding];
 
@@ -202,11 +204,14 @@ public:
         require(triangles != nil, "Could not allocate the triangle buffer");
         require(std::fread(triangles.contents, 1, bytes, stdin) == bytes, "Incomplete triangle data");
         const auto* words = static_cast<const unsigned*>(triangles.contents);
-        for (size_t i=0; i<count; ++i)
+        unsigned iridescent = 0;
+        for (size_t i=0; i<count; ++i) {
             require((words[i*11+7] >> 2) < slots, "Unknown transform slot");
+            iridescent |= words[i*11+3] >> 31;
+        }
         std::fprintf(stderr, "GPU geometry uploads=1 bytes=%zu matrices=%zu frames=%u\n", bytes, stride*views, views);
         for (unsigned i = 0; i < views; ++i) {
-            @autoreleasepool { draw(cameras[i],count,i*stride,step); }
+            @autoreleasepool { draw(cameras[i],count,i*stride,step,iridescent); }
         }
         require(!std::fflush(stdout), "Preview pipe closed");
     }

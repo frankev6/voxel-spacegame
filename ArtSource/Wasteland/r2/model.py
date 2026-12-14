@@ -143,15 +143,28 @@ def batches(*, subject_only=False, stock=False, rolled=True):
             yield owner, '918c7c' if exposed else color, edges
 
 
+def _metal_paint(color):
+    # Only Metal has a two-colour glow. Store both RGB555 endpoints in the
+    # paint word. The high bit is clear on ordinary paint and constant lights.
+    if color.startswith('~'):
+        if not re.fullmatch(r'~[0-9a-fA-F]{6}:[0-9a-fA-F]{6}',color):
+            raise ValueError('Expected ~rrggbb:rrggbb for an iridescent glow')
+        def packed(hex_code):
+            r,g,b = (round(v*31/255) for v in bytes.fromhex(hex_code))
+            return r<<10 | g<<5 | b
+        return 0x80000000 | packed(color[1:7])<<15 | packed(color[8:])
+    rgb,kind = surface(color)
+    return int.from_bytes(rgb,'big') | ((kind in (1,11)) << 24)
+
+
 def metal_mesh(chunks, owners=None):
     """The native shader takes one packed pigment and wear class per triangle."""
     for owner, color, verts in chunks:
-        rgb, kind = surface(color)
         buf = np.empty((len(verts),11), dtype='<f4')
         for i in range(3):
             p = buf[:,i*4:i*4+3]
             p[:,0], p[:,1], p[:,2] = verts[:,i,0], verts[:,i,2], -verts[:,i,1]
-        buf.view('<u4')[:,3] = int.from_bytes(rgb,'big') | ((kind in (1, 11)) << 24)
+        buf.view('<u4')[:,3] = _metal_paint(color)
         buf.view('<u4')[:,7] = 1 if color in _rocks else 2 if color in _wear else 0
         if owners:
             # High bits select the transform. The low two bits retain the wear class.

@@ -26,6 +26,14 @@ class TransferTests(unittest.TestCase):
             np.testing.assert_array_equal(rows['kind'],kind)
             np.testing.assert_array_equal(rows['color'],[[255,224,162]]*3)
 
+    def test_metal_only_angle_colour_keeps_both_endpoints_and_owner(self):
+        verts = np.array([[(0.,0.,0.),(1.,0.,0.),(0.,1.,0.)]])
+        chunk = next(model.metal_mesh([('plate','~ff00ff:00ff00',verts)], {'plate':7}))
+        self.assertEqual(struct.unpack_from('<I',chunk,12)[0], 0x80000000 | (31<<25) | (31<<15) | (31<<5))
+        self.assertEqual(struct.unpack_from('<I',chunk,28)[0], 7<<2)
+        with self.assertRaisesRegex(ValueError,'iridescent'):
+            next(model.metal_mesh([('plate','~ff00ff',verts)]))
+
     def test_render_and_export_share_the_same_corners(self):
         with shapes.at((0,2,3), (0,0,pi/2), 2), model.part('base'):
             with shapes.at((1,0,0), (pi,0,0)), model.part('spinner', (0,1,0)):

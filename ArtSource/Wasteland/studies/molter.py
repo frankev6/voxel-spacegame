@@ -61,7 +61,7 @@ def lens(side, x, y, z, size, aperture, warm):
                     (1.15,-.383,.089,.014)],PEARL if s<0 else BONE,n=8,samples=4)
 
 
-def nacre(p,rot,width,height,lean,old=False):
+def nacre(p,rot,width,height,lean,old=False,light=None):
     # Fluted mantle plate. Both faces, the chipped rim and the midrib share
     # one profile so the pearl stays attached around the curled outer edge.
     def shell(u,t,back=0):
@@ -107,9 +107,11 @@ def nacre(p,rot,width,height,lean,old=False):
         for u in (-.66,0,.66):
             stroke([(*shell(u,t),width*w) for t,w in ((.06,.018),(.32,.06),(.57,.043),(.89,.009))],
                    VEIL if u else BONE,n=7,samples=3,bands=((2,JADE if u else PEARL),))
+        if light:
+            light.crown(shell,width,height,lean,old)
 
 
-def mask():
+def mask(light=None):
     # Keep the sensory band low enough to see from the counter. Its far end
     # curls away from the customer, leaving room for the presenting claw.
     with at((-.26,-1.054,2.005),(.334,.312,0)):
@@ -122,11 +124,11 @@ def mask():
         # Paired fans open outwards. The younger shell is still jade at the base.
         for s in BOTH:
             for j,(x,h,r) in enumerate(((1.13,1.12,1.17),(.97,1.39,.82),(.773,1.46,.49),(.434,1.19,.28))):
-                nacre((s*x,-.201+.034*j,.23),(.277,s*r,-.195*s),.381,h+.11*s,.33*s,old=j==0)
+                nacre((s*x,-.201+.034*j,.23),(.277,s*r,-.195*s),.381,h+.11*s,.33*s,old=j==0,light=light)
             for j in range(4):
                 x=.288+.324*j
                 nacre((s*x,-.497+.119*j,.371-.021*j),(.231,s*(.34+.16*j),.07*s),
-                      .271-.021*j,.71+.106*sin(3*j+1.5),s*.19)
+                      .271-.021*j,.71+.106*sin(3*j+1.5),s*.19,light=light)
             for j in range(3):
                 # Paired chin tusks tucked into deep red collars.
                 with at((s*(.313+.403*j),-.305+.116*j,-.297+.094*j),(0,-.207*s*j,0),1-.13*j):
@@ -155,7 +157,7 @@ def mask():
                 x=.737+.124*k
                 oval((s*x,-.691+.065*k,.348+.003*k*k),(.032,.027,.029),
                      GLINT if k==0 else DARK,n=10)
-        nacre((0,-.517,.282),(.29,0,0),.347,1.316,.115,old=True)
+        nacre((0,-.517,.282),(.29,0,0),.347,1.316,.115,old=True,light=light)
         stroke([(0,-.407,1.031,.013),(.031,-.702,.686,.105),
                 (0,-.819,.328,.115),(-.025,-.813,.054,.026)],OCHRE,n=14,samples=4,
                bands=((.75,GOLD),(1.5,PEARL),(2.25,BONE)))
@@ -206,7 +208,7 @@ def living_relic(p,w,col=EMBER,growth=.68):
             box((0,-.333,-.242),(.19,.11,.158),GOLD,.024)
 
 
-def feeder(knots,size):
+def feeder(knots,size,light=None):
     # Overlapping chitin lips slide over a continuous strand of muscle.
     n=len(knots)-1
     widths=[size*(1-.75*i/n) for i in range(n+1)]
@@ -239,6 +241,8 @@ def feeder(knots,size):
         for s in BOTH:
             stroke([(*surface(t,r,s*pi/9),w*.049) for t,r in profile],
                    JADE if s==1 else BONE,n=7,samples=6)
+        if light:
+            light.limb(surface,w,j)
         lock(a.lerp(b,.09),a+V((w*.71,-w*1.4,w*1.8))-.09*v,w*.406,
              BONE,bow=(0,-.026,0),bands=((1.5,GOLD),))
     with at(knots[-1],scale=size):
@@ -248,7 +252,7 @@ def feeder(knots,size):
                         (-.314,.063,-1.22,.012)],JADE,n=9,samples=3,bands=((1.67,PEARL),))
 
 
-def molter():
+def molter(light=None):
     # The centre of mass lives well to the right of the sensory ridge.
     stroke([(2.15,1.23,-.53,1.47,.962),(1.76,.474,.571,1.222,1.071),
             (1.186,.309,2.147,1.493,1.257),(.051,.117,3.049,1.504,1.156),
@@ -266,6 +270,8 @@ def molter():
                 (x+1.386,y+.811,z+1.217+.132*sin(j),.007,.006)],
                VIOLET,(0,0,1),n=15,samples=5,bands=((.41,MID),(.81,TIDE),(1.21,VEIL),
                (1.61,TIDE),(2,VIOLET),(2.41,VEIL),(3,JADE),(3.61,PEARL),(4,GOLD)))
+        if light:
+            light.rib(j,x,y,z)
         stroke([(x-.214,y-.032,z-.113,.013),(x+.174,y-.359,z-.016,.024),
                 (x+.673,y-.301,z+.349,.019),(x+1.169,y+.062,z+.681,.009)],
                JADE,n=8,samples=3)
@@ -279,6 +285,8 @@ def molter():
         stroke([(x,-1.107,z,.038),(x+.228,-1.239,z+.111,.123,.102),
                 (x+.673,-1.208,z+.333,.067,.099),(x+1.212,-.769,z+.756,.015,.019)],
                VIOLET,(0,0,1),n=14,samples=5,bands=((.8,'9072ae'),(1.21,TIDE),(1.8,VEIL),(2.4,JADE)))
+        if light:
+            light.gill(j,x,z)
         for k in range(3):
             oval((x+.18+.066*k,-1.331,z+.131+.037*k),(.008,.012,.009),JADE,n=8)
     for j in range(9):
@@ -293,16 +301,16 @@ def molter():
            3.611+1.789*sin(3.66*t)+.123*sin(18*t))
         lock(a,b,.446-.11*t,MID,(-.217,-.198,.216),flat=.89,
              bands=((1,TIDE),(1.6,VIOLET),(2,VEIL),(2.5,JADE)))
-    mask()
+    mask(light)
     # One arm tends the second tray. The outside elbow of the presenting
     # arm rises free of the body. Its three fingers cup a living seed by its cap.
     feeder([(1.716,-.006,2.277),(2.42,-.456,2.826),(3.15,-.767,2.42),
             (3.214,-1.047,1.926),(2.783,-1.27,1.57),(2.122,-1.449,1.446),
-            (1.87,-1.61,1.169)],.24)
+            (1.87,-1.61,1.169)],.24,light)
     living_relic((1.87,-1.61,.903),.271,EMBER)
     feeder([(-1.356,-.065,2.482),(-2.525,-.449,2.977),(-3.191,-.762,2.624),
             (-3.236,-1.018,1.786),(-2.651,-1.372,1.323),(-1.827,-1.63,1.347),
-            (-1.161,-1.79,1.235),(-.938,-1.846,1.095)],.303)
+            (-1.161,-1.79,1.235),(-.938,-1.846,1.095)],.303,light)
     # A vein loops out of the feeding siphon, through the seed's brass fitting.
     stroke([(-.476,-1.039,1.83,.098),(-.674,-1.302,1.26,.068),
             (-.63,-1.612,.832,.048),(-.78,-1.781,.613,.039),(-.963,-1.825,.603,.029)],
@@ -315,7 +323,7 @@ def molter():
                TIDE,n=11,samples=4,bands=((.75,VEIL),(1.5,JADE),(2,BONE),(2.5,PEARL)))
     living_relic((-.94,-1.846,.718),.372,COLD,1)
     feeder([(.71,-.58,1.691),(1.394,-.993,1.33),(1.616,-1.265,.876),
-            (1.251,-1.555,.773),(.89,-1.584,.639)],.147)
+            (1.251,-1.555,.773),(.89,-1.584,.639)],.147,light)
 
 
 

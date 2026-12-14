@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Molter · Drywake</title>
+<!-- __LICENSE__ -->
+<style>
+@font-face{font-family:Inter;src:url(data:font/ttf;base64,__Regular__)}
+@font-face{font-family:Inter;src:url(data:font/ttf;base64,__SemiBold__);font-weight:600}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#92f4df;--line:#344152;--quiet:#adbdcf}
+body{margin:0;background:#0c111d;color:#fff0d6;font:15px Inter,sans-serif}
+main{margin:auto;width:min(94%,1600px,calc(177.78svh - 80px));padding:clamp(18px,3.5vh,52px) 0 74px}
+header,nav,.row,header div,button,figcaption{display:flex;align-items:center}
+header,figcaption{justify-content:space-between}
+header div{gap:15px}
+header svg{width:56px;color:var(--mint)}
+h1,h2,p,figure{margin:0;font-weight:400}
+h1{font-size:clamp(26px,3.2vw,42px);font-weight:600;letter-spacing:-.045em}
+small,h2{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--quiet);font-weight:600}
+small{color:var(--mint)}
+header{padding-bottom:clamp(14px,2.6vh,34px)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);cursor:pointer;justify-content:center;gap:9px;border-radius:6px;padding:10px 14px}
+button:hover{background:#1c2534}
+button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#16272d}
+button:focus-visible,input:focus-visible{outline:3px solid #ffbf69;outline-offset:3px}
+button svg{width:17px}
+.row{align-items:stretch;gap:clamp(12px,2vw,32px)}
+figure{flex:1;min-width:0}
+#stage{aspect-ratio:16/9;touch-action:pan-y;cursor:grab;user-select:none}
+#stage:active{cursor:grabbing}
+#stage img{width:100%;height:100%;display:block;border-radius:8px;-webkit-user-drag:none}
+figcaption{padding:13px 0;font-size:14px;color:var(--quiet);gap:8px}
+#live{color:#fff0d6;font-weight:600;font-variant-numeric:tabular-nums}
+nav{gap:16px;padding-top:12px;border-top:1px solid var(--line)}
+input{width:100%;accent-color:var(--mint);cursor:ew-resize;min-width:0;margin:0;height:32px}
+#play{min-width:105px;background:var(--mint);border:none;color:#081923;font-weight:600}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .play{display:none}
+#center{white-space:nowrap}
+aside{width:clamp(204px,18.5vw,266px);display:flex;flex-direction:column;gap:12px}
+aside button{display:block;flex:1;min-height:0;text-align:left;padding:0;overflow:hidden;background:#121b2a}
+aside img{display:block;width:100%;height:calc(100% - 61px);min-height:55px;object-fit:cover;object-position:50% 41%;pointer-events:none}
+aside b,aside span{display:block;padding:0 13px}
+aside b{font-size:16px;margin:9px 0 4px;font-weight:600}
+aside span{font-size:13px;color:var(--quiet);padding-bottom:10px}
+#tideglass b:after{content:" ★";color:#ffcb80;font-size:12px}
+aside b:before{content:'';display:inline-block;width:22px;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--a),var(--b));margin-right:8px;vertical-align:2px}
+@media(max-width:1000px),(max-height:610px){
+ main{width:min(95%,112svh + 260px)}
+ .row{display:block}
+ aside{width:100%;flex-direction:row;margin-top:18px;gap:8px}
+ aside h2{display:none}
+ aside img{height:clamp(60px,11vw,100px)}
+ aside b,aside span{padding-left:9px;padding-right:4px}
+}
+@media(max-width:610px){
+ header div{gap:0}
+ header svg,aside b:before,button svg,.hint{display:none}
+ small{font-size:9px}
+ button,aside span{font-size:12px}
+ button{padding:10px}
+ aside b{font-size:13px}
+ aside span{font-size:11px}
+ aside img{object-position:50% 44%}
+ nav{gap:10px}
+ #play{min-width:62px}
+}
+</style>
+<body>
+<main>
+<header>
+ <div>
+  <svg viewBox="0 0 60 62" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+   <path d="M30 22Q23 17 30 3Q37 17 30 22ZM23 24Q11 22 10 8Q23 13 23 24ZM37 24Q49 22 50 8Q37 13 37 24Z"/>
+   <path d="M3 36Q30 12 57 36Q30 60 3 36Z"/><circle cx="30" cy="36" r="10"/>
+   <ellipse cx="30" cy="36" rx="2" ry="7" fill="#ffc36c" stroke="none"/><path d="M21 51L30 59L39 51"/>
+  </svg>
+  <div style="display:block"><small>Drywake &nbsp; / &nbsp; Bioluminescence</small><h1>The Molter</h1></div>
+ </div>
+ <button id="original" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 2A8 8 0 0 0 10 18Z" fill="currentColor"/></svg><span>Show original</span></button>
+</header>
+<div class="row">
+ <figure>
+  <div id="stage"><img draggable="false" alt="The Molter"></div>
+  <figcaption><span id="live"></span><span>Drag to orbit<span class="hint"> &nbsp; · &nbsp; Shift-click to comment</span></span></figcaption>
+  <nav aria-label="Camera">
+   <button id="play" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path class="play" d="M3 2L16 9L3 16Z"/><path class="pause" d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><span>Play</span></button>
+   <input type="range" min="-36" max="36" step="2" value="0" aria-label="Viewing angle">
+   <button id="center">Front view</button>
+  </nav>
+ </figure>
+ <aside aria-label="Shell patterns">
+  <h2>Shell patterns</h2>
+  <button id="tideglass" aria-label="Tideglass, preferred design, mint to violet" style="--a:#37ffcb;--b:#984bff"><img alt=""><b>Tideglass</b><span>Mint to violet</span></button>
+  <button id="firefly" style="--a:#ff328f;--b:#ffe65c"><img alt=""><b>Firefly</b><span>Rose to gold</span></button>
+  <button id="opal" style="--a:#ff5e97;--b:#18ddfc"><img alt=""><b>Opal silk</b><span>Coral to cyan</span></button>
+ </aside>
+</div>
+</main>
+<script>
+const names=__NAMES__, frames=__FRAMES__
+const select=s=>document.querySelector(s)
+const stage=select('#stage'), shot=select('#stage img'), slider=select('input')
+const original=select('#original'), play=select('#play'), choices=[...document.querySelectorAll('aside button')]
+const uri=(v,i)=>'data:image/webp;base64,'+frames[v][i]
+let design=1, base=false, timer=0, direction=2, drag=null
+function show(angle) {
+ slider.value=angle
+ const a=+slider.value, v=base?0:design
+ const view=a===0?'Front':Math.abs(a)+'° '+(a<0?'left':'right')
+ shot.src=uri(v,18+a/2)
+ shot.alt='The Molter · '+names[v]+' · '+view
+ shot.id='view-'+v+'-'+(36+a)
+ select('#live').textContent=names[v]+'  /  '+view
+ slider.setAttribute('aria-valuetext',view)
+ original.setAttribute('aria-pressed',base)
+ original.querySelector('span').textContent=base?'Show glow':'Show original'
+ choices.forEach((el,i)=>el.setAttribute('aria-pressed',!base&&i+1===design))
+ // Reposition private review pins only when their exact view is visible.
+ stage.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function pause(){
+ clearInterval(timer)
+ timer=0
+ play.setAttribute('aria-pressed',false)
+ play.querySelector('span').textContent='Play'
+}
+play.onclick=()=>{
+ if(timer)return pause()
+ play.setAttribute('aria-pressed',true)
+ play.querySelector('span').textContent='Pause'
+ timer=setInterval(()=>{
+  const a=+slider.value
+  if(Math.abs(a)===36)direction=a>0?-2:2
+  show(a+direction)
+ },85)
+}
+choices.forEach((el,i)=>{
+ el.querySelector('img').src=uri(i+1,[7,29,26][i])
+ el.onclick=()=>{design=i+1;base=false;show(slider.value)}
+})
+original.onclick=()=>{base=!base;show(slider.value)}
+select('#center').onclick=()=>{pause();show(0)}
+slider.oninput=()=>{pause();show(slider.value)}
+stage.onpointerdown=e=>{
+ pause()
+ if(e.shiftKey||e.button!==0||!e.isPrimary)return
+ drag={x:e.clientX,a:+slider.value}
+ stage.setPointerCapture(e.pointerId)
+}
+stage.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ const next=drag.a+2*Math.round(48*(e.clientX-drag.x)/stage.clientWidth)
+ if(next!==+slider.value)show(next)
+}
+stage.onlostpointercapture=()=>{drag=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.target.closest('input,textarea,[contenteditable]'))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  pause()
+  show(+slider.value+(e.key==='ArrowLeft'?-2:2))
+ }
+ if(['1','2','3'].includes(e.key))choices[Number(e.key)-1].click()
+})
+show(0)
+</script>
+</body>
+</html>

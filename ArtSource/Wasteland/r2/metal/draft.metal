@@ -20,6 +20,7 @@ static_assert(sizeof(Camera) == 128, "Camera must match the C++ layout");
 struct Vertex {
     float4 position [[position]];
     float3 rgb [[flat]];
+    float3 other [[flat]];
     uint group [[flat]];
     float3 p, rest;
     float3 n [[flat]];
@@ -94,11 +95,18 @@ vertex Vertex sceneVertex(uint index [[vertex_id]],const device Triangle* ts [[b
     if (dot(v.n,v.p-c.origin.xyz)>0) v.n=-v.n;
     uint k=t.paint;
     v.group=t.group & 3u;
-    v.glow=float(k>0xffffffu);
-    v.rgb=float3((k>>16)&255u,(k>>8)&255u,k&255u)/255.;
+    if (k&0x80000000u) {
+        v.glow=2.f;
+        v.rgb=float3((k>>25)&31u,(k>>20)&31u,(k>>15)&31u)/31.f;
+        v.other=float3((k>>10)&31u,(k>>5)&31u,k&31u)/31.f;
+    } else {
+        v.other=0.f;
+        v.glow=float(k>0xffffffu);
+        v.rgb=float3((k>>16)&255u,(k>>8)&255u,k&255u)/255.;
+    }
     return v;
 }
-fragment float4 scenePixel(Vertex v [[stage_in]],constant Camera& c [[buffer(1)]],depth2d<float> atlas [[texture(0)]]) {
+fragment float4 scenePixel(Vertex v [[stage_in]],constant uint& iridescent [[buffer(0)]],constant Camera& c [[buffer(1)]],depth2d<float> atlas [[texture(0)]]) {
     float3 p=v.p,n=v.n;
     float3 q=projectSun(p+n*.001f*c.origin.w,c);
     float2 uv=q.xy*float2(.5,-.5)+.5;
@@ -134,12 +142,30 @@ fragment float4 scenePixel(Vertex v [[stage_in]],constant Camera& c [[buffer(1)]
         col=mix(col,float3(.26,.13,.12)*light,chip*.79);
         col+=.13*smoothstep(.85,.92,noise(patch*float2(6.,221.)));
     }
-    if(v.glow>.5)col=v.rgb*1.35;
+    if(v.glow>1.5) {
+        // A tilted stack of reflective layers over a living light source.
+        // Project along the model's lateral axis. Grazing facets and curved
+        // growth lines reach the colour boundary at slightly different angles.
+        float shear=.124f*sin(dot(v.rest,float3(2.1,3.3,1.7)))+.07f*(grit-.5f);
+        float axis=view.x+.13f*v.rest.x;
+        float phase=axis+.15f*(1.f-saturate(dot(n,view)))+shear;
+        float f=smoothstep(-.51f,.54f,phase);
+        float3 tint=mix(v.rgb,v.other,f);
+        float peak=1.f-smoothstep(.0f,.24f,abs(phase-.047f));
+        float shell=.68f+.26f*abs(dot(n,view))+.22f*(grit-.5f);
+        col=tint*(shell+.17f*peak)+.19f*peak*min(v.rgb,v.other);
+    } else if(v.glow>.5)col=v.rgb*1.35;
     float fog=1.-exp2(-pow(length(p-c.origin.xyz)/c.vertical.w,1.55));
     col=mix(col,c.horizon.rgb,fog);
+    // Reserve one alpha code alongside ordinary emission (255) for the
+    // light that can bleed into nearby scutes. Unmarked scenes stay unchanged.
+    if(iridescent) {
+        if(v.glow>1.5) return float4(col,254.f/255.f);
+        fog=min(fog,253.f/255.f);
+    }
     return float4(col,max(fog,v.glow));
 }
-kernel void finish(texture2d<float,access::read> col [[texture(0)]],depth2d<float,access::read> depth [[texture(1)]],texture2d<float,access::write> dst [[texture(2)]],uint2 pix [[thread_position_in_grid]]){
+kernel void finish(constant uint& iridescent [[buffer(0)]],texture2d<float,access::read> col [[texture(0)]],depth2d<float,access::read> depth [[texture(1)]],texture2d<float,access::write> dst [[texture(2)]],uint2 pix [[thread_position_in_grid]]){
     int2 edge=int2(col.get_width()-1,col.get_height()-1);
     float3 sum=0;
     for(int i=0;i<4;i++){
@@ -161,6 +187,20 @@ kernel void finish(texture2d<float,access::read> col [[texture(0)]],depth2d<floa
            rgb.rgb*=1.-.085*fade*smoothstep(.56,.91,dotmask);
         }
         sum+=rgb.rgb;
+    }
+    if (iridescent) {
+        // Sample the marked filaments only. A sparse disk diffuses the bright
+        // core across the plate without lifting the eyes or the sky.
+        float3 spill=0;
+        for (int i=0;i<48;i++) {
+            float a=2.39996f*i;
+            float t=(i+.5f)/48.f;
+            int2 p=2*int2(pix)+int2(round(float2(cos(a),sin(a))*(1.f+22.f*t)));
+            float4 tap=col.read(uint2(clamp(p,int2(0),edge)));
+            float mask=abs(tap.a-254.f/255.f)<.001f?1.f:0.f;
+            spill+=tap.rgb*tap.rgb*mask*(1.f-.55f*t);
+        }
+        sum+=spill*(1.78f/48.f);
     }
     dst.write(float4(sum*.25+(hash(float2(pix))-.5)*.031,1.),pix);
 }
