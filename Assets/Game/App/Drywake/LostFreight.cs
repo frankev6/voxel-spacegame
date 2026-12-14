@@ -1,5 +1,5 @@
 using UnityEngine;
-using static Game.App.Drywake.Belfry;
+using static Game.App.Drywake.Switchyard;
 using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake

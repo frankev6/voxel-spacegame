@@ -15,7 +15,7 @@ namespace Game.Tests.EditMode.App
             var stone=new Dictionary<int3,byte>();
             var metal=new Dictionary<int3,byte>();
             for(int x=-18;x<=-15;x++) stone[new int3(x,0,0)]=0;
-            for(int x=-33;x<=-32;x++) metal[new int3(x,2,0)]=Belfry.Copper;
+            for(int x=-33;x<=-32;x++) metal[new int3(x,2,0)]=Switchyard.Copper;
             Assert.That(rocks.StampTrial(stone,metal),Is.Zero);
             var left=new Vector3(-8.25f,.25f,.25f);
             var right=new Vector3(-7.75f,.25f,.25f);
@@ -29,7 +29,7 @@ namespace Game.Tests.EditMode.App
             Assert.That(rocks.Cut(right,.1f),Is.Zero);
             Assert.That(rocks.Solid(left-Vector3.right*.5f));
             Assert.That(rocks.StampTrial(stone,metal),Is.Zero);
-            Assert.That(rocks.TrialTint(false,tip),Is.EqualTo(Belfry.Copper));
+            Assert.That(rocks.TrialTint(false,tip),Is.EqualTo(Switchyard.Copper));
         }
     }
 }

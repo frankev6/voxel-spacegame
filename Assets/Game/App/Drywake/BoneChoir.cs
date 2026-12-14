@@ -1,6 +1,6 @@
 using UnityEngine;
 using static UnityEngine.Mathf;
-using static Game.App.Drywake.Belfry;
+using static Game.App.Drywake.Switchyard;
 
 namespace Game.App.Drywake
 {
@@ -57,7 +57,7 @@ namespace Game.App.Drywake
             Vault(stone);
             for (int i=0;i<9;i++) Beacon(works,i);
             Platforms(works);
-            for (int i=0;i<3;i++) Bell(works,Horn(i),2.5f+.75f*i);
+            for (int i=0;i<3;i++) HornMouth(works,Horn(i),2.5f+.75f*i);
             Intake(stone);
         }
 
@@ -153,7 +153,7 @@ namespace Game.App.Drywake
         static void Platforms(VoxelBank works)
         {
             // Two short burns from the sand to the stage. The left-hand bridge
-            // threads the space between the two small bells and reaches the eyes.
+            // threads the space between the two small horns and reaches the eyes.
             Deck(-5,-20,27,6,4);
             Deck(-3.5f,-10,31,11,4);
             Deck(-4.5f,3,33,11,2);
@@ -211,7 +211,7 @@ namespace Game.App.Drywake
             }
         }
 
-        static void Bell(VoxelBank works,Vector3 mouth,float radius)
+        static void HornMouth(VoxelBank works,Vector3 mouth,float radius)
         {
             // The stave bore narrows to a luminous grille. Keep real air behind
             // the lip so a sight line through the cone hits the salt plug first.

@@ -55,12 +55,12 @@ namespace Game.Tests.PlayMode.App
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Tab));
             yield return null;
             yield return null;
-            Assert.That(notice.text,Does.Contain("Belfry"));
+            Assert.That(notice.text,Does.Contain("Switchyard"));
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.B));
             yield return null;
             yield return null;
             Assert.That(player.InWorkshop && player.FirstPerson);
-            Assert.That(notice.text,Does.Not.Contain("Belfry"));
+            Assert.That(notice.text,Does.Not.Contain("Switchyard"));
 
             // Aim down at the two-layer mezzanine. Removing one cell moves
             // the face preview down by exactly one course. Pulling steel must

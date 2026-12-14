@@ -10,14 +10,14 @@ namespace Game.App.Drywake
         bool hidden;
         MotorPool selected;
         uint boarded, revision;
-        bool bell;
+        bool hasJumpJet;
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
-        internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,17,18,22,24,
+        internal static readonly int[] Types={0,9,1,2,3,4,5,10,11,12,13,14,6,15,16,25,7,23,8,GarageDesigns.JumpJet,18,22,24,
             GarageDesigns.Tempest,GarageDesigns.Echo,GarageDesigns.Rift,GarageDesigns.Trim,GarageDesigns.Screw};
         [Game.Core.StaticStateOk("Fixed lookup, populated only at type initialization")]
         static readonly string[] Labels={"Cast key","Frame joint","Brick","Slab","Batter","Pier","Plate","Tie",
             "Girder","Gusset","Tower","Grating","All-terrain","Flotation","Blade","Bogie","Cab seat","Saddle",
-            "Thruster","Jump bell","Sprint jet","Locker","Lift pad","Tempest turret","Echo turret","Rift · Convergence","Trim tank","Marine screw"};
+            "Thruster","Jump jet","Sprint jet","Locker","Lift pad","Tempest turret","Echo turret","Rift · Convergence","Trim tank","Marine screw"};
 
         internal PilotHud(UIDocument document)
         {
@@ -45,7 +45,7 @@ namespace Game.App.Drywake
         {
             if (!selected.Motion.HasThrust) return "";
             if (selected.Motion.Mixed) return airborne ? "Shift · Tap for lift, hold for jet" : "Shift · Lift    /    W + Shift · Jet";
-            if (bell) return "Tap Shift · Lift";
+            if (hasJumpJet) return "Tap Shift · Lift";
             return airborne ? "Shift · Thrust" : "W + Shift · Thrust";
         }
 
@@ -59,7 +59,7 @@ namespace Game.App.Drywake
                 selected=ride;
                 boarded=s.Tick;
                 revision=ride?.Revision??0;
-                bell=ride!=null && ride.Parts.Exists(p=>p.Type==GarageDesigns.Bell && p.Health>0);
+                hasJumpJet=ride!=null && ride.Parts.Exists(p=>p.Type==GarageDesigns.JumpJet && p.Health>0);
             }
             root.visible=!hidden || paused;
             if (!root.visible) return;
@@ -86,7 +86,7 @@ namespace Game.App.Drywake
             string reserve="";
             if (s.Driver && ride.Motion.HasThrust)
             {
-                reserve="    /    "+(bell?"Lift ":"Jet ")+Mathf.RoundToInt(ride.Motion.Boost*100)+"%";
+                reserve="    /    "+(hasJumpJet?"Lift ":"Jet ")+Mathf.RoundToInt(ride.Motion.Boost*100)+"%";
                 if (ride.Motion.Mixed) reserve+="    Jet "+Mathf.RoundToInt(ride.Motion.JetCharge*100)+"%";
             }
             fuel.text=build ? (at.Issue=="" ? "Ready" : at.Issue) : s.OnFoot ?
@@ -147,7 +147,7 @@ namespace Game.App.Drywake
             string message=s.Message;
             if (bearings)
             {
-                message=Bearing("Belfry",Belfry.Spawn-s.Diver.Position,look.direction);
+                message=Bearing("Switchyard",Switchyard.Spawn-s.Diver.Position,look.direction);
                 if (s.OnFoot && s.Last!=null)
                     message+="    /    "+Bearing(s.Last.Name,s.Last.Body.Position-s.Diver.Position,look.direction);
                 message+="\n"+Bearing("Crossing",Expeditions.Spur(s.Diver.Position)-s.Diver.Position,look.direction)+

@@ -68,7 +68,7 @@ namespace Game.App.Drywake
                     works.Box(x,-.5f,265,x+1,y,266);
                 }
             }
-            Belfry.Foundations(works);
+            Switchyard.Foundations(works);
             Crossing.Build(works,stone);
             LostFreight.Build(works);
             Sounding.Build(stone,works);

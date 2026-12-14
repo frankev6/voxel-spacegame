@@ -10,7 +10,7 @@ namespace Game.App.Drywake
     {
         internal const int Keel = 0, Spar = 1, Mantle = 2, Ballast = 3, Kite = 4, Splinter = 5,
             Needle = 6, Vandal = 7, Undertow = 8, Breakwater = 9, Lantern = 10, Count = 11;
-        internal const int Wheel = 6, Chair = 7, Jet = 8, Flotation = 15, Blade = 16, Bell = 17,
+        internal const int Wheel = 6, Chair = 7, Jet = 8, Flotation = 15, Blade = 16, JumpJet = 17,
             Sprint = 18, Tempest = 19, Echo = 20, Rift = 21, Locker = 22, BikeSeat = 23, Pad = 24, Bogie = 25, Trim = 26, Screw = 27;
 
         internal static string Name(int design) => design switch
@@ -41,7 +41,7 @@ namespace Game.App.Drywake
                 13 => new int3(1, 4, 1),
                 Flotation => new int3(3, 7, 7),
                 Blade => new int3(2, 4, 4),
-                Bell => new int3(3, 4, 3),
+                JumpJet => new int3(3, 4, 3),
                 Sprint => new int3(2, 2, 4),
                 Tempest => new int3(4),
                 Echo => new int3(3),
@@ -58,14 +58,14 @@ namespace Game.App.Drywake
         internal static int Strength(int type) => type switch
         {
             >= 9 and <= 14 => 26,
-            Flotation => 128, Blade => 44, Bell => 75, Sprint => 43,
+            Flotation => 128, Blade => 44, JumpJet => 75, Sprint => 43,
             Tempest => 106, Echo => 47, Rift => 49,
             Locker => 91, BikeSeat => 39, Pad => 71, Bogie => 250, Trim => 52, Screw => 42, _ => 68
         };
 
         internal static float Mass(int type) => type switch
         {
-            Wheel => 59f, Chair => 32f, Jet or Bell => 37f, Flotation => 55f,
+            Wheel => 59f, Chair => 32f, Jet or JumpJet => 37f, Flotation => 55f,
             Blade => 14f, Sprint => 21f, Locker => 28f, BikeSeat => 8f,
             Tempest => 51f, Echo => 23f, Rift => 8f, Pad => 44f, Bogie => 790f, Trim => 18f, Screw => 20f,
             _ => throw new ArgumentOutOfRangeException(nameof(type))
@@ -74,7 +74,7 @@ namespace Game.App.Drywake
         internal static bool IsWheel(int type) => type is Wheel or Flotation or Blade or Bogie;
         internal static bool IsSeat(int type) => type is Chair or BikeSeat;
         internal static bool IsTurret(int type) => type is Tempest or Echo or Rift;
-        internal static bool IsJet(int type) => type is Jet or Bell or Sprint;
+        internal static bool IsJet(int type) => type is Jet or JumpJet or Sprint;
         internal static bool Saddle(Fitting part) => part.Type == BikeSeat;
         // Right-hand control pedestal on paired cabs. This preserves the
         // passenger role after deleting a driver seat and through part reordering.
@@ -85,7 +85,7 @@ namespace Game.App.Drywake
             (Saddle(part) ? new Vector3(0, .18f, .055f) : new Vector3(0, -.385f, .068f));
         internal static Vector3 Controls(Fitting part) => Seat(part) + Orientation(part) *
             (Saddle(part) ? new Vector3(0, .33f, .603f) : new Vector3(0, .31f, .447f));
-        internal static Vector3 ThrustAxis(Fitting part) => part.Type == Bell ? Vector3.up :
+        internal static Vector3 ThrustAxis(Fitting part) => part.Type == JumpJet ? Vector3.up :
             Orientation(part) * Vector3.forward;
         internal static Vector3 Nozzle(Fitting part) => part.Center - ThrustAxis(part) *
             (part.Type == Jet ? .375f : .5f);

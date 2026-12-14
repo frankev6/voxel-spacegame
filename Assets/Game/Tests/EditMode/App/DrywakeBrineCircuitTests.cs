@@ -16,7 +16,7 @@ namespace Game.Tests.EditMode.App
             var keel = world.Rides[GarageDesigns.Keel];
             var pads = world.Rides[GarageDesigns.Undertow];
             uint revision = world.Rocks.Revision, car = keel.Revision, hover = pads.Revision;
-            Assert.That(s.OnFoot && (s.Diver.Position - Belfry.Spawn).magnitude < .1f);
+            Assert.That(s.OnFoot && (s.Diver.Position - Switchyard.Spawn).magnitude < .1f);
             int surfaces = 0, interactions = 0, sleepers = 0;
             float maxSpeed = 0, metres = 0;
             bool viaduct = false, bank = false;

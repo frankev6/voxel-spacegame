@@ -348,7 +348,7 @@ namespace Game.App.Drywake
 
         Color32 Paint(int3 p,byte tint)
         {
-            if (scale == 4) return Belfry.Paint(tint);
+            if (scale == 4) return Switchyard.Paint(tint);
             if (tint>=20 && tint<=23) return BoneChoir.Fossil(tint);
             if(p.y<0 && p.z>1640)
             {

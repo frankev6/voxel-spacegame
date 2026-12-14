@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake
 {
-    /// <summary>SPEC-94 §11. A second continuous drive from the Belfry. Leave the arch
+    /// <summary>SPEC-94 §11. A second continuous drive from the Switchyard. Leave the arch
     /// road, take the windward face and use the handbrake on the south bank.</summary>
     internal sealed class BowlCircuit : IDriveCircuit
     {
@@ -34,7 +34,7 @@ namespace Game.App.Drywake
             new(147, 133, 20, "Return"),
             new(72, 108, 24, "Home straight"),
             new(54, 58, 14, "Yard"),
-            new(33, 31, 10, "Belfry"),
+            new(33, 31, 10, "Switchyard"),
             new(30, 12, 0, "Park")
         };
         int next = 1, settled;

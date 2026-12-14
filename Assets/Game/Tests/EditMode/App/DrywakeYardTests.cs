@@ -14,7 +14,7 @@ namespace Game.Tests.EditMode.App
             world.Populate();
             for (int i = 0; i < 10; ++i)
             {
-                Pose bay = Belfry.Pitch(i);
+                Pose bay = Switchyard.Pitch(i);
                 Assert.That(world.Sample(bay.position+Vector3.up,1.1f,out var floor),Is.True,$"Pitch {i}");
                 Assert.That(floor.Point.y,Is.EqualTo(bay.position.y).Within(.01f),$"Pitch {i}");
                 int length = i == 9 ? 12 : 4, width = i == 9 ? 4 : 2;
@@ -39,12 +39,12 @@ namespace Game.Tests.EditMode.App
         {
             using var world = new Badlands();
             world.Populate();
-            Assert.That(world.Sample(Belfry.Spawn+Vector3.up,1.1f,out var deck));
-            Assert.That(deck.Point,Is.EqualTo(Belfry.Spawn));
+            Assert.That(world.Sample(Switchyard.Spawn+Vector3.up,1.1f,out var deck));
+            Assert.That(deck.Point,Is.EqualTo(Switchyard.Spawn));
             foreach (int index in new[] { 0,6 })
             for (int i = 0; i <= 36; ++i)
             {
-                var p = Vector3.Lerp(Belfry.Spawn+Vector3.up*1.6f,Belfry.Pitch(index).position+Vector3.up,i/36f);
+                var p = Vector3.Lerp(Switchyard.Spawn+Vector3.up*1.6f,Switchyard.Pitch(index).position+Vector3.up,i/36f);
                 Assert.That(world.Solid(p),Is.False,$"Sight line blocked at {p}");
             }
             for (int i = 0; i < 28; ++i)
@@ -63,7 +63,7 @@ namespace Game.Tests.EditMode.App
                 Assert.That(world.Sample(p+Vector3.up*2,2.5f,out var stair));
                 Assert.That(stair.Point.y,Is.EqualTo(y),$"Lower stair {i}");
             }
-            Assert.That(world.Wind(Belfry.Spawn+Vector3.up,1).magnitude,
+            Assert.That(world.Wind(Switchyard.Spawn+Vector3.up,1).magnitude,
                 Is.LessThan(world.Wind(new Vector3(0,1,42),1).magnitude));
         }
     }

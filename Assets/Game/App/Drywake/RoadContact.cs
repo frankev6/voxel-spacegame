@@ -100,14 +100,14 @@ namespace Game.App.Drywake
 
         void Recover(int option)
         {
-            if (option==4 || option==0 && OnFoot) { ReturnHome(); Say("Belfry   /   Service deck"); return; }
+            if (option==4 || option==0 && OnFoot) { ReturnHome(); Say("Switchyard   /   Service deck"); return; }
             var ride = Active ?? Last;
             if (ride==null) { Say("No recent ride"); return; }
             bool restore=option==3;
             bool home=option==2;
             var basePoint=restore && OnFoot ? Diver.Position : ride.Body.Position;
             var heading=restore && OnFoot ? Diver.Yaw : ride.Body.Yaw;
-            Pose desired = home ? Belfry.Pitch(ride.Design) :
+            Pose desired = home ? Switchyard.Pitch(ride.Design) :
                 new Pose(basePoint,Quaternion.Euler(0,heading,0));
             // A sheared side pod might no longer fit. Test the whole build
             // before touching any live part, charge or seat.

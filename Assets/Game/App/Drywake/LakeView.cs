@@ -11,7 +11,7 @@ namespace Game.App.Drywake
         readonly Transform root,lens,pack;
         readonly Material surface;
         readonly List<Mesh> owned=new List<Mesh>();
-        readonly Transform[] shoals=new Transform[19], bells=new Transform[12];
+        readonly Transform[] shoals=new Transform[19], cuttlefish=new Transform[12];
         readonly Transform[] roots=new Transform[200];
         readonly Transform[] beds=new Transform[36], schools=new Transform[36];
         readonly Vector3[] habitats=new Vector3[19], flee=new Vector3[19];
@@ -78,7 +78,7 @@ namespace Game.App.Drywake
                 }
             }
             var cuttle=Grazer();
-            for(int i=0;i<bells.Length;i++) bells[i]=Make(cuttle,Vector3.zero);
+            for(int i=0;i<cuttlefish.Length;i++) cuttlefish[i]=Make(cuttle,Vector3.zero);
             BuildForge(models);
             BuildRays();
             dust=new Mesh{name="Plankton and eddies"};
@@ -275,13 +275,13 @@ namespace Game.App.Drywake
                 var forward=new Vector3(-Sin(a)*9,2*Cos(2*a),Cos(a)*3)+flee[i];
                 shoals[i].SetPositionAndRotation(here,Quaternion.LookRotation(forward));
             }
-            for(int i=0;i<bells.Length;i++)
+            for(int i=0;i<cuttlefish.Length;i++)
             {
                 float a=t*.94f+i*5.19f;
                 float z=i<7?902+i*22:1060+(i-7)*39;
                 var pos=new Vector3(Sounding.Channel(z)+(i%2==1?1:-1)*(4+i%4)+2*Sin(a*.35f),Max(-79,-6-i*i*.98f)+1.21f*Sin(a),z);
-                bells[i].SetPositionAndRotation(pos,Quaternion.Euler(7*Sin(a),149+27*Sin(a*.58f)+59*(i%2),9*Cos(a)));
-                bells[i].localScale=Vector3.one*(.95f+.16f*i);
+                cuttlefish[i].SetPositionAndRotation(pos,Quaternion.Euler(7*Sin(a),149+27*Sin(a*.58f)+59*(i%2),9*Cos(a)));
+                cuttlefish[i].localScale=Vector3.one*(.95f+.16f*i);
             }
             OuterWater(valley,p,t);
             AnimateForge(s);
@@ -441,7 +441,7 @@ namespace Game.App.Drywake
                         power=Abs(drive)*(water.Jetting?1:.22f);
                     }
                     else if(GarageDesigns.IsJet(part.Type) && motion.Boosting &&
-                            (part.Type==GarageDesigns.Bell)==motion.Jumping)
+                            (part.Type==GarageDesigns.JumpJet)==motion.Jumping)
                     {
                         outlet=GarageDesigns.Nozzle(part);
                         power=1;

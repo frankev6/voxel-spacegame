@@ -163,7 +163,7 @@ namespace Game.App.Drywake
             Active = Deck = null;
             OnStreet = false;
             Seat = null;
-            Vector3 spawn = Belfry.Spawn;
+            Vector3 spawn = Switchyard.Spawn;
             for (int i=0; i<40; ++i)
             {
                 var probe = i == 0 ? spawn : new Vector3((i%8-4)*4,8,-7-(i/8)*6);

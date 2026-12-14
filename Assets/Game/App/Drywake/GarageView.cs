@@ -80,7 +80,7 @@ namespace Game.App.Drywake
             if (IsJet(part.Type))
             {
                 // TurbineTrail owns all luminous exhaust, including the throat.
-                if (part.Type == Bell)
+                if (part.Type == JumpJet)
                     gauges.Add(part, art.Show("charge", model, new Vector3(0, .39f, -.31f)));
                 return;
             }

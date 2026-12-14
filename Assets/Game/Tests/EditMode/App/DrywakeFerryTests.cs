@@ -68,7 +68,7 @@ namespace Game.Tests.EditMode.App
             Assert.That(rocks.Solid(right));
             street.Step(LastCrossing.Leg);
             Assert.That(street.Position.x,Is.EqualTo(LastCrossing.East));
-            Assert.That(street.Tint(left),Is.EqualTo(Belfry.Oxide));
+            Assert.That(street.Tint(left),Is.EqualTo(Switchyard.Oxide));
             Assert.That(rocks.Solid(right));
             FloorAt(new Vector3(-484,53.25f,-464),false);
             FloorAt(new Vector3(-464,56,-470),false);
@@ -161,7 +161,7 @@ namespace Game.Tests.EditMode.App
             street.Step(1381);
             valley.Sim.Diver.Position=street.Position;
             valley.Edit(pick,1);
-            Assert.That(street.Tint(street.Position+offset),Is.EqualTo(Belfry.Iron));
+            Assert.That(street.Tint(street.Position+offset),Is.EqualTo(Switchyard.Iron));
             street.Step(LastCrossing.Leg);
             Assert.That(rocks.Solid(street.Position+offset));
             Assert.That(rocks.Cut(street.Position+offset,.15f),Is.Positive);

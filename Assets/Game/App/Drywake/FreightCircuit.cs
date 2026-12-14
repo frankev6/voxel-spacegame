@@ -13,7 +13,7 @@ namespace Game.App.Drywake
         string Summary { get; }
     }
 
-    /// <summary>SPEC-94 §11.5. Start at the Belfry, board from the freight stair,
+    /// <summary>SPEC-94 §11.5. Start at the Switchyard, board from the freight stair,
     /// stop, pull away, leave the cab and fly back onto the unpiloted hauler.</summary>
     internal sealed class FreightCircuit : IDriveCircuit
     {

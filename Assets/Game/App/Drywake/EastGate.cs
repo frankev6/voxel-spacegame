@@ -50,31 +50,31 @@ namespace Game.App.Drywake
             for (int i=0;i<12;i++)
             {
                 int side=(i%2==0?-1:1), x=side<0 ? 154 : 176, z=12+i*4;
-                works.Box(x,-1,z,x+.25f,1.75f,z+.25f,Belfry.Steel);
-                works.Box(x,.5f,z,x+.25f,1.25f,z+.25f,Belfry.Oxide);
-                works.Box(x,.75f,z,x+.25f,1,z+.25f,Belfry.Safety);
-                works.Box(x,1.5f,z,x+.25f,2,z+.25f,Belfry.Lamp);
+                works.Box(x,-1,z,x+.25f,1.75f,z+.25f,Switchyard.Steel);
+                works.Box(x,.5f,z,x+.25f,1.25f,z+.25f,Switchyard.Oxide);
+                works.Box(x,.75f,z,x+.25f,1,z+.25f,Switchyard.Safety);
+                works.Box(x,1.5f,z,x+.25f,2,z+.25f,Switchyard.Lamp);
             }
             // Insulators and lamps sit on the destructible gantry. The lane stays clear for the hauler.
             for (int i=0;i<2;i++)
             {
                 float x=i==0?145f:155.5f, z=i==0?60:54;
                 float height=i==0?5.25f:6.25f;
-                works.Box(x,-7,z,x+.25f,height,z+.25f,Belfry.Steel);
-                works.Box(x-.75f,height-.25f,z,x+1,height,z+.25f,Belfry.Iron);
-                works.Box(x-.5f,height-1,z,x+.75f,height-.75f,z+.25f,Belfry.Iron);
-                works.Box(x,1.25f,z+.25f,x+.25f,2.25f,z+.5f,Belfry.Steel);
-                works.Box(x,2.25f,z+.25f,x+.25f,3,z+.5f,Belfry.Lamp);
-                works.Box(x-.25f,-1,z,x+.5f,1.5f,z+.25f,Belfry.Iron);
+                works.Box(x,-7,z,x+.25f,height,z+.25f,Switchyard.Steel);
+                works.Box(x-.75f,height-.25f,z,x+1,height,z+.25f,Switchyard.Iron);
+                works.Box(x-.5f,height-1,z,x+.75f,height-.75f,z+.25f,Switchyard.Iron);
+                works.Box(x,1.25f,z+.25f,x+.25f,2.25f,z+.5f,Switchyard.Steel);
+                works.Box(x,2.25f,z+.25f,x+.25f,3,z+.5f,Switchyard.Lamp);
+                works.Box(x-.25f,-1,z,x+.5f,1.5f,z+.25f,Switchyard.Iron);
                 for (int j=0;j<5;j++)
                 {
                     float y=.25f*j;
-                    works.Box(x-.25f,y,z,x+.5f,y+.25f,z+.5f,j%2==0?Belfry.Bone:Belfry.Oxide);
+                    works.Box(x-.25f,y,z,x+.5f,y+.25f,z+.5f,j%2==0?Switchyard.Bone:Switchyard.Oxide);
                 }
                 for (int side=-1;side<=1;side+=2)
                 {
-                    works.Box(x+side*.75f,height,z,x+side*.75f+.25f,height+.25f,z+.25f,Belfry.Steel);
-                    works.Box(x+side*.5f,height-.75f,z,x+side*.5f+.25f,height-.5f,z+.25f,Belfry.Teal);
+                    works.Box(x+side*.75f,height,z,x+side*.75f+.25f,height+.25f,z+.25f,Switchyard.Steel);
+                    works.Box(x+side*.5f,height-.75f,z,x+side*.5f+.25f,height-.5f,z+.25f,Switchyard.Teal);
                 }
             }
         }

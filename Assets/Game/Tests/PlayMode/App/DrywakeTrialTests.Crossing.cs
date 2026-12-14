@@ -168,7 +168,7 @@ namespace Game.Tests.PlayMode.App
                 foreach(var rig in world.Rides)
                     if(rig.Design!=GarageDesigns.Keel) rig.Root.gameObject.SetActive(false);
                 proof.cells=site.Install(rocks,true);
-                Assert.That(rocks.TrialTint(false,leak),Is.EqualTo(Belfry.Copper));
+                Assert.That(rocks.TrialTint(false,leak),Is.EqualTo(Switchyard.Copper));
                 sim.Diver.Position=datum+new Vector3(-4.75f,.01f,-.25f);
                 sim.Diver.Save();
                 while(sim.Tick<43) world.Step(default);

@@ -52,7 +52,7 @@ namespace Game.App.Drywake
                 view = new GarageView(design,Root,art);
             }
             Restore();
-            Place(Belfry.Pitch(design));
+            Place(Switchyard.Pitch(design));
         }
 
         internal void Place(Pose pose,bool keepCharge=false)

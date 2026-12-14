@@ -43,13 +43,13 @@ namespace Game.App.Drywake
         float referenceMass, supportedMass, throttle, boostPulse, slide;
         Vector3 stockCentre, axleCentre;
         float axleVariance;
-        int stockJets, stockBells, stockSupports;
-        bool hasBell,hasJet;
-        float bellCharge=1,jetCharge=1;
-        internal bool HasThrust => hasBell || hasJet;
-        internal float Boost => hasBell ? bellCharge : jetCharge;
+        int stockJets, stockJumpJets, stockSupports;
+        bool hasJumpJet,hasJet;
+        float jumpCharge=1,jetCharge=1;
+        internal bool HasThrust => hasJumpJet || hasJet;
+        internal float Boost => hasJumpJet ? jumpCharge : jetCharge;
         internal float JetCharge => jetCharge;
-        internal bool Mixed => hasBell && hasJet;
+        internal bool Mixed => hasJumpJet && hasJet;
         bool boostHeld, hadDriver;
         int parkedSupports;
         Vector2 carried;
@@ -69,12 +69,12 @@ namespace Game.App.Drywake
             Water.Refit(parts);
             GarageDesigns.ReadSupports(design, parts, mounts);
             jets.Clear();
-            hasBell = hasJet = false;
+            hasJumpJet = hasJet = false;
             foreach (var p in parts)
             {
                 if (p.Health <= 0 || !GarageDesigns.IsJet(p.Type)) continue;
-                hasBell |= p.Type == GarageDesigns.Bell;
-                hasJet |= p.Type != GarageDesigns.Bell;
+                hasJumpJet |= p.Type == GarageDesigns.JumpJet;
+                hasJet |= p.Type != GarageDesigns.JumpJet;
                 jets.Add(p);
             }
             // Keep factory spring ratings and drive torque after a refit. Moving or
@@ -85,10 +85,10 @@ namespace Game.App.Drywake
                 stockCentre = current.Centre;
                 foreach (var jet in jets)
                 {
-                    if (jet.Type == GarageDesigns.Bell) stockBells++;
+                    if (jet.Type == GarageDesigns.JumpJet) stockJumpJets++;
                     else stockJets++;
                 }
-                stockBells = Mathf.Max(2, stockBells);
+                stockJumpJets = Mathf.Max(2, stockJumpJets);
                 stockJets = Mathf.Max(1, stockJets);
                 stockSupports = mounts.Count;
                 supportedMass = referenceMass / Mathf.Max(1, mounts.Count);
@@ -118,7 +118,7 @@ namespace Game.App.Drywake
             // recharge nor a fresh press of the lift control.
             if (!keepCharge)
             {
-                bellCharge = jetCharge = 1f;
+                jumpCharge = jetCharge = 1f;
                 boostHeld = false;
             }
             controlledAxes = 0;
@@ -641,7 +641,7 @@ namespace Game.App.Drywake
         {
             boostPulse = Mathf.Max(0, boostPulse - Dt);
             bool demand = input.Boost && !(input.Brake && (Water.Wet || Bike && Grounded));
-            bool jump = demand && hasBell && !boostHeld && bellCharge>=.999f;
+            bool jump = demand && hasJumpJet && !boostHeld && jumpCharge>=.999f;
             bool jetBurn = demand && hasJet && !jump && !Jumping &&
                 (input.Throttle>0 || !Grounded || Water.Wet) && jetCharge>0;
             boostHeld = input.Boost;
@@ -650,21 +650,21 @@ namespace Game.App.Drywake
             {
                 foreach (var jet in jets)
                 {
-                    bool bell = jet.Type == GarageDesigns.Bell;
-                    if (bell != jump) continue;
-                    float impulse = bell ? 11.5f : Dt * (jet.Type == GarageDesigns.Sprint ? 24f : 17f);
+                    bool jumpJet = jet.Type == GarageDesigns.JumpJet;
+                    if (jumpJet != jump) continue;
+                    float impulse = jumpJet ? 11.5f : Dt * (jet.Type == GarageDesigns.Sprint ? 24f : 17f);
                     var axis = body.Rotation * GarageDesigns.ThrustAxis(jet);
                     var mount=jet.Center;
                     // Gimbal a stock forward pair through the vertical balance point
                     // in flight. Off-centre, reversed or missing engines still twist the rig.
-                    if (!bell && !Grounded) mount.y=stockCentre.y;
+                    if (!jumpJet && !Grounded) mount.y=stockCentre.y;
                     velocity.ApplyImpulse(shape.DynamicMass, body.Position, body.Rotation,
-                        axis * (impulse * referenceMass / (bell ? stockBells : stockJets)), body.Position + body.Rotation * mount);
+                        axis * (impulse * referenceMass / (jumpJet ? stockJumpJets : stockJets)), body.Position + body.Rotation * mount);
                 }
                 if (jump) boostPulse = .22f;
             }
             Boosting = fire || Jumping;
-            bellCharge=jump ? 0f : Mathf.Min(1f,bellCharge+.25f*Dt);
+            jumpCharge=jump ? 0f : Mathf.Min(1f,jumpCharge+.25f*Dt);
             jetCharge=Mathf.Clamp01(jetCharge+(jetBurn ? -.37f : demand ? 0f : .16f)*Dt);
         }
 

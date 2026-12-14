@@ -206,12 +206,12 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
-        public void Kite_TwoBellsKickOnce_AOneSidedKickRollsAndLiftsLess()
+        public void Kite_TwoJumpJetsKickOnce_AOneSidedKickRollsAndLiftsLess()
         {
             using var whole = DrywakeHandlingTests.Create(GarageDesigns.Kite);
             using var torn = DrywakeHandlingTests.Create(GarageDesigns.Kite);
-            var bell = torn.Parts.Find(part => part.Type == GarageDesigns.Bell);
-            Assert.That(torn.Change(torn.Revision, bell, null, null), Is.True);
+            var jumpJet = torn.Parts.Find(part => part.Type == GarageDesigns.JumpJet);
+            Assert.That(torn.Change(torn.Revision, jumpJet, null, null), Is.True);
             var road = new DrywakeHandlingTests.Road();
             DrywakeHandlingTests.Advance(whole, road, 1, boost: true);
             DrywakeHandlingTests.Advance(torn, road, 1, boost: true);

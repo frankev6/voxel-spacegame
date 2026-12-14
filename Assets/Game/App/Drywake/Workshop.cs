@@ -249,8 +249,8 @@ namespace Game.App.Drywake
         internal int? StockAt(Vector3 point) =>
             (Crossing.Solid(point) ? Crossing.Tint(point) : works.TintAt(point)) switch
         {
-            0 or Belfry.Steel => 0,
-            Belfry.Iron => 9,
+            0 or Switchyard.Steel => 0,
+            Switchyard.Iron => 9,
             _ => null
         };
     }

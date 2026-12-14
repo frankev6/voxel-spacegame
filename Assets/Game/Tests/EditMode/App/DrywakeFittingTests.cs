@@ -47,6 +47,21 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
+        public void JumpJets_KeepTheBakedKiteMountsAndThrustUp()
+        {
+            var mounts = ReadDesigns()[GarageDesigns.Kite].FindAll(part => part.Type == 17);
+            Assert.That(GarageDesigns.JumpJet, Is.EqualTo(17));
+            Assert.That(mounts.Count, Is.EqualTo(2));
+            Assert.That(PilotHud.Types, Does.Contain(GarageDesigns.JumpJet));
+            foreach (var part in mounts)
+            {
+                Assert.That(part.Size, Is.EqualTo(new int3(3, 4, 3)));
+                Assert.That(GarageDesigns.ThrustAxis(part), Is.EqualTo(Vector3.up));
+                Assert.That(GarageView.Model(GarageDesigns.Kite, part), Is.EqualTo("17"));
+            }
+        }
+
+        [Test]
         public void Footprints_TurnedAndSigned_MatchOccupiedCellsWithoutOverlap()
         {
             var plans = ReadDesigns();

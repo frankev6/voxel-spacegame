@@ -53,7 +53,7 @@ namespace Game.App.Drywake
             new(44, 196, 13, "East fork"),
             new(56, 101, 24, "Freight"),
             new(49, 53, 17, "Gate"),
-            new(33, 31, 10, "Belfry"),
+            new(33, 31, 10, "Switchyard"),
             new(30, 12, 0, "Park")
         };
         internal const int TickLimit = 8400;
@@ -86,7 +86,7 @@ namespace Game.App.Drywake
                 bool ok = pilot.PackUsed && arch && landed && bore && returnBore && northBank && padReturn &&
                     wetNorth > 32 && wetSouth > 32 && s.OnFoot && park.Velocity.magnitude < 1 &&
                     (park.Position - new Vector3(30, 0, 12)).sqrMagnitude < 9;
-                return End(s, ok, "Belfry");
+                return End(s, ok, "Switchyard");
             }
             var ride = s.Rides[transfers < 2 ? GarageDesigns.Keel : GarageDesigns.Undertow];
             if (ride.Parts.Count != ride.FactoryParts.Count) return End(s, false, "lost part");

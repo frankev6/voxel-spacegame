@@ -34,7 +34,7 @@ namespace Game.Tests.EditMode.App
                     Measure(valley, ride, trial, table);
                 valley.Sim.ReturnHome();
                 ride.Restore();
-                ride.Place(Belfry.Pitch(ride.Design));
+                ride.Place(Switchyard.Pitch(ride.Design));
             }
             string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "wld"));
             Directory.CreateDirectory(directory);

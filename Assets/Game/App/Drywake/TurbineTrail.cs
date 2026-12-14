@@ -55,7 +55,7 @@ namespace Game.App.Drywake
                 // Give a hitch at least two intermediate images on ignition.
                 dt=Clamp(frameTime,0,.045f);
                 // Even a fast ejection travels less than this in one update.
-                // A return to the Belfry must leave the afterglow behind.
+                // A return to the Switchyard must leave the afterglow behind.
                 if ((origin-lastOrigin).sqrMagnitude>16*16) pack=0;
                 lastOrigin=origin;
                 pack=Advance(pack,flying);
@@ -144,8 +144,8 @@ namespace Game.App.Drywake
             foreach (var part in ride.Parts)
             {
                 if (part.Health <= 0 || !GarageDesigns.IsJet(part.Type)) continue;
-                bool bell = part.Type == GarageDesigns.Bell;
-                bool on = bell ? ride.Motion.Jumping : ride.Motion.Boosting && !ride.Motion.Jumping;
+                bool jumpJet = part.Type == GarageDesigns.JumpJet;
+                bool on = jumpJet ? ride.Motion.Jumping : ride.Motion.Boosting && !ride.Motion.Jumping;
                 float pressure=plumes.Pressure(part,on);
                 if (!pilotLight && pressure<=0) continue;
                 var port=Sockets?.Jet(part);
@@ -153,7 +153,7 @@ namespace Game.App.Drywake
                 Vector3 right = port?.Right ?? ride.Root.TransformDirection(GarageDesigns.Orientation(part)*Vector3.right);
                 Vector3 p = port?.Position ?? ride.Root.TransformPoint(GarageDesigns.Nozzle(part));
                 // Include the local sweep of the tail around the centre of mass during a slide.
-                Nozzle(port!=null?p:p+axis*.009f,axis,right,wind,ride.VelocityAt(p),bell ? 1.24f : 1f,
+                Nozzle(port!=null?p:p+axis*.009f,axis,right,wind,ride.VelocityAt(p),jumpJet ? 1.24f : 1f,
                     pressure,on,pilotLight,(part.Id%29)*2.4f,seconds,port);
                 if (count == Ports) return;
             }

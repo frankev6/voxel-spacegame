@@ -133,7 +133,7 @@ namespace Game.App.Drywake
             if (type>=0)
             {
                 if (!CanAdd(centre)) return -1;
-                bank.Column(cell.x,cell.z,cell.y,cell.y+1,type<9 ? Belfry.Steel : Belfry.Iron);
+                bank.Column(cell.x,cell.z,cell.y,cell.y+1,type<9 ? Switchyard.Steel : Switchyard.Iron);
                 bank.Flush();
                 return 0;
             }

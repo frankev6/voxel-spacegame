@@ -51,7 +51,7 @@ namespace Game.App.Drywake
                 resetForRun=false;
                 s.ReturnHome();
                 var keel=s.Rides[0];
-                keel.Place(Belfry.Pitch(0));
+                keel.Place(Switchyard.Pitch(0));
                 s.Diver.Position=new Vector3(2.3f,.04f,0);
                 var seat=keel.Parts.Find(GarageDesigns.Driver);
                 valley.Step(new DriveInput {Interact=true,Aim=new Ray(s.Diver.Position+Vector3.up*1.55f,Vector3.left)});

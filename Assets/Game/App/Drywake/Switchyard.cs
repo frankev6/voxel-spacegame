@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Game.App.Drywake
 {
     /// <summary>SPEC-94 §§3.1–3.3. All home positions are tyre or foot sole poses, facing local +Z.</summary>
-    internal static partial class Belfry
+    internal static partial class Switchyard
     {
         internal static readonly Vector3 Spawn = new Vector3(0,5,-12);
         static Pose At(float x, float y, float z, float yaw) =>

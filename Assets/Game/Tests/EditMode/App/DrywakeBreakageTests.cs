@@ -37,8 +37,8 @@ namespace Game.Tests.EditMode.App
             Assert.IsTrue(rig.Strike(rig.Body.Transform(rig.Parts[4].Center),80,null));
             Assert.AreEqual(4,rig.Parts.Count);
             Assert.IsNull(rig.At(new int3(16,4,0)));
-            rig.Place(Belfry.Pitch(1));
-            rig.Place(Belfry.Pitch(0));
+            rig.Place(Switchyard.Pitch(1));
+            rig.Place(Switchyard.Pitch(0));
             Assert.IsNull(rig.At(new int3(17,4,0)));
             rig.Restore();
             Assert.AreEqual(8,rig.Parts.Count);

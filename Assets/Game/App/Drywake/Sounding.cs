@@ -199,9 +199,9 @@ namespace Game.App.Drywake
                 {
                     float z=835+i*10;
                     float y=Sand.Bed(x,z);
-                    works.Box(x,y-1,z,x+1,y+2,z+1,Belfry.Iron);
-                    works.Box(x,y+2,z,x+1,y+2.5f,z+1,Belfry.Safety);
-                    works.Box(x+.25f,y+2.5f,z+.25f,x+.75f,y+2.75f,z+.75f,Belfry.Cold);
+                    works.Box(x,y-1,z,x+1,y+2,z+1,Switchyard.Iron);
+                    works.Box(x,y+2,z,x+1,y+2.5f,z+1,Switchyard.Safety);
+                    works.Box(x+.25f,y+2.5f,z+.25f,x+.75f,y+2.75f,z+.75f,Switchyard.Cold);
                 }
                 // Twin rows descending into the trench and on through the turns.
                 for(int i=0;i<MarkerPairs;i++)
@@ -210,7 +210,7 @@ namespace Game.App.Drywake
                     float mid=marker.x,y=marker.y,z=marker.z;
                     bank.Box(mid-1,bed-3,z-1,mid+1,y,z+1);
                     bank.Box(mid-2,y-1,z-2,mid+2,y,z+2);
-                    works.Box(mid-.8f,y,z-.8f,mid+.8f,y+1.75f,z+.8f,Belfry.Cold);
+                    works.Box(mid-.8f,y,z-.8f,mid+.8f,y+1.75f,z+.8f,Switchyard.Cold);
                 }
             }
         }

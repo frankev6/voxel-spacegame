@@ -53,7 +53,7 @@ namespace Game.App.Drywake
                 if (n==0)
                 {
                     sim.ReturnHome();
-                    keel.Place(Belfry.Pitch(0));
+                    keel.Place(Switchyard.Pitch(0));
                     sim.Diver.Position=new Vector3(2.3f,.04f,0);
                     world.Step(new DriveInput { Interact=true,Aim=new Ray(sim.Diver.Position+Vector3.up*1.55f,Vector3.left) });
                     if (sim.Active!=keel || !sim.Driver) throw new InvalidOperationException("Driver must occupy Keel");

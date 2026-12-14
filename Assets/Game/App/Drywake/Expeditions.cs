@@ -56,7 +56,7 @@ namespace Game.App.Drywake
             Open=false;
             if ((p-BoneChoir.Stage).sqrMagnitude<180*180)
             {
-                // Probe each bell at its grille, behind the sacrificial plug.
+                // Probe each horn at its grille, behind the sacrificial plug.
                 // The lit mouth and note disappear together when the throat is lost.
                 for (int i=0;i<3;i++)
                     if (rocks.Solid(BoneChoir.Horn(i)+Vector3.forward*3.625f)) horns|=1<<i;

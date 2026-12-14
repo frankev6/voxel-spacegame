@@ -43,14 +43,14 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
-        public void PackAfterglowDoesNotJumpBackToTheBelfry()
+        public void PackAfterglowDoesNotJumpBackToTheSwitchyard()
         {
             var plumes=new TurbineTrail.Plumes();
             var position=UnityEngine.Vector3.forward*160;
             for (int i=0;i<6;i++) plumes.Begin(1f/30,true,position);
             plumes.Begin(1f/30,false,position+UnityEngine.Vector3.forward*3);
             Assert.That(plumes.Pack,Is.GreaterThan(.8f));
-            plumes.Begin(1f/30,false,Belfry.Spawn);
+            plumes.Begin(1f/30,false,Switchyard.Spawn);
             Assert.That(plumes.Pack,Is.Zero);
         }
 
@@ -72,25 +72,25 @@ namespace Game.Tests.EditMode.App
         }
 
         [Test]
-        public void BellCanCoolBesideIgnitingJetAndDamagedOrReplacedPartsStayDark()
+        public void JumpJetCanCoolBesideIgnitingJetAndDamagedOrReplacedPartsStayDark()
         {
             var plumes=new TurbineTrail.Plumes();
-            var bell=Jet(GarageDesigns.Bell);
+            var jumpJet=Jet(GarageDesigns.JumpJet);
             var rear=Jet();
             for (int i=0;i<8;i++)
             {
                 plumes.Begin(1f/60,false);
-                plumes.Pressure(bell,true);
+                plumes.Pressure(jumpJet,true);
                 Assert.That(plumes.Pressure(rear,false),Is.Zero);
             }
             plumes.Begin(1f/60,false);
             Assert.That(plumes.Pressure(rear,true),Is.InRange(.01f,.2f));
-            Assert.That(plumes.Pressure(bell,false),Is.InRange(.8f,.999f));
+            Assert.That(plumes.Pressure(jumpJet,false),Is.InRange(.8f,.999f));
             Assert.That(plumes.Pack,Is.Zero);
             rear.Health=0;
             plumes.Begin(1f/60,false);
             Assert.That(plumes.Pressure(rear,true),Is.Zero);
-            Assert.That(plumes.Pressure(Jet(GarageDesigns.Bell),false),Is.Zero);
+            Assert.That(plumes.Pressure(Jet(GarageDesigns.JumpJet),false),Is.Zero);
             plumes.Begin(1f/60,false);
             Assert.That(plumes.Cooling,Is.False);
         }
