@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 15 | 0 | 1 | 134 | 1 | 270 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 135 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -613,8 +613,8 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | done | codex (gpt-6) | 2026-12-14 | 65664817 | Keel and pack outlets. Split medium, cut, cold rebind, fade and mixer tested in Unity. |
 | KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | yes | done | codex (gpt-6) | 2026-12-14 | ad3ac154 | 16 EditMode and four Python tests. Both pipe positions and native collapse verified. |
 | KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | yes | done | codex (gpt-6) | 2026-12-14 | 4a7f13b3 | Seed repeat, empty cluster, independent patches and removal of a real native rock anchor verified. |
-| KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Probe the two levels and drive the intact, broken and restored layout. |
-| KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | no | todo |  |  |  |  |
+| KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | yes | done | codex (gpt-6) | 2026-12-14 | fd38692e | Both seeds, no plants and the low lintel. Nine native legs, 62 EditMode tests and 61 Python tests. |
+| KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Fresh checkout handoff and amortize repeated Editor launch. |
 | NET-001 | Spike setup, ADR and plan | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | — | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 68c80533 | spike worktree only |
 | NET-002 | Game.Net module, transport and sessions | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-001 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | transport, handshake, net commands, dev build; spike worktree only |
 | NET-003 | Role policy and the replica boot path | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-002 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | RoleSystemPolicy + test, replica sandbox entry, KeepRunning pause; spike worktree only |
