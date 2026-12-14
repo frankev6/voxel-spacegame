@@ -30,6 +30,26 @@ class TrialTests(unittest.TestCase):
         self.src.write_bytes(b'fixture')
         self.cases = [dict(file='Assets/KitTrial-proof/0.dwmodel', sha=trial.digest(self.src))]
 
+    def test_traversal_requires_each_controlled_leg(self):
+        order = [('under','intact'),('upper','intact'),('under','cut'),('upper','cut'),
+                 ('alternate','cut'),('alternate','return'),('upper','restored'),
+                 ('pack','stock'),('pack','return')]
+        legs = [dict(name=n,state=s,start=i*2,contact=i*2+1,end=i*2+2,grounded=True,
+                     status='blocked' if i==3 else 'traversed',progress=4)
+                for i,(n,s) in enumerate(order)]
+        trial.verify_routes(dict(trips=legs),False)
+        for bad in [legs[:1]+legs[2:],legs+[legs[-1]],list(reversed(legs))]:
+            with self.assertRaises(ValueError):
+                trial.verify_routes(dict(trips=bad),False)
+        for change in [dict(status='timeout'),dict(status='clear at sampled points'),
+                       dict(contact=0),dict(grounded=False),dict(progress=0)]:
+            with self.assertRaises(ValueError):
+                trial.verify_routes(dict(trips=[*legs[:1],dict(legs[1],**change),*legs[2:]]),False)
+        with self.assertRaises(ValueError):
+            trial.verify_routes(dict(trips=legs),True)
+        legs[0]['status']='blocked'
+        trial.verify_routes(dict(trips=legs),True)
+
     def test_missing_study_never_launches_an_editor(self):
         out = subprocess.run([sys.executable, str(TOOLS/'try'), str(self.root/'missing.py')],
                              text=True, capture_output=True, timeout=5)

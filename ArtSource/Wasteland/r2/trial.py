@@ -90,6 +90,8 @@ def verify(path):
 
 def publish(path, data, recipe, variant, seed, content):
     path = Path(path).resolve()
+    if recipe.get('CASE')=='works' and recipe.get('DESIGN',{}).get('probe'):
+        raise ValueError('Remove probe for export. Route marks are preview only.')
     if ROOT/'Logs' not in path.parents:
         save(path, data)  # Selected art can still go through ordinary import.
         return

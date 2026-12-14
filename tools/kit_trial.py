@@ -156,7 +156,14 @@ def export(folder, source, variant, controls, index, scenario, snapshot, poses):
     if scenario == 'keel':
         extra = wheel_fit(path, nodes, snapshot, controls)
     elif scenario == 'works':
-        extra['site'] = site_data(path)
+        import routes
+        site = site_data(path)
+        diagnostic = routes.report(site)
+        print(diagnostic['summary'],flush=True)
+        # JsonUtility reads Vector3[], but cannot read nested arrays.
+        for lane in [*site['routes'],site['pack']]:
+            lane['points'] = [dict(zip('xyz',p)) for p in lane['points']]
+        extra.update(site=site,diagnostics=diagnostic)
     elif scenario == 'outlets':
         extra.update(outlets=True, lift=outlet_lift(nodes, controls))
     elif source.stem == 'bobbin' and variant == 2:
@@ -236,6 +243,25 @@ def drive_evidence(folder, index, case):
         if row['tick'] != tick or row['owner'] != owner or row['present'] != bool(owner):
             raise ValueError(f'{name} / unexpected tick or owner at {tick}')
     return dict(drive,trace=name,ticks=len(rows))
+
+
+def verify_routes(proof, low):
+    """Only completed runs with real contact can supply a traversal."""
+    expected = [('under','intact',bool(low)), ('upper','intact',False),
+                ('under','cut',False), ('upper','cut',True),
+                ('alternate','cut',False), ('alternate','return',False),
+                ('upper','restored',False), ('pack','stock',False), ('pack','return',False)]
+    trips = proof.get('trips',[])
+    if len(trips)!=len(expected):
+        raise ValueError('Incomplete native routes')
+    previous = 0
+    for trip,(name,state,blocked) in zip(trips,expected):
+        if ((trip['name'],trip['state']) != (name,state)
+                or trip['status'] != ('blocked' if blocked else 'traversed')
+                or not previous <= trip['start'] < trip['contact'] <= trip['end']
+                or not trip['progress']>0 or (not blocked and not trip['grounded'])):
+            raise ValueError(f'Unverified native route {name} / {state}')
+        previous = trip['end']
 
 
 def native(folder,cases):
@@ -325,13 +351,21 @@ def main():
         if request['source'] != digest(source):
             raise ValueError('Source changed during export, retry')
         (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
+        if scenario=='works' and not cases[0]['diagnostics']['ok']:
+            raise ValueError('Unexpected clearance. Inspect cases[0].diagnostics in request.json')
         result = {} if args.check else native(folder,cases)
         if scenario=='works' and not args.check:
             site = site_data(folder/'0.dwmodel')
             proof = json.loads((folder/'site-result.json').read_text())
             if proof['seed'] != site['seed'] or proof['modelSha256'] != cases[0]['sha']:
                 raise ValueError('Site evidence does not match this run')
-            result['works'] = proof
+            verify_routes(proof,site['low'])
+            for case in cases[0]['diagnostics']['cases']:
+                if case['first']:
+                    trip = next(t for t in proof['trips'] if (t['state'],t['name'])==(case['state'],case['name']))
+                    case['first']['nativeTick'] = trip['contact'] if trip['name']=='under' else trip['end']
+            result.update(works=proof, diagnostics=cases[0]['diagnostics'])
+            print(' · '.join(f"{t['name']}/{t['state']} {t['status']}" for t in proof['trips']))
             print(f"seed {site['seed']} · {proof['cells']} cells · {proof['lost']} lost at final cut · restored")
         if scenario=='outlets' and not args.check:
             result['outlets'] = json.loads((folder/'outlets.json').read_text())

@@ -191,6 +191,21 @@ The [recipe](../ArtSource/Wasteland/studies/crossing.py) supplies signed integer
 
 Inspect `0.site.json`, `site-result.json` and `sheet.png` together. The trial samples the live drip and its audio target at tick 43, removes the copper, cuts the two pins in sequence and restores the cell set. A repeat cut must remove nothing. The first pin leaves the deck in place. The second should open the trace through the deck and clear the collision shape. The cuts use precise scripted cell edits. The stock player and save data never receive the test site.
 
+#### Check both levels and the detour
+
+```sh
+tools/try crossing low=1 --scene works --seed 17 --check
+tools/pv crossing low=1 probe=1,2 --views 1 3
+tools/try crossing low=1 --scene works --seed 17
+```
+
+Run the [background guard](#2-running-background-jobs) for the Metal command. The other two commands use the trial runner. Read `cases[0].diagnostics` in `request.json`. It records the command, frame, actor, segment, pose, local and world coordinates, bank, cell and required and available metres. Preview samples include cell boundaries and turns, with at most 0.125 m between samples. An estimate can miss physics. The pack estimate covers steady flight only. A normal diagnostic reports the **expected** break on the cut upper lane. A different obstruction fails before Unity starts.
+
+- `low=1` puts a single row of works cells at head height. Look for `[0,7,-1]` at 1.750 m. A 1.75 m Diver standing 9 mm off the ground with 5 mm contact tolerance needs 1.754 m. The first mark in view 3 brackets the obstruction. `probe=1` shows the intact site, `probe=2` removes the pipe and both pins. Drop `probe` to export. The guide marks cannot become model geometry.
+- Change `--seed 17` to `--seed 18` to move the rock beds, scatter and plants. Use `plants=0` through `plants=40` to vary the cluster without touching the rocks or tracks. Each root names its own stone cell. Add a final `stamp` with type −1 for a manual cut. Keep the foot lane along +X and the drive lanes along +Z. The native input scripts only follow straight crossings.
+- Open `under.png` (or `lintel.png`), `upper.png` and `alternate.png` for the actual passage and deck shots. In `site-result.json`, read `trips` for staged starts, first contact, progress, support and finish in world metres and 60 Hz ticks. `result.json` pairs the sampled problem with the native tick of refusal or deck loss. A timeout fails the trial.
+- The trial moves the parked Mantle out of the approach and sets up each outbound run separately. It walks below, drives over, repeats after both cuts, drives the bypass out and back in reverse, resets and repeats the original drive. The cut test proves loss of the **raised** road when the car drops through it. It does not test escape from the gap. The final two legs use the stock Belfry ledge and real pack fuel. Neither return restages the actor. PlayMode runs scripted inputs through the usual simulation.
+
 ### Editing the model
 
 [The first two authoring passes](specs/SPEC-82-authoring-tools.md) are available. Site checks are phase 3. Use the [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) to account for authoring and inspection time.

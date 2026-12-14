@@ -24,6 +24,12 @@ namespace Game.Tests.EditMode.App
             while (sim.Tick<1470) valley.Step(default);
             Assert.That(street.Position.x,Is.GreaterThan(LastCrossing.West+60));
             Assert.That(street.Velocity.x,Is.GreaterThan(7));
+            // Sample local pose and support velocity before the next fixed tick.
+            var local=sim.Diver.Position-street.Position;
+            Assert.That(valley.Floor(street.Position+local+Vector3.up*.1f,.25f,out var hit,out _));
+            Assert.That(hit.Support,Is.EqualTo(LastCrossing.Support));
+            Assert.That(hit.Velocity,Is.EqualTo(street.Velocity));
+            Assert.That(local.z,Is.EqualTo(4.5f).Within(.05f));
             Assert.That(DeckSurface.Carried(car));
             Assert.That(Vector3.Distance(car.Body.Position-street.Position,parked),Is.LessThan(.35f));
             Assert.That(sim.Diver.Position.x,Is.EqualTo(street.Position.x).Within(.05f));

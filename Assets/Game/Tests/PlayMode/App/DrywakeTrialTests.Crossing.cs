@@ -209,6 +209,7 @@ namespace Game.Tests.PlayMode.App
                 Verify(true,true);
                 yield return View(5,eye,aim);
                 if(plant!=null) Assert.That(root.Find(plant.node).gameObject.activeSelf);
+                yield return Traverse(world,site,proof,root,suit,spray);
                 File.WriteAllText(Path.Combine(folder,"site-result.json"),JsonUtility.ToJson(proof,true));
             }
             finally { Object.Destroy(stage.gameObject); }

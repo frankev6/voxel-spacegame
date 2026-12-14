@@ -4,7 +4,7 @@ from shelf import decorate, fans
 from works_site import stamp, support, supported, state, surfaces, xyz
 
 CASE = 'works'
-DESIGN = dict(seed=17, pipe=0, low=0, plants=19)
+DESIGN = dict(seed=17, pipe=0, low=0, plants=19, probe=0)
 VIEWS = [((18,20,10),(-2,0,1.63),30),((-6.35,-.1,1.2),(-2.6,-1,1.72),39),
          ((-6,0,1.12),(-1,0,1.15),33),
          ((-4.4,1.7,1.45),(-9,0,1.62),25), ((-4.1,-4.27,1.15),(-5.78,-5.73,1),42)]
@@ -59,10 +59,11 @@ def layout():
                support('plating',deck), support('detour',alternate)]
     site = dict(version=1,controls=dict(DESIGN),origin=[-38,0,-31],seed=DESIGN['seed'],low=DESIGN['low'],left=left,right=right,
                 pipe=pipe,deck=deck,alternate=alternate,boxes=boxes,details=details)
-    site['routes'] = [dict(name='under',actor='diver',points=[[-4.5,0,0],[4.5,0,0]])]
+    site['pack'] = dict(name='pack',actor='diver',frame='world',points=[[0,0,-9],[0,5,-13]])
+    site['routes'] = [dict(name='under',actor='diver',frame='site',points=[[-4.5,0,0],[4.5,0,0]])]
     for key,x in [('upper',0),('alternate',8)]:
         points = [[x,y,z] for y,z in [(0,-17),(0,-13),(2.25,-4),(2.25,4),(0,13),(0,17)]]
-        site['routes'].append(dict(name=key,actor='keel',points=points))
+        site['routes'].append(dict(name=key,actor='keel',frame='site',points=points))
     decorate(site,DESIGN['plants'])
     return site
 
@@ -110,9 +111,16 @@ def details(site,banks):
 def build(variant):
     global SITE
     SITE = layout()
-    banks = state(SITE)
+    probe = DESIGN['probe']
+    if probe not in (0,1,2):
+        raise ValueError('probe 0 for art, 1 for intact routes or 2 after cuts')
+    if probe:
+        import routes
+    banks = state(SITE,routes.CUTS if probe==2 else ())
     surfaces(banks)
     details(SITE,banks)
     fans(SITE,banks)
     with scenery():
+        if probe:
+            routes.overlay(SITE,probe,VIEWS)
         box((0,0,-.1),(90,90,.2),'ad825d')
