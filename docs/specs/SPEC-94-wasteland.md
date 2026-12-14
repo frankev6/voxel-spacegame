@@ -717,6 +717,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From the playable build visit all eight, walk up to the counters and around the stalls at normal scale, switch views and return to the hideout. Keep paths clear of the baked customer and concept backdrops. The removed merchant has no active slot.
 - **Tests:** Verify the eight choices, grounded approaches and return, packed model, native camera and review page.
 
+### WLD-040 — Live walkaround for authoring studies
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-039, KIT-013
+- **Do:** Let tools/try load static studies into a reusable local Unity preview player. Reuse DWM1, ordinary Diver movement, numbered approaches and simple supports. Keep authoring changes outside Assets.
+- **Files:** Shared model reader, player, authoring tools, tests and guides.
+- **Acceptance criteria:** From a fresh export walk to all eight merchant counters. Change a single recipe with the player open. Replace just that study, preserving the camera and Diver. Reject a broken replacement and keep playing. Ordinary launches keep the packed market.
+- **Tests:** Measure export through rendered player, individual edits and approach checks separately. Verify importer compatibility and capture native proof.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.

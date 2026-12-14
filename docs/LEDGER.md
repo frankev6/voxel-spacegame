@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 140 | 1 | 274 | 13 |
+| M4 | 119 | 14 | 0 | 1 | 140 | 1 | 275 | 14 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -726,6 +726,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-037 | Distinct pilots and large alien shops | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-036 | yes | done | codex (gpt-6) | 2026-12-14 | 72ad550e | [Pilots](design/wasteland/field-guide/index.html#content) and [traders](design/wasteland/field-guide/index.html#market) for review. Jump jet and Switchyard in `9ef99e00`. |
 | WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | done | codex (gpt-6) | 2026-12-14 | 98fa112f | Four pilots, five new markets and four returning traders with interactive gaze. |
 | WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | done | codex (gpt-6) | 2026-12-14 | ce036881 | [Eight walkable market studies](design/wasteland/playground/README.md#wld-039--market-walk). |
+| WLD-040 | Live walkaround for authoring studies | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, KIT-013 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Live study player |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
