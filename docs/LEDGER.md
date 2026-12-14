@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 125 | 15 | 0 | 1 | 128 | 1 | 270 | 13 |
+| M4 | 123 | 16 | 0 | 1 | 129 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -607,10 +607,10 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-003 | Record the cost of a real authoring change | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | dcc8c249 | Matched briefs and six-pose control. See PREVIZ.md. |
 | KIT-004 | Inspect occupancy and motion before launching Unity | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-001 | yes | done | codex (gpt-6) | 2026-12-14 | 8ff8c5b8 | Five fit cases, native reservation test, identical overlay-free export. |
 | KIT-005 | Close the loop on a stock Keel | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-002, KIT-004 | yes | done | codex (gpt-6) | 2026-12-14 | 27f35f4e | Keel and Marsh trials with real turn, replacement, rerun. 42 focused regressions. |
-| KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Rig Bobbin and Counterweight with rest-relative motion. |
-| KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
+| KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | yes | done | codex (gpt-6) | 2026-12-14 | 26dca014 | 32 Python tests. Identical rest frames, both spans and six Unity poses. |
+| KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Pose sheet and optional 24fps clip with one geometry upload. |
 | KIT-008 | Replay a real drive in the local renderer | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-007 | no | todo |  |  |  |  |
-| KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
+| KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Bind air and water FX and audio through named sockets. |
 | KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | no | todo |  |  |  |  |
 | KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | no | todo |  |  |  |  |
 | KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | no | todo |  |  |  |  |
