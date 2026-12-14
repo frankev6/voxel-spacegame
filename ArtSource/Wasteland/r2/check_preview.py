@@ -1,0 +1,68 @@
+"""Background Mac smoke test. Requires the local Blender and Metal route."""
+import hashlib
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[3]
+pv = [sys.executable, str(root/'tools/pv')]
+
+
+def size(image):
+    return struct.unpack('>II', image.read_bytes()[16:24])
+
+
+def check():
+    (root/'Logs').mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root/'Logs') as temp:
+        src = Path(temp)/'revision.py'
+        helper = src.with_name('palette_test.py')
+        helper.write_text("plate='ff4019'")
+        code = """from studio import box
+from palette_test import plate
+VIEWS = [((1,-3,1),(0,0,0),44),((-2,-2,2),(0,0,0),38)]
+DESIGN = dict(width=.5)
+def build(variant):
+    box((0,0,0), (DESIGN['width'],.4,.8), plate, .013)
+"""
+        src.write_text(code)
+        with subprocess.Popen([*pv,str(src),'--watch','30'], stdout=subprocess.PIPE, text=True) as worker:
+            folder = Path(worker.stdout.readline().strip())
+            assert folder.parent == root/'Logs/wld/r2'
+            def peek(ok=True):
+                result = subprocess.run([*pv,str(folder),'--peek'], text=True, capture_output=True, timeout=6)
+                if not ok:
+                    assert result.returncode and not result.stdout
+                    return result.stderr
+                assert result.returncode == 0, result.stderr
+                assert size(Path(result.stdout.strip())) == (640,360)
+                full = folder/'fast-1.png'
+                assert size(full) == (1280,720)
+                return hashlib.sha256(full.read_bytes()).digest()
+            try:
+                original = peek()
+                src.write_text(code.replace('=.5','=1.1'))
+                assert original != peek()
+                src.write_text('incomplete edit!')
+                assert 'SyntaxError' in peek(False) and not (folder/'peek.png').exists()
+                src.write_text(code)
+                assert original == peek()
+                helper.write_text("plate='55ccee'")
+                assert 'helper changed' in peek(False)
+            finally:
+                (folder/'stop').touch()
+                worker.wait(8)
+            assert worker.returncode == 0
+        output = subprocess.check_output([*pv,str(src),'width=.3,.5,.3','--views','1','2'],text=True)
+        path = Path(output.split('s ',1)[-1].strip())
+        assert size(path) == (960,360)
+        for view in ('fast-1.png','fast-2.png'):
+            a,b,c = [(path.parent/letter/view).read_bytes() for letter in 'ABC']
+            assert a == c and a != b
+        print('720p, warm revision, error recovery, dependency freshness, shutdown and paired views passed.')
+
+
+if __name__ == '__main__':
+    check()

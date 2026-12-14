@@ -2,9 +2,15 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-032
+## Start after WLD-033
 
-[Run the modeling pilot](../ArtSource/Wasteland/PREVIZ.md#run-a-shot) for a quick concept. Use `--recipe crimp`, `choir` or `umbilical` in the [existing runner](../ArtSource/Wasteland/r2/run.py). Create a Python helper or emit vertices when stock parts fall short. One command can share a subject across three views. Metal is an optional Mac draft path. Check finish and custom effects in Cycles.
+For new art use [tools/pv](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). A short watch keeps Blender and Metal warm. Review a compact sheet directly, check contacts in the original frame and do a final full-scene pass. Frank prefers the local Metal concepts. Use Cycles when the subject needs it. No Swarm scheduling is planned for previews. See [timings](08-tools.md#editing-the-model).
+
+Bobbin, Selvage and Counterweight exercise the helpers. Inspect the two views per concept and three variation sheets in `~/Documents/Drywake/Selvage WLD-033`. These are new concept studies only. No Unity changes, new gameplay scope or approvals.
+
+## Retained WLD-032 evidence
+
+[Run the modeling pilot](../ArtSource/Wasteland/PREVIZ.md#run-a-shot) for a quick concept. Use `--recipe crimp`, `choir` or `umbilical` in the [existing runner](../ArtSource/Wasteland/r2/run.py). Create a Python helper or emit vertices when stock parts fall short. One command can share a subject across three views. The original 768 × 450 route remains available for comparison.
 
 The three Orison concepts are proposals only. The local comparison and edit timings are in `~/Documents/Drywake/Orison WLD-032/Orison.html`. Use `python3 tools/review_pages.py notes orison` for comments. No Unity content or scope changes.
 
@@ -12,7 +18,7 @@ The three Orison concepts are proposals only. The local comparison and edit timi
 
 Local main includes `3d7b1ea2`. The current [field guide](design/wasteland/field-guide/index.html) is for cutting scope and revising the loop. All existing Playground content is testing material. Avoid inferring approval from task readiness. Use `python3 tools/review_pages.py notes guide` for Frank’s pinned comments and `notes renderer` for the separate rendering study. Keep sidecars and registered HTML private. The [instructions](08-tools.md#comments-on-private-html) cover offline recovery and new review pages. On Frank’s Mac, `~/Documents/Drywake/Open review guide.command` restarts the listener and opens the guide.
 
-For review use [small previews](08-tools.md#preview-budgets). Keep routine QA internal. Show one to three inspected stills for significant visual changes. Use a short continuous example to judge motion. The WLD-030 build at `Builds/Unity/Drywake.app` supports selectable proof sizes and 15 fps. No changes to ordinary gameplay. Newton work here is limited to GPU rendering with Blender. Keep Unity local. The [C++ study](08-tools.md#lightweight-rendering-experiment) is a private benchmark, and a production renderer decision is still open.
+For review use [small previews](08-tools.md#preview-budgets). Keep routine QA internal. Show one to three inspected stills for significant visual changes. Use a short continuous example to judge motion. The WLD-030 build at `Builds/Unity/Drywake.app` supports selectable proof sizes and 15 fps. No changes to ordinary gameplay. The previous Swarm exploration is historical. Keep Unity local. The [C++ study](08-tools.md#lightweight-rendering-experiment) is a private benchmark, and a production renderer decision is still open.
 
 ## Retained WLD-029 evidence
 
@@ -20,7 +26,7 @@ Read [The second trip](design/wasteland/field-guide/index.html) for the playable
 
 Player code `152708ce` sets a single full-input 7.5 m/s dry pace, removes the elevated held-jump assist and favours a clear local driver on an empty ride. Preserve normal steps, jump, flight and both wet and vehicle thrust. Check [the route](QA-PLAYGROUND.md#wld-029--movement-and-seats) in both views. This candidate passed automated Mac checks. Manual feel and Windows coverage for these changes remain open.
 
-Expedition remains a design. Observe a self-chosen second trip before prescribing the two-installation QA sequence. The proposed hotbar references physical items and needs a playtest. The existing Forge pickup stays on F until DVR-001 introduces Use. A ledger-ready card does not mean that every design choice has been adopted. GPU diagnostics ran on both hosts. Render scheduling is still a proposal.
+Expedition remains a design. Observe a self-chosen second trip before prescribing the two-installation QA sequence. The proposed hotbar references physical items and needs a playtest. The existing Forge pickup stays on F until DVR-001 introduces Use. A ledger-ready card does not mean that every design choice has been adopted. The earlier GPU diagnostics ran on both hosts.
 
 ## Retained WLD-028 evidence
 

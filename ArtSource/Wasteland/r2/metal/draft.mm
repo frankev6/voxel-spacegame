@@ -12,8 +12,6 @@ static_assert(sizeof(Camera) == 128);
 constexpr size_t triangleBytes = 44;
 
 namespace {
-constexpr NSUInteger width = 768, height = 450;
-constexpr NSUInteger rowBytes = width * 4, frameBytes = rowBytes * height;
 constexpr NSUInteger scale = 2;
 constexpr auto colorFormat = MTLPixelFormatRGBA8Unorm;
 constexpr auto depthFormat = MTLPixelFormatDepth32Float;
@@ -29,6 +27,8 @@ void require(bool ok, const char* message, NSError* error = nil) {
 }
 
 class Renderer {
+    const NSUInteger width, height;
+    const NSUInteger rowBytes = width * 4, frameBytes = rowBytes * height;
     id<MTLDevice> device = nil;
     id<MTLCommandQueue> queue = nil;
     id<MTLRenderPipelineState> background = nil, surface = nil;
@@ -134,7 +134,7 @@ class Renderer {
     }
 
 public:
-    Renderer() {
+    explicit Renderer(bool hd) : width(hd ? 1280 : 768), height(hd ? 720 : 450) {
         device = MTLCreateSystemDefaultDevice() ?: MTLCopyAllDevices().firstObject;
         require(device != nil, "No Metal device");
         queue = [device newCommandQueue];
@@ -189,11 +189,17 @@ public:
 };
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     @autoreleasepool {
         try {
-            Renderer renderer;
-            renderer.render();
+            Renderer renderer(argc == 2 && std::string(argv[1]) == "720p");
+            // One bounded authoring session owns stdin. EOF releases all GPU resources.
+            while (true) {
+                int ch = std::getc(stdin);
+                if (ch == EOF) break;
+                std::ungetc(ch, stdin);
+                @autoreleasepool { renderer.render(); }
+            }
             return 0;
         } catch (const MetalError& e) {
             std::fprintf(stderr,"Metal unavailable: %s\n",e.what());

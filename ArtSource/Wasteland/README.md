@@ -4,7 +4,7 @@
 
 **If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Use Blender directly when that helps. Keep the design you intended. Share a helper when it saves work on another model.
 
-Use [the recipe runner and short example](PREVIZ.md#run-a-shot) for a first image, related angles or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](render.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
+Start with [tools/pv and feedback on save](PREVIZ.md#short-feedback-loop). Use the [original runner](PREVIZ.md#run-a-shot) for a 768 × 450 image or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](render.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
 
 ## Volume III
 

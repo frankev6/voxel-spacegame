@@ -164,7 +164,7 @@ python3 tools/guard-drywake.py --log "$run/probe.log" --timeout 600 --stall 300 
   --python-exit-code 1 --python tools/drywake-render-probe.py -- METAL --quick &
 ```
 
-Read the final `DRYWAKE_PROBE` record and guard exit. Omit `--quick` for four frames at reference resolution. Keep the first-frame and warm times separate. Compare actual artwork only with matching Blender builds, inputs, cameras and compositor, counting transfer and verification. The probe is a diagnostic. The [Swarm client](../tools/drywake-swarm.py) dispatches Blender jobs only. Use `--plan` for a dry run or `--probe` to submit a pair of small factory jobs. Use Newton Ops status, wait and logs with the returned IDs. A submission is not a completed render. Reconcile uncertain submissions before retrying.
+Read the final `DRYWAKE_PROBE` record and guard exit. Omit `--quick` for four frames at reference resolution. Keep the first-frame and warm times separate. Compare actual artwork only with matching Blender builds, inputs, cameras and compositor, counting transfer and verification. The probe is a diagnostic. Swarm is outside the current concept workflow. These historical diagnostics remain for reproducibility. The [Swarm client](../tools/drywake-swarm.py) dispatches Blender jobs only. Use `--plan` for a dry run or `--probe` to submit a pair of small factory jobs. Use Newton Ops status, wait and logs with the returned IDs. A submission is not a completed render. Reconcile uncertain submissions before retrying.
 
 ```sh
 python3 tools/drywake-swarm.py --plan --mac "$scene" "$run/mac" \
@@ -186,7 +186,21 @@ These are small local trials. Count export each time geometry changes. A changed
 
 ### Editing the model
 
-Use [the recipe runner](../ArtSource/Wasteland/PREVIZ.md#run-a-shot) for new work. Write one Python file, render the first view and edit it in place. Use `--views 1 2 3` to share assembly and mesh export. Each new command starts from source. Check atmosphere and emission in Cycles before accepting a finish.
+Use the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop) for new work. Launch [tools/pv](../tools/pv) locally. Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for individual contacts and surface detail. Metal is Frank's preferred concept output. Keep the original runner for a 768 × 450 baseline. Use Cycles for unsupported features and native Unity proof for the playable game.
+
+WLD-033 tested Blender 5.2.2 with the local Metal preview on the M5 Pro. Times include model generation, assembly, GPU draw, 1280 × 720 PNG output and the small review image. The first column includes launching a watch with an already compiled Metal host. Each warm value is the median of six timed writes to a scratch recipe, from the start of the write through publication of the matching result. It excludes authoring, client calls, image transfer and model inspection.
+
+| Study | First full view | Warm edit, whole scene | Warm edit, subject alone |
+|---|---:|---:|---:|
+| Bobbin, wheel spacing | 682 ms | 112 ms | 60 ms |
+| Selvage, wind | 1,193 ms | 630 ms | 44 ms |
+| Counterweight, tilt | 1,075 ms | 462 ms | 70 ms |
+
+Repeat on copies of the recipes with the studies directory on the import path. Use a single camera and `--watch 160`. After the first image, change the chosen control (`span`, `wind` or `tilt`) through 0.61, 0.65, 0.72, 0.61, 0.75 and 0.69. Include a broken save after the second value, check for an error and exclude it from time statistics. Verify the repeated value gives identical pixels. Time until `status.json` has the corresponding hash and image. Repeat with variant 3 for Bobbin or 1 for the other two. The isolated shot omits the environment and retains the subject's real geometry. Recheck the full composition after editing.
+
+A separate parameter exercise took 15.6 s from first command through two sheet reviews, including one rejected reel fit and a retry. Checking the full-size gap brought it to 21.4 s. This began with a known model and existing controls. WLD-032's structural edits were different work. Neither trial establishes an overall productivity multiplier.
+
+The new scripts used 7,412 o200k_base tokens against 21,220 in the previous three scripts. Charging all three helper files adds 2,022 tokens, of which 423 were moved out of Crimp. These are finished Python source counts. The launcher, preview infrastructure, tests, unsuccessful edits, reads and inference are separate costs. Input, cached, output and image token usage were unavailable. Two authors reported roughly 234 s and 262 s on Bobbin and Selvage respectively, compared with 271 s and 272 s for Crimp and Choir. The new trials include extra experiments and differ in scope. A tiny sheet helped choose poses. It obscured cable clearance, small chips and fine foliage.
 
 WLD-032 measured three independent launches per route on the M5 Pro, Blender 5.2.2, 768 × 450. Times are medians to first PNG, including startup and assembly, excluding the cached host build and process teardown. The first host compile took 0.89 s. The private Orison review and [ledger](LEDGER.md) separate authoring, inspection and command cost.
 

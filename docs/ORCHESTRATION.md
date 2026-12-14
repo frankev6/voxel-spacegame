@@ -24,7 +24,7 @@ Give each agent the user’s current request, claimed task and acceptance checks
 
 ## Share one review run
 
-The lead chooses one case that exercises the integrated work. Record a state trace and pick up to three views. Add a short clip when the change depends on timing or transitions. Workers retain focused checks and report faults immediately. Avoid separate films for each worker or fixture. Keep Unity builds, tests and captures local. Newton Swarm support in this project is limited to Blender GPU work. Every private HTML review gets the [shared comment controls](08-tools.md#comments-on-private-html).
+The lead chooses one case that exercises the integrated work. Record a state trace and pick up to three views. Add a short clip when the change depends on timing or transitions. Workers retain focused checks and report faults immediately. Avoid separate films for each worker or fixture. Keep Unity builds, tests and captures local. For ideation give each author a [local watch and review sheet](../ArtSource/Wasteland/PREVIZ.md#feedback-on-save) so they can correct the first silhouette themselves. Use the same local renderer for the finished concept. Keep Swarm out of this workflow. Every private HTML review gets the [shared comment controls](08-tools.md#comments-on-private-html).
 
 ## Handoff
 

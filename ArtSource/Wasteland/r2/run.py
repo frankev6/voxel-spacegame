@@ -1,5 +1,6 @@
 """Small batches of independent, bounded Blender renders for the second book."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -13,12 +14,13 @@ out = root / 'docs/design/wasteland/r2/img'
 logs = root / 'Logs/wld/r2'
 blender = os.environ.get('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
 
-def preview(args, cli):
-    if args.shots or args.draft:
-        cli.error('Use --recipe separately from book plates')
-    src = Path(args.recipe)
-    if not src.suffix:
-        src = here.parent / 'studies' / (args.recipe + '.py')
+def recipe(name):
+    src = Path(name)
+    return src if src.suffix else here.parent / 'studies' / (name + '.py')
+
+
+def preview(args, cli, options=None):
+    src = recipe(args.recipe)
     if not src.is_file():
         cli.error(f'No Python study at {src}')
     views = args.views or [1]
@@ -32,9 +34,16 @@ def preview(args, cli):
     cmd = [blender, '-b', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1',
            '-P', str(here/'preview.py'), '--', str(src.resolve()), str(dest), renderer,
            str(variant), str(time.time()), *map(str, views)]
+    watch = 0
+    if options:
+        cmd.extend(['--pv', json.dumps(options)])
+        watch = options['watch']
+        if watch:
+            print(dest, flush=True)
     try:
         with logfile.open('w') as log:
-            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
+            # Stay in the guard's process group, including during a watch.
+            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180+watch)
     except (OSError, subprocess.SubprocessError) as error:
         lines = logfile.read_text(errors='replace').splitlines()
         reason = next((s for s in reversed(lines) if 'Error:' in s and not s.startswith('Error:')), '')
@@ -44,6 +53,14 @@ def preview(args, cli):
     result = logfile.read_text(errors='replace').splitlines()
     if not any(s.startswith('DRAFT ') for s in result):
         raise SystemExit(f'Blender returned no drafts. See {logfile}')
+    if options:
+        data = json.loads((dest/'status.json').read_text())
+        if data.get('error'):
+            raise SystemExit(f"{data['error']}\nLog {logfile}")
+        for line in dict.fromkeys(s for s in result if s.startswith('FALLBACK ')):
+            print(line)
+        print(f"{data['renderer']} {data['seconds']:.3f}s {dest/data['image']}")
+        return
     for line in result:
         if line.startswith(('DRAFT ', 'FALLBACK ')):
             print(line)
@@ -61,6 +78,8 @@ if __name__ == '__main__':
     cli.add_argument('--draft', action='store_true')
     args = cli.parse_args()
     if args.recipe:
+        if args.shots or args.draft:
+            cli.error("Use --recipe separately from book plates")
         preview(args, cli)
         raise SystemExit()
     if args.renderer or args.variant is not None or args.views:

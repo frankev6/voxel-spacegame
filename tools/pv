@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Preview a trusted Python recipe locally at 720p. Use mesh() or write a new helper for unusual forms."""
+import argparse
+import ast
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'ArtSource/Wasteland/r2'))
+from run import preview, recipe
+from variations import pairs
+
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument('recipe', help='study name or trusted .py file, or run directory for --peek')
+cli.add_argument('settings', nargs='*', help='name=value or name=first,second,third (paired)')
+cli.add_argument('--views', type=int, nargs='+')
+cli.add_argument('--variant', type=int)
+cli.add_argument('--renderer', choices=['fast','cycles','both'])
+cli.add_argument('--controls', action='store_true', help='print literal DESIGN defaults without launching Blender')
+cli.add_argument('--watch', type=int, default=0, metavar='SECONDS', help='refresh on recipe saves for up to 600s')
+cli.add_argument('--peek', action='store_true', help='print only a current preview path or fail')
+args = cli.parse_intermixed_args()
+if args.peek:
+    folder = Path(args.recipe)
+    try:
+        # A worker can save and request a single frame in one call.
+        until = time.monotonic()+3
+        while True:
+            file = folder/'status.json'
+            if file.exists():
+                status = file.read_text()
+                data = json.loads(status)
+                if (data.get('error') != 'Rendering' and
+                        hashlib.sha256(Path(data['source']).read_bytes()).hexdigest() == data['hash']):
+                    break
+            if not folder.is_dir() or time.monotonic() >= until:
+                raise SystemExit('No current preview. Check preview.log')
+            time.sleep(.01)
+        if any(Path(p).stat().st_mtime_ns != stamp for p,stamp in data.get('helpers',{}).items()):
+            raise SystemExit('A helper changed. Restart the watch.')
+        if data.get('error'):
+            raise SystemExit(data['error'])
+        path = folder/data['image']
+        if not path.is_file() or status != (folder/'status.json').read_text():
+            raise SystemExit('Preview updating')
+        print(path)
+    except (OSError, KeyError, ValueError) as exc:
+        raise SystemExit(f'No current preview. {exc}')
+elif args.controls:
+    try:
+        source = recipe(args.recipe).read_text()
+        tree = ast.parse(source)
+    except (OSError, SyntaxError) as error:
+        cli.error(str(error))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t,'id',None)=='DESIGN' for t in node.targets):
+            print(ast.get_source_segment(source, node))
+            break
+    else:
+        print('No DESIGN controls')
+else:
+    try:
+        options = dict(pairs=pairs(args.settings), watch=args.watch)
+    except ValueError as error:
+        cli.error(str(error))
+    if not 0 <= args.watch <= 600:
+        cli.error('watch duration must be 1–600 seconds')
+    preview(args, cli, options)

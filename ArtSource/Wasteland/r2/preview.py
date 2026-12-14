@@ -1,12 +1,23 @@
 """Blender side of run.py --recipe. Build once, then move only the camera."""
+from contextlib import suppress
+import hashlib
+import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
 import time
+import traceback
 
 here = Path(__file__).resolve().parent
 source, dest, renderer, variant, started, *numbers = sys.argv[sys.argv.index('--')+1:]
+options = json.loads(numbers[-1]) if '--pv' in numbers else {}
+if options:
+    numbers = numbers[:-2]
+folder = Path(dest)
+watch = options.get('watch', 0)
+settings = options.get('pairs', [{}])
 sys.path[:0] = [str(here), str(here.parent/'treatments'), str(Path(source).parent)]
 sys.argv = ['blender', '--', 'study', dest]
 import studio as st
@@ -14,6 +25,18 @@ from studio import *  # r2 parts import the drawing functions from __main__
 import kits, crew, strata, desert
 import daylight, looks, surfaces, graph as g
 import metal
+import numpy as np
+import variations
+
+if options:
+    metal.width, metal.height = 1280, 720
+views = list(map(int, numbers))
+process = None
+reusable = False
+helpers = {}
+helper_roots = tuple(str(p) + os.sep for p in (here.parent, Path(source).parent))
+base_theme = {}
+last_grade = None
 
 
 def elapsed():
@@ -21,13 +44,20 @@ def elapsed():
 
 
 def material(key):
-    if key.startswith('+'):
-        st.theme[key] = key[1:]
-    mat = surfaces.physical(key, daylight.enamel)
-    color = int(st.theme[key].lstrip('+'), 16)
-    if st.theme[key].startswith('+'):
+    if fast_only:
+        # Bevels still need material slots. Skip the Cycles node trees on this path.
+        mat = bpy.data.materials.new(key)
+        value = daylight.enamel.get(key, st.theme.get(key, key))
+    else:
+        if key.startswith('+'):
+            st.theme[key] = key[1:]
+        mat = surfaces.physical(key, daylight.enamel)
+        value = st.theme[key]
+        if value.startswith('+'):
+            mat.node_tree.nodes['Emission'].inputs['Strength'].default_value = 7
+    color = int(value.lstrip('+'), 16)
+    if value.startswith('+') or key in (beacon, dial):
         color |= 1 << 24
-        mat.node_tree.nodes['Emission'].inputs['Strength'].default_value = 7
     group = 0
     if key in looks.sand or key in looks.rocks:
         group = 1
@@ -81,65 +111,209 @@ def grade():
     g.out(g.glow(g.prod(col, g.add(.952, g.mul(grain, .096))), .17, .15, 1.21))
 
 
-st.setup((0, -8, 3), (0, 0, 2), mist=1)  # Skip the studio turntable floor.
-sc = st.scene
-looks.remove_lights(sc)
-study = runpy.run_path(source)
-direct = set(sc.objects) != {sc.camera}
-views = list(map(int, numbers))
-if max(views) > len(study['VIEWS']):
-    raise ValueError(f"{source} has only {len(study['VIEWS'])} views")
-sky = study.get('SKY', ('ffc39c', '287ac9', 'ffe2b7'))
-fog = study.get('FOG', 85)
-sun = V(study.get('SUN', (-.55, -.7, .8))).normalized()
-looks.sky(sc, *sky, 'fff2db', 'a3caff', .76, where=sun, disc=2.5)
-lamp(sun, sky[2], 5.1, .045)
-lamp((-sun.x, -sun.y, .38), '88c8ff', 1.6, .15)
-sc.camera.data.clip_start = .031
-sc.view_settings.view_transform = 'Khronos PBR Neutral'
-sc.view_settings.look = 'None'
-sc.view_settings.exposure = -.26
-sc.render.resolution_x, sc.render.resolution_y = metal.width, metal.height
-sc.render.resolution_percentage = 100
-sc.render.image_settings.file_format = 'PNG'
-sc.render.image_settings.compression = 10
-sc.cycles.samples, sc.cycles.max_bounces = 4, 3
-layer = sc.view_layers[0]
-layer.use_pass_z = layer.use_pass_normal = layer.use_pass_emit = True
-grade()
-
-
 def lights():
     return [(tuple(o.rotation_euler), o.data.energy, tuple(o.data.color), o.data.angle, o.hide_render)
             for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
 
 
-original = set(sc.objects), lights()
-print('Ready for modeling', elapsed(), flush=True)
-study['build'](int(variant))
-print('Built recipe', elapsed(), flush=True)
-direct |= (set(sc.objects), lights()) != original
-paints = {}
-looks.model(sc, material)
-print('Assembled stage', elapsed(), flush=True)
-if renderer != 'cycles':
+def shoot(code, values, output):
+    global sc, study, dest, sky, fog, paints, fast_only, process, reusable, last_grade
+    dest = str(output)
+    output.mkdir(exist_ok=True)
+    if reusable:
+        # Only a clean fast pass can reuse the empty stage. Never retain the model.
+        reusable = False
+        bpy.data.batch_remove([o for o in sc.objects if o != sc.camera] +
+                              list(bpy.data.meshes) + list(bpy.data.materials) +
+                              list(bpy.data.lights))
+        parts.clear()
+        st.render.rng.seed(27)
+        sc.camera.data.lens = 47
+    else:
+        st.theme.clear()
+        st.setup((0, -8, 3), (0, 0, 2), mist=1)
+        sc = st.scene
+        base_theme.clear()
+        base_theme.update(st.theme)
+        last_grade = None
+    st.theme.clear()
+    st.theme.update(base_theme)
+    looks.remove_lights(sc)
+    st.rng.seed(1173)
+    study = {'__file__': source, '__name__': '<run_path>'}
+    exec(code, study)
+    variations.apply(study.get('DESIGN', {}), values)
+    direct = set(sc.objects) != {sc.camera}
+    if max(views) > len(study['VIEWS']):
+        raise ValueError(f"{source} has only {len(study['VIEWS'])} views")
+    sky = study.get('SKY', ('ffc39c', '287ac9', 'ffe2b7'))
+    fog = study.get('FOG', 85)
+    sun = V(study.get('SUN', (-.55, -.7, .8))).normalized()
+    looks.sky(sc, *sky, 'fff2db', 'a3caff', .76, where=sun, disc=2.5)
+    lamp(sun, sky[2], 5.1, .045)
+    lamp((-sun.x, -sun.y, .38), '88c8ff', 1.6, .15)
+    sc.camera.data.clip_start = .031
+    sc.view_settings.view_transform = 'Khronos PBR Neutral'
+    sc.view_settings.look = 'None'
+    sc.view_settings.exposure = -.26
+    sc.render.resolution_x, sc.render.resolution_y = metal.width, metal.height
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.compression = 10
+    sc.cycles.samples, sc.cycles.max_bounces = 4, 3
+    layer = sc.view_layers[0]
+    layer.use_pass_z = layer.use_pass_normal = layer.use_pass_emit = True
+    if last_grade != (sky[0], fog):
+        if sc.compositing_node_group:
+            bpy.data.node_groups.remove(sc.compositing_node_group)
+        grade()
+        last_grade = (sky[0], fog)
+
+    original = set(sc.objects), lights()
+    print('Ready for modeling', elapsed(), flush=True)
+    study['build'](int(variant))
+    print('Built recipe', elapsed(), flush=True)
+    direct |= (set(sc.objects), lights()) != original
+    paints = {}
+    fast_only = renderer == 'fast' and not (direct or study.get('CYCLES_ONLY'))
+    looks.model(sc, material)
+    print('Assembled stage', elapsed(), flush=True)
+    if renderer != 'cycles':
+        try:
+            if study.get('CYCLES_ONLY') or direct:
+                raise RuntimeError(study.get('CYCLES_ONLY') or 'custom Blender objects or lights')
+            lens = sc.camera.data
+            if (lens.type != 'PERSP' or lens.sensor_fit == 'VERTICAL' or lens.shift_x or lens.shift_y
+                    or lens.dof.use_dof or sc.camera.constraints or sc.camera.parent):
+                raise RuntimeError('custom Blender camera')
+            cameras = []
+            for i in views:
+                aim = frame(i)
+                cameras.append(metal.camera(sc.camera, aim, sun, sky, fog))
+            paths = [Path(dest)/f'fast-{i}.png' for i in views]
+            if (watch or len(settings)>1) and process is None:
+                process = metal.host()
+            raw = metal.render(cameras, paints, paths, process)
+            reusable = bool(watch and fast_only)
+            for path in paths:
+                print('DRAFT Metal', elapsed(), path, flush=True)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            print('FALLBACK', error, 'using Cycles')
+            if fast_only:
+                fast_only = False
+                for mat in list(paints):
+                    bpy.data.materials[mat].user_remap(material(mat))
+            cycles()
+            return 'Cycles', None
+    if renderer != 'fast':
+        cycles()
+    if renderer == 'cycles':
+        return 'Cycles', None
+    return ('Metal+Cycles' if renderer == 'both' else 'Metal'), raw
+
+
+def publish(info):
+    tmp = folder/'status.tmp'
+    tmp.write_text(json.dumps(info))
+    tmp.replace(folder/'status.json')
+
+
+def read_cycles(out):
+    # Use the actual display pixels. Do not apply a second colour transform.
+    frames = []
+    for view in views:
+        image = bpy.data.images.load(str(out/f'cycles-{view}.png'), check_existing=False)
+        try:
+            image.colorspace_settings.name = 'Non-Color'
+            buf = np.empty(len(image.pixels), np.float32)
+            image.pixels.foreach_get(buf)
+            rgb = buf.reshape(720,1280,4)[::-1,:,:3]
+            frames.append(np.rint(rgb*255).astype('u1'))
+        finally:
+            bpy.data.images.remove(image)
+    return np.stack(frames)
+
+
+def take(content):
+    sig = dict(source=source, hash=hashlib.sha256(content).hexdigest())
+    publish(dict(sig, error='Rendering'))
+    (folder/'peek.png').unlink(missing_ok=True)
+    if watch:
+        for base in (folder, folder/'A', folder/'B', folder/'C'):
+            for view in views:
+                for engine in ('fast', 'cycles'):
+                    (base/f'{engine}-{view}.png').unlink(missing_ok=True)
     try:
-        if study.get('CYCLES_ONLY') or direct:
-            raise RuntimeError(study.get('CYCLES_ONLY') or 'custom Blender objects or lights')
-        lens = sc.camera.data
-        if (lens.type != 'PERSP' or lens.sensor_fit == 'VERTICAL' or lens.shift_x or lens.shift_y
-                or lens.dof.use_dof or sc.camera.constraints or sc.camera.parent):
-            raise RuntimeError('custom Blender camera')
-        cameras = []
-        for i in views:
-            aim = frame(i)
-            cameras.append(metal.camera(sc.camera, aim, sun, sky, fog))
-        paths = [Path(dest)/f'fast-{i}.png' for i in views]
-        metal.render(cameras, paints, paths)
-        for path in paths:
-            print('DRAFT Metal', elapsed(), path, flush=True)
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-        print('FALLBACK', error, 'using Cycles')
-        renderer = 'cycles'
-if renderer != 'fast':
-    cycles()
+        code = compile(content, source, 'exec')
+        strips, engines = [], []
+        for i, values in enumerate(settings):
+            out = folder/chr(65+i) if len(settings) > 1 else folder
+            print('Controls', out.name, values, flush=True)
+            engine, raw = shoot(code, values, out)
+            engines.append(engine)
+            rgb = read_cycles(out) if raw is None else np.frombuffer(raw, 'u1').reshape(-1,720,1280,3)
+            # Views down, experiments across. Average rather than alias fine lines.
+            step = 2 if len(views)*len(settings) == 1 else 4
+            tiles = rgb.reshape(-1,step,1280//step,step,3)
+            strips.append(tiles.mean(axis=(1,3), dtype=np.float32).astype('u1'))
+        sheet = np.concatenate(strips, axis=1)
+        h, w = sheet.shape[:2]
+        path = folder/'peek.png'
+        path.write_bytes(metal.png(sheet.tobytes(), w, h, 0 if watch else 1))
+        if watch:
+            for module in list(sys.modules.values()):
+                file = str(getattr(module, '__file__', ''))
+                if file.endswith('.py') and file.startswith(helper_roots) and file not in helpers:
+                    helpers[file] = Path(file).stat().st_mtime_ns
+        result = dict(sig, renderer='/'.join(dict.fromkeys(engines)), image=path.name,
+                      seconds=round(time.time()-float(started), 4), settings=settings, helpers=helpers)
+        publish(result)
+        print('READY', elapsed(), path, flush=True)
+    except Exception as exc:
+        publish(dict(sig, error=f'{type(exc).__name__}: {exc}'))
+        if not watch:
+            raise
+        traceback.print_exc()
+
+
+if not options:
+    shoot(compile(Path(source).read_bytes(), source, 'exec'), {}, folder)
+else:
+    # Only run the trusted recipe on save. Never execute adjacent files just because they changed.
+    limit = time.monotonic() + watch
+    last = None
+    stamp = None
+    try:
+        while True:
+            try:
+                stat = Path(source).stat()
+                revision = stat.st_mtime_ns, stat.st_size, stat.st_ino
+                content = Path(source).read_bytes() if stamp != revision else None
+                stamp = revision
+            except FileNotFoundError:
+                if not watch:
+                    raise
+                content = None
+            if content is not None and content != last:
+                if last is not None:
+                    started = time.time()
+                last = content
+                if any(not Path(p).is_file() or Path(p).stat().st_mtime_ns != stamp_ns
+                       for p, stamp_ns in helpers.items()):
+                    publish(dict(source=source, hash=hashlib.sha256(content).hexdigest(),
+                                 error='A helper changed. Restart the watch.'))
+                    break
+                take(content)
+            if not watch or time.monotonic() >= limit or (folder/'stop').exists():
+                break
+            time.sleep(.008)
+    finally:
+        if process is not None:
+            with suppress(BrokenPipeError):
+                process.stdin.close()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise

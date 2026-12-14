@@ -7,6 +7,7 @@ from math import cos, hypot, pi, sin
 from random import Random
 
 import choir
+from mechanics import forge, pivot
 from studio import at, beam, box, brass, hose, iron, mesh, nick, paint, rod, rubber, steel, trim
 
 VIEWS = [
@@ -18,38 +19,6 @@ SUN = (-.48, -.76, .82)
 SKY = ('ffceb4', '4265ad', 'fff3ce')
 FOG = 17
 ivory, coral, black, cyan, amber = 'ffebbc', 'bd241b', '10162a', '+50ffff', '+ff9c39'
-
-
-def pivot(x, y, z, r, depth, case=ivory):
-    """Through pin with a sunken hexagonal drive on either side."""
-    rod((x,y-depth,z), (x,y+depth,z), r, rubber, 32)
-    for s in (-1, 1):
-        pos = depth
-        for radius, length, material, count in (
-                (.93,.13,case,32), (.72,.046,nick,32), (.61,.06,iron,24),
-                (.37,.11,brass,6), (.18,.02,black,6)):
-            end = pos + r*length
-            rod((x,y+pos*s,z), (x,y+end*s,z), r*radius, material, count)
-            pos = end
-
-
-def forge(y, stations, material, edge=.003):
-    """Swept, clipped rectangular section along a bent forging in the XZ plane."""
-    vertices, faces = [], []
-    for i, (x,z,w,d) in enumerate(stations):
-        a = stations[max(i-1,0)]
-        b = stations[min(i+1,len(stations)-1)]
-        dx, dz = b[0]-a[0], b[1]-a[1]
-        k = w / hypot(dx,dz)
-        for u,v in ((-.72,-1),(.72,-1),(1,-.6),(1,.6),(.72,1),(-.72,1),(-1,.6),(-1,-.6)):
-            vertices.append((x+u*k*dz, y+v*d, z-u*k*dx))
-        if i:
-            for j in range(8):
-                p, q = 8*(i-1)+j, 8*(i-1)+(j+1)%8
-                faces.append((p,q,q+8,p+8))
-    end = len(vertices)
-    faces.extend((tuple(range(7,-1,-1)), tuple(range(end-8,end))))
-    mesh(vertices,faces,material,edge)
 
 
 def anchor():
@@ -151,9 +120,9 @@ def head():
         pivot(.122,-.125,.098,.033,.055,brass)
 
 
-def fitting(loaded):
+def fitting(loaded, center=(0,.087,.623)):
     # The fitting is centred on the horizontal back, forward of the cable reel.
-    with at((0,.087,.623)):
+    with at(center):
         box((0,0,-.022),(.25,.25,.044),steel,.006)
         box((0,0,.001),(.225,.225,.009),black,.004)
         for s in (-1,1):

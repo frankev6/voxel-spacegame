@@ -85,28 +85,45 @@ def geometry(paints):
         yield buf.tobytes()
 
 
-def png(data):
+def png(data, w, h, compression=1):
     def chunk(kind, blob):
         return struct.pack(">I", len(blob)) + kind + blob + struct.pack(">I", zlib.crc32(kind + blob))
 
-    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    rows = b"".join(b"\0" + data[i:i+width*3] for i in range(0, len(data), width*3))
+    header = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+    rows = b"".join(b"\0" + data[i:i+w*3] for i in range(0, len(data), w*3))
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
-            chunk(b"IDAT", zlib.compress(rows, 1)) + chunk(b"IEND", b""))
+            chunk(b"IDAT", zlib.compress(rows, compression)) + chunk(b"IEND", b""))
 
 
-def render(cameras, paints, paths):
-    binary = executable()
+def host():
+    return subprocess.Popen([str(executable()), *(['720p'] if height == 720 else [])],
+                            cwd=here, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+
+def render(cameras, paints, paths, process=None):
     start = perf_counter()
     mesh = b"".join(geometry(paints))
     if not mesh:
         raise RuntimeError("no triangles")
     header = struct.pack("<II", len(cameras), len(mesh)//44)
     print(f"Exported {len(mesh)//44} triangles in {perf_counter()-start:.3f}s")
-    raw = subprocess.check_output([str(binary)], cwd=here, timeout=45,
-                                  input=header + b"".join(cameras) + mesh)
     size = width * height * 3
+    if process is None:
+        with host() as once:
+            try:
+                raw, _ = once.communicate(header + b"".join(cameras) + mesh, timeout=45)
+            except BaseException:
+                once.kill()
+                raise
+            if once.returncode:
+                raise RuntimeError('Metal host failed')
+    else:
+        process.stdin.write(header + b"".join(cameras))
+        process.stdin.write(mesh)
+        process.stdin.flush()
+        raw = process.stdout.read(size * len(paths))
     if len(raw) != size * len(paths):
         raise RuntimeError("incomplete RGB readback")
     for i, path in enumerate(paths):
-        path.write_bytes(png(raw[i*size:(i+1)*size]))
+        path.write_bytes(png(raw[i*size:(i+1)*size], width, height, 0 if process else 1))
+    return raw
