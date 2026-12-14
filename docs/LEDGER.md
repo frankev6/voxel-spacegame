@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 120 | 1 | 254 | 13 |
+| M4 | 119 | 14 | 0 | 1 | 120 | 1 | 255 | 14 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -706,6 +706,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-030 | Commentable design reviews and lighter capture | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-029 | yes | done | codex (gpt-6) | 2026-12-14 | 3d7b1ea2 | [Private annotations and preview budgets](08-tools.md#preview-budgets), Blender dispatch, renderer comparison and capture controls. |
 | WLD-031 | Specify a small internal modeling workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030 | yes | done | codex (gpt-6) | 2026-12-14 | 64879fb7 | [Internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) and author guidance. Design only. |
 | WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | done | codex (gpt-6) | 2026-12-14 | ae321a0a | [Runner and Orison studies](../ArtSource/Wasteland/PREVIZ.md#run-a-shot). Metal on Mac, Cycles fallback. |
+| WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Local modeling and rapid review. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

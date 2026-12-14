@@ -654,6 +654,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From a Python shot, request one draft, related cameras and a revision. Inspect the same edit in the optional preview and Blender. Keep the subject, colours and framing intact. Show the actual renderer, timings and limitations. A missing accelerator or unsupported feature must leave a usable Blender route. Keep all three studies out of game content.
 - **Tests:** Compare the three paired studies and a fresh revision, check reuse and fallback, validate the private review and run documentation checks.
 
+### WLD-033 — Iterate on art while modeling
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-032
+- **Do:** Shorten authoring with ordinary Python construction and attachment helpers, named controls, paired variations and small local feedback on save. Prefer Metal for concept decisions. Leave Cycles available for unsupported work. No Swarm dependency.
+- **Files:** ArtSource/Wasteland, local preview command, checks, tools guide, handoff and ledger.
+- **Acceptance criteria:** From a trusted recipe, change a dimension and see attached parts move in a fresh image. Compare three alternatives in one command. Recover from an invalid edit without attributing a stale image to it. Inspect one new companion, biome and structure. Preserve raw modeling, fallback and old shots. Measure actual 720p latency, costs and visual tradeoffs.
+- **Tests:** Check controls, variant isolation, camera and construction behavior, invalid jobs, repeat edits and cleanup, renderer compatibility, visual results and documentation.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
