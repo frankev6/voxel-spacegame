@@ -66,7 +66,8 @@ namespace Game.App.Drywake
             float bottom=-115-43*Ease(1210,1300,z)-10*Ease(1308,1340,z)+4*rough+3*Sin(.17f*z+.19f*x);
             // The buried tail beds into a horseshoe of excavatable rock.
             // Leave the entire interior clear up to the end of the last rib.
-            float buttress=Ease(0,1,(z-1443+24*Ease(13,42,u)+rough*1.75f)*.105f);
+            // Reserve an extra terrain sample beyond the last playable cell.
+            float buttress=Ease(0,1,(z-(Forge.End+3)+24*Ease(17,45,u)+rough*1.75f)*.105f);
             floor=Lerp(floor,bottom,slot*(1-buttress));
             float outer=Ease(140,260,Abs(x-110))*Ease(70,360,depth);
             floor=Lerp(floor,-138+rough*13+8*Sin(x*.015f),outer);

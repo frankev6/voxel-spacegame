@@ -26,7 +26,7 @@ namespace Game.App.Drywake
 
         static float Rand(int i)=>Badlands.Noise(i,315)+.5f;
 
-        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,Transform suitPack,ModelLibrary models)
+        internal LakeView(Transform parent,Transform camera,Material metal,Material smoke,Transform suitPack,ModelLibrary models,GameObject forge)
         {
             root=new GameObject("Sounding").transform;
             root.SetParent(parent,false);
@@ -79,7 +79,7 @@ namespace Game.App.Drywake
             }
             var cuttle=Grazer();
             for(int i=0;i<cuttlefish.Length;i++) cuttlefish[i]=Make(cuttle,Vector3.zero);
-            BuildForge(models);
+            BuildForge(models,forge);
             BuildRays();
             dust=new Mesh{name="Plankton and eddies"};
             dust.MarkDynamic();

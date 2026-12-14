@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake
 {
-    // Each plate is flat shaded. Batches share the regular enamel material and ink pass.
+    // Flat plates and smooth, joined rings for soft tissue. Batches share the regular enamel material and ink pass.
     internal sealed class ReefMesh
     {
         readonly List<Vector3> positions=new List<Vector3>();
@@ -30,13 +30,76 @@ namespace Game.App.Drywake
             Face(p+y,z,x,c); Face(p-y,x,z,c);
             Face(p+z,x,y,c); Face(p-z,y,x,c);
         }
-        void Face(Vector3 p,Vector3 u,Vector3 v,Color32 c)
+        void Face(Vector3 p,Vector3 u,Vector3 v,Color32 c) =>
+            Quad(p-u-v,p+u-v,p+u+v,p-u+v,c);
+
+        void Vertex(Vector3 p,Color32 color)
         {
-            int a=positions.Count;
-            positions.Add(p-u-v); positions.Add(p+u-v); positions.Add(p+u+v); positions.Add(p-u+v);
-            for(int i=0;i<4;i++) { colors.Add(c); motion.Add(Sway); }
-            triangles.Add(a); triangles.Add(a+1); triangles.Add(a+2);
-            triangles.Add(a); triangles.Add(a+2); triangles.Add(a+3);
+            positions.Add(p); colors.Add(color); motion.Add(Sway);
+        }
+
+        void Patch(int a,int b,int c,int d)
+        {
+            triangles.Add(a); triangles.Add(b); triangles.Add(c);
+            triangles.Add(a); triangles.Add(c); triangles.Add(d);
+        }
+
+        internal void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color32 color)
+        {
+            int i=positions.Count;
+            Vertex(a,color); Vertex(b,color); Vertex(c,color); Vertex(d,color);
+            Patch(i,i+1,i+2,i+3);
+        }
+
+        // Reuse adjacent vertices across the seam so light travels around a fold.
+        void Ring(Vector3 p,Vector3 u,Vector3 v,Color32 color,int sides,bool join)
+        {
+            int first=positions.Count;
+            for(int i=0;i<sides;i++)
+            {
+                float a=i*(2*PI/sides);
+                Vertex(p+u*Cos(a)+v*Sin(a),color);
+                if(!join) continue;
+                int j=first+i, k=first+(i+1)%sides;
+                Patch(j-sides,k-sides,k,j);
+            }
+        }
+
+        internal void Egg(Vector3 p,Vector3 radii,Color32 c,int n=12)
+        {
+            int count=Max(3,n/2);
+            for(int i=0;i<=count;i++)
+            {
+                float a=PI*(i/(float)count-.5f);
+                Ring(p+Vector3.forward*(radii.z*Sin(a)),Vector3.right*(radii.x*Cos(a)),
+                    Vector3.up*(radii.y*Cos(a)),c,n,i>0);
+            }
+        }
+
+        internal void Tube(Vector3 a,Vector3 control,Vector3 b,float r0,float r1,Color32 c,int steps=9,int sides=8)
+        {
+            var u=Vector3.right;
+            int first=positions.Count;
+            for(int i=0;i<=steps;i++)
+            {
+                float t=i/(float)steps;
+                var l=Vector3.Lerp(a,control,t);
+                var h=Vector3.Lerp(control,b,t);
+                var axis=(h-l).normalized;
+                if(axis==Vector3.zero) axis=(b-a).normalized;
+                var v=Vector3.Cross(axis,u);
+                if(v.sqrMagnitude<.0001f) v=Vector3.Cross(axis,Abs(axis.y)<.9f?Vector3.up:Vector3.forward);
+                v.Normalize();
+                u=Vector3.Cross(v,axis);
+                float r=Lerp(r0,r1,t);
+                Ring(Vector3.Lerp(l,h,t),u*r,v*r,c,sides,i>0);
+            }
+            int end=positions.Count-sides;
+            for(int i=1;i<sides-1;i++)
+            {
+                triangles.Add(first); triangles.Add(first+i+1); triangles.Add(first+i);
+                triangles.Add(end); triangles.Add(end+i); triangles.Add(end+i+1);
+            }
         }
 
         internal Mesh Bake(string name)

@@ -38,6 +38,14 @@ Shader "Drywake/Ochre"
             {
                 p.x+=uv.x*sin(_Almanac.z*uv.z+uv.y);
             }
+            else if (uv.w == -34.)
+            {
+                // A slow contraction travels down the lining. All strips share
+                // the same rest coordinates so adjacent patches cannot tear.
+                float phase = (p.z-1342.)*.31-_Almanac.z*1.164;
+                float heave = smoothstep(1343.,1357.,p.z)*(.55+.45*sin(phase));
+                p.xy += (float2(110.,-131.)-p.xy)*(.013*heave);
+            }
             else if (uv.w == -31.)
             {
                 float motion=_Almanac.z*uv.z+uv.y;
@@ -803,7 +811,7 @@ Shader "Drywake/Ochre"
                         float3 enamel=float3(.14,.124,.18)+float3(1.52,1.22,1.12)*top+
                             float3(.13,.76,1.69)*cold+float3(.75,.092,.028)*low*pulse;
                         float grainCoat=noise(q*2.8)+.47*noise(q*14.);
-                        float nick=smoothstep(.99,1.21,grainCoat)*lerp(1.,.26,smoothstep(1333.,1341.,i.pos.z));
+                        float nick=smoothstep(1.04,1.27,grainCoat)*lerp(.65,.12,smoothstep(1333.,1341.,i.pos.z));
                         float crossRim=saturate(dot(n,normalize(float3(.8,.3,-.41))));
                         dye=lerp(pigment,float3(.69,.57,.46),nick*.35)*enamel
                             +float3(.057,.15,.273)*edgeLight+lamp*pigment*.32;
@@ -818,6 +826,14 @@ Shader "Drywake/Ochre"
                             (cold+.41*top+edgeLight)*(1.-throat);
                         dye+=(pigment+.05)*float3(.57,.042,.011)*back*pulse;
                         dye+=float3(.039,.13,.18)*throat*edgeLight*(1.-ripple);
+                        // Thin wet highlights catch the rolled shell and the crests
+                        // of the soft folds. The grain stays attached to each moving jaw.
+                        float gleam=saturate(dot(n,normalize(v+float3(-.44,.65,-.62))));
+                        float film=pow(gleam,32.)*(.29+.61*grainCoat);
+                        dye+=float3(.32,.22,.19)*film*(.43+.57*detail);
+                        float fibre=noise(q*float3(.71,1.43,.29)+grainCoat*.15);
+                        dye*=1.+throat*(fibre-.5)*.39;
+                        dye+=float3(.09,.021,.014)*throat*pow(saturate(fibre),4.)*ripple;
                         if(kind==11) dye+=pigment*float3(3.8,2.62,2.18)*pulse*lerp(.22+.78*_ForgeState.x,1.,throat);
                     }
                     else

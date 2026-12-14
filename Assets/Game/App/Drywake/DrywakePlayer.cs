@@ -11,6 +11,8 @@ namespace Game.App.Drywake
     {
         public TextAsset Art;
         [SerializeField] GameObject market;
+        [SerializeField] GameObject forge;
+        internal GameObject ForgeModel => forge;
         public Material Ochre, Sky, Dust;
         DayCycle sky;
         Slipstream effects;
@@ -92,7 +94,7 @@ namespace Game.App.Drywake
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
-            lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,models);
+            lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,models,forge);
             hud = new PilotHud(GetComponent<UIDocument>());
 #if UNITY_EDITOR || DRYWAKE_WALK
             if (walk!=null) hud.OnFootHint=walk.Shortcuts+"     V   View     H   Hide HUD     R   Home";

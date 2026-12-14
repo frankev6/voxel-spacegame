@@ -3,8 +3,8 @@ using static UnityEngine.Mathf;
 
 namespace Game.App.Drywake
 {
-    // Cross sections in world metres. The same stepped edges are used to draw
-    // the plates, stop the swimmer and hulls, and shorten the camera boom.
+    // Cross sections in world metres. The lining follows these columns. Hulls,
+    // swimmers and the camera query the same opening and digestive tract.
     internal sealed class Forge
     {
         internal const int Lip=1334, Throat=1342, End=1446, Half=37;
@@ -86,9 +86,11 @@ namespace Game.App.Drywake
             if(p.z+radius>=1385)
                 for(int k=0;k<Finds/3;k++)
                 {
-                    var delta=p-Camp(k);
-                    if(Abs(delta.x)<4.9f+radius && Abs(delta.z-.41f)<3.6f+radius &&
-                        delta.y-height<-.22f && delta.y+height> -22.5f) return true;
+                    // Only the compact core of each swallowed wreck blocks a swim.
+                    var delta=p-Wreck(k);
+                    delta.y=Max(0,Abs(delta.y)-Max(0,height-radius));
+                    float reach=WreckRadius+radius;
+                    if(delta.sqrMagnitude<reach*reach) return true;
                 }
             int left=Max(-Half,FloorToInt((p.x-radius-X)/Pitch+.5f));
             int right=Min(Half,FloorToInt((p.x+radius-X)/Pitch+.5f));
@@ -163,18 +165,20 @@ namespace Game.App.Drywake
 
         // Four lost expeditions. A tag, a pressure cell and an enamel tin at
         // each site, in different positions around the wreckage.
-        internal static Vector3 Camp(int id)=>id switch
+        internal static Vector3 Drift(int id)=>id switch
         {
             0=>new Vector3(114,-130,1390),
             1=>new Vector3(92,-137,1407),
             2=>new Vector3(121,-124,1418),
             _=>new Vector3(107,-134,1434)
         };
+        internal const float WreckRadius=1.04f;
+        internal static Vector3 Wreck(int id)=>Drift(id)+new Vector3((id%2==0?1:-1)*.68f,-.25f,2.45f);
         internal static Vector3 Find(int id)
         {
             int station=id/3;
             float sign=station%2==0?1:-1;
-            return Camp(station)+((id%3) switch
+            return Drift(station)+((id%3) switch
             {
                 0=>new Vector3(-1.24f*sign,.17f,-.56f),
                 1=>new Vector3(1.57f*sign,.32f,-1.61f),

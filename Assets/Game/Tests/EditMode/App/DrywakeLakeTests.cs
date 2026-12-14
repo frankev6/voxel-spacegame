@@ -1,6 +1,7 @@
 using Game.App.Drywake;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEditor;
 
 namespace Game.Tests.EditMode.App
 {
@@ -148,6 +149,61 @@ namespace Game.Tests.EditMode.App
             rig.Place(new Pose(Forge.Spine(1370),Quaternion.identity));
             for(int i=0;i<240;i++) s.Maw.Step(Forge.Spine(1370),s.Rides);
             Assert.That(s.Maw.Sealed,Is.True);
+        }
+
+        [Test]
+        public void Forge_ImportedBiteFollowsTheSimulationAndCarriesTheLight()
+        {
+            var head=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/App/Drywake/Forge.dwmodel").transform;
+            foreach(int side in new[]{-1,1})
+            {
+                Assert.That(head.Find("gill"+side),Is.Not.Null);
+                for(int i=0;i<4;i++) Assert.That(head.Find("iris"+side+"_"+i),Is.Not.Null);
+                var jaw=head.Find(side==1?"upper":"lower");
+                Assert.That(jaw.localPosition,Is.EqualTo(Vector3.zero));
+                var mesh=jaw.GetComponent<MeshFilter>().sharedMesh;
+                var colors=mesh.colors32;
+                Assert.That(System.Array.Exists(colors,c=>c.a==10),Is.True);
+                Assert.That(System.Array.Exists(colors,c=>c.a==11),Is.True);
+                // The recipe is facing -Y. The lake rotates its import 180 degrees.
+                var tips=mesh.vertices;
+                for(int j=-16;j<=16;j++)
+                {
+                    var tip=new Vector2(-j*Forge.Pitch,Forge.Seam(j)-Forge.Y-side*Forge.Bite(j));
+                    Assert.That(System.Array.Exists(tips,v=>Mathf.Abs(v.x-tip.x)<1.7f &&
+                        Mathf.Abs(v.y-tip.y)<.11f && v.z> -4),Is.True,"Missing tooth "+side+"/"+j);
+                }
+            }
+            for(int i=0;i<13;i++) Assert.That(head.Find("carapace/vent"+i),Is.Not.Null);
+        }
+
+        [Test]
+        public void Forge_LakeBedClearsTheBellyIncludingTheLastFold()
+        {
+            for(int r=0;r<Forge.Rows-1;r++)
+                for(int j=-Forge.Half;j<=Forge.Half;j++)
+                {
+                    var c=Forge.At(r,j);
+                    if(!c.Hollow) continue;
+                    float x=Forge.X+j*Forge.Pitch;
+                    float z=Forge.Throat+2*r;
+                    for(int i=0;i<=2;i+=2)
+                        if(Sand.Bed(x,z+i)>c.Floor-1)
+                            Assert.Fail("Lake bed penetrates stomach at "+x+", "+(z+i));
+                }
+        }
+
+        [Test]
+        public void Forge_CanSwimUnderAndAroundEachSwallowedWreck()
+        {
+            var gate=new Forge();
+            for(int i=0;i<Forge.Finds/3;i++)
+            {
+                Assert.That(gate.Solid(Forge.Wreck(i)),Is.True);
+                Assert.That(gate.Solid(Forge.Wreck(i)-Vector3.up*3,.4f,.87f),Is.False);
+                for(int j=-4;j<=4;j++)
+                    Assert.That(gate.Solid(Forge.Drift(i)+new Vector3(j,-2,0),.4f,.87f),Is.False);
+            }
         }
 
         [Test]

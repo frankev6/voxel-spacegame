@@ -57,24 +57,24 @@ namespace Game.App.Drywake
         }
 
         // Fly the whole route with ordinary input. The camera turns back to
-        // see the seal, visits all four shelves, then follows the swimmer on the return.
+        // see the seal, visits the four wrecks, then follows the swimmer on the return.
         void Passage(DriveSimulation s,ref DriveInput drive,ref float yaw)
         {
             var p=s.Diver.Position;
-            Vector3 Shelf(int i)=>Forge.Camp(i)+new Vector3(i%2==0?.68f:-.68f,.16f,-1.28f);
+            Vector3 Recovery(int i)=>Forge.Drift(i)+new Vector3(i%2==0?.68f:-.68f,.16f,-1.28f);
             Vector3 goal=frame<894 ? new Vector3(110,-116,1262):
                 frame<946 ? new Vector3(110,-130,1285):
                 frame<1130 ? new Vector3(110,-135,1300) :
                 frame<1295 ? new Vector3(113,-134,1361) :
                 frame<1420 ? new Vector3(116,-132,1362) :
                 frame<1510 ? new Vector3(117,-126,1380) :
-                frame<1665 ? Shelf(0) :
+                frame<1665 ? Recovery(0) :
                 frame<1710 ? new Vector3(103,-127,1394) :
-                frame<1865 ? Shelf(1) :
+                frame<1865 ? Recovery(1) :
                 frame<1910 ? new Vector3(107,-123,1409) :
-                frame<2065 ? Shelf(2) :
+                frame<2065 ? Recovery(2) :
                 frame<2110 ? new Vector3(112,-123,1424) :
-                frame<2270 ? Shelf(3) :
+                frame<2270 ? Recovery(3) :
                 frame<2340 ? new Vector3(108,-126,1410) :
                 frame<2420 ? new Vector3(117,-126,1380) :
                 frame<2505 ? new Vector3(113,-132,1360) :

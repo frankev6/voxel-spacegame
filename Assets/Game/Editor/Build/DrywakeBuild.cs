@@ -72,6 +72,12 @@ namespace Game.Editor.Build
             using (var output = File.CreateText("Logs/wld/packed-assets.txt"))
                 foreach (var group in report.packedAssets)
                     foreach (var asset in group.contents) output.WriteLine(asset.sourceAssetPath);
+            // A scripted import can be valid while the scene references a stale local file ID.
+            // Check the actual player before publishing the staged build as playable.
+            string packed = File.ReadAllText("Logs/wld/packed-assets.txt");
+            foreach (string name in new[] { "Market", "Forge" })
+                if (!packed.Contains($"Assets/Game/App/Drywake/{name}.dwmodel"))
+                    throw new InvalidOperationException($"Missing {name} in the player. Check Drywake.unity's model reference.");
             GameLog.Info(LogCategories.Editor, $"Drywake {target} OK at {path}");
         }
     }

@@ -116,7 +116,7 @@ namespace Game.Tests.PlayMode.App
             try
             {
                 using var effects=new Slipstream(player.Dust,pack,player.Ochre,lens.transform) { Sockets=bindings };
-                using var lake=new LakeView(player.transform,lens.transform,player.Ochre,player.Dust,pack,art) { Sockets=bindings };
+                using var lake=new LakeView(player.transform,lens.transform,player.Ochre,player.Dust,pack,art,player.ForgeModel) { Sockets=bindings };
                 pack.gameObject.SetActive(false);
                 car.Place(new Pose(new Vector3(6,0,12),Quaternion.identity));
                 world.Step(Board(world,car));

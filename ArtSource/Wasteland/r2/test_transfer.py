@@ -16,6 +16,16 @@ class TransferTests(unittest.TestCase):
         self.addCleanup(model.reset)
         model.reset()
 
+    def test_organic_shells_and_pores_keep_rgb_and_emission(self):
+        verts = np.array([[(0.,0.,0.),(1.,0.,0.),(0.,1.,0.)]])
+        for key,kind,emit in (('ffe0a2',0,0),('+ffe0a2',1,1),('@ffe0a2',10,0),('@+ffe0a2',11,1)):
+            chunk = next(model.metal_mesh([('part',key,verts)]))
+            self.assertEqual(struct.unpack_from('<I',chunk,12)[0], 0xffe0a2 | emit<<24)
+            n,_,body = transfer.indexed([(key,verts)])
+            rows = np.frombuffer(body,transfer._vertex,count=n)
+            np.testing.assert_array_equal(rows['kind'],kind)
+            np.testing.assert_array_equal(rows['color'],[[255,224,162]]*3)
+
     def test_render_and_export_share_the_same_corners(self):
         with shapes.at((0,2,3), (0,0,pi/2), 2), model.part('base'):
             with shapes.at((1,0,0), (pi,0,0)), model.part('spinner', (0,1,0)):

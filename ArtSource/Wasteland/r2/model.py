@@ -20,12 +20,16 @@ _owner = ''
 
 
 def surface(key):
+    # @ selects wet chitin and @+ its breathing luminous pores (Ochre 10/11).
+    chitin = key.startswith('@')
+    if chitin:
+        key = key[1:]
     rgb = bytes.fromhex(_palette.get(key, key).lstrip('+'))
     if len(rgb) != 3:
         raise ValueError(f'Expected a six-digit pigment, got {key!r}')
     kind = (1 if key.startswith('+') or key in ('beacon','dial') else 2 if key == 'coat'
             else 3 if key == 'glass' else 4 if key in ('918c7c','464f51','ac7941') else 0)
-    return rgb, kind
+    return rgb, (10 + (kind == 1) if chitin else kind)
 
 
 def _capture(vertices, faces, color, bevel):
@@ -147,7 +151,7 @@ def metal_mesh(chunks, owners=None):
         for i in range(3):
             p = buf[:,i*4:i*4+3]
             p[:,0], p[:,1], p[:,2] = verts[:,i,0], verts[:,i,2], -verts[:,i,1]
-        buf.view('<u4')[:,3] = int.from_bytes(rgb,'big') | ((kind == 1) << 24)
+        buf.view('<u4')[:,3] = int.from_bytes(rgb,'big') | ((kind in (1, 11)) << 24)
         buf.view('<u4')[:,7] = 1 if color in _rocks else 2 if color in _wear else 0
         if owners:
             # High bits select the transform. The low two bits retain the wear class.
