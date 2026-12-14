@@ -726,6 +726,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From a fresh export walk to all eight merchant counters. Change a single recipe with the player open. Replace just that study, preserving the camera and Diver. Reject a broken replacement and keep playing. Ordinary launches keep the packed market.
 - **Tests:** Measure export through rendered player, individual edits and approach checks separately. Verify importer compatibility and capture native proof.
 
+### WLD-041 — Sculpt Forge outside and within
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-028, WLD-040
+- **Do:** Give the sleeping Forge and the swallowed route the anatomical modeling and surface definition of the new traders. Replace the rectangular jaw, repeated square tunnel ribs and uniform salvage shelves. Preserve the original creature, underwater mood, fixed simulation and discoverable way out.
+- **Files:** Wasteland recipe, model and lake presentation, tests, tools guide, handoff and ledger.
+- **Acceptance criteria:** From the lake entrance drive, swim and approach a sleeping animal. Recognise the same silhouette as the jaws part. Swim in, see the seal from behind, read a clear passage into a living chamber, discover four distinct wrecks and recover all twelve finds. Escape through the teeth. No new obstruction on the former route, duplicate rewards or dry change.
+- **Tests:** Compile and focused Unity checks, real Mac player with the long swim and normal dry proof. Inspect matched approach, waking, inner seal, throat, stomach and exit images, including at night. Keep reveal captures private.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
