@@ -3,6 +3,7 @@ import base64
 import json
 from pathlib import Path
 import re
+import sys
 
 root = Path(__file__).resolve().parents[2]
 book = root / 'docs/design/wasteland'
@@ -42,4 +43,8 @@ if __name__ == '__main__':
     notice = '\n'.join(sorted(notices))
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(page.replace('</body>',f'<!--\n{notice}\n-->\n{script}\n</body>'))
+    if '--portable' not in sys.argv:
+        sys.path.insert(0, str(root / 'tools'))
+        from review_pages import publish
+        publish(out)
     print(out, len(images), 'plates /',len(notices),'font notices /', out.stat().st_size,'bytes')

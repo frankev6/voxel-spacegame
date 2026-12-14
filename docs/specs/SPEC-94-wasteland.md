@@ -14,6 +14,8 @@
 
 ## MVP acceptance and next work
 
+**WLD-030 · 14 December.** The entire map and its content remain test fixtures only. No existing Playground content carries into the final game. Treat the proposed wider scope and loop as under owner review. Collect annotations through the [private HTML review](../08-tools.md#comments-on-private-html). Keep routine QA internal. Show one to three images when they answer the question and short clips for meaningful motion. Keep the original visual references for checking the treatment.
+
 On 12 December 2026 Frank accepted the visual quality and existing mechanics after about one hour of play. He reports Daniel played successfully for about one hour on PC. This supersedes the outstanding MVP review conditions for WLD-010, WLD-012 and WLD-019. The per-shot records, known differences and manual proof recipes remain valid reference material. No specific package hash, exact image equivalence, named expedition route result or online session follows from this report.
 
 This document records the original slice. For work deferred by §2 read [Beyond the playground](../POST-MVP.md), the [playable order](../ROADMAP.md) and the new domain specs. The historic prototype comparison and staffing notes below describe the migration.
@@ -632,7 +634,7 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Do:** Give the owner local Shift-click notes on the guide and reusable review pages. Separate test content from design, reduce capture and encoding cost, support preview budgets and evaluate Blender GPU dispatch without moving Unity to Swarm.
 - **Files:** Review tools, capture and encoding tools, field guide, worker guidance, proof, ledger and handoff.
 - **Acceptance criteria:** Open a review, Shift-click text or a diagram, save and reload. Keep the section, location and note available to the next worker. Handle failed writes without losing text. Exclude named test content from the guide. Use stills for visual reviews and short video when motion matters. Preserve full checks when needed and keep the simulation rate independent of footage.
-- **Tests:** Browser review, persistence and failure checks, guide content audit, guarded media comparison, preview tool checks and docs validation.
+- **Tests:** Browser review, persistence and failure checks, guide content audit, guarded media comparison, preview tool checks and docs validation. Compare C++ and Blender on the same art before recommending any change in the authoring workflow.
 
 ## 10. Open questions
 

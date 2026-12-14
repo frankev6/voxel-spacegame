@@ -28,13 +28,15 @@ Names in the table are example filters. Supply one per invocation. `tools/test.s
 
 ## 3. Release evidence
 
-For every gameplay change, show the behavior in the native player through ordinary input, simulation and rendering. Pair a capture with a state assertion or recorded outcome, identify staged setups and camera work, and distinguish automated checks from human judgment. Choose the rows relevant to the change. Cover the full set for a playground release.
+For gameplay changes verify the behavior in the native player through ordinary input, simulation and rendering. Pair the relevant observation with a state assertion or recorded outcome. Identify staged setups and camera work. Keep automated results and human judgments separate. Choose the rows relevant to the change. Cover the full set for a playground release.
+
+**Separate verification from delivery.** Keep routine tests, traces and diagnostic recordings with the worker. A minor fix can finish with a concise result. Show one to three stills for a new vehicle, location or material. Use a short continuous clip for a meaningful mechanic when timing or transitions matter. One run can prove several related changes. Reuse frames from that run. Preserve longer footage only where continuity is itself under test or Frank asks for it. Use [preview budgets](08-tools.md#preview-budgets) and keep working during captures.
 
 Build the candidate and run the [asset audit and player proof](08-tools.md#4-build-and-prove-the-mac-player). Record the source revision, actual app path, machine, input device, commands, logs, result files, test scope and known defects. Keep the previous verified player until replacement checks finish.
 
 | Evidence | What to establish |
 |---|---|
-| `verify-drywake.py --film` | Start on foot in the Belfry, reach Keel, drive, exit and reach Needle in one continuous shot. Keep the separately staged takeoff, tunnel and before/after rock cut distinct from the transfer. Compare the same landing from driver and chase views. |
+| `verify-drywake.py` for stills, add `--film` for timing | Start on foot in the Belfry, reach Keel, drive, exit and reach Needle in one continuous shot. Keep the separately staged takeoff, tunnel and before/after rock cut distinct from the transfer. Compare the same landing from driver and chase views. |
 | Tour and scripted drives | Verify the ten real seats and body IDs, the selected routes and recorded outcomes. Identify staged starts, scripted inputs and cuts. Inspect motion around transitions, crests, contacts and dismounts. |
 | Workshop | Check the selected mesh, snapped rotation, valid and blocked states. Compare fitted, broken and repaired views of the same socket. Verify by hand that deliberately removed parts stay off. |
 | `-drywakeWardens`, `DrywakeWardenTests` and `DrywakeWardenInputTests` | Check the ordinary driver controls, visible response, defeat and reset. Confirm free play and the safe yard remain available. |
@@ -53,7 +55,7 @@ Copy this short record into the ledger log or link to it from there. Keep the fi
 | Candidate | Source hash, dirty paths if any, platform, Editor revision, app path |
 | Reproduction | Original input sequence, camera and weather, setup, staging and any skipped travel |
 | Checks | Commands, exit status, named test filters, fresh XML counts including skips, log and outcome files |
-| Evidence | Build link, stills or movie with relevant timestamps, state changes at the same ticks, baseline and recapture |
+| Evidence | Tested build and state changes at the same ticks. Include relevant stills or timestamps when needed, with the baseline for a comparison. |
 | Assessment | Visible improvement, outstanding defect, remaining human checks and who made each decision |
 
 ## 4. Definition of Done (every task)

@@ -2,6 +2,8 @@
 
 [Illustrated field guide](design/wasteland/field-guide/index.html) · [Implementation brief](POST-MVP.md) · [Ledger](LEDGER.md) · [Current player](specs/SPEC-94-wasteland.md) · [Expedition field test](QA-EXPEDITION.md)
 
+> **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
+
 ## Accepted starting point
 
 Frank accepted the solo MVP’s visuals and existing mechanics on 12 December 2026 after roughly one hour of play. Daniel’s reported hour of successful PC play closes the first Windows drive. Preserve the shipped experience. The inland sea’s three [named manual routes](QA-PLAYGROUND.md#inland-sea) retain separate review notes. Treat the existing comparisons as regression evidence.

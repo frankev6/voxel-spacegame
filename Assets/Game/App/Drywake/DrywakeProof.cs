@@ -10,22 +10,28 @@ namespace Game.App.Drywake
     {
         readonly string folder;
         readonly bool film;
+        internal readonly int Width, Height, StepsPerFrame;
         int frame, state, seconds;
         bool exchange, crossed, secondLens, resetForRun;
         float air;
         internal bool Hide => frame>2;
         internal bool Hidden;
-        DrywakeProof(string path,bool video)
+        DrywakeProof(string path,string[] args)
         {
             folder=path;
-            film=video;
+            film=Array.IndexOf(args,"-drywakeFilm")>=0;
+            bool draft=Array.IndexOf(args,"-drywakeDraft")>=0;
+            bool review=!film && Array.IndexOf(args,"-drywakeReview")>=0;
+            Width=draft ? 960 : review ? 1920 : 1280;
+            Height=Width*9/16;
+            StepsPerFrame=film && Array.IndexOf(args,"-drywakeFilm15")<0 ? 2 : 4;
             Directory.CreateDirectory(folder);
             Application.runInBackground=true;
         }
         internal static DrywakeProof Begin(string[] args)
         {
             int i=Array.IndexOf(args,"-drywakeProof");
-            return i>=0 && i+1<args.Length ? new DrywakeProof(args[i+1],Array.IndexOf(args,"-drywakeFilm")>=0) : null;
+            return i>=0 && i+1<args.Length ? new DrywakeProof(args[i+1],args) : null;
         }
 
         internal void RunStep(Valley valley,ref float yaw,ref float pitch,ref bool first)
@@ -56,7 +62,7 @@ namespace Game.App.Drywake
             if (frame==2) Snap("start");
             if (frame==6) Snap("yard");
             if (frame<10) return;
-            for (int j=0;j<(film?2:4);j++)
+            for (int j=0;j<StepsPerFrame;j++)
             {
                 seconds++;
                 var input=new DriveInput();

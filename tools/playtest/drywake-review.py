@@ -7,6 +7,7 @@ import pathlib
 import shutil
 import struct
 import subprocess
+import sys
 
 root = pathlib.Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -24,6 +25,7 @@ parser.add_argument('--freight',type=pathlib.Path)
 parser.add_argument('--bowl',type=pathlib.Path)
 parser.add_argument('--gorge',type=pathlib.Path)
 parser.add_argument('--finds',type=pathlib.Path)
+parser.add_argument('--portable',action='store_true',help='Exclude private review controls')
 args = parser.parse_args()
 out = args.out.resolve()
 (out / 'approved').mkdir(parents=True,exist_ok=True)
@@ -152,4 +154,8 @@ if args.tour:
         shutil.copyfile(args.tour/(name+'.png'),out/('tour-'+name+'.png'))
     html=html.replace('id="tour" hidden','id="tour"')
 (out/'index.html').write_text(html)
+if not args.portable:
+    sys.path.insert(0, str(root / 'tools'))
+    from review_pages import publish
+    publish(out / 'index.html', standalone=False)
 print(out/'index.html')

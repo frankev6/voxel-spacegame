@@ -8,6 +8,8 @@ Look out from the Belfry and choose a place you cannot explain. Fit one working 
 
 The first proposed test gives you one scarred pad. It can raise the workshop lift or help your loaded axle over a ridge. Leave either choice in place. The best evidence that this works is a player preparing a second expedition without being assigned one. [See the illustrated guide](design/wasteland/field-guide/index.html) and [chapter proposal](specs/SPEC-35-progression.md#54-early-chapter-called-the-last-share).
 
+> **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
+
 ## What to protect
 
 - **The player has a body.** Walk, jump, fly with the pack, build from your own eye line, take a seat, or eject at speed. A moving vehicle keeps its momentum and its damage. The local player controls one vehicle at a time.

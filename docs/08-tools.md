@@ -93,7 +93,7 @@ Set `app` to the reported destination. The following example uses the default.
 app="$PWD/Builds/Unity/Drywake.app"
 python3 tools/guard-drywake.py --log "$run/proof.log" --timeout 240 \
   --watch "$run/proof/player.log" --watch "$run/proof" \
-  -- python3 tools/verify-drywake.py --app "$app" --output "$run/proof" --film &
+  -- python3 tools/verify-drywake.py --app "$app" --output "$run/proof" --draft --stills yard flight driver &
 ```
 
 [The verifier](../tools/verify-drywake.py) allows 90 seconds for stills or 210 with `--film`. It checks player exit, errors, `result.txt` and twelve named captures. Inspect `ticks.txt`, transitions and frame continuity too. Use a fresh folder per capture.
@@ -126,9 +126,33 @@ python3 tools/guard-drywake.py --log "$run/workshop.log" \
   -drywakePreview "$run/workshop" &
 ```
 
-For six matched views use `-drywakeStudy`. Add `-drywakeFilm` in a separate run for parked and moving transitions. Use `-drywakeTour` for the ten seats and its route switches for individual drives. Leave several GB free for long sequences. Encode consecutive PNGs with `swift tools/drywake-film.swift "$run/proof" frame` under the guard. The encoder writes a silent 30 fps H.264 movie. Inspect ordering and missing frames before encoding. [The review builder](../tools/playtest/drywake-review.py) can reuse existing movies, so keep each candidate’s inputs separate.
+For six matched views use `-drywakeStudy`. Add `-drywakeFilm` in a separate run for parked and moving transitions. Use `-drywakeTour` for the ten seats and its route switches for individual drives. Leave several GB free for long sequences. Encode consecutive PNGs with `swift tools/drywake-film.swift "$run/proof" frame` under the guard. The encoder writes a silent H.264 movie at the rate in the matching `.fps` file. Other sequences default to 30 fps. For other rates append the recorded value such as `12`, `12.5` or `15000/1001`. Never change playback speed to save capture time. Inspect ordering and missing frames before encoding. [The review builder](../tools/playtest/drywake-review.py) can reuse existing movies, so keep each candidate’s inputs separate.
 
 For intentional geometry changes, add `--bake` to the build command. Set `BLENDER` to the executable if it differs from `/Applications/Blender.app/Contents/MacOS/Blender`. The script runs [geometry.py](../ArtSource/Wasteland/r2/geometry.py) and [unity_bake.py](../ArtSource/Wasteland/r2/unity_bake.py). Inspect `Logs/drywake/art.log` and review the tracked `Art.bytes` change. Recheck the result in the normal player against [the approved plates](design/wasteland/approved/README.md).
+
+### Preview budgets
+
+Pick the cheapest check that answers the question. Keep routine test evidence local. For a visual review send one to three useful images. Use video when a meaningful action needs motion. Aim for one short continuous example with enough lead-in and recovery to see control. Check repeated actions or long routes privately when required.
+
+| Question | First choice |
+|---|---|
+| Shape, camera, blocking | Blender draft, at most 960 × 540 and four samples. Go smaller for silhouettes. Use a single process for up to three frames. |
+| Colour, finish, small fittings | Inspect a crop at native detail or request a review still up to 1920 × 1080. Use full reference resolution for matched parity checks. |
+| Game behaviour | Run the focused test. Use `verify-drywake.py --draft` for a 960 × 540 pass. The default is 1280 × 720. Use `--review` for 1080p stills. |
+| Motion | Add `--film --fps 15` for the seat sequence. Choose 30 when contacts, fast turns or flicker need it. Keep 60 Hz simulation. Use a real-time check for responsiveness. |
+
+The verifier retains twelve internal plates. `--stills yard flight driver` selects up to three after a pass in a fresh `share/` folder. The flag selects output, without skipping the other tests. It validates dimensions and film numbering and checks the film duration against the tick trace. Use a player built with WLD-030 or later. The scripted transfer has nine setup frames at either rate. Guarded tests found the same 5.93 seconds of action at both rates. Halving the rate saved 47.6% in sequence PNG bytes. The fixed-bitrate MP4 grew 3.3% with the longer setup.
+
+The [Blender preview worker](../tools/drywake-blender-preview.py) uses the saved camera, aspect and compositor. It leaves the original file intact. Use a packed scene, a fresh output folder and the exact Blender release. Run in the background.
+
+```sh
+python3 tools/guard-drywake.py --log "$run/draft.log" --watch "$run/stills" -- \
+  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec \
+  --python-exit-code 1 -P tools/drywake-blender-preview.py -- --scene "$scene" \
+  --backend METAL --mode draft --out "$run/stills" &
+```
+
+For variants use `--frames 1,12,24`. Use `--mode review` for up to eight samples. For motion try `--mode motion --frames 1:48` on a 24 fps timeline. Default sampling gives 12 fps there, with a 720p ceiling. Read the completed `manifest.json` for original frame numbers, checksums, device and playback rate. Verify before encoding and pass that rate to Swift. Reuse stills and encode once, after selection. Try a cached scene first for repeated camera changes. Keep raw files until verification. Prefer short event windows, sparse inspection frames and state traces to encoding a full route for a small change.
 
 ### Check render hardware
 
@@ -140,7 +164,27 @@ python3 tools/guard-drywake.py --log "$run/probe.log" --timeout 600 --stall 300 
   --python-exit-code 1 --python tools/drywake-render-probe.py -- METAL --quick &
 ```
 
-Read the final `DRYWAKE_PROBE` record and guard exit. Omit `--quick` for four frames at reference resolution. Keep the first-frame and warm times separate. Compare actual artwork only with matching Blender builds, inputs, cameras and compositor, counting transfer and verification. The probe is a diagnostic. The proposed Swarm GPU scheduler remains future work.
+Read the final `DRYWAKE_PROBE` record and guard exit. Omit `--quick` for four frames at reference resolution. Keep the first-frame and warm times separate. Compare actual artwork only with matching Blender builds, inputs, cameras and compositor, counting transfer and verification. The probe is a diagnostic. The [Swarm client](../tools/drywake-swarm.py) dispatches Blender jobs only. Use `--plan` for a dry run or `--probe` to submit a pair of small factory jobs. Use Newton Ops status, wait and logs with the returned IDs. A submission is not a completed render. Reconcile uncertain submissions before retrying.
+
+```sh
+python3 tools/drywake-swarm.py --plan --mac "$scene" "$run/mac" \
+  --windows 'D:/Previews/other.blend' 'D:/Previews/out-03' --mode draft
+```
+
+Remove `--plan` to dispatch only once both paths are staged on the named hosts. Either host may be omitted. This uses Newton's host-folder mode. Keep `--cwd` at `/` or `~` and pass Windows paths as Blender arguments. A drive-letter cwd can trigger a repository copy. The PC and WSL alias share a GPU. Send only one job per physical GPU. The PC reported Blender 5.1.0 and the Mac 5.2.2. Keep 5.2.2 scenes local until versions match. The launcher has no asset transfer, file return, cross-job reservation or automatic scheduling. Collect the manifest and outputs on each host. Count scene preparation and return in any speed claim. Keep Unity, game builds and tests out of Swarm.
+
+### Lightweight rendering experiment
+
+On 14 December 2026 we tested the Metal path from [C++ Motion Guide](https://github.com/cth9191/cpp-motion-guide/blob/main/engine/metal.mm) on the M5 Pro. Compare the [triangle format](https://github.com/cth9191/cpp-motion-guide/blob/main/engine/api.hpp), [shading](https://github.com/cth9191/cpp-motion-guide/blob/main/engine/preview.metal) and [Windows implementation](https://github.com/cth9191/cpp-motion-guide/blob/main/engine/renderer.cpp) before considering adoption. Its [published timing study](https://github.com/cth9191/cpp-motion-guide/blob/main/BENCHMARK.md) used a different Windows machine and EEVEE. The trial stays outside production. The private comparison, MIT notice, temporary sources, instructions and logs are under `~/Documents/Drywake/Renderer Study WLD-030`.
+
+| Daylight composition at 768 × 450 | Evaluated triangles | Blender launch and mesh export | Tuned Metal launch to PNG, cached mesh, median of three | Blender launch to exit, four Cycles samples and compositor |
+|---|---:|---:|---:|---:|
+| Parked | 988,282 | 1.3 s | 0.098 s | 3.0 s |
+| Moving camera composition, still | 1,645,838 | 1.5 s | 0.104 s | 5.3 s |
+
+These are small local trials. Count export each time geometry changes. A changed shader took 0.637 s on its first launch. Exclude executable compilation and authoring from both timing claims. Keep the scene source in Blender. A cached viewer could be useful for camera, pose, block layout and paint variants. The adapted pass used depth outlines, contact shading, one shadow map, grain and procedural sky. With unchanged settings the wider shot lost the arch shadow, atmospheric depth and glow. Continue using Blender and in-game comparisons to approve finishes.
+
+Before adopting a viewer, test repeated edits and whole-shot throughput against warm Blender and an in-engine preview. Reuse one geometry and surface description. Cache static mesh data on the device, instance repeated cells and stream transforms. Check frame consistency and visibility under multiple lighting states. Measure upload, GPU time, readback, encoding and delivery separately. The experimental shader is Metal only. The 3060 would need an equivalent D3D path and matched output checks. Keep camera scrubbing local and distribute independent expensive shots only if doing so improves measured completion time.
 
 ## 6. Documentation
 
@@ -148,6 +192,14 @@ The lead runs `tools/ledger-sync.py` to refresh task metadata, readiness and cou
 
 ### Export the illustrated guide
 
-[The source page](design/wasteland/field-guide/index.html) reads a [task snapshot](design/wasteland/field-guide/ledger.js) generated from the active specs and ledger. `python3 tools/drywake-field-guide.py` checks that snapshot. After intentional roadmap changes review the prose and diagrams, run with `--refresh`, then inspect the diff. Use `--output "$run/Field Guide.html"` to embed the images, type licences and cards. Add `--exchange "$run/proof/frame.mp4"` only for the checked Keel-to-Needle film from this candidate. Verify the embedded clip against the original. Keep private builds and films outside the source tree.
+[The source page](design/wasteland/field-guide/index.html) reads a [task snapshot](design/wasteland/field-guide/ledger.js). `python3 tools/drywake-field-guide.py` verifies its dependencies and excludes named fixtures. After intentional changes check the prose and diagrams, use `--refresh` and review the diff. For the private edition use `--output "$HOME/Documents/Drywake/Field Guide WLD-029/Drywake - The Second Trip.html"`. Use `--portable` with a separate path to share a copy without access to comments.
+
+### Comments on private HTML
+
+Every private owner review gets [the shared overlay](../tools/review-pins.js). The field guide, both portable art books and the player review builder include it automatically. For any other HTML, call `review_pages.publish(output)` at the end of export or run `python3 tools/review_pages.py publish "/absolute/path/to/page.html"`. Use only trusted, local, self-authored pages. Register the exported copy outside Git. Keep the original source clean. Bind each review to a stable path and give sections and cards stable IDs. A republish keeps the key and sidecar. Use `standalone=False` and the original file link for pages with relative media. The loopback page serves single files only.
+
+Shift-click any spot or choose **Comments → Pick a spot**. Save with the button or Command/Ctrl + Enter. Esc keeps a draft. The badge confirms disk writes. A failed connection leaves an unsynced note in available browser storage. Reconnect in the same tab and use Refresh. Export backs up pending notes. Conflicting edits preserve the earlier revision. After a restart use `python3 tools/review_pages.py start`. No login service is installed.
+
+The listener uses 127.0.0.1 port 52673. The registry lives under `~/Library/Application Support/Drywake Reviews`. Each private HTML file embeds its own access key. Keep these files and notes private. The first saved note creates `<page stem>.comments.json` beside the HTML. Run `python3 tools/review_pages.py list`, then `python3 tools/review_pages.py notes guide` for saved text, topic, quote, target, coordinates, date and revision. Treat the feedback as review input. Reconcile it with Frank before changing a disputed design. Leave the original notes intact.
 
 Preflight the native toolchain before committing to a player demonstration. Flag a failed license or missing target promptly. Preserve the current working player while resolving it. Record the source revision, check filters and native route with each handoff. Keep raw frames until the movie and delivery copy pass verification. Review cleanup candidates separately from the last working build, local commits and original studies.

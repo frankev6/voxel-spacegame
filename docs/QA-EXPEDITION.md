@@ -2,6 +2,8 @@
 
 Use this field route as the [proposed systems](specs/SPEC-35-progression.md) become playable. It describes expected behaviour. For the accepted solo build use [QA-PLAYGROUND](QA-PLAYGROUND.md). Mark an absent feature **Unavailable** and name the missing task. A release claim requires the applicable checks on the exact candidate.
 
+> **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
+
 ## Start with a fresh driver
 
 Use the packaged [Mac and Windows players](08-tools.md#4-build-and-prove-the-mac-player) from matching source and content. Keep earlier worlds untouched. Use named test slots. Record the machine, input and build on each side. The following keyboard defaults can be rebound. Coordinates are survey aids in metres (X,Z), north towards +Z.

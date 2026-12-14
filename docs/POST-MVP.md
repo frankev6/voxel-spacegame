@@ -2,6 +2,8 @@
 
 **Implementation brief · WLD-023 and WLD-024 · 12 December 2026**
 
+**Scope under review · WLD-030.** Frank is revising the loop and cutting mechanics. Treat the plans below as proposals. All current Playground content is for testing. Consult the [review notes](08-tools.md#comments-on-private-html) before changing scope.
+
 Build a game where the most memorable part of a car is the story of how you got it home. Start with the wheel you made. End the first chapter with a scarred lift pad you can recognise both under that car and on the workshop hoist.
 
 [Order of work](ROADMAP.md) · [Task status](LEDGER.md) · [Current application](01-architecture.md) · [Field test](QA-EXPEDITION.md) · [Working agreements](04-workflow.md)
@@ -19,7 +21,7 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 1. Open the [handoff](HANDOFF.md) and read the [numbered guides](README.md). In the [ledger](LEDGER.md) look up the exact task, its direct predecessors and outstanding questions. Task order is given by the dependency graph. M4 is a compatibility bucket. A ready flag alone never adopts a proposal as an accepted API.
 2. Read sections 1–5 of the domain spec for the player promise, scope, decisions, data and flow. Sections 6–8 locate ownership, failure policy and resource bounds. Section 9 has independently claimable cards. Check sections 10–11 for assumptions and proof. Work on one card. Label code paths and measurements that do not yet exist as planned.
 3. Start with the named live files and one failing fixture. For each risk write down what an actual player does, the expected state before and after, the refusal path and what should remain unchanged. Check the visible consequence on an ordinary build. A debug spawn may shorten setup only if disclosed.
-4. Run the relevant focused checks and native steps under the [single Editor schedule](ORCHESTRATION.md). Preserve a clean controls recording, state trace, short uncut gameplay and an exact build ID. Follow [testing](05-testing.md) for broader integration, headless limitations and performance policy. Update the ledger and handoff with actual observations.
+4. Run the relevant focused checks and native steps under the [single Editor schedule](ORCHESTRATION.md). Record the controls, state trace and exact build ID. Capture short uncut gameplay when timing is under test. Follow [testing](05-testing.md) for broader integration, headless limitations and performance policy. Update the ledger and handoff with actual observations.
 5. The first three parallel assignments are RIG-001 for layouts and binding, DUO-001 for actor authority and UXD-001 for the player’s input states. The lead owns the integration decision. Before touching the same file, agree on one writer. A blocked writer can still exercise the named fixtures in an independent test file.
 
 ## Implementation map

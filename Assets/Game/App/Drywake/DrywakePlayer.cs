@@ -148,7 +148,7 @@ namespace Game.App.Drywake
         {
             if (!Capturing) return true;
             bool stills=study!=null && !study.Movie;
-            int width=stills?2048:1280, height=stills?1200:720;
+            int width=proof?.Width ?? (stills?2048:1280), height=proof?.Height ?? (stills?1200:720);
             if (Screen.width==width && Screen.height==height && !Screen.fullScreen) return true;
             if (waitFrames++%60==0) Screen.SetResolution(width,height,FullScreenMode.Windowed);
             if (waitFrames>480) Application.Quit(3);

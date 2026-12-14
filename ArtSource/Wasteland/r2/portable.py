@@ -3,6 +3,7 @@ import base64
 import json
 from pathlib import Path
 import re
+import sys
 
 from run import root, out
 book = out.parent
@@ -49,4 +50,8 @@ if __name__=='__main__':
     notice='\n'.join(sorted(notices))
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(page.replace('</body>',f'<!--\n{notice}\n-->\n{script}\n</body>'))
+    if '--portable' not in sys.argv:
+        sys.path.insert(0, str(root / 'tools'))
+        from review_pages import publish
+        publish(target)
     print(target, len(images), 'plates /',len(notices),'font notices /', target.stat().st_size,'bytes')

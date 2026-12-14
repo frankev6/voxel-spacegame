@@ -22,6 +22,10 @@ Give each agent the user’s current request, claimed task and acceptance checks
 4. Check the guard result, Editor log, selected cases and fresh output. After a timeout or cancellation, verify the batch Editor has exited or the live Editor has finished its request. The shell lock cannot cancel a request already sent to a live Editor.
 5. Release the freeze explicitly once all Editor jobs have finished. A standalone player runs from its own build. Keep that build stable and label its captures with the source commit while development continues.
 
+## Share one review run
+
+The lead chooses one case that exercises the integrated work. Record a state trace and pick up to three views. Add a short clip when the change depends on timing or transitions. Workers retain focused checks and report faults immediately. Avoid separate films for each worker or fixture. Keep Unity builds, tests and captures local. Newton Swarm support in this project is limited to Blender GPU work. Every private HTML review gets the [shared comment controls](08-tools.md#comments-on-private-html).
+
 ## Handoff
 
 Each worker reports the changed paths, local commit or uncommitted scope, interface changes, test names, checks actually run, evidence paths, remaining concerns and freeze state. Report engine blockers as soon as they appear. The lead checks the combined behavior against the request, reconciles overlaps, runs [the relevant checks](05-testing.md) and updates the ledger and handoff. A delivery awaiting integration still needs validation. If a job is in flight, leave the PID, log, deadline, freeze state and next decision for whoever resumes.

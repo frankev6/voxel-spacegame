@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drywake · The second trip — Expedition field guide</title>
+<title>Drywake · Mechanics under review</title>
 <style>
 @font-face{font-family:Inter;src:url("../../../../Assets/Game/UI/Theme/Fonts/Inter/FNT_Inter-Regular.ttf")}
 @font-face{font-family:Inter;src:url("../../../../Assets/Game/UI/Theme/Fonts/Inter/FNT_Inter-SemiBold.ttf");font-weight:600 950}
@@ -36,7 +36,7 @@ nav a:hover,nav .here{color:#ff996c}
 .hero p{max-width:34ch;color:#d4dfe3;margin:24px 0;font-size:clamp(17px,1.37vw,21px)}
 .hero h1{margin-top:20px}.hero h1 span,.flare{color:#ff7544}
 .hero article{padding-right:24px}.hero figure{position:relative}
-.hero img{aspect-ratio:2048/1200;object-fit:cover}
+
 .hero figcaption,.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 button,.button,select,input{cursor:pointer;color:inherit;font:inherit;background:transparent;border:1px solid var(--rule);padding:12px 16px;border-radius:4px}
 button,.button,select{font:13px/1.35 var(--mono);text-transform:none;letter-spacing:0}
@@ -68,7 +68,7 @@ section{padding:clamp(54px,6vw,94px) 0}section+section{border-top:1px solid var(
 .strip{display:flex;align-items:center;gap:12px;margin:18px 0}
 .strip span{height:9px;background:var(--rule);flex:1}.strip i{display:block;height:100%;background:var(--teal)}
 .strip strong{font:15px var(--mono);width:9ch;text-align:right}.strip b{font-size:14px;width:10ch}
-.photo img{aspect-ratio:16/9;object-fit:cover}
+
 kbd,.chip,.badge{border-radius:3px;font:13px var(--mono);background:#eee7d8;color:var(--ink);padding:3px 7px;white-space:nowrap}
 .chip,.badge{font-size:11px;letter-spacing:.035em;text-transform:uppercase;display:inline-block}
 .badge{background:#d9f1e8;color:#135d58}.idea{background:#ffdfbe;color:#8b330d}.grey{background:#e0e5e6;color:#435363}
@@ -79,10 +79,10 @@ output{color:var(--teal);padding:8px}
 .atlas{gap:0 3vw}.atlas article{border-top:1px solid var(--rule);padding:22px 0 18px}
 .atlas h3{font-size:24px;letter-spacing:-.035em;margin:0 0 12px}.atlas p{margin:0 0 10px}
 .atlas .between{margin-bottom:12px}.atlas a{font:12px var(--mono);color:var(--teal)}
-.screen{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.screen img{aspect-ratio:1.4;object-fit:cover}.inset{background:#233945;border-left:3px solid var(--sea);padding:18px 20px;margin:16px 0}
+
+.inset{background:#233945;border-left:3px solid var(--sea);padding:18px 20px;margin:16px 0}
 .night .badge{background:#a7edde}.night p{color:#d0dce0}
-.darkshot{align-self:center}.night a{color:var(--sea)}.night .button{color:#102130}
+.night a{color:var(--sea)}.night .button{color:#102130}
 details{border-top:1px solid var(--rule);padding:0 0 4px}
 summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:15px 0;list-style:none;line-height:1.35;font-weight:600}
 summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-left:auto;font:21px var(--mono)}
@@ -98,11 +98,12 @@ td:first-child{font-weight:600}td:last-child,th:last-child{padding-right:0}
 .bar{display:grid;align-items:center;grid-template-columns:9ch 1fr 6ch;gap:15px;font:13px var(--mono);margin:12px 0}
 .bar i{background:var(--sea);height:12px;min-width:6px}
 #work details .chip{margin:0 10px 12px 0}#work details a{font:13px var(--mono);color:var(--teal);display:inline-block;margin-right:12px}
+.atlas article:target{box-shadow:inset 0 3px var(--orange)}
 #work details:target{border-left:4px solid var(--orange);padding-left:14px}
 footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 [hidden]{display:none!important}
 @media(max-width:1030px){.road{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:42% 58%}.hero p{font-size:16px}.hero .action{gap:12px}.hero figcaption{gap:6px}.hero .switch button{font-size:12px;padding:6px 9px}nav div{gap:18px}.ribbon div{padding-right:18px}.wrap{width:92%}.three{gap:16px}}
-@media(max-width:800px){:root{scroll-padding-top:66px}nav{gap:12px;min-height:56px}nav .brand{padding:0;font-size:18px}nav div{display:none}nav select{display:block;max-width:55%;color:var(--cream);background:var(--ink);padding:8px 10px;border-color:#ffffff50}nav a{padding:10px 0}.hero,.cols,.split,.diagram,.three,.atlas{grid-template-columns:1fr}.hero{gap:30px}.hero h1{font-size:clamp(56px,12vw,92px)}.hero h1 br{display:none}.hero h1 span:before{content:" "}.hero p{max-width:50ch;margin:18px 0}.hero article{padding:0}.ribbon{grid-template-columns:1fr;gap:15px;padding:20px 0 30px}.ribbon div{padding:0}.ribbon strong{display:inline;margin-right:5px}.road{grid-template-columns:1fr 1fr}body{font-size:16px}.three{gap:22px}.wrap{width:90%}.bar{gap:6px}.screen{gap:10px}.controls input{width:100%}.controls select{flex:1}td,th{font-size:13px;overflow-wrap:anywhere}#added table,#added tbody,#added tr,#added td{display:block}#added td{width:auto!important;border:0;padding:5px 0}#added tr{padding:14px 0;border-top:1px solid var(--rule)}#added thead{display:none}#added td:nth-child(2):before{content:"Requested · ";font-weight:600}#added td:nth-child(3):before{content:"Proposed · ";font-weight:600;color:var(--rust)}.badge,.chip{white-space:normal}summary{font-size:15px}.switch{gap:4px}.switch button{padding:9px 10px}}
+@media(max-width:800px){:root{scroll-padding-top:66px}nav{gap:12px;min-height:56px}nav .brand{padding:0;font-size:18px}nav div{display:none}nav select{display:block;max-width:55%;color:var(--cream);background:var(--ink);padding:8px 10px;border-color:#ffffff50}nav a{padding:10px 0}.hero,.cols,.split,.diagram,.three,.atlas{grid-template-columns:1fr}.hero{gap:30px}.hero h1{font-size:clamp(56px,12vw,92px)}.hero h1 br{display:none}.hero h1 span:before{content:" "}.hero p{max-width:50ch;margin:18px 0}.hero article{padding:0}.ribbon{grid-template-columns:1fr;gap:15px;padding:20px 0 30px}.ribbon div{padding:0}.ribbon strong{display:inline;margin-right:5px}.road{grid-template-columns:1fr 1fr}body{font-size:16px}.three{gap:22px}.wrap{width:90%}.bar{gap:6px}.controls input{width:100%}.controls select{flex:1}td,th{font-size:13px;overflow-wrap:anywhere}#added table,#added tbody,#added tr,#added td{display:block}#added td{width:auto!important;border:0;padding:5px 0}#added tr{padding:14px 0;border-top:1px solid var(--rule)}#added thead{display:none}#added td:nth-child(2):before{content:"Requested · ";font-weight:600}#added td:nth-child(3):before{content:"Proposed · ";font-weight:600;color:var(--rust)}.badge,.chip{white-space:normal}summary{font-size:15px}.switch{gap:4px}.switch button{padding:9px 10px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media print{header,.action,.switch,.controls,video,footer details{display:none!important}section{padding:22px 0}.night,.night p,.night small,.diagram,.night .meta,.night .tag,.night a,.inset{background:white!important;color:#13232c!important}.diagram svg{background:#1b3442}.atlas article,figure,tr,details{break-inside:avoid}.wrap{width:100%}.hero h1{font-size:58px}body{font-size:13px}}
 </style>
@@ -115,28 +116,61 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <main>
 <div class="night"><div class="wrap">
 <div class="hero"><article>
-<div class="tag">Expedition &nbsp;/&nbsp; Field guide 029</div>
-<h1>The second<br><span>trip.</span></h1>
-<p>The first time you cross the ridge, you see a stranded ferry. The second time, a piece of it is holding up your rear axle. Where do you go now?</p>
+<div class="tag">Design review &nbsp; / &nbsp; 030</div>
+<h1>The next<br><span>trip.</span></h1>
+<p>What if the most exciting thing about finding a part was deciding where it goes? Try one idea for the return journey, then weigh in on the mechanics behind it.</p>
 <div class="action"><a class="button" href="#trip">Try the first choice ↘</a><a href="#mechanics">Browse mechanics</a></div>
 </article>
 <figure>
-<img id="time" alt="The Diver beside Keel with a rock arch behind them in the native Unity player" src="../playground/keel.png">
-<figcaption><span>Unity player &nbsp; / &nbsp; Keel + Diver</span><div class="switch" id="phases" aria-label="View the same scene over time"><button aria-pressed="true">Day</button><button aria-pressed="false">Dusk</button><button aria-pressed="false">Night</button></div></figcaption>
+<svg viewBox="0 0 720 440" role="img" aria-label="Exploded view of a reusable module. Lift the orange component clear of the frame, fit it to another mount and lock it in place.">
+<defs>
+<pattern id="layout" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#85dbcf" opacity=".115"/></pattern>
+<linearGradient id="plate"><stop stop-color="#e1ffef"/><stop offset="1" stop-color="#70b3b6"/></linearGradient>
+<g id="shell" stroke="#142431" stroke-width="2.5" stroke-linejoin="round">
+<path d="M-164 0L0 82 164 0V32L0 114 -164 32Z" fill="#3b6572"/>
+<path d="M0 82L164 0V32L0 114Z" fill="#244652"/>
+<path d="M-164 0L0 -82 164 0 0 82Z M-96 0L0 -48 96 0 0 48Z" fill-rule="evenodd" fill="url(#plate)"/>
+<path d="M-96 0L0 48 96 0 0 -48Z" fill="#172e3b"/>
+<path d="M-96 0L0 -48 96 0 68 14 0 -20 -68 14Z" fill="#2f5560"/>
+<path d="M-134 25L-38 73M24 80L132 26" stroke="#9be4d4" stroke-width="6" stroke-dasharray="5 8"/>
+<path d="M-132 0H-124M124 0H132M-4 -64H4M-4 64H4" stroke-linecap="round" stroke-width="7"/>
+</g>
+</defs>
+<rect width="720" height="440" rx="6" fill="url(#layout)"/>
+<g transform="translate(360 0)">
+<path d="M-238 278L0 159 238 278 0 397Z" stroke="#93dcd2" stroke-dasharray="4 8" fill="none"/>
+<use href="#shell" y="278"/>
+<path d="M-144 117V275M144 117V275M0 191V346" stroke="#a6e8d9" stroke-dasharray="6 6" stroke-width="2"/>
+<g stroke="#142431" stroke-width="3" stroke-linejoin="round">
+<path d="M-144 116L0 188 144 116V165L0 237 -144 165Z" fill="#ff5c28"/>
+<path d="M0 188L144 116V165L0 237Z" fill="#b43f26"/>
+<path d="M-144 116L0 44 144 116 0 188Z" fill="#ff955f"/>
+<path d="M-105 116L0 64 105 116 0 168Z" fill="#ff632e"/>
+<path d="M-61 116L0 86 61 116 0 146Z" fill="#293f48"/>
+<path d="M-34 116L0 99 34 116 0 133Z" fill="#ffefbd"/>
+<path d="M-120 151L-24 199M24 199L120 151" stroke-width="14" stroke-dasharray="8 5"/>
+<path d="M-96 53V97L-60 115V71ZM96 53V97L60 115V71Z" fill="#4c8186"/>
+<path d="M-96 53L-78 44 -42 62 -60 71ZM96 53L78 44 42 62 60 71Z" fill="#c2f9db"/>
+</g></g>
+<g stroke="#a6e8d9" fill="none" stroke-width="1.7"><path d="M25 58H170L236 91M695 179H560L490 149M25 353H126L201 314"/><path d="M535 115V264M528 254L535 264 542 254" stroke="#ff7544" stroke-width="3"/></g>
+<g fill="#e4f2e7" style="font:15px Jet"><text x="25" y="48">01 / RELEASE</text><text x="695" y="169" text-anchor="end">02 / MOVE</text><text x="25" y="343">03 / FIT</text></g>
+</svg>
+<figcaption><span>Reusable hardware &nbsp; / &nbsp; Concept diagram</span><span>01 — 03</span></figcaption>
 </figure></div>
-<div class="ribbon"><div><strong>Playable now</strong>Solo Playground, ten machines at the Belfry, Lantern at the lake and a journey inside Forge.</div><div><strong>Changed in this build</strong>One dry pace. No climbing. A nearby driver seat gets priority on an empty ride.</div><div><strong>On the drawing board</strong>Expedition, shared building, physical salvage and the first chapter. The 13 plans still contain choices.</div></div>
+<div class="ribbon"><div><strong>Working rules</strong>One pace on foot. Jump or fly to gain height. Take the wheel if the driver seat is close and free on an empty vehicle.</div><div><strong>Open for review</strong>49 candidate mechanics, from holding an object to building with a friend. Each can be kept, changed or cut.</div><div><strong>Open question</strong>Should a successful trip change what you can build, where you can go, or both? The loop below is a proposal.</div></div>
+
 </div></div>
 <section id="trip"><div class="wrap">
 <div class="tag">01 &nbsp; / &nbsp; Proposed game loop</div>
 <h2>What makes you turn back?</h2>
 <p class="lead">Give the player a reason to care about the way home. The empty carrier clears a shelf on the way out. Loaded with a fragile part, you can hear the rear suspension bottom out. That shortcut you opened on foot suddenly matters.</p>
 <div class="road" id="route">
-<div><b>01 / See</b><h4>A place</h4><p>A torn cable disappears into a sandbank. The ferry’s broken rail looks like the empty one in the yard.</p></div>
+<div><b>01 / See</b><h4>A lead</h4><p>Spot a heavy load moving through a gap your own vehicle barely clears. How is it staying level?</p></div>
 <div><b>02 / Fit</b><h4>One rig</h4><p>Leave space for the find. Take a winch if you expect to pull it out of the cut. A narrow bike makes a better scout.</p></div>
-<div><b>03 / Learn</b><h4>Get out</h4><p>Walk under the stern. Trace the rail to two clips. Release them carefully or cut the support and risk the fall.</p></div>
-<div><b>04 / Return</b><h4>44 kg more</h4><p>Back the rack to the rail. Bring the same scarred part over rough ground. If it spills, get out and find it.</p></div>
+<div><b>03 / Learn</b><h4>Get close</h4><p>Board moving freight or trade for a matching part. Check where it connects before deciding how to move it.</p></div>
+<div><b>04 / Return</b><h4>More weight</h4><p>Latch the part to your rack. Take a longer, safer route or risk the short way over uneven ground.</p></div>
 <div><b>05 / Decide</b><h4>One socket</h4><p>Raise the workshop hoist or fit the part beneath the rear axle. Whichever you choose leaves the other socket empty.</p></div>
-<div><b>06 / Notice</b><h4>A new lead</h4><p>Spot that clamp on passing freight or follow the broken cable to a working scale. You know what to look for now.</p></div>
+<div><b>06 / Notice</b><h4>A new route</h4><p>Try that tight gap again. If it works, what would you carry through it next?</p></div>
 </div>
 <div class="diagram night space">
 <figure><svg viewBox="0 0 560 328" role="img" aria-label="The carrier, the marked lift pad and the receiving hoist. Select a destination to move the one pad.">
@@ -148,40 +182,38 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <path d="M170 160l9-43h42l30 43z" fill="#142431"/><path d="M150 160h118m-79 0v43m-36-42v43M25 171h99m-94 17h95M30 159v-11h110v11m-27 73h48" stroke-width="3"/>
 <path d="M27 194h20l5-10h63l8 10h78l9-10h63l10 10h31" stroke="#eb7041" stroke-width="7"/></g>
 <use href="#tyre" x="84" y="227"/><use href="#tyre" x="250" y="227"/>
-<g fill="#aadacc" style="font:13px Jet"><text x="25" y="34">01 / CARRIER</text><text x="347" y="34">02 / BELFRY</text><text x="24" y="298" id="mass">795.68 KG</text><text x="348" y="298" id="hoist">LIFT IDLE</text></g>
+<g fill="#aadacc" style="font:13px Jet"><text x="25" y="34">01 / CARRIER</text><text x="347" y="34">02 / WORKSHOP</text><text x="24" y="298" id="mass">LOADED</text><text x="348" y="298" id="hoist">LIFT IDLE</text></g>
 <g stroke="#9bd4cb" stroke-dasharray="5 5" fill="none"><rect x="44" y="121" width="80" height="23"/><rect x="123" y="214" width="80" height="23"/><rect x="405" y="205" width="80" height="23"/></g>
 <use id="where" href="#pad" x="44" y="121"/>
-</svg><figcaption>Proposed handoff &nbsp; / &nbsp; Same crescent scar · 52 of 71 HP</figcaption></figure>
-<div><div class="meta">Dead Weight &nbsp; / &nbsp; 498 E · 110 N</div>
+</svg><figcaption>Illustration &nbsp; / &nbsp; One module · three possible locations</figcaption></figure>
+<div><div class="meta">Test a tradeoff &nbsp; / &nbsp; Example</div>
 <h3>Where does your first pad go?</h3>
 <div class="switch" id="placement"><button aria-pressed="true">On the rack</button><button aria-pressed="false">On the hoist</button><button aria-pressed="false">Under the rig</button></div>
 <div aria-live="polite" id="tradeoff"></div>
-<small>Try each installation. This diagram assumes a clear stand, the same crew and no other cargo. Figures exclude the driver.</small></div>
+<small>Move the same part between three mounts. Which use would make you want to head back out?</small></div>
 </div>
 <div class="cols space"><article><h3>What I’d keep from the original pitch</h3>
 <p>Getting a part by intercepting a moving crew should be the most memorable way to acquire it. You can board at speed, decide how to release the cargo and chase it if it lands badly. A safe purchase alone could never tell that story.</p>
 <p>I’d also let a curious driver earn equivalent hardware by learning how a place works. If a player spends an evening restoring a waterway or finding a hidden entrance, the next trip should reflect it. A useful shortcut or a piece of knowledge is a real reward.</p></article>
 <article><h3>Where the current plan is weak</h3>
-<p>“Do a job, get paid, buy an upgrade” competes with exploring. At the draft prices a 32-chit pad costs eight emergency shifts at four chits each. If that becomes the obvious route, we’ve taught the player to clock in.</p>
-<p>Keep the fallback for a stranded crew. Put a recoverable pad, a visible opportunity to help and a tempting freight run within sight before the player has a reason to grind. Watch which one they choose.</p></article></div>
-<div class="note"><strong>The next experiment I’d run.</strong> In a disposable Expedition, give fresh players the ferry, a working rack and both sockets. Aim for a useful change in five minutes and a return in 15–25, with no timer on screen. After unloading, say nothing. Record where they go, which tool they take, what they leave behind and whether they can explain why. Reverse the two clues for the next group. If people wait for orders, improve the sight lines and the payoff before adding another job.</div>
-<details class="space"><summary>Chapter spoilers &nbsp; / &nbsp; Why there are thirty cups</summary>
-<p>At the Rain Bell the register holds 29 children. A thirtieth cup bears a punch that also appears at a moving scale and beneath the intake. The valley kept a freight allowance for anyone left behind. The proposed chapter, <em>The Last Share</em>, asks what the crew will do with that spare capacity.</p>
-<p>Repair the public water circuit and hear the stair answer the bell. Or bring the regulator home, charge the press buffer and lift the numbered empty skiff. The hoist needs its own 12 kW service and a real lift pad. Move the regulator again later and the working machinery follows it. The world remembers the first answer and the crew earns one receipt. Exploration continues.</p></details>
-<small>Original pitch · Wasteland buggies &nbsp; / &nbsp; Specs 15, 35 §§5.1–5.5, 95, 97–99 &nbsp; / &nbsp; QA Expedition §§1–2</small>
+<p>Repeatable work could make exploration less attractive. If doing the easiest job over and over buys every part safely, a risky journey has to offer something money cannot buy.</p>
+<p>Try letting an observant player find a better route, while a bold one gets equipment earlier. Keep a modest way to earn repairs on foot if a trip goes badly.</p></article></div>
+<div class="note"><strong>How I’d test the loop.</strong> Offer one useful module and two working mounts. Watch what players choose without advice. Ask where they intend to go next, then let them drive. If everyone makes the same choice or waits for an objective marker, change the tradeoff before adding more rewards.</div>
+<small>Design references &nbsp; / &nbsp; Specs 15, 35, 95, 97–99</small>
+
 </div></section>
 <section class="paper" id="body"><div class="wrap">
 <div class="tag">02 &nbsp; / &nbsp; Playable in WLD-029</div>
 <h2>Walk up. Press F. Drive.</h2>
 <div class="cols">
-<div><p class="lead">The Diver has one pace on dry ground. Hold forward and you have enough speed to move around the yard without holding a second key.</p>
+<div><p class="lead">You have one pace on dry ground. Hold forward and you have enough speed to move around the yard without holding a second key.</p>
 <div class="strip"><b>Old walk</b><span><i style="width:62%;background:#899695"></i></span><strong>5.25 m/s</strong></div>
 <div class="strip"><b>New pace</b><span><i style="width:88.76%;background:#f75527"></i></span><strong>7.50 m/s</strong></div>
 <div class="strip"><b>Old sprint</b><span><i style="width:100%;background:#899695"></i></span><strong>8.45 m/s</strong></div>
 <p class="compact">I chose 7.50 m/s as a first tuning pass. These are level-ground targets at full input. You still accelerate, turn and brake. A light touch on an analog stick can ease you into position. Shift still powers vehicle thrust and underwater jets.</p></div>
 <div><h3>How to get over a wall</h3><p>Walk up ordinary steps, tap <kbd>Space</kbd> to jump or hold it to ignite the pack. A full ledge grab existed only in the plan. The live collision code did allow extra height while holding jump. That shortcut is out too. A grounded step reaches 39 cm.</p>
-<p>Required routes now call for ordinary stairs, a stopped-deck ramp or a graded shore. Tall shortcuts can still reward a well-timed jet. On moving ground the Diver keeps the motion of the deck when leaving it.</p>
-<small>DriveDiver.cs · PilotHud.cs · Specs 25, 36, 65, 94, 96, 97, 99</small></div>
+<p>Required routes now call for ordinary stairs, a stopped-deck ramp or a graded shore. Tall shortcuts can still reward a well-timed jet. On moving ground the player keeps the motion of the deck when leaving it.</p>
+<small>Specs 25, 36, 65, 94, 96, 97, 99</small></div>
 </div>
 <div class="diagram night space">
 <figure>
@@ -200,20 +232,16 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div><div class="meta">Try a seat &nbsp; / &nbsp; Diagram</div>
 <div class="switch" id="seatcase"><button aria-pressed="true">Front row</button><button aria-pressed="false">Back of bus</button><button aria-pressed="false">Blocked</button></div>
 <div id="seattext" aria-live="polite"></div>
-<small>The bus is a design example. In future co-op, an occupied vehicle keeps explicit seat selection. If another Diver wins the seat, refresh the prompt and ask for a fresh press.</small></div></div>
-<div class="cols space">
-<figure class="darkshot"><!-- exchange --><img src="../playground/chase.png" alt="Diver ejecting beside the eight-wheel hauler in Unity"><figcaption>Unity study / Ejection beside Breakwater · existing Playground</figcaption><!-- /exchange --></figure>
-<div><h3>What the build proves</h3><p>On the Mac player, the scripted Diver leaves the gallery, drives Keel, gets out and boards Needle. Separate checks drive under the arch, spend 1.7 seconds in the air and cut 190 cells. The transfer uses normal game inputs.</p>
-<p class="compact">36 focused EditMode tests and one PlayMode boot test passed. The tests include a direct passenger aim on Keel, an added rear row, the reach boundary, Shift at full pace, stairs and a high riser. The clip follows the regular route. I still want a person to judge the feel from both camera views and a crowded doorway. The earlier PC playthrough predates this change.</p>
-<small>Build 152708ce &nbsp; / &nbsp; Solo · macOS · Unity</small></div></div>
+<small>The bus is a design example. In future co-op, an occupied vehicle keeps explicit seat selection. If another player wins the seat, refresh the prompt and ask for a fresh press.</small></div></div>
+
 </div></section>
 
 <section id="mechanics"><div class="wrap">
 <div class="tag">03 &nbsp; / &nbsp; Mechanics still to build</div>
 <h2>What will I actually do?</h2>
-<p class="lead">Today you can refit stock rides, break the world, recover a session build, take a patrol call, explore three inland journeys and swim through Forge. Here’s what a complete Expedition would add.</p>
-<p class="sub"><span class="badge">Planned</span> means the mechanic has a working design in the post-MVP specs. <span class="badge idea">New trial</span> marks a fresh recommendation. <span class="badge grey">Optional</span> needs a separate choice. No item below is a claim that the feature ships in the current player.</p>
-<p class="compact">Use a subject to narrow the list. The code beside each mechanic opens its acceptance check. For example, HAUL-003 covers hands and cases.</p>
+<p class="lead">These are candidates for the next design pass. Review each independently. The examples illustrate how a rule might feel and leave the actual world, cast and story open.</p>
+<p class="sub"><span class="badge">Proposed</span> means the mechanic has a working design in the post-MVP specs. <span class="badge idea">New trial</span> marks a fresh recommendation. <span class="badge grey">Optional</span> needs a separate choice. No item below is a claim that the feature ships in the current player.</p>
+<p class="compact">Filter by subject or action. The code beside a mechanic opens its related work item. New trials link to the nearest existing area.</p>
 <div class="controls"><label for="query">Find a mechanic</label><input id="query" type="search" placeholder="Search carry, hotbar, building, merchants, co-op…" autocomplete="off"><select id="topic" aria-label="Filter mechanics by subject"><option value="">All subjects</option></select><button id="clear">Clear</button><output id="found" aria-live="polite"></output></div>
 <div class="atlas" id="atlas"></div><p id="empty" hidden>Nothing matches both filters. Clear the search to show every mechanic.</p>
 </div></section>
@@ -228,9 +256,9 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div class="switch" id="item" style="margin:18px 0"><button aria-pressed="true">Relay</button><button aria-pressed="false">Regulator</button><button aria-pressed="false">Lift pad</button></div>
 <div id="load" aria-live="polite"></div>
 <div class="inset" id="loadResult"></div><small>Hand limit 18 kg · Pack 26 kg · Combined 32 kg · Rack 80 kg of cargo. Case capacity 8 kg plus 4 kg tare. Check shape and reach too.</small></div>
-<div><div class="screen"><figure><img src="../r2/img/pack0.jpg" loading="lazy" alt="Study of the two-cell pack with two empty top and two empty rear faces"><figcaption>Empty shell</figcaption></figure><figure><img src="../r2/img/pack11.jpg" loading="lazy" alt="Fittings occupying both upper faces and one rear face on the same pack"><figcaption>Three occupied faces</figcaption></figure></div>
-<p class="compact" style="margin-top:18px">Blender fitting studies. A friend could place a full survey case, a lamp and an assist bell for 21 kg. A 9 kg lookout would push that to 30 kg, over the pack limit. Even a free fourth face can refuse a fitting. A wearer can disable or shed the load.</p>
-<p class="compact">Only Expedition’s proposed load response changes pace. For example, a 12 kg full case would reduce a 7.50 m/s target to 6.60 m/s. It would also cost jump height and fuel. This is weight you decide to carry.</p></div>
+<div><h3>Four mounts, one weight limit</h3><figure><svg viewBox="0 0 460 180" role="img" aria-label="A two-cell pack with two orange upper sockets and two blue rear sockets"><g stroke="#9be4d4" stroke-width="2" fill="#244653"><path d="M107 72L166 25H354L295 72V155H107Z"/><path d="M295 72L354 25V108L295 155Z"/><path d="M107 72H295M201 155V72L260 25" fill="none"/><path fill="#ff7544" d="M142 61L173 36H225L194 61ZM236 61L267 36H319L288 61Z" stroke="#ffce99"/><rect x="128" y="89" width="52" height="48" rx="4"/><rect x="222" y="89" width="52" height="48" rx="4"/><path d="M30 117H127M321 49H423" stroke-dasharray="4 4"/></g><g fill="#f7f2e6" style="font:14px Jet"><text x="30" y="109">REAR</text><text x="392" y="41">TOP</text></g></svg></figure>
+<p class="compact" style="margin-top:18px">For example, a friend could place a full survey case, a lamp and an assist bell for 21 kg. A 9 kg lookout would push that to 30 kg, over the pack limit. Even a free fourth face can refuse a fitting. A wearer can disable or shed the load.</p>
+<p class="compact">A heavier pack could reduce your pace. For example, a 12 kg full case would reduce a 7.50 m/s target to 6.60 m/s. It would also cost jump height and fuel. This is weight you decide to carry.</p></div>
 </div>
 <div class="space">
 <div class="meta">My trial &nbsp; / &nbsp; Four shortcuts on foot</div>
@@ -246,32 +274,29 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div class="tag">05 &nbsp; / &nbsp; Design authorship</div>
 <h2>What I added to the brief.</h2>
 <p class="lead">You set the direction. I filled in a number of rules, story beats and fallback systems. This is where I’d draw the line between those requests and my own choices.</p>
-<div class="three">
-<figure class="photo"><img loading="lazy" src="../r2/img/tray-mixed.jpg" alt="Trestle frames and Foundry panels mixed on a work surface"><figcaption>Blender study / Shared kits</figcaption></figure>
-<figure class="photo"><img loading="lazy" src="../crossings/unity-street2.png" alt="The Diver on the moving street in the Unity player"><figcaption>Unity / Last Crossing</figcaption></figure>
-<figure class="photo"><img loading="lazy" src="../crossings/unity-choir2.png" alt="The Diver exploring the interior of the Choir in Unity"><figcaption>Unity / Existing interior</figcaption></figure>
-</div>
+
 <table class="space"><thead><tr><th>Area</th><th>What you asked for</th><th>My additions and current recommendation</th></tr></thead><tbody>
 <tr><td>Body</td><td>A humanoid with a pack, one speed and no climbing.</td><td>I added dry sprint and a generous jump step to the player, then specified a hand-over-edge pull with timed phases. The full pull stayed on paper. All three are out. Keep jump grace, buffered taps and steps.</td></tr>
 <tr><td>Pack and suits</td><td>Four attachment faces, friend-only fitting, extra weight, an escape from pranks and distinct characters.</td><td>I specified the ten-second P offer, J release, mass limits, a lookout, a case and two cosmetic suit silhouettes. Keep the wearer’s veto. Test whether the offer feels fussy when both players are already standing together.</td></tr>
-<tr><td>Construction</td><td>Interchangeable blocks, light and heavy kits, building from eye level and editing together.</td><td>I added the 17-fitting Roller test, generator, storage cell, cooler, steering setup, design files and repeat-lap comparisons. Keep the first drive simple. Add a warning for insufficient power before teaching heat management.</td></tr>
-<tr><td>Getting paid</td><td>Heist other groups and bring parts home. You also asked about merchants and a hotbar.</td><td>I added the separate Expedition start, one carrier, chits, stock, physical quotes, service alternatives, a manual trolley and repair recipes. Staffed counters were in the plan. Four shortcuts are new here. Travelling vendors remain undecided.</td></tr>
+<tr><td>Construction</td><td>Interchangeable blocks, light and heavy kits, building from eye level and editing together.</td><td>I added the bare chassis test, generator, storage cell, cooler, steering setup, design files and repeat-lap comparisons. Keep the first drive simple. Add a warning for insufficient power before teaching heat management.</td></tr>
+<tr><td>Getting paid</td><td>Heist other groups and bring parts home. You also asked about merchants and a hotbar.</td><td>I added the scarcity rules, one carrier, chits, stock, physical quotes, service alternatives, a manual trolley and repair recipes. Staffed counters were in the plan. Four shortcuts are new here. Travelling vendors remain undecided.</td></tr>
 <tr><td>Consequences</td><td>Destructible home, a world worth exploring and co-op heists.</td><td>I proposed three working crews, witnessed incidents, surrender, repair work, shared-wallet consent and a sheltered fallback when home is ruined. Keep local consequences. Test purchase confirmations before making friends approve every expensive part.</td></tr>
-<tr><td>World and story</td><td>Large traversable discoveries with lore, more terrain, life and underwater exploration.</td><td>I proposed moving fronts, runoff, animal routes, the Rain Bell, the missing berth, the backward mill and two physical endings. The current lake and sleeping Forge came from the later direction you chose. They remain separate from the proposed ocean.</td></tr>
-<tr><td>Staying together</td><td>Two friends can share a rig, build and split up. A follower idea has one socket.</td><td>I proposed private invites, saved permissions, a 30-second reconnect allowance, and trials of Heel, Vellum and Bind. Keep the follower optional. No production companion or exoplanet has been selected.</td></tr>
+<tr><td>World and story</td><td>Large traversable discoveries with lore, varied terrain, life and underwater exploration.</td><td>I proposed shifting weather, runoff, animal routes, notes that connect clues and choices that physically change a place. Test whether a player can learn a route from the world without reading a checklist.</td></tr>
+<tr><td>Staying together</td><td>Two friends can share a rig, build and split up. A follower idea has one socket.</td><td>I proposed private invites, saved permissions, a 30-second reconnect allowance, and three ways a follower could move. Keep the follower optional. No production companion or exoplanet has been selected.</td></tr>
 <tr><td>Finishing work</td><td>Polish and reliable Mac and Windows play.</td><td>I added remapping, controller focus, accessibility, localization checks, a recovery path for damaged saves, package tests and unassisted observation. Keep the safety checks early. Defer elaborate menus until the hands and vehicle feel right.</td></tr>
 </tbody></table>
-<div class="note"><strong>Decisions I’d leave open.</strong> How much pressure should a return journey carry? Try occasional pursuit tied to a crew that saw the loss. How scarce should the first pad be? Let the player move it freely and make the next one require a different kind of outing. How deep should the economy go? Start with a few visible goods at each counter. Record which stories and tradeoffs actually survive play.</div>
+<div class="note"><strong>Decisions I’d leave open.</strong> How much pressure should a return journey carry? Try occasional pursuit tied to a crew that saw the loss. How scarce should the first useful component be? Let the player move it freely and make the next one require a different kind of outing. How deep should the economy go? Start with a few visible goods at each counter. Record which stories and tradeoffs actually survive play.</div>
 </div></section>
 <section class="paper" id="tools"><div class="wrap">
 <div class="tag">06 &nbsp; / &nbsp; Production notes</div>
-<h2>Spend the wait on the right work.</h2>
-<p class="lead">I’d build a GPU-aware render queue in Newton Swarm. I’d also shorten the path from a Unity change to a playable comparison. They solve different waits.</p>
+<h2>Which GPU gets the next frame?</h2>
+<p class="lead">Start small. Judge a shape at 960 × 540 or below. Show one to three images, going up to 1080p for detail. Use a short 720p clip when timing or interaction is the point. Tests stay with the team. Swarm handles Blender GPU work only.</p>
 <div class="split">
-<div><h3 style="margin-top:0">What actually consumed time</h3>
-<p>One recorded Forge pass used 11.4 seconds to compile, 40.0 to build, 78.5 for EditMode and 34.6 for PlayMode. Capturing the native dive took 171.7 seconds, checking it another 30.3, encoding 99.1 and combining audio 6.4.</p>
-<p>The 92.5-second route produced 2,775 numbered frames. Losing the middle of that run is expensive. I’d have a separate process check numbering, black frames, changes in viewpoint and the expected gameplay events while the player is still running. Keep an uncut proof for sign-off.</p>
-<small>Local guard logs · Logs/lake/*28c.log · Individual elapsed times, excluding setup and review</small></div>
+<div><h3 style="margin-top:0">Where the time went</h3>
+<p>A past Unity run spent 171.7 seconds capturing frames and 99.1 seconds encoding them. Those waits sit outside Blender. I would measure them separately so a faster Blender job gets credit only for the work it can accelerate.</p>
+<p>That 92.5-second route produced 2,775 frames. For a new object I’d stop at the useful angles. For a new interaction I’d record the few seconds around the action. Keep longer sequences for regression cases that need continuity.</p>
+<p>We timed a smaller, identical test at three sizes. The quick stills run took 22.1 seconds, compared with 26.7 for the original 720p film run. The player still did every gameplay check. The bigger win was avoiding 187 film frames and all encoding. When we do need video, the revised encoder took 1.45 seconds instead of 3.56 on those 187 frames.</p>
+<small>Historical guard logs · Individual seconds, excluding setup and review</small></div>
 <div class="night box"><div class="meta">WLD-028 / Recorded seconds</div>
 <div class="bar"><b>Compile</b><i style="width:6.64%"></i>11.4</div>
 <div class="bar"><b>Build</b><i style="width:23.3%"></i>40.0</div>
@@ -282,8 +307,8 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div class="bar"><b>Encode</b><i style="width:57.72%;background:#ff8657"></i>99.1</div>
 <div class="bar"><b>Audio</b><i style="width:3.73%"></i>6.4</div>
 <p class="compact" style="margin:22px 0 0">The orange bars are Unity capture and movie encoding. A faster Cycles renderer leaves both untouched.</p></div></div>
-<h3>What Swarm can already do</h3>
-<p class="sub">I ran the same in-memory Blender factory scene through Newton Ops on two machines. The general command runner can dispatch Blender and report completion now. Its current placement score considers host speed, slots, workload preferences, memory, disk, I/O and load. I found no render-specific device selection or scheduling by physical GPU.</p>
+<h3>What the Swarm probe showed</h3>
+<p class="sub">I ran the same in-memory Blender factory scene through Newton Ops on two machines. The general command runner can dispatch Blender and report completion now. At the time, its placement score considers host speed, slots, workload preferences, memory, disk, I/O and load. I found no render-specific device selection or scheduling by physical GPU.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Machine</th><th>Backend / Blender</th><th>First large frame</th><th>Next three frames</th><th>Warm median</th></tr></thead>
 <tbody><tr><td>Windows · RTX 3060, 12 GB</td><td>OptiX / 5.1.0</td><td>11.96 s</td><td>11.67 · 11.65 · 11.37 s</td><td>11.65 s</td></tr>
@@ -297,50 +322,38 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <pre>blender --background --factory-startup -t 4 --python-exit-code 1 --python tools/drywake-render-probe.py -- METAL</pre>
 <p>Source inspection covered Newton revision e30be7d8f, <code style="overflow-wrap:anywhere">packages/newton-ops/src/ops.ts</code>, host definitions, snapshot handling and the job supervisor. Device checks used the Blender preferences and scene device together, as described in the <a href="https://docs.blender.org/manual/en/5.1/render/cycles/gpu_rendering.html">Cycles GPU guide</a>. Keep file loading and render arguments in the intended order when scripting the <a href="https://docs.blender.org/manual/en/4.0/advanced/command_line/arguments.html">Blender command line</a>.</p></details>
 
-<h3>The render queue I’d build</h3>
+<p><strong>What works now.</strong> A local command can ask Newton to run independent Blender jobs on both GPUs. A new 640 × 360 diagnostic clocked 0.392 seconds warm on Metal and 0.264 on OptiX. The actual art still needs matching Blender releases. Each machine currently needs its own copy of the input and keeps its output locally.</p>
+<h3>What a shared render queue still needs</h3>
 <div class="three">
 <div><h4>1 · Find real devices</h4><p>Let each host report its Blender build, supported Cycles backends, physical device identity, available memory, scratch space and whether someone is using the GPU. Group aliases by the device. Start with one render at a time per physical GPU. Reserve a device for interactive work when requested.</p></div>
 <div><h4>2 · Stage a small scene</h4><p>Declare the renderer version, shot, camera, frame range, seed, samples, colour transform, compositor, output size and format. Collect permitted dependencies by content hash. Resolve LFS objects and linked textures first. Reuse verified copies. Reject missing files or an incompatible build before queueing.</p></div>
 <div><h4>3 · Schedule whole shots</h4><p>Estimate queue delay, transfer, scene open, startup, render and return. Send independent stills to whichever host will deliver soonest. Keep one continuous shot together until adjacent frames agree across devices. Split at shot boundaries or tested ranges. Keep simulations on baked, identical inputs.</p></div>
 <div><h4>4 · Return proof</h4><p>Each worker writes to its own staging directory. Check frame number, pixel dimensions, readability and checksum, then publish an output once. Record build, device, wall time, peak memory and the input manifest. Collect a small contact sheet first and verify full files on return.</p></div>
 <div><h4>5 · Survive a lost PC</h4><p>If a host disappears, reconcile the completed frames, retire its lease and requeue only missing work. A late duplicate cannot replace an accepted frame. Flag out-of-memory or CPU fallback explicitly. Change quality only in a separately labelled preview. Stop the job cleanly on cancel.</p></div>
-<div><h4>6 · Prove a real win</h4><p>Match Blender 5.2.2 on both machines. Time the six approved Keel views locally, on the PC and split. Compare day, dusk and night edges, paint, grain, sky and compositor with the approved originals. Compare a short transition across a handoff. Count wall time until the last checked file returns.</p></div>
+<div><h4>6 · Prove a real win</h4><p>Match Blender versions and settings. Time six independent stills locally, on the PC and split. Compare edges, paint, grain and compositor output. For optional clips, inspect adjacent frames across each handoff. Count wall time through the last checked file.</p></div>
 </div>
 <div class="note"><strong>My adoption rule.</strong> Try the six-shot batch three times, including one cold start and one deliberate interrupted job. Require no missing frames, no visible change at a device boundary and a meaningful delivered-time improvement. I’d start with a 25% target. If transfers erase the win, keep small previews local and send longer batches. No Newton code, installations or persistent host settings changed in this pass.</div>
 
-<h3>Changes I’d make to our Unity workflow</h3>
-<details open><summary><b>First</b> One preflight before touching a feature</summary>
-<p>Print checkout, branch, dirty paths, pinned Unity version, open Editor, license result, free space and target module. Confirm a focused test can enter the Editor. I spent too long producing a browser fallback when Unity licensing failed. Flag the actual blocker promptly and keep the native player as the evidence path.</p></details>
-<details><summary><b>Second</b> One C# writer window and a queue per checkout</summary>
-<p>Workers should name the files they own. Freeze C# for the entire Editor command. Dispatch compatible checks in one guarded batch, save the exact filter, count and XML and signal when the lock is gone. Run document checks and independent asset inspections alongside it. Never run two Editors on one Library. An isolated machine needs the same source, tested environment and its own import.</p></details>
-<details><summary><b>Third</b> A review page built from the exact player</summary>
-<p>Package commit, app hash, input trace, outcome, actual settings, a short movie and failure timestamps with one command. Compare identical camera poses at day, dusk and night, then watch the same route moving. Bake a near, middle and far ink check above and below water. My first distance fix erased readable surfaces along with distant detail. A one-view check missed that regression.</p></details>
-<details><summary><b>Fourth</b> Keep designs and playable evidence separate</summary>
-<p>A Blender angle is useful to choose a silhouette quickly. An approved palette alone cannot show that a seat is reachable, a cave hides its ending or a jump feels good. Track scale, surface IDs, paint decoding and camera transforms through the mesh bake. Always add a native motion comparison before calling the result matched.</p></details>
-<details><summary><b>Fifth</b> Decide what to keep before starting a capture</summary>
-<p>Reserve space for the expected frame count. Keep the newest verified app, rollback build, source manifest, small movie, key frames, proof logs and approvals. Put a retention date on reproducible raw frames only after checking the delivered copy. Show a dry run of proposed cleanup. Keep dirty worktrees, unsent commits and unique source studies out of automatic deletion.</p></details>
-<details><summary><b>Now</b> Catch drifting specs where they start</summary>
-<p>The previous plan still asked for climbing out of water and described ten machines. The live game had gained a lake, Lantern and an F pickup in the stomach. This revision reconciles those pages, distinguishes current F from the proposed E interaction, and generates the task index below from the actual ledger. Next, compare input names, part counts and physical limits against a small exported game manifest in the docs check.</p></details>
 </div></section>
 
 <section id="work"><div class="wrap">
 <div class="tag">07 &nbsp; / &nbsp; Implementation index</div>
 <h2>Where would we start?</h2>
-<p class="lead">Start the layout, player input and shared authority work together. Drive the first bare chassis, then prove the ferry return while the rest of the valley is still cheap to change.</p>
+<p class="lead">Test construction, player inputs and shared control together. Start with an empty chassis. Then try bringing a part home before investing in a full progression system.</p>
 <div class="split">
-<div><h3>Two different starting lines</h3><p>The first builder test uses Roller, a 17-piece chassis assembled on empty rails. Expedition starts a player with a running carrier, an empty rack, a dead hoist and zero chits. Having to build a first car from memory would delay the first discovery.</p>
-<p class="compact">The chapter review currently reaches almost every card, including ocean and co-op verification. A player can still finish alone. The five companion cards sit outside that review. I’d run the early trip experiment separately and preserve those later checks.</p></div>
+<div><h3>Two ways to start</h3><p>Use an empty pad to test whether building is understandable. In a separate trial, offer a running vehicle so the first trip can start immediately. Which beginning makes the first modification feel earned?</p>
+<p class="compact">The integration review currently reaches almost every card, including ocean and co-op verification. Solo play remains a goal. The five companion cards sit outside that review. I’d run the early trip experiment separately and preserve those later checks.</p></div>
 <div class="night box"><div class="meta">Cards involved, including the named card</div><div id="bars"></div><small>Each bar counts unique dependencies inside these 13 specs. Shared work counts once within a bar. Totals overlap. They measure scope, never days.</small></div>
 </div>
 <div class="space"><h3>Find a spec or task</h3><p id="snapshot"></p>
-<div class="controls"><label for="taskquery">Search work items</label><input id="taskquery" type="search" placeholder="Try HAUL-007, co-op, rebuild, save…" autocomplete="off"><select id="area" aria-label="Filter task area"><option value="">All specs</option></select><button id="ready" aria-pressed="false">Ready only</button><button id="reset">Clear</button><output id="count" aria-live="polite"></output></div>
+<div class="controls"><label for="taskquery">Search work items</label><input id="taskquery" type="search" placeholder="Try HAUL-007 or SPEC-35…" autocomplete="off"><select id="area" aria-label="Filter task area"><option value="">All specs</option></select><button id="ready" aria-pressed="false">Ready only</button><button id="reset">Clear</button><output id="count" aria-live="polite"></output></div>
 <div id="cards"></div><p id="none" hidden>No matching task. Clear the selection to see all 13 specifications.</p></div>
 </div></section>
 </main>
 <footer class="night"><div class="wrap">
-<div class="between"><div class="tag">Drywake / WLD-029 · December 2026</div><a href="#top">Back to the Belfry ↑</a></div>
-<p style="margin-top:18px">Checked against Playground source 9e4943f2, the WLD-029 movement build 152708ce, the ledger, QA routes and 13 post-MVP specs. The solo MVP was accepted. The separate WLD-021 review remains open. This guide records proposals and evidence. It does not grant approval to every proposed rule.</p>
-<p>Pictures come from existing Drywake player captures and Blender studies. The schematics illustrate proposed rules. The offline copy includes the artwork, type and task index. The two optional Blender manual links need a connection.</p>
+<div class="between"><div class="tag">Drywake / WLD-030 · December 2026</div><a href="#top">Back to the top ↑</a></div>
+<p>Based on 13 post-MVP proposals, the task ledger and the dry movement and boarding changes in WLD-029. The diagrams illustrate rules under review. All examples and tuning values can change.</p>
+
 <details><summary>Fonts and licences</summary><div id="licenses"><a href="../../../../Assets/Game/UI/Theme/Fonts/Inter/OFL.txt">Inter</a> · <a href="../../../../Assets/Game/UI/Theme/Fonts/JetBrainsMono/OFL.txt">JetBrains Mono</a> · SIL Open Font License 1.1</div></details>
 </div></footer>
 <script src="ledger.js"></script>
@@ -352,15 +365,14 @@ function pick(id,run){
  buttons.forEach((b,i)=>b.onclick=()=>set(i))
  set(0)
 }
-const dayImage=$('#time').getAttribute('src')
-pick('phases',i=>{$('#time').src=[dayImage,'../playground/sundown.png','../playground/midnight.png'][i]})
+
 pick('placement',i=>{
  const [x,y,kg,lift,note]=[
- [44,121,'795.68','Lift idle','The empty 751.68 kg carrier now weighs 795.68 kg. Keep the pad strapped down and you can still deliver it elsewhere. It takes the whole rack. There’s no lift assistance yet.'],
- [405,205,'751.68','Lift ready','The rack is free. The powered hoist can raise your chassis so you can replace a damaged bracket underneath. The rear axle still bottoms out on the loaded shelf. Where will you find a second pad?'],
- [123,214,'795.68','Lift idle','The rack is free and the weight stays aboard. Switch on the pad to help the rear axle clear the shelf. Compare it under load. A light hover skiff would need four pads and adequate power.']
+ [44,121,'LOADED','Lift idle','Keep the module strapped down and you can deliver it elsewhere. It occupies the rack but gives you no lift yet.'],
+ [405,205,'UNLOADED','Lift ready','Raise the vehicle to reach a damaged bracket. The rack is free, but the rear axle still struggles when you haul another load.'],
+ [123,214,'FITTED','Lift idle','The rack is free and the module stays aboard. Power it to help the axle clear high ground. You give up the workshop lift for now.']
  ][i]
- $('#where').setAttribute('x',x);$('#where').setAttribute('y',y);$('#mass').textContent=kg+' KG';$('#hoist').textContent=lift.toUpperCase();$('#tradeoff').innerHTML='<p>'+note+'</p>'
+ $('#where').setAttribute('x',x);$('#where').setAttribute('y',y);$('#mass').textContent=kg;$('#hoist').textContent=lift.toUpperCase();$('#tradeoff').innerHTML='<p>'+note+'</p>'
 })
 pick('seatcase',i=>{
  $('#aimmark').setAttribute('transform',i===1?'translate(-231 0)':'translate(0 0)')
@@ -380,53 +392,53 @@ pick('shortcut',i=>$('#helptext').textContent=['This slot has no item bound. Ope
 const mechanics=[
 
 ['Hands & gear','Carry and put down','HAUL-003','Take a small part in one hand, or commit both hands to a bulkier object up to 18 kg. Two busy hands block cutting and building. Find a stable place to set it down or explicitly stow it before boarding.'],
-['Building','Build from an empty pad','RIG-003','Start with six plates, add four brackets, four wheels, a chair and two power fittings. Check that the structure joins up and has steering, usable drive and room for the Diver. Then drive the machine you just made.'],
+["Building","Build from an empty pad","RIG-003","Join structural blocks, mount wheels, add a seat and supply power. Check steering, drive and clearance for the rider. Then drive the vehicle you just made."],
 ['Hands & gear','Inventory and storage','HAUL-001','Every real item has one location. It can be in a grip, case, rack, shelf, vehicle, workshop or loose on the ground. Inspect condition, dimensions, load and the next valid transfer. Two people reaching for it cannot produce two copies.'],
 ['Hands & gear','Hotbar and workshop shortcuts','UXD-002','Try four on-foot shortcuts to things in reach. A slot goes dim if the object moves. Keep shape selection in build mode and numbered recovery actions inside G. The workshop picker works today. General item shortcuts would be new.','New trial'],
 ['Trade & crews','Trading with merchants','PROG-003','At a staffed post, inspect the actual stock, price, condition and output tray. A quote lasts 15 seconds and holds no stock. Bring the payment and leave room for the goods. An expired quote or a full tray leaves your wallet alone.'],
-['Co-op','Private co-op for two','DUO-002','Invite one friend to your world. They arrive on foot with their own Diver. You can work side by side, take separate routes or have one player scout from the roof while the other drives. The first two-person test uses a trusted local network. Public matchmaking is outside that test.'],
-['Hands & gear','Use what you point at','DVR-001','On foot outside the workshop, E would take, place or unlatch the closest usable thing in reach. A wall blocks your hand. Today a nearby Forge find still takes F first. Move it to E when Use arrives and keep F for seats.'],
+['Co-op','Private co-op for two','DUO-002','Invite one friend to your world. They arrive on foot with their own character. You can work side by side, take separate routes or have one player scout from the roof while the other drives. The first two-person test uses a trusted local network. Public matchmaking is outside that test.'],
+["Hands & gear","Use what you point at","DVR-001","On foot outside the workshop, E would take, place or unlatch the closest usable thing in reach. A wall blocks your hand. Reserve F for seats and show which action is available before the press."],
 ['Hands & gear','Carry through narrow spaces','DVR-002','Check the head, hands, case and pack when walking up ordinary stairs or moving on a deck. If the case hits the roof, set it down or find a wider route. Jump or use the pack to gain height.'],
-['Co-op','Fit a friend’s jetpack','DVR-005','Offer the horizontal 2×1 pack for ten seconds. A second Diver can fit its two rear and two top faces while you stand together. You can close the offer or shed the gear. You cannot install a device on your own back.'],
-['Hands & gear','Choose pack devices','DVR-004','A case carries one sample. A lamp helps your friend see a landing. An assist bell trades fuel for lift, and a lookout marks a visible warden. Show the weight, seat fit and blocked outlets before the friend commits.'],
-['Hands & gear','Change suits','DVR-006','Keep the ivory Diver and try the narrow sampler hood or wider work suit. All share the same reach, controls and physical limits. Check the silhouette on a bike, in a cab and with a raised case.'],
-['Building','Mix structural kits and fittings','RIG-002','Use Foundry plate for an exposed wheel guard and Trestle for a light roof. Rotate the actual piece at its socket. Even an open frame needs room. Show a reason when a brace would block a tyre, seat or thruster outlet.'],
+['Co-op','Fit a friend’s jetpack','DVR-005','Offer the horizontal 2×1 pack for ten seconds. A second player can fit its two rear and two top faces while you stand together. You can close the offer or shed the gear. You cannot install a device on your own back.'],
+['Hands & gear','Choose pack devices','DVR-004','A case carries one sample. A lamp helps your friend see a landing. An assist bell trades fuel for lift, and a lookout marks a visible hazard. Show the weight, seat fit and blocked outlets before the friend commits.'],
+["Hands & gear","Change suits","DVR-006","Choose between different silhouettes while keeping the same reach, controls and physical limits. Check how each fits on a bike, in a cab and alongside loaded gear."],
+['Building','Mix structural kits and fittings','RIG-002','Use heavy plate for an exposed wheel guard and open frame for a light roof. Rotate the actual piece at its socket. Even an open frame needs room. Show a reason when a brace would block a tyre, seat or thruster outlet.'],
 ['Building','Set up the chassis','RIG-004','Decide which axle steers and where the weight sits. Compare the same braking line with an empty rack and with a loaded tail. Move heavy hardware toward the middle if the rear runs out of travel.'],
 ['Building','Power, heat and lift','RIG-005','Install a dynamo, storage cell or cooler. As available power runs short, lift takes priority over drive, boost and lamps. One pad helps an axle. A light, properly balanced four-pad machine can hover.'],
-['Building','Inspect damage and rebuild','RIG-006','Lose a critical support and see what detached, what still works and what is missing. A repair can use the intended build as a reference. A saved drawing can never create the missing metal in Expedition.'],
+['Building','Inspect damage and rebuild','RIG-006','Lose a critical support and see what detached, what still works and what is missing. A repair can use the intended build as a reference. A saved drawing can never create the missing metal under scarcity rules.'],
 ['Building','Save drawings and compare runs','RIG-008','Save the layout between launches, inspect a layer in the editor, change the wheel setup and drive the same test route. Compare where you scraped or bottomed out. A drawing can outlive a wrecked vehicle.'],
-['Hauling & home','Free real salvage','HAUL-002','Read a torn rail, expose the clips and ease the scarred pad out. A rushed cut can drop or ruin it. The cable crawler also holds a relay and the receiver hides a ceramic seal. Each has a different use back home.'],
+["Hauling & home","Free real salvage","HAUL-002","Trace the connections on a buried part. Release its fasteners carefully or cut a supporting block. A rush can drop the part and damage the hardware you came for."],
 ['Hauling & home','Load and spill a rack','HAUL-004','Back an open shoe up to loose freight. Match speed, clear the path and watch the latch close across the item. If the rack breaks, the part carries its motion into the world. Follow its landing and recover it.'],
 ['Hauling & home','Winch and tow','HAUL-005','Fit a winch and a lug to pull something awkward out of a ditch. Keep the cable clear through the cut. If you lose the last ride, borrow the manual service trolley and recover the same load.'],
-['Hauling & home','Build up the Belfry','HOME-001','Reuse the structural kit to build floors, storage, access and supports in the home yard. Cut away a support and deal with what drops. Keep a small service apron reachable even after the rest of the workshop collapses.'],
+['Hauling & home','Build up the workshop','HOME-001','Reuse the structural kit to build floors, storage, access and supports in the home yard. Cut away a support and deal with what drops. Keep a small service apron reachable even after the rest of the workshop collapses.'],
 ['Hauling & home','Run a workshop','HOME-003','Connect fixtures to the service supply. Clear the lift and dock the carrier before raising it. Feed real packets to a bench or press. If the output is blocked, keep the inputs safe until there is room.'],
-['Hauling & home','Pay for repairs','HAUL-006','Patch a damaged fitting or bring replacements to the stand. See missing stock before agreeing. A ruined 44 kg pad leaves a 36 kg core. Add eight metal packets at the press and recover a 48 of 71 HP pad with the same scar history.'],
-['Progress','Choose a way to play','PROG-001','Keep the free Playground. Start a separate Expedition with a running carrier, starter tools, one empty rack and no chits. Other designs appear as drawings. Any spare machines you build stay physically where you leave them.'],
+["Hauling & home","Pay for repairs","HAUL-006","Patch a damaged fitting or bring a broken core to the workshop. Review the material cost before agreeing. Preserve its history through repair and see the remaining wear."],
+["Progress","Choose how to start","PROG-001","Compare unrestricted building with a scarce start. Try one running vehicle, tools and an empty rack. Other layouts are drawings. Spare machines stay physically where you leave them."],
 ['Progress','Learn and make parts','PROG-002','Inspect useful hardware, learn how to reproduce it and turn scrap into fittings. A found part can work immediately. Breaking and rebuilding something costs material, so collecting working gear has value.'],
-['Trade & crews','Meet working road crews','CIV-003','Follow the Sounders moving salvage, the Lockkeepers tending the intake or the Stitchers fixing cable. A vehicle can be going somewhere before you take a job. A broken crossing can delay the delivery that would restock a counter.'],
+["Trade & crews","Meet working road crews","CIV-003","Watch crews transport goods, maintain equipment or repair a route. They have work to do before you take a job. Damage on the road can delay the delivery that would restock a counter."],
 ['Trade & crews','Build standing through service','CIV-006','Repair a turnaround, deliver a relay or work a loading shift. Earn access to real stock or a scarce part. If a service site is already fixed, check its marked points. An emergency foot job keeps a stranded driver in the game.'],
 ['Trade & crews','Deal with local consequences','CIV-005','A crew can notice a missing item without knowing who took it. Witnesses, reports and the disputed item shape a local response. Return it, surrender or deal with the consequences later. Ordinary travel should remain possible.'],
 ['Heists','Follow a lead','RAID-001','Compare a freight stub with marks at the wreck, then look for a matching clamp on the road. The board tells you when the crew was last seen, the size of the load and the risk. You can discover the opportunity out in the world.'],
-['Heists','Board the Long Freight','RAID-003','Ride up beside the eight-wheeler, eject and feather the pack. Your bike carries on. Unfasten the aft clamp first to tip the tray toward the road, or keep it level and ride to the stop. A miss leaves you in the lower bowl.'],
+["Heists","Board moving freight","RAID-003","Pull up alongside, eject and feather your pack while your vehicle carries on. Free cargo in motion or ride until the next stop. If you miss, recover and choose another approach."],
 ['Co-op','Catch moving cargo','RAID-006','Have your friend bring the receiver alongside and match speed. Hold contact for three quarters of a second before you release the last clip. If you lose alignment, the pad falls where it falls. Solo, use the unloading rail at the stop.'],
-['Heists','Explore the Lower Intake','RAID-007','Enter from the pipe gallery, a stair or the high opening. Trace the counterweight carrying the regulator between landings. Change the machinery to stop it where your sled can reach it, then bring the awkward part back out.'],
-['Heists','Complete a physical delivery','RAID-005','Get clear of the pursuit, stop the load on a compatible stand and uncouple the tow. Decide whether to keep it, return it or hand it over. The receipt pays once. Driving through the Belfry gate alone finishes nothing.'],
+["Heists","Intercept fixed machinery","RAID-007","Choose a route based on your load and clearance. Trace how a machine moves its cargo. Stop it where a sled can reach, release the part and get it back out."],
+['Heists','Complete a physical delivery','RAID-005','Get clear of the pursuit, stop the load on a compatible stand and uncouple the tow. Decide whether to keep it, return it or hand it over. The receipt pays once. Driving through the workshop gate alone finishes nothing.'],
 
 ['World','Follow moving weather','WILD-003','Read a dust front peeling over the crest or rain collecting on the roof. Take shelter, wait or drive around it. Water can fall through a hole you cut, and wet tracks can outlast the storm.'],
 ['World','Change the ground','WILD-004','Open a drain, redirect a shallow pool or uncover sediment. Return later to see which tracks dried and which changes remained. Preserve the road and the cuts as distant terrain streams in around another player.'],
 ['World','Keep field notes','WILD-005','Record the entrance you actually used, a route you crossed and a mechanism you operated. Discover matching marks in either order. Knowledge can make a visit useful even when you leave empty-handed.'],
-['World','Reach the Rain Bell','WILD-006','Follow the rim of a hanging reservoir from the cistern. Drive up the service ramp, use the eastern stairs or jet across the supports. Look behind the pans. The shadows of the cups tell part of the valley’s history.'],
-['World','Revisit old places','WILD-007','Return to the moving street, waterworks and resonant chambers after changing their surroundings. Connect discoveries between them. At the Hanging Yard and sand ferry, shorter detours let you open new ways back.'],
-['World','Read animal tracks','WILD-008','Follow signs of a travelling saltback family. Observe where they shelter and listen for the answering call. A quiet approach should reveal something that driving straight at them would interrupt.'],
-['Ocean','Build your own amphibian','TIDE-003','Lantern already swims in Sounding Lake. The wider plan adds displacement, ballast, trim and power checks to custom rigs. Placement and damage change the way each side floats. A flooded frame alone cannot become a sealed hull.'],
+["World","Choose a way up","WILD-006","Compare a long drive, a stepped route on foot and a jetpack shortcut. A heavy part might rule out the fastest way back. Learn which path will fit before committing to the lift."],
+["World","Revisit old places","WILD-007","Discover a shortcut or alter a support. Find the change on a return visit and use it to travel somewhere you could only see from a distance before."],
+['World','Read animal tracks','WILD-008','Follow signs of a travelling herd. Observe where they shelter and listen for the answering call. A quiet approach should reveal something that driving straight at them would interrupt.'],
+["Ocean","Build your own amphibian","TIDE-003","Build for displacement, ballast, trim and power. Placement and damage change how each side floats. An open frame takes on water, so reserve space for sealed buoyancy."],
 ['Ocean','Cross the ocean shelf','TIDE-004','Drive through surf, dive, hold depth, step out underwater and swim back to the same seat. Try a damaged tank, a stopped motor and a mechanical purge under a ceiling. Leave a safe route out on foot or swimming.'],
-['Ocean','Watch a reef feed','TIDE-006','Small grazers bunch up, silt masons carry shell chips and hunters wait between reef ribs. Follow a 24 m cathedral swimmer and its two followers into a current. Their feeding route leads toward hidden machinery.'],
-['Ocean','Open the backward mill','TIDE-007','Read the chain and impeller as a flush raises the shutter. Follow the masons through a narrow path, cut a stone seam to flood a service room or take the wide opening. A closed-loop suit keeps the challenge on route finding.'],
+["Ocean","Read underwater life","TIDE-006","Watch small animals move with the current. Look for a shift in feeding or sheltering behaviour. Use the movement as a clue to a safe passage or a nearby disturbance."],
+["Ocean","Find an underwater route","TIDE-007","Read the current, follow wildlife or open a submerged passage. Check whether a vehicle can turn around inside it. Leave the seat and swim through a gap if you need a closer look."],
 ['Co-op','Share seats and one build','DUO-006','Drive while a friend rides or ejects. At a stop, each can add a different fitting to the same vehicle. If you both reach for one socket, one edit wins and the other person sees the changed result with their item intact.'],
 ['Co-op','Travel apart and reconnect','DUO-008','Leave one player at the workshop while the other cuts a far tunnel. Both see the change when they arrive. On disconnect, drop hand cargo once and reserve fitted gear for 30 seconds. A returning guest resumes on foot.'],
-['Progress','Save a changed world','KEEP-004','Choose a named Expedition, continue it or return to a checkpoint. Preserve cuts, wear, parked rigs, discoveries, installed items and the world clock. Three rotating autosaves and a readable backup protect a good save from an interrupted write.'],
-['Progress','Answer the last crossing','PROG-005','Earn or recover a regulator. Decide where it should work and hear the result. Later you can change your mind and move it. The record of the first answer remains, and the world stays open.'],
-['Hands & gear','Bring a companion','MATE-004','Compare Heel on one tread, Vellum gliding beside you and Bind crossing gaps in segments. Give each one 1×1 mount. Test follow, wait, dock and retrieval at speed. Choose one after a playable comparison, or leave the feature out.','Optional'],
+['Progress','Save a changed world','KEEP-004','Choose a saved world, continue it or return to a checkpoint. Preserve cuts, wear, parked rigs, discoveries, installed items and the world clock. Three rotating autosaves and a readable backup protect a good save from an interrupted write.'],
+["Progress","Leave a lasting mark","PROG-005","Choose where limited hardware will do the most good. Revisit the result, change your mind and move it. Remember the first choice without paying the same reward again."],
+["Hands & gear","Bring a companion","MATE-004","Give a follower one 1×1 mount. Test whether it can follow, wait, dock and return while the player moves at speed. Compare running and flying before deciding whether to include a companion.","Optional"],
 ['Controls & access','Remap and drive on a controller','UXD-002','Switch between keyboard and controller, adjust sensitivity and invert axes. Help should display the current binding. Opening the workshop or leaving a seat must consume the old press before its new action can fire.'],
 ['Controls & access','Tune comfort and recover settings','UXD-005','Adjust motion and sound, read text at different sizes and distinguish important cues without colour alone. Preview a change and cancel it. Test help, layout and reset on packaged Mac and Windows players.']
 ]
@@ -436,7 +448,7 @@ options('#topic',mechanics.map(row=>row[0]))
 function filterMechanics(){
  const q=clean($('#query').value),area=$('#topic').value
  const rows=mechanics.filter(row=>(!area||row[0]===area)&&clean(row.join(' ')).includes(q))
- $('#atlas').innerHTML=rows.map(([tag,name,id,copy,status='Planned'])=>'<article><div class="between"><span class="badge '+(status==='Planned'?'':status==='Optional'?'grey':'idea')+'">'+status+' · '+tag+'</span><a href="#'+id+'">'+id+' ↘</a></div><h3>'+name+'</h3><p>'+copy+'</p></article>').join('')
+ $('#atlas').innerHTML=rows.map(row=>{const [tag,name,id,copy,status='Proposed']=row;return '<article id="mechanic-'+String(mechanics.indexOf(row)+1).padStart(2,'0')+'"><div class="between"><span class="badge '+(status==='Proposed'?'':status==='Optional'?'grey':'idea')+'">'+status+' · '+tag+'</span><a href="#'+id+'">'+id+' ↘</a></div><h3>'+name+'</h3><p>'+copy+'</p></article>'}).join('')
  $('#found').textContent=rows.length+' of '+mechanics.length;$('#empty').hidden=!!rows.length
 }
 $('#query').oninput=$('#topic').onchange=filterMechanics
@@ -455,11 +467,11 @@ for(const id of ['RIG-003','HAUL-007','KEEP-004','RAID-005','PROG-007']){
  const n=preceding(id).size
  $('#bars').insertAdjacentHTML('beforeend','<div class="bar"><b>'+id+'</b><i style="width:'+100*n/ids.length+'%"></i>'+n+'</div>')
 }
-$('#snapshot').textContent=ids.length+' cards across '+areas.length+' specs. '+ids.filter(id=>ledger[id].ready).length+' were ready to start at this snapshot. Open a card for its acceptance check and direct dependencies. The live ledger decides what is ready today.'
+$('#snapshot').textContent=ids.length+' cards across '+areas.length+' specs. '+ids.filter(id=>ledger[id].ready).length+' were ready to start at this snapshot. Open a card for its tier, readiness and direct dependencies. The live ledger decides what is ready today.'
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 for(const key of ids){
  const r=ledger[key], el=document.createElement('details');el.id=key
- el.innerHTML='<summary><b>'+key+'</b><span>'+esc(r.title)+'</span></summary><span class="chip">SPEC-'+r.spec+'</span><span class="chip">'+r.tier+'</span><span class="badge '+(r.ready?'':'grey')+'">'+(r.ready?'Ready':r.status==='done'?'Done':'Needs prior work')+'</span><p><strong>Acceptance</strong> &nbsp; '+esc(r.accept)+'</p><p><strong>Depends on</strong> &nbsp; '+r.deps.map(d=>ledger[d]?'<a href="#'+d+'">'+d+'</a>':esc(d)+' · prior work ').join(' ')+'</p>'
+ el.innerHTML='<summary><b>'+key+'</b><span>SPEC-'+r.spec+'</span></summary><span class="chip">'+r.tier+'</span><span class="badge '+(r.ready?'':'grey')+'">'+(r.ready?'Ready':r.status==='done'?'Done':'Needs prior work')+'</span><p><strong>Depends on</strong> &nbsp; '+(r.deps.map(d=>ledger[d]?'<a href="#'+d+'">'+d+'</a>':esc(d)+' · prior work ').join(' ')||'None')+'</p>'
  $('#cards').append(el)
 }
 let onlyReady=false
@@ -467,7 +479,7 @@ function filterTasks(){
  const q=clean($('#taskquery').value),area=$('#area').value
  let matches=0
  for(const id of ids){
-  const r=ledger[id],show=(!area||id.startsWith(area+'-'))&&(!onlyReady||r.ready)&&clean([id,r.title,'SPEC-'+r.spec,r.accept].join(' ')).includes(q)
+  const r=ledger[id],show=(!area||id.startsWith(area+'-'))&&(!onlyReady||r.ready)&&clean([id,'SPEC-'+r.spec].join(' ')).includes(q)
   $('#'+id).hidden=!show;if(show)matches++
  }
  $('#count').textContent=matches+' of '+ids.length;$('#none').hidden=!!matches
@@ -480,6 +492,11 @@ $('#reset').onclick=resetTasks
 filterTasks()
 function openTask(){
  const id=location.hash.slice(1)
+ if(/^mechanic-\d{2}$/.test(id)){
+  if(!document.getElementById(id))$('#clear').click()
+  document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'})
+  return
+ }
  if(!Object.hasOwn(ledger,id))return
  if($('#'+id).hidden)resetTasks()
  $('#'+id).open=true;$('#'+id).scrollIntoView({block:'start',behavior:'instant'})
