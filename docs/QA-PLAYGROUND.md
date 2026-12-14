@@ -6,6 +6,12 @@ Use the app from the candidate’s build log. Record revision, build path, machi
 
 First give the player only the build. Observe what they notice on the service deck, how they find a seat, what they try after landing and where they get stuck. Record their words and the route they actually chose. Then run the checks below. A scripted exchange establishes that the path works. It cannot establish that a new player found it.
 
+## WLD-039 · Market walk
+
+From the starting deck, press a number from 1 to 8 outside the workshop. Check the [stall order](../README.md#market-scale-walk). Each stop should face its own approach with the Diver on solid ground. Walk forward without steering, then stop beside the counter. Cross the ramp at 2, walk down the bridge at 3, pass under all six shells at 4 and take the steps at 8. Check for sideways drift while standing, especially during the moving street's travel. Walk around each stall and compare helmet and shoulder views with V. R should return you to the yard. Numbers must still select blocks in the workshop. The standing customer from the guide must be absent.
+
+This is a scale test with simple blocking. Detailed props, limbs and cables have no individual collision. The stalls are static, without trade or damage. For the scripted version see [the guide export notes](08-tools.md#export-the-illustrated-guide).
+
 ## WLD-029 · Movement and seats
 
 Hold full forward on level flooring. Press and release Shift without changing the 7.5 m/s pace. Try the upper stair, walk into the side of Vandal’s raised bay, then jump and jet over it. Look for a grab, a snap over a high edge or an unexpected recharge. Check that Shift still works in flight on a vehicle and underwater on the Diver. Check Esc for the right controls.

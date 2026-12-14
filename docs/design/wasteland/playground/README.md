@@ -1,5 +1,13 @@
 # The Switchyard · Native playtest
 
+## WLD-039 · Market walk
+
+[Play the scale walk](../../../../README.md#market-scale-walk) · [All eight approaches](market-approaches.jpg) · [At the counters](market-counters.jpg)
+
+The Apple Silicon Mac player at `Builds/Unity/Drywake.app` uses `ce036881`. The sheets read left to right in shortcut order, with the four new traders above the four originals. Each 1280 × 720 source frame comes from the playable camera and lighting. The [capture](../../../08-tools.md#export-the-illustrated-guide) stages each numbered arrival, advances the ordinary fixed ticks with forward held, changes camera pitch and skips intermediate renders. All eight arrivals at the counters were grounded. The test returned the Diver home. PlayMode also used the keyboard bindings for 1, 8 and R.
+
+The guide can move the eyes. The imported stalls hold one pose and use coarse voxel shapes for walking. This run checks the approach down the middle. It does not establish collision for ornaments, loose stock, cables or every edge around a stall. No trade, destruction of the models or crew interaction is included.
+
 ## Summit VI · Patrols
 
 [Watch the patrol](wardens.mp4) · [Tick log](wardens.tsv) · [Play it yourself](../../../../README.md#call-a-patrol)

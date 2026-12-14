@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 139 | 1 | 274 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 140 | 1 | 274 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -725,7 +725,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 8b738f33 | [Mechanics review](design/wasteland/field-guide/index.html), interactive relic and control studies, four merchant options and annotation continuity. |
 | WLD-037 | Distinct pilots and large alien shops | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-036 | yes | done | codex (gpt-6) | 2026-12-14 | 72ad550e | [Pilots](design/wasteland/field-guide/index.html#content) and [traders](design/wasteland/field-guide/index.html#market) for review. Jump jet and Switchyard in `9ef99e00`. |
 | WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | done | codex (gpt-6) | 2026-12-14 | 98fa112f | Four pilots, five new markets and four returning traders with interactive gaze. |
-| WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Walk eight static stalls in Unity. |
+| WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | done | codex (gpt-6) | 2026-12-14 | ce036881 | [Eight walkable market studies](design/wasteland/playground/README.md#wld-039--market-walk). |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1403,7 +1403,8 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 526 | 2026-12-14 | SPEC-94, WLD-036 | Which post-MVP ideas remain in scope? | Inventory shortcuts, four self-managed relic slots, player or vehicle effects, three distinct traversal choices and a free-built home. | Owner | [Scope changes](POST-MVP.md) override earlier logistics, suits and upgrade tracks. Story, world and loop remain open. |
 | 527 | 2026-12-14 | SPEC-94, WLD-036 | Which merchant and characters should enter play? | Keep four [merchant options](design/wasteland/field-guide/index.html#market) and three silhouette studies available. | Owner | No variant selected. See 528 for the updated comparisons. |
 | 528 | 2026-12-14 | SPEC-25, SPEC-94, WLD-037 | How should the three characters differ? | Test the same crossing with different strengths on the ground, in flight and underwater. Show a seated pose for each. | Owner | Every character has a jetpack and can take a seat. Body shape is open. [Characters](design/wasteland/field-guide/index.html#content) and [shops](design/wasteland/field-guide/index.html#market) remain studies. See 529 for the Diver. |
-| 529 | 2026-12-14 | SPEC-25, SPEC-94, WLD-038 | Who stays in the review? | Keep the Diver as a fourth option alongside the three specialists. Retain all four merchants and build the five approved alien concepts. Show their gaze follow the player below. | Owner | [Pilot pairs](design/wasteland/field-guide/index.html#content) and [nine stalls](design/wasteland/field-guide/index.html#market) are studies. No production selection of the additions. |
+| 529 | 2026-12-14 | SPEC-25, SPEC-94, WLD-038 | Who stays in the review? | Keep the Diver as a fourth option alongside the three specialists. Retain all four merchants and build the five approved alien concepts. Show their gaze follow the player below. | Owner | [Pilot pairs](design/wasteland/field-guide/index.html#content) and [nine stalls](design/wasteland/field-guide/index.html#market) are studies. No production selection of the additions. See 530. |
+| 530 | 2026-12-14 | SPEC-94, WLD-039 | Which traders should enter the scale walk? | Retire the Many from the guide and source. Keep the four other new traders and four originals. Walk the same eight in Unity at the size implied by the illustrated Diver. | Owner | Supersedes 529 for the trader list. The [current review](design/wasteland/field-guide/index.html#market) retains gaze movement. The in-game stalls are static. |
 
 ## Measurements
 
@@ -1516,6 +1517,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-039 · Eight stalls at player scale
+
+**Local change** · `ce036881` places eight complete static markets south of the Switchyard with one [DWM1 export](../ArtSource/Wasteland/studies/market_walk.py). The Many is retired. [Instructions](../README.md#market-scale-walk) and [native sheets](design/wasteland/playground/README.md#wld-039--market-walk). On foot use 1–8 outside build mode. V switches view and R returns home. Voxel supports approximate the counters, ramps, steps and platform. No trade, moving merchants or detailed collisions. The source model adds 99.6 MB in Git LFS. The Mac app is now about 243 MiB.
+
+**Verification** · spec-required: 5, extra: 3. The first route found sideways motion on the static shop floors. Fixed their support ID and cleared the Appraiser bridge through the sand. Guarded compile passed. Focused EditMode passed 15 with the two Bobbin exports, PlayMode passed 1 with keyboard input. The Unity 6000.6.5f1 Metal build at `Builds/Unity/Drywake.app` passed the packed asset audit and the scripted walk. All eight reached the counter on solid ground at 1280 × 720. Checked all 16 stills. Tested default ride exchange, bore, 1.70 s jump and 190 cut cells at draft size. Reviewed finite transforms against an independent calculation and checked the eight mesh keys against the guide. Six review tests and both guide exports passed with the existing comments unchanged. See `Logs/market039/` and `Logs/kit/guide039-*.log`. Human judgement of scale is pending.
 
 ### 2026-12-14 — WLD-038 · Five alien markets
 
