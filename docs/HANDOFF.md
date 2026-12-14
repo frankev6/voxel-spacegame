@@ -2,7 +2,11 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-030
+## Start after WLD-031
+
+Read [the internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) when working on preview tooling. Use the existing Python drawing functions and add a helper or write raw geometry as needed. The proposed optional renderer switch is unimplemented. Measure editing effort and actual token use alongside [preview time](08-tools.md#editing-the-model) if piloting it. The game and its scope review are unchanged.
+
+## WLD-030 review tools
 
 Local main includes `3d7b1ea2`. The current [field guide](design/wasteland/field-guide/index.html) is for cutting scope and revising the loop. All existing Playground content is testing material. Avoid inferring approval from task readiness. Use `python3 tools/review_pages.py notes guide` for Frank’s pinned comments and `notes renderer` for the separate rendering study. Keep sidecars and registered HTML private. The [instructions](08-tools.md#comments-on-private-html) cover offline recovery and new review pages. On Frank’s Mac, `~/Documents/Drywake/Open review guide.command` restarts the listener and opens the guide.
 
