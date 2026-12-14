@@ -703,9 +703,9 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WLD-037
-- **Do:** Restore the Diver as the fourth choice alongside more natural Jackal, Kestrel and Brine studies. Keep the original four stalls and introduce three new giant traders. Show how a trader looks down and follows a moving customer.
+- **Do:** Restore the Diver as the fourth choice alongside more natural Jackal, Kestrel and Brine studies. Keep the original four stalls. Add the Inverted, the Tenant, the Many, the Appraiser and the Molter with their own places of trade. Show how a trader looks down and follows a moving customer.
 - **Files:** Procedural studies, field guide, direction, handoff, verification and ledger.
-- **Acceptance criteria:** Compare all four pilots in motion and seated. Present seven distinct merchants. Move a customer to either side of a stall and see the eyes follow, including when the customer returns. Keep the existing review address, comments and game intact.
+- **Acceptance criteria:** Compare all four pilots in motion and seated. Present nine distinct merchants. Show the geography of all five new markets as well as the exchange from a customer’s perspective. Move a customer to either side of a stall and see the eyes follow, including when the customer returns. Keep the existing review address, comments and game intact.
 - **Tests:** Verify framed images, motion, controls and note targeting on desktop and narrow screens. Check the offline copy and documentation.
 
 ## 10. Open questions
@@ -722,7 +722,7 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
 | 7 | What counts as nearby and what is the new dry pace? | WLD-029 uses 7.5 m/s, 2.25 m between seats and 4.3 m from the eye. WLD-036 requests easier targeting on both sides of the empty cab while retaining reach and obstruction checks. | Lead |
 | 8 | How should we test the next trip and item shortcuts? | Use inventory shortcuts. The [review](../design/wasteland/field-guide/index.html#trip) keeps the reason to leave and return open. The earlier ferry and hoist example is retired. | Owner |
-| 9 | Which merchant and starter characters should we build? | Keep [the choices](../design/wasteland/field-guide/index.html#content) as studies. Compare distinct bodies on one crossing and in a shared seat. Every character can use a jetpack. Show a customer at each oversized stall. No production selection yet. | Owner |
+| 9 | Which merchant and starter characters should we build? | Keep [the Diver and three specialists](../design/wasteland/field-guide/index.html#content) as choices. All can fly and take a seat. Compare [five new alien markets](../design/wasteland/field-guide/index.html#market) and the original four. Show each trader looking down and tracking the customer. Specialist and merchant selections remain open. | Owner |
 
 ## 11. References and final playtest
 

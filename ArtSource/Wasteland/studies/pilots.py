@@ -2,7 +2,7 @@
 from math import cos, pi, sin
 from random import Random
 
-from studio import (V, at, beam, box, rod, hose, ring, bolts, brass, paint, trim,
+from studio import (V, at, mesh, beam, box, rod, hose, ring, bolts, brass, paint, trim,
                     accent, iron, steel, light, nick, soot, scenery, part, socket)
 from mechanics import shell, joint, black, ivory
 import crew
@@ -105,310 +105,378 @@ def pack(at_point,nozzle,turn=0):
                     box((side*.521,t*.057,0),(.014,.029,.13),GLOW if t==-1 else steel,.003,(.19,0,0))
 
 
-def focus(p,r,col=GLOW):
-    with at(p,scale=r):
-        rod((0,.69,0),(0,-.25,0),1,black,24)
-        ring((0,-.231,0),(0,1,0),.927,.089,brass,24)
-        rod((0,-.24,0),(0,-.27,0),.771,col,24)
-        rod((-.141,-.27,0),(-.141,-.317,0),.418,soot,24)
-        rod((.053,-.32,.237),(.053,-.336,.237),.159,light,16)
+
+def stroke(knots, color, across=(1,0,0), n=24, samples=6, bands=()):
+    """Loft an oval brush down a hand-posed spine. Each knot sets centre and two radii."""
+    import numpy as np
+    k = np.array([(*p, p[3]) if len(p)==4 else p for p in knots])
+    ts = np.arange(samples)[None,:,None]/samples
+    a,b,c,d = (np.pad(k, ((1,1),(0,0)), mode="edge")[i:i+len(k)-1,None] for i in range(4))
+    path = b + .5*ts*((c-a)+ts*((2*a-5*b+4*c-d)+ts*(-a+3*b-3*c+d)))
+    path = np.vstack((path.reshape((-1,5)), k[-1]))
+    # Parallel transport keeps a curled tip flat where the limb turns.
+    direction = np.gradient(path[:,:3],axis=0)
+    direction /= np.linalg.norm(direction,axis=1)[:,None]
+    u, v = V(across), []
+    angle = np.arange(n)*(2*pi/n)
+    for (x,y,z,w,h),t in zip(path,direction):
+        if abs(t @ u)>.999:
+            u = V((0,0,1) if abs(t[2])<.8 else (1,0,0))
+        u = (u - t*(u@t)).normalized()
+        v.append((x,y,z)+np.outer(np.cos(angle)*max(.001,w),u)+
+                 np.outer(np.sin(angle)*max(.001,h),V(t).cross(u)))
+    faces = {color:[tuple(reversed(range(n))), tuple(range((len(path)-1)*n,len(path)*n))]}
+    for j in range(len(path)-1):
+        shade = color
+        for start,paint_color in bands:
+            if j >= start*samples:
+                shade = paint_color
+        fs=faces.setdefault(shade,[])
+        for i in range(n):
+            p=j*n+i
+            q=j*n+(i+1)%n
+            fs.append((p,q,q+n,p+n))
+    for shade,fs in faces.items():
+        mesh(np.concatenate(v),fs,shade)
 
 
-def cuff(a,b,w,col):
-    a,b = V(a),V(b)
-    beam(a,b,w,col,w*1.13,w*.18)
-    for t,c in ((.13,black),(.19,brass),(.75,black),(.82,ivory)):
-        beam(a.lerp(b,t),a.lerp(b,t+.06),w*1.074,c,w*1.199,w*.1)
+def oval(p,r,c,rot=(0,0,0),n=30):
+    x,y,z=r
+    with at(p,rot):
+        stroke([(0,0,z*sin(i*pi/n),x*cos(i*pi/n),y*cos(i*pi/n)) for i in range(-n//2,n//2+1)],
+               c,n=n,samples=1)
+
+
+def lock(a,b,w,c,bow=(0,0,0),across=(1,0,0),flat=.48,bands=()):
+    # A loose lock of fur, plume, or fin with a heavy root and a drawn tip.
+    a,b,bow = V(a),V(b),V(bow)
+    stroke([(*a.lerp(b,t)+bow*sin(pi*t),w*f,w*f*flat)
+            for t,f in ((0,.4),(.31,1),(.68,.72),(1,.02))],c,across,n=20,samples=5,bands=bands)
+
+
+def eye(p,r,iris,slant,slit=.61):
+    # The lower crescent stays bright. A long upper lid changes the expression.
+    with at(p,(0,-slant,0),r):
+        oval((0,0,0),(1.14,.57,1),black)
+        oval((0,-.27,-.04),(1,.49,.88),iris)
+        oval((0,-.65,-.21),(.73,.155,.56),GLOW if iris==TEAL else 'ffd562')
+        oval((-.05,-.739,.053),(slit,.215,.689),'141229')
+        oval((.18,-.922,.344),(.177,.065,.185),light,n=10)
+        oval((-.223,-.94,-.28),(.077,.052,.077),ivory,n=10)
+        stroke([(-1.42,-.22,.14,.019),(-.78,-.55,.55,.116),(.16,-.51,.79,.083),
+                (.93,-.446,.536,.092),(1.51,-.111,.374,.017)],black,(0,0,1))
+
+
+FIRE, DUSK, SAND = 'ee6828', '342039', 'ffba5c'
 
 
 def paw(p,s,grip=False):
-    with at(p,rot=(.96 if grip else 0,0,.147*s),scale=.77 if grip else 1):
-        shell((0,0,0),(.208,.269,.128),black)
-        shell((0,-.028,.042),(.185,.194,.118),paint)
+    with at(p,rot=(1.02 if grip else 0,0,.132*s),scale=.68 if grip else 1):
+        oval((0,0,.011),(.113,.129,.085),DUSK)
         for j in (-1,0,1):
-            y = -.14+.023*abs(j)
-            box((j*.069,y,-.023),(.061,.148,.087),ivory,.016)
-            box((j*.069,y-.078,-.043),(.04,.038,.042),black,.008)
+            with at((j*.068,-.111+.025*abs(j),-.021),(0,0,.177*j)):
+                oval((0,0,0),(.052,.091,.056),ivory if not grip else SAND)
+                lock((0,-.053,.006),(0,-.122,-.044),.027,black,bow=(0,0,.022))
 
 
 def jackal(seated):
-    # Running spine tilts up on the saddle. The lower forelegs fold to the grips.
-    hip = (0,.025,.63) if seated else (0,.446,.804)
-    chest = (0,-.14,1.016) if seated else (0,-.21,.899)
-    neck = (0,-.244,1.247) if seated else (0,-.405,1.042)
-    shell(hip,(.422,.421,.344),SKIN)
-    cuff(hip,chest,.284,black)
-    shell(chest,(.472,.482,.405),RED)
-    shell(neck,(.352,.328,.299),ivory)
+    # Hips lead the spring. Opposite forepaw carries the weight of the landing.
+    hip = (0,.025,.63) if seated else (0,.49,.871)
+    chest = (0,-.14,1.016) if seated else (0,-.24,.814)
+    neck = (0,-.244,1.247) if seated else (0,-.416,1.053)
+    stroke([(*hip,.136,.171),(*V(hip).lerp(V(chest),.36),.184,.149),
+            (*chest,.277,.285),(*neck,.146,.126)],RED,n=28)
+    oval(hip,(.233,.242,.198),SKIN)
     pack((0,.438,1.049) if seated else (0,.174,1.097),kicker,0 if seated else -.65)
     for s in SIDES:
-        front=(s*.238,chest[1],chest[2])
-        rear=(s*.193,hip[1],hip[2])
+        fore=(s*.209,chest[1],chest[2])
+        rear=(s*.177,hip[1],hip[2])
         if seated:
-            wrists=((s*.38,-.221,.761),(s*.261,-.482,.845))
-            ankles=((s*.185,-.384,.562),(s*.159,-.593,.373))
+            wrists=((s*.38,-.214,.752),(s*.261,-.482,.845))
+            ankles=((s*.18,-.359,.561),(s*.159,-.621,.382))
         elif s==-1:
-            wrists=((-.254,-.53,.627),(-.343,-.927,.399))
-            ankles=((-.21,.493,.427),(-.214,.891,.174))
+            wrists=((-.263,-.593,.558),(-.372,-1.015,.364))
+            ankles=((-.21,.468,.443),(-.212,.968,.225))
         else:
-            wrists=((.27,-.089,.556),(.267,-.425,.08))
-            ankles=((.206,.089,.629),(.182,.167,.199))
-        for a,(k,b),hand in ((front,wrists,True),(rear,ankles,False)):
-            cuff(a,k,.144 if hand else .18,RED)
-            with at(k,(0,0,pi/2)):
-                joint((0,0,0),.096,ivory,.076)
-            cuff(k,b,.106,INDIGO)
+            wrists=((.287,-.121,.507),(.281,-.439,.078))
+            ankles=((.207,.084,.537),(.193,.217,.086))
+        for a,(k,b),hand in ((fore,wrists,True),(rear,ankles,False)):
+            mid=V(a).lerp(V(k),.35)
+            heel=V(k).lerp(V(b),.58)+V((0,.037 if hand else .114,.039))
+            stroke([(*a,.096,.138),(*mid,.121 if hand else .151,.144 if hand else .197),
+                    (*k,.079,.099),(*heel,.055,.069),(*b,.059,.053)],
+                   FIRE if hand else RED,bands=((1.67,SKIN),(2.33,DUSK)))
             paw(b,s,seated and hand)
-            shell(a,(.196,.252,.235),ivory if hand else RED)
-            with at(a,(0,0,pi/2)):
-                joint((0,-s*.083,0),.055,brass,.023)
-    with at(V(neck)+V((0,-.11,.117)),(.101,.04,.268 if not seated else .023)):
-        shell((0,0,0),(.449,.476,.379),'ce5421')
-        shell((0,-.102,-.003),(.49,.331,.251),black)
-        shell((0,-.272,-.119),(.32,.28,.184),ivory)
-        shell((0,-.392,-.086),(.204,.127,.115),black)
+            lock((*mid[:1],mid.y+.081,mid.z+.014),V(k)+V((s*.036,.167,.014)),.074,RED)
+            lock((a[0]+s*.07,a[1]-.028,a[2]),V(k)+V((s*.079,-.052,.092)),.052,
+                 SAND,(s*.021,-.051,0),across=(0,1,0))
+            for t in (.76,.82):
+                stroke([(*heel.lerp(V(b),f),.059,.068) for f in (t-.42,t-.35)],brass,n=10)
+        for j in range(3):
+            lock((s*.111,neck[1]-.032,neck[2]),(s*(.179-.066*j),chest[1]-.15,
+                 chest[2]-.104+j*.052),.096,ivory if j else SAND,bow=(0,-.171,0))
+    with at(V(neck)+V((0,-.11,.113)),(.054,-.095,.311 if not seated else .023)):
+        oval((0,0,.007),(.257,.24,.233),FIRE)
+        oval((0,-.037,-.042),(.273,.223,.166),DUSK)
+        oval((0,-.199,-.139),(.145,.195,.073),SKIN,(-.156,0,0))
+        oval((0,-.229,-.11),(.151,.166,.063),black)
         for s in SIDES:
-            with at((s*.19,-.19,-.039),(0,0,.62*s)):
-                focus((0,0,0),.049,GOLD)
-            beam((.091*s,-.393,-.134),(.139*s,-.438,-.255),.06,brass,.044,.01)
-            for t in range(3):
-                box((s*.039,-.46,-.062-.018*t),(.046,.019,.008),nick,.003)
-            with at((s*.156,.09,.04),(-.82,s*.83,.09*s)):
-                for idx in range(6):
-                    box((0,0,.059*idx),(.115-.009*idx,.108,.082),SKIN if idx<4 else 'ed981d',.012)
-                    box((0,-.057,.059*idx),(.058,.016,.026),ivory if idx%2 else black,.003)
-        for s in SIDES:
-            with at((s*.168,-.254,.029),(.09,-s*.183,s*.285)):
-                focus((0,0,0),.071)
-                beam((-s*.059,-.019,.035),(s*.071,-.019,.084),.056,SKIN,.078,.012)
-            shell((s*.178,-.223,-.101),(.071,.218,.108),ivory)
+            with at((s*.161,-.198,.034),(0,0,.432*s)):
+                eye((0,0,0),.081,TEAL,.37*s)
+                lock((-.101*s,-.021,.027),(.154*s,.026,.168),.056,SKIN,
+                     (.026*s,-.062,.021),across=(0,0,1))
+                lock((-.096*s,-.01,.057),(.146*s,.048,.19),.028,SAND,
+                     (.029*s,-.058,.02),across=(0,0,1))
             for j in range(3):
-                box((s*.218,-.245+j*.047,-.075),(.022,.021,.059),black,.005,(-.23,0,0))
-            with at((s*.174,.036,.1),(-.229 if seated else -.569,s*.351,.17*s)):
-                for j in range(8):
-                    w=.168-.013*j
-                    box((0,.014*j,.042+j*.055),(w,.108,.09),RED if j<6 else black,.017)
-                    box((0,-.053+.014*j,.054+j*.055),(w*.48,.031,.058),GOLD if j<5 else ivory,.003)
-                joint((0,-.059,.032),.052,brass,.028)
-            # Split cheek vanes.
-            for j in range(2):
-                a=(s*.205,-.02,-.048-j*.073)
-                b=(s*(.374-.042*j),.302,-.027-j*.115)
-                beam(a,b,.081,ivory,.071,.011)
-        with at((0,-.192,.145),(.26,0,0)):
-            shell((0,0,0),(.179,.156,.157),SKIN)
-            focus((0,-.084,.009),.066,'+ff8c1a')
-        for j in range(4):
-            box((0,-.109+j*.059,.212),(.111,.034,.048-j*.004),black,.009)
-        for s in SIDES:
-            hose([(s*.162,-.231,-.103),(s*.262,-.153,-.21),(s*.257,.015,-.213),
-                  (s*.221,.097,-.114)],.022,iron,10)
+                lock((s*.109,-.164,-.096+j*.033),(s*(.291+j*.067),.159+j*.034,
+                     -.203+j*.115),.084,ivory if j<2 else SAND,(s*.039,-.038,-.018),
+                     across=(0,0,1),flat=.75)
+            with at((s*.149,.018,.112),(-.263-.357*(not seated),s*.411,.21*s)):
+                # Back-swept ears, one pricked, one raked. The inner plane is pink.
+                h=.551+s*.059
+                stroke([(0,0,0,.084,.088),(0,.016,.18,.127,.062),
+                         (.044*s,.068,.382,.092,.061),(.028*s,.142,h,.004,.002)],
+                       FIRE,bands=((1.67,DUSK),))
+                lock((0,-.079,.016),(.03*s,.108,h-.074),.093,'7c283c',(0,-.053,0),flat=.22)
+                lock((0,-.098,.058),(.057*s,-.013,.307),.053,'ff9954',(0,-.028,0))
+                lock((-.02*s,-.099,.03),(-.061*s,-.033,.213),.039,ivory)
+                if s>0:
+                    ring((s*.103,-.059,.199),(0,0,1),.038,.012,brass,16)
+            oval((s*.055,-.265,-.071),(.108,.139,.075),ivory)
+            lock((s*.084,-.362,-.089),(s*.116,-.391,-.203),.029,ivory,(s*.013,-.019,0))
             for j in range(3):
-                box((s*.262,-.088+j*.042,-.214),(.041,.013,.04),brass,.003)
+                oval((s*(.121+.011*j),-.336+.019*j,-.062-.011*(j%2)),(.01,.008,.009),SKIN,n=8)
+        oval((0,-.362,-.035),(.096,.081,.06),black)
+        oval((0,-.411,-.01),(.041,.024,.012),'616177')
+        lock((0,-.191,.082),(0,.267,.303),.117,RED,bow=(.011,-.058,.084))
+        lock((0,-.196,.095),(.068,.118,.327),.071,SAND,bow=(.015,-.04,.042))
+        with at((0,-.204,.143),(.338,0,0)):
+            ring((0,0,0),(0,1,0),.052,.012,brass,20)
+            oval((0,0,0),(.041,.026,.046),'+ff8c1a')
     if not seated:
-        p=V(hip)
-        for j in range(10):
-            q=V((0,.619+j*.078,.808+.083*sin(.6*j)+.024*j))
-            beam(p,q,.123-j*.006,RED if j%4 else ivory,.093,.011)
-            p=q
+        stroke([(*hip,.104),(-.061,.746,.704,.083),(-.041,1.11,.674,.112),
+                (-.163,1.336,.917,.144),(-.383,1.343,1.297,.144),(-.531,1.088,1.562,.003)],
+               RED,bands=((2.32,DUSK),(3.67,ivory)))
+        for j in range(3):
+            lock((-.172,1.326,.913+j*.077),(-.301-.069*j,1.436-j*.103,1.114+j*.133),
+                 .083,FIRE if j==0 else ivory,(0,.006,.066))
 
 
 
-def pinion(a,b,w,c):
-    root,tip=V(a),V(b)
-    beam(root,tip,w,black,w*.441,w*.131)
-    beam(root.lerp(tip,.039),root.lerp(tip,.68),w*1.054,c,w*.465,w*.107)
-    beam(root.lerp(tip,.72),root.lerp(tip,.796),w*1.033,ivory,w*.493,w*.099)
-    beam(root.lerp(tip,.87),tip,w*.813,c,w*.532,w*.086)
+MINT, AZURE, REEF = 'a9f5d7','197284','153855'
+
+
+def talon(p,s,grip=False):
+    with at(p,(.78 if grip else -.89,0,.132*s)):
+        oval((0,0,0),(.064,.085,.045),GOLD)
+        for j in (-1,0,1):
+            stroke([(j*.024,-.012,.003,.029),(j*.044,-.098,.018,.024),
+                    (j*.058,-.132,-.026,.019),(j*.063,-.112,-.077,.002)],
+                   GOLD,n=8,bands=((1.67,DUSK),))
 
 
 def kestrel(seated):
-    # Long vanes fan sideways to bleed altitude. Each rake folds in two, either side of the pack.
     core=V((0,-.04,.825 if seated else 1.189))
     with at(core):
-        shell((0,0,-.024),(.426,.471,.491),MARINE)
-        shell((0,-.149,.041),(.413,.318,.412),ivory)
-        for j in range(4):
-            box((0,-.239-j*.011,-.152+j*.064),(.254+j*.08,.111,.082),TEAL,.02)
-        pack((0,.452,.223) if seated else (0,.277,.199),duct,0 if seated else -.625)
+        oval((0,.02,-.054),(.247,.338,.292),REEF)
+        oval((0,-.159,.021),(.246,.25,.281),ivory)
+        pack((0,.452,.223) if seated else (0,.277,.219),duct,0 if seated else -.625)
         if seated:
-            cuff((0,-.154,.058),(0,-.289,.402),.224,ivory)
-        # Raptor mask with a keel and twin pit receptors.
-        with at((0,-.342,.468 if seated else .174),(.071,0,.844 if seated else .179)):
-            shell((0,0,0),(.572,.449,.394),MARINE)
-            shell((0,-.167,.031),(.593,.319,.259),black)
-            for s in SIDES:
-                with at((s*.18,-.322,.044),(0,0,.203*s)):
-                    focus((0,0,0),.094,GOLD)
-                    beam((-.112*s,-.039,.048),(.13*s,.014,.132),.072,ivory,.107,.021)
-                for j in range(3):
-                    pinion((s*(.117+j*.046),-.141,.112),
-                           (s*(.37+j*.056),.224,.394-j*.11),.082,TEAL if j else GOLD)
-                for j in range(3):
-                    pinion((s*.24,-.154,.013-j*.053),(s*(.385-j*.038),.075,.009-j*.107),.079,ivory)
-                shell((s*.101,-.297,-.068),(.101,.123,.114),GOLD)
-            for j in range(6):
-                shell((0,-.301-.03*j,.023-.026*j-j*j*.0034),
-                      (.162-.018*j,.14,.125-.007*j),GOLD if j<4 else 'c57113')
-            for j in range(4):
-                box((0,-.16+.086*j,.188+j*.011),(.111,.087,.078),GOLD if j==0 else TEAL,.012)
+            stroke([(0,-.154,.036,.201),(0,-.213,.241,.144),(0,-.291,.477,.159)],ivory)
         for s in SIDES:
-            # The thumb stays free of the feathers and reaches the steering grips.
+            for j in range(3):
+                lock((s*.195,-.213,.082-j*.069),(.012*s,-.354,-.034-j*.073),
+                     .066,TEAL if j!=1 else MARINE,(.011*s,-.06,0),across=(0,0,1))
+        with at((0,-.363,.468 if seated else .203),(.021,.049 if seated else .248,.93 if seated else .135)):
+            oval((0,0,.008),(.291,.259,.248),AZURE)
+            for s in SIDES:
+                oval((s*.136,-.121,-.024),(.164,.159,.177),ivory)
+                oval((s*.158,-.177,.041),(.166,.139,.161),REEF)
+                with at((s*.151,-.262,.043),(0,0,.194*s)):
+                    eye((0,0,0),.127,'f28820',s*.166,.637)
+                    lock((-.122*s,-.026,.039),(.222*s,.056,.232),.062,ivory,
+                         (.038*s,-.04,.019),across=(0,0,1),flat=.91)
+                    lock((-.114*s,-.006,.094),(.214*s,.117,.292),.038,GOLD,
+                         (.022*s,-.018,.017),across=(0,0,1))
+                for j in range(4):
+                    lock((s*(.066+j*.051),-.104,.151-j*.024),
+                         (s*(.281+j*.085),.242,.447-j*.118+s*.03),.085,
+                         (GOLD,MINT,TEAL,AZURE)[j],(.063*s,-.087,0),
+                         across=(1,0,-s*.56),bands=((2.5,ivory),))
+                    lock((s*.227,-.188,.039-j*.04),(s*(.443-j*.044),.041,.073-j*.11),
+                         .069,ivory if j%2==0 else MINT,(s*.036,-.019,-.031),across=(0,0,1))
+                for j in range(3):
+                    lock((s*.112,-.266,-.056),(s*(.119+j*.051),-.254,-.142+.013*j),
+                         .019,REEF,(0,-.028,0))
+            # A broken gold blaze leads to the raptor's hooked upper mandible.
+            lock((0,-.273,.081),(-.081,.156,.461),.073,TEAL,(.041,-.077,.038))
+            lock((0,-.258,.068),(.041,.112,.388),.048,SAND,(0,-.081,.061))
+            stroke([(0,-.194,-.09,.089,.042),(0,-.328,-.127,.077,.051),
+                    (0,-.405,-.104,.006,.009)],'ae4a18')
+            stroke([(0,-.204,.025,.079,.067),(0,-.31,.026,.092,.091),
+                    (0,-.417,-.052,.059,.056),(0,-.428,-.141,.025,.035),
+                    (0,-.386,-.215,.002,.002)],GOLD,bands=((2.34,'cb5914'),))
+            for s in SIDES:
+                oval((s*.054,-.368,.031),(.013,.018,.014),DUSK,n=8)
+        for s in SIDES:
             a=(s*.179,-.147,.11)
-            b=(s*.298,-.216,-.103) if seated else (s*.347,-.06,-.21)
-            q=(s*.26,-.443,.016) if seated else (s*.286,-.195,-.299)
-            cuff(a,b,.096,MARINE)
-            cuff(b,q,.084,TEAL)
-            paw(q,s,True)
+            b=(s*.298,-.216,-.103) if seated else (s*.342,-.087,-.172)
+            q=(s*.26,-.443,.016) if seated else (s*.26,-.183,-.353+.072*s)
+            stroke([(*a,.061),(*b,.071),(*q,.034)],AZURE,bands=((1.32,REEF),))
+            talon(q,s,True)
             hip=(s*.111,.034,-.11)
-            knee=(s*.177,-.306,-.246) if seated else (s*.161,.173,-.391)
+            knee=(s*.177,-.306,-.246) if seated else (s*.161,.173,-.324)
             ankle=(s*.161,-.532,-.442) if seated else (s*.225,.537,-.339)
-            cuff(hip,knee,.142,MARINE)
-            cuff(knee,ankle,.091,black)
-            shell(knee,(.136,.178,.157),ivory)
-            with at(ankle,(0 if seated else -1.38,0,0)):
-                for j in (-1,0,1):
-                    pinion((0,0,0),(j*.08,-.137,-.081),.052,GOLD)
-            # The two spars pivot around the elbow when folded.
-            a=(s*.152,-.114,.148)
-            b=(s*.394,-.06,.511) if seated else (s*.713,-.266,.234)
-            q=(s*.414,.056,-.135) if seated else (s*1.215,-.089,.097)
-            cuff(a,b,.122,MARINE)
-            cuff(b,q,.096,TEAL)
-            joint(b,.081,brass,.056)
-            joint(q,.059,ivory,.05)
-            for j in range(9):
-                t=j/8
-                root=V(a).lerp(V(b),2*t) if t<.5 else V(b).lerp(V(q),2*t-1)
-                if seated:
-                    tip=(s*(.329+.096*t),-.056+.151*t,.763-.161*t)
-                else:
-                    tip=(s*(.413+1.166*t),.712+.176*t,-.336+.49*t-.287*sin(t*pi))
-                if not seated:
-                    a1=root.lerp(V(tip),.179)+V((0,0,.023))
-                    b1=root.lerp(V(tip),.91)+V((0,0,.023))
-                    rod(a1,b1,.016,GOLD if j in (3,4) else steel,10)
-                pinion(root,tip,.11 if seated else .157, (MARINE,TEAL,TEAL,MARINE,GOLD,ivory,TEAL,MARINE,TEAL)[j])
-                pinion(root+V((0,-.042,.027)),V(root).lerp(V(tip),.431)+V((0,-.071,.047)),
-                       .096 if seated else .135,ivory if j in (0,3,4) else MARINE)
+            stroke([(*hip,.118),(*knee,.072),(*ankle,.034)],REEF,bands=((1.32,GOLD),))
+            talon(ankle,s,seated)
             if not seated:
                 for j in range(4):
-                    pinion(V(q)+V((-.082*s*j,.041*j,0)),(s*(1.65-.07*j),.067+.103*j,.177-.088*j),
-                           .086,ivory if j==0 else GOLD if j==1 else MARINE)
-                    pinion((s*.082,.097,-.074),(s*(.198+j*.085),.985-j*.119,-.398-j*.063),.116,TEAL)
+                    lock((s*.082,.097,-.084),(s*(.141+j*.127),1.18-j*.091,-.371-j*.069),
+                         .116,AZURE if j%2 else REEF,(.019*s,0,-.068),bands=((2,TEAL),(2.5,ivory)))
+            # The wrist turns above the pack. Three overlapping rows form a single flexible wing.
+            a=(s*.152,-.101,.135)
+            b=(s*.367,-.039,.509) if seated else (s*.701,-.268,.361)
+            q=(s*.399,.087,-.124) if seated else (s*1.217,-.146,.24)
+            stroke([(*a,.112,.14),(*b,.125,.093),(*q,.076,.043)],AZURE,(0,1,0))
+            for j in range(11):
+                t=j/10
+                root=V(a).lerp(V(b),2*t) if t<.5 else V(b).lerp(V(q),2*t-1)
+                if seated:
+                    tip=V((s*(.332+.116*t),-.081+.21*t,.74-.251*t+.071*sin(pi*t)))
+                    across=(0,1,0)
+                    bow=(s*.041,-.078,0)
+                else:
+                    tip=V((s*(.411+1.371*t),1.032-.665*t*t,-.44+.653*t-.207*sin(t*pi)+.083*s))
+                    across=(1,0,0)
+                    bow=(s*.043,.059,-.105)
+                lock(root,tip,.093 if seated else .161,REEF if j%2 else MARINE,bow,across,
+                     flat=.29,bands=((1.5,AZURE if j%2 else TEAL),(2,ivory if j in (3,4,8) else TEAL),
+                                      (2.5,REEF)))
+                if seated:
+                    continue
+                for row in range(2):
+                    p=root+V((.009*s,-.096-.046*row,-.038-.028*row))
+                    end=root.lerp(tip,.87-.367*row)+V((0,-.091,-.063))
+                    col=(TEAL,MINT,AZURE,ivory,GOLD,GOLD,TEAL,MINT,TEAL,AZURE,REEF)[j]
+                    lock(p,end,.104+.027*(1-row),col if row==0 else AZURE,
+                         (s*.037,-.073,-.183),across,flat=.47,
+                         bands=((1.5,TEAL if row==1 else col),))
+            if not seated:
+                for j in range(5):
+                    lock(V(q)+V((-.057*s*j,.027*j,0)),
+                         (s*(1.671-.044*j),-.116+.098*j,.483-.107*j),
+                         .079,(ivory,GOLD,TEAL,AZURE,MINT)[j],(0,-.074,-.116),across=(0,0,1))
 
 
 
-def feeler(path,w,grip):
-    n=len(path)-1
-    for i in range(n):
-        a,b=V(path[i]),V(path[i+1])
-        r=w*(1-.659*i/n)
-        beam(a,b,r,PLUM,r*.96,r*.29)
-        shell(a,(r*1.081,r*1.084,r*1.091),RUBY)
-        beam(a.lerp(b,.038),a.lerp(b,.685),r*1.082,ROSE if i%3==0 else RUBY,r*1.069,r*.149)
-        if i%2==1:
-            p=a.lerp(b,.38)
-            beam(a.lerp(b,.709),a.lerp(b,.839),r*1.091,brass if i in (1,3) else PALE,r*1.081,r*.136)
-            with at(p):
-                rod((0,0,0),(0,-.55*r,-.121*r),r*.311,brass if grip else PALE,16)
-                rod((0,-.555*r,-.121*r),(0,-.59*r,-.121*r),r*.18,black,16)
-        if i+1==n:
-            shell(b,(r,r,r),GLOW)
+CORAL, CRANBERRY, LILAC = 'ff9785','872453','d99aca'
+
+
+def feeler(path,r):
+    # Nine successive suckers peak just before the bend, then trail away at the curl.
+    points=[]
+    for i,p in enumerate(path):
+        t=i/(len(path)-1)
+        w=r*(1-.867*t+.103*sin(2*pi*t))
+        points.append((*p,w))
+    stroke(points,RUBY,n=24,samples=6)
+    for i,(a,b) in enumerate(zip(points,points[1:])):
+        for t in (0,.5):
+            if i==0 or i>len(points)-3:
+                continue
+            p=V(a[:3]).lerp(V(b[:3]),t)
+            w=a[3]*(1-t)+b[3]*t
+            p+=V((0,-.913*w,-.161*w))
+            oval(p,(.36*w,.184*w,.35*w),CORAL,n=10)
+            oval(p+V((.012*w,-.174*w,.016*w)),(.196*w,.041*w,.186*w),PLUM,n=8)
+    tip=V(points[-1][:3])
+    oval(tip,(.021,.024,.018),GLOW,n=10)
 
 
 def brine(seated):
-    # Gripping arms handle fine controls. Four propulsion arms curl under the mantle.
-    with at((0,-.101,.948) if seated else (0,0,.896)):
+    # With the arms tucked, the mantle tips toward the wheel. In the water the fins unfurl.
+    with at((0,-.101,.948) if seated else (0,0,.897)):
         pack((0,.56,.141),siphon,0 if seated else -.21)
-        shell((0,0,-.132),(.584,.526,.569),PLUM)
-        # Folded mantle plates. Each step tips back toward the dorsal ridge.
-        for j in range(6):
-            w=.698-.012*j*j
-            shell((0,.021*j,.026+j*.117),(w,.689-.041*j,.262-j*.016),
-                  (RUBY,ROSE,RUBY,PLUM,MARINE,PLUM)[j])
+        with at(rot=(.071 if seated else -.118,.081 if seated else -.151,0)):
+            stroke([(0,-.036,-.299,.128,.174),(0,-.066,-.165,.318,.269),
+                    (0,-.024,.047,.352,.352),(0,.014,.297,.311,.309),
+                    (.008,.113,.538,.223,.233),(.053,.284,.694,.109,.121),
+                    (.118,.369,.719,.014,.01)],CRANBERRY,n=32,samples=6,
+                   bands=((1,RUBY),(3.67,CRANBERRY),(4.67,PLUM)))
             for s in SIDES:
-                box((s*w*.26,-.348+.042*j,.045+j*.114),(.043,.106,.106),
-                    brass if j==5 else PLUM,.013,(.28,0,0))
-                box((s*w*.26,-.405+.042*j,.064+j*.114),(.024,.026,.021),GLOW,.005)
-        for j in range(4):
-            with at((0,.052+j*.062,.683),(.225,0,0)):
-                box((0,0,0),(.271,.066,.058),brass if j in (0,3) else MARINE,.013)
-                box((0,0,.034),(.106,.026,.033),GLOW if j==0 else TEAL,.003)
-        for s in SIDES:
-            for j in range(3):
-                with at((s*(.125+.073*j),-.173,.49-j*.059),(-.159,.538*s,s*.23)):
-                    box((0,0,0),(.064,.134,.439-j*.053),ROSE,.011)
-                    box((0,-.031,.126),(.064,.07,.123),PLUM,.008)
-                    box((0,-.023,.194),(.071,.123,.041),GOLD,.008)
-        for s in SIDES:
-            # Two lateral swimming fins and rows of exposed filtering slits.
-            for j in range(5):
-                x=.291-.006*j
-                a=(s*x,.089,.134+.056*j)
-                b=(s*(x+(.09 if seated else .383)+.042*cos(j*.728)),
-                   .212+.056*j,.175*(j-.494))
-                pinion(a,b,.084,ROSE if j%2 else RUBY)
-                box((s*(x-.037),-.186+.023*j,.226+.061*j),(.026,.242-.015*j,.024),
-                    PALE if j%2 else PLUM,.006,(.28,.1,.69*s))
-            # Two copper rimmed variable apertures.
-            with at((s*.243,-.28,.015),(-.11,-.154*s,.295*s+(.678 if seated else 0))):
-                shell((0,0,0),(.32,.303,.322),MARINE)
-                focus((0,-.127,0),.131)
-                shell((0,-.119,.138),(.314,.169,.092),PLUM)
-                for k in range(3):
-                    box((-.074+k*.076,-.193,.173),(.039,.071,.025),brass,.005)
-                ring((0,-.147,0),(0,1,0),.146,.014,brass,24)
+                for j in range(4):
+                    t=j/3
+                    lock((s*(.056+.07*j),-.303+.037*j,.096),
+                         (s*(.161+.112*j),.13+.047*j,.912-.098*j+.053*s),
+                         .059,ROSE if j%2 else RUBY,(s*.044,-.064,.095),
+                         flat=.83,bands=((1.5,CRANBERRY),(2,PLUM),(2.5,GOLD)))
+                    lock((s*(.051+.076*j),-.33+.034*j,.117),
+                         (s*(.132+.108*j),.019+.015*j,.715-.087*j+.053*s),
+                         .024,CORAL,(s*.047,-.065,.085))
+                for j in range(8):
+                    a=j/7
+                    x=.244+.074*sin(a*pi)
+                    base=(s*x,.067,.018+.349*a)
+                    # Gills flare into long scalloped fins, folding clear of the pump inlet.
+                    target=(s*(x+(.136 if seated else .418)+.04*sin(j*1.32)),
+                            .211+.137*a,-.148+.767*a+.074*s)
+                    lock(base,target,.077,ROSE if j%3 else RUBY,(0,-.073,.037),across=(0,0,1),
+                         flat=.383,bands=((1.5,CRANBERRY),(2,PLUM),(2.5,TEAL)))
                 for j in range(5):
-                    a=pi*(j+2)/4
-                    rod((.139*cos(a),-.144,.139*sin(a)),(.139*cos(a),-.171,.139*sin(a)),.012,nick,6)
-            for j in range(3):
-                pinion((s*.281,-.127,.038-.049*j),
-                       (s*(.471+.044*j),-.105,.02-.114*j),.063,TEAL)
+                    lock((s*.267,-.157,.035-.049*j),
+                         (s*(.556+.076*sin(j*.877)),-.134,.113-.126*j+.047*s),
+                         .068,TEAL,(s*.051,-.079,-.031),across=(0,0,1),bands=((2,MINT),))
+                for j in range(6):
+                    t=j/6
+                    oval((s*(.055+.064*t),-.366+.099*t,.113+.289*t),
+                         (.013+.005*(j%2),.019,.023),GLOW,n=10)
+                with at((s*.208,-.269,.007+.019*s),(-.12,-.132*s,.275*s+(.308 if seated else 0))):
+                    oval((0,0,-.021),(.205,.18,.205),PLUM)
+                    oval((0,-.065,.003),(.191,.153,.169),MARINE)
+                    eye((0,-.113,0),.151,TEAL,-.112*s,.498)
+                    lock((s*.212,-.031,.077),(-s*.136,-.107,.131+.04*s),
+                         .064,RUBY,(-.076*s,-.088,.065),across=(0,0,1),flat=.92)
+                    for j in range(3):
+                        oval((s*(.141-.042*j),-.177-.016*j,.151+.019*j),
+                             (.024-.004*j,.019,.024),SAND,n=10)
+            oval((0,-.302,-.153),(.119,.11,.083),ROSE)
+            oval((0,-.397,-.156),(.056,.024,.042),PLUM)
+            oval((0,-.411,-.168),(.034,.017,.014),CORAL)
+        for s in SIDES:
             if seated:
                 feeler([(s*.185,-.06,-.175),(s*.351,-.092,-.224),(s*.407,-.197,-.241),
                         (s*.394,-.339,-.124),(s*.265,-.408,-.098),(s*.205,-.432,-.044),
-                        (s*.195,-.393,-.02),(s*.237,-.349,-.082)],.142,True)
+                        (s*.195,-.393,-.02),(s*.237,-.349,-.082)],.086)
                 for j in range(2):
                     points=[(s*(.093+j*.088),-.026,-.254)]
                     for k in range(13):
                         a=-pi*.5+k*.536
                         r=.235-k*.013
                         points.append((s*(.104+j*.122),-.254+r*sin(a)-j*.036,-.375+r*cos(a)))
-                    feeler(points,.132,False)
+                    feeler(points,.084)
             else:
                 for j in range(3):
                     pts=[(s*(.12+j*.061),-.106+j*.097,-.195)]
                     if j==0:
-                        pts.extend([(s*.287,-.301,-.297),(s*.421,-.473,-.403),(s*.612,-.534,-.381)])
-                        for k in range(11):
-                            a=-pi*.58+k*.537
-                            r=.227-k*.014
-                            pts.append((s*(.786+r*sin(a)),-.56+.099*cos(a),.098*s-.199+r*cos(a)))
+                        pts.extend([(s*.287,-.301,-.333),(s*.413,-.467,-.431),
+                                    (s*.61,-.523,-.409+.173*s)])
+                        for k in range(13):
+                            a=-pi*.51+k*.538
+                            r=.283-k*.016
+                            pts.append((s*(.751+r*cos(a)),-.55+.088*cos(a),
+                                        .219*s-.188+r*sin(a)))
                     else:
-                        for k in range(12):
-                            t=k/11
-                            a=1.5*pi*t
-                            x=.189+(j-1)*.185+.26*t+.082*sin(a+.138*s)
-                            y=(j-1)*.796*t-.44*t+.1*s
-                            z=-.214-.615*sin(t*pi*.644)+.111*(j-1)
+                        for k in range(9):
+                            t=k/8
+                            x=.134+.272*(j-1)+.311*t-.096*sin(pi*t+.216*s)
+                            y=(j-1)*.82*t-.497*t+.165*s
+                            z=-.214-.626*sin(t*pi*.546)+.085*(j-1)
                             pts.append((s*x,y,z))
-                        for k in range(4):
-                            x,y,z=pts[-1]
-                            pts.append((x+s*.045,y+.063,.01+z+.021*k))
-                    feeler(pts,.158 if j==0 else .176,False)
-        for s in SIDES:
-            hose([(s*.111,-.343,-.196),(s*.166,-.412,-.268),(s*.252,-.35,-.281),
-                  (s*.292,-.211,-.195)],.032,black)
-            for j in range(3):
-                box((s*(.173+.024*j),-.407+.015*j,-.267-.006*j),(.014,.075,.07),nick,.006)
-            for j in range(3):
-                box((s*.058,-.357,.021+j*.044),(.024,.03,.029),brass,.004)
-        shell((0,-.282,-.182),(.273,.203,.164),ivory)
-        shell((0,-.354,-.166),(.221,.123,.094),black)
-        for j in range(-2,3):
-            box((j*.036,-.417,-.167),(.017,.032,.062),brass,.005)
-
+                        x,y,z=pts[-1]
+                        for k in range(6):
+                            a=k*.647
+                            pts.append((x+s*(.061+.152*sin(a)),y+.058*k,z+.129*(1-cos(a))))
+                    feeler(pts,.096 if j==0 else .117)
 
 
 def shroud(pos,w,skin,light_color,cut,rot=(0,0,0)):
@@ -473,10 +541,10 @@ def build(variant=0):
     with scenery():
         stage(i)
     actor = (jackal,kestrel,brine)[i]
-    with at((-.547 if i==1 else -.65,-.18,0),
-            (.103,-.414,-.222) if i==1 else (0,0,-.23 if i==2 else -.88)):
+    with at((-.476 if i==1 else -.714 if i==2 else -.679,-.18,0),
+            (.228,-.392,-.172) if i==1 else (0,0,-.23 if i==2 else -.88)):
         actor(False)
-    with scenery(), at((1.531 if i==1 else 1.181,.241,0),(0,0,-2.289 if i==0 else -2.092)):
+    with scenery(), at((1.531 if i==1 else 1.24 if i==2 else 1.181,.241,0),(0,0,-2.289 if i==0 else -2.092)):
         controls()
         actor(True)
-    VIEWS[:] = [((0,-6.6,2.3),(0,0,1.076 if i==1 else .942),44 if i==1 else 51)]
+    VIEWS[:] = [((0,-6.6,2.3),(0,0,1.076 if i==1 else .942),42 if i==1 else 48 if i==2 else 51)]

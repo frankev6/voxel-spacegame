@@ -15,7 +15,9 @@ def port(p,axis,r):
         rod(V(p)+v*lo,V(p)+v*hi,r*rad,c,24)
 
 
-def suit(kind='diver',burn=False,mask=0,emit=None):
+def suit(kind='diver',burn=False,mask=0,emit=None,*,seated=False,side_step=None,plume=None):
+    # Optional review poses use the same suit pieces as the original bake.
+    phase = 3*pi*side_step if side_step is not None else 0
     big=kind=='caisson'
     scout=kind=='rook'
     m=1.22 if big else .85 if scout else 1
@@ -28,6 +30,13 @@ def suit(kind='diver',burn=False,mask=0,emit=None):
         if burn:
             knee=(s*.19,-.093+s*.257,.578)
             foot=(s*.263,.285+s*.185,.351)
+        if seated:
+            knee=(s*.151,-.356,.964)
+            foot=(s*.161,-.544,.80)
+        if side_step is not None:
+            lift=max(0,s*sin(phase))
+            foot=(s*(.191+.108*cos(phase)),s*.065,.153+.102*lift)
+            knee=(s*(.166+.063*cos(phase)),-.103-.102*lift,.524+.042*lift)
         for a,b,w,c in [(hip,knee,.208,cloth),(knee,foot,.178,webbing)]:
             beam(a,b,w*m,c,w,.037)
             for f in [.12,.74,.82]:
@@ -76,6 +85,12 @@ def suit(kind='diver',burn=False,mask=0,emit=None):
         if burn:
             elbow=(s*.51,-.15,1.224)
             hand=(s*.506,-.439,1.273)
+        if seated:
+            elbow=(s*.342,-.229,1.088)
+            hand=(s*.267,-.488,1.183)
+        if side_step is not None:
+            elbow=(s*.357,-.03+.066*s*cos(phase),1.092)
+            hand=(s*.433,-.204+s*.124*cos(phase),.898)
         if scout and s>0:
             elbow=(.338,-.132,1.086)
             hand=(.185,-.295,1.307)
@@ -138,7 +153,7 @@ def suit(kind='diver',burn=False,mask=0,emit=None):
         for s in [-1,1]:
             rod((s*.279,.216,1.296),(s*.35,.251,1.869+.167*s),.012,steel)
     else:
-        with at((0,-.046,1.656),(0,0,-.08)):
+        with at((0,-.046,1.656),(-.43 if side_step is not None else 0,0,-.08)):
             box((0,0,0),(.415,.425,.397),ivory,.075)
             box((0,-.131,.013),(.432,.208,.24),iron,.061)
             box((0,-.196,.012),(.389,.116,.184),glass,.044)
@@ -157,12 +172,18 @@ def suit(kind='diver',burn=False,mask=0,emit=None):
         for j in range(2):
             a=(-.16,0,1.45)
             for i in range(10):
-                b=(-.334-i*.063,.113+i*.106,1.524+sin(i*1.03+j)*.027-i*(.017 if burn else .046+j*.026))
+                if seated:
+                    b=(-.31-i*.038,.071+i*.049,1.492+sin(i*.76+j)*.024-i*.004)
+                else:
+                    b=(-.334-i*.063,.113+i*.106,1.524+sin(i*1.03+j)*.027-i*(.017 if burn else .046+j*.026))
                 beam(a,b,.117 if j==0 else .065,red,.018,.004)
                 a=b
     if emit: emit('scarf')
     with at((0,.334,1.222)):
-        pack(mask,burn)
+        pack(mask,burn and plume is None)
+        if burn and plume is not None:
+            for x in (-.25,.25):
+                plume(x)
     if emit: emit("pack")
 
 

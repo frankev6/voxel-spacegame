@@ -6,7 +6,7 @@ You are a Diver living above a disused cable interchange. Drop into the yard, pi
 
 The [mechanics review](design/wasteland/field-guide/index.html#trip) asks what draws you out, why you would return and what should survive a bad trip. One possibility is that a discovery changes which routes you can reach. Try the same relic on your character and on your vehicle. Would either choice make you head out again?
 
-Frank wants inventory shortcuts, four self-managed backpack slots, relics that work on a player or vehicle, three [distinct characters](design/wasteland/field-guide/index.html#content) who can all fly a jetpack and drive and a hideout players shape with blocks. The samples in the review explore how that might feel.
+Frank wants inventory shortcuts, four self-managed backpack slots, relics that work on a player or vehicle and a hideout players shape with blocks. The [four character studies](design/wasteland/field-guide/index.html#content) keep the Diver alongside three specialists. Anyone can use a jetpack and take a seat.
 
 > **14 December · Scope review.** All current Playground content exists for testing. Carry forward lessons from the mechanics and art. No current locations, encounters, rewards or other test content will carry into the final game. The future loop and scope remain proposals pending Frank’s review.
 

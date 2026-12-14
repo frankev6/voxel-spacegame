@@ -2,17 +2,19 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## WLD-037 · Pilots and traders
+## WLD-038 · Pilots and traders
 
-[Compare three bodies in motion and in the same seat](design/wasteland/field-guide/index.html#content). Each can fly, swim and drive. Test a ground, air or water advantage by the route you would take across a single gap. [Four large stalls](design/wasteland/field-guide/index.html#market) show how a human-sized customer might trade with a giant. These are studies. No character or merchant has been selected. The Diver remains playable.
+[Compare the Diver, Jackal, Kestrel and Brine](design/wasteland/field-guide/index.html#content) in motion and in the same seat. Keep the Diver as the all-rounder. Compare the other three across one flooded cut with dry, airborne and submerged routes. Each can fly, swim and drive in the proposal.
+
+[Five new markets](design/wasteland/field-guide/index.html#market) pair a close encounter with the view from outside. The Inverted hangs under an island, the Tenant occupies a walking ruin, the Many fill an amphitheatre, the Appraiser weighs your car and the Molter trades inside its old shells. [The original four](design/wasteland/field-guide/index.html#returning) remain available. Move the pointer across a counter or use Walk to see the trader follow the Diver. Click a view to enlarge it. [Rebuild the studies](08-tools.md#export-the-illustrated-guide) in the same review. These are Metal concepts. Unity still has the solo Diver.
 
 Follow the [design guide](design/DESIGN-GUIDE.md#material-and-form). The current hideout is the Switchyard and block 17 is the Jump jet. Its fitting, mass and thrust are unchanged. Keep earlier captures and decisions as historical evidence.
 
 ## WLD-036 · Mechanics review
 
-Read [the revised guide](design/wasteland/field-guide/index.html) before using older proposals. The [inventory](design/wasteland/field-guide/index.html#inventory), [control examples](design/wasteland/field-guide/index.html#body), characters and four merchant options are review material. The game still has the solo palette, current driver assist and current recharge behaviour. A broader empty-cab target and recovery after full depletion at 20% are requested fixes.
+Read [the revised guide](design/wasteland/field-guide/index.html) before using older proposals. The [inventory](design/wasteland/field-guide/index.html#inventory), [control examples](design/wasteland/field-guide/index.html#body), characters and merchant options are review material. The game still has the solo palette, current driver assist and current recharge behaviour. A broader empty-cab target and recovery after full depletion at 20% are requested fixes.
 
-Keep physical hauling, rack handling, towing, fixed home upgrades, suit swaps and friend-only pack editing out of the plan. The owner wants inventory, a separate hotbar, four self-managed pack slots, relics, three characters with distinct traversal and a free-built home. Hold crew, reputation and campaign assumptions until the world and loop are decided. Keep the same private review path and original notes. [Export and comment instructions](08-tools.md#export-the-illustrated-guide).
+Keep physical hauling, rack handling, towing, fixed home upgrades, suit swaps and friend-only pack editing out of the plan. The owner wants inventory, a separate hotbar, four self-managed pack slots, relics, the Diver alongside three traversal specialists and a free-built home. Hold crew, reputation and campaign assumptions until the world and loop are decided. Keep the same private review path and original notes. [Export and comment instructions](08-tools.md#export-the-illustrated-guide).
 
 ## Start after KIT-013
 

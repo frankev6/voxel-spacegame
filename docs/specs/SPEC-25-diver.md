@@ -1,8 +1,8 @@
-# SPEC-25 — Three characters with a shared jetpack layout
+# SPEC-25 — Four characters with a shared jetpack layout
 
 | | |
 |---|---|
-| **Status** | Revised proposal under review. WLD-037 covers studies only. Wait for character selection and inventory scope before implementing these tasks. |
+| **Status** | Revised proposal under review. WLD-037 and WLD-038 cover character studies only. Wait for character selection and inventory scope before implementing these tasks. |
 | **Area code** | DVR |
 | **Module(s)** | Game.App, Game.Input, Game.Net, Game.Data |
 | **Depends on specs** | SPEC-94, SPEC-02, SPEC-03, SPEC-96, SPEC-97 |
@@ -16,7 +16,7 @@ I pick my character at the beginning of a playthrough. My friend crosses a flood
 
 ## 2. Scope
 
-Keep the existing solo Diver as the reference for movement, feedback and size. Compare [the three pilot studies](../design/wasteland/field-guide/index.html#content) before selecting anything for production. The studies show travel and seated poses. They do not establish dimensions, animations or clearances. Keep the choice of individual characters open. Model the distinguishing movement first. Avoid making three cosmetic suits or three locks on required routes.
+Keep the existing solo Diver as the all-rounder and the reference for movement, feedback and size. Compare [all four pilots](../design/wasteland/field-guide/index.html#content) before selecting anything for production. The studies show travel and seated poses. They do not establish dimensions, animations or clearances. Test the three specialists alongside the Diver. Each should change which path you prefer while keeping every required route open.
 
 Use the [current inventory direction](../design/wasteland/field-guide/index.html#inventory). Retire the offer window, friend-only fitting, manual carrying and forced shedding from the earlier proposal. The earlier HAUL tasks need reconciliation before implementation. No new dependencies on the campaign, economy or a fixed home.
 
@@ -129,12 +129,12 @@ Use four slot references per actor and fixed scratch for clearance. Rebuild occu
 - **Depends on:** DVR-004
 - **Do:** Implement the approved playthrough choices, travel and seat poses. Compare paths across the cut in §3 with identical inputs and equipment.
 - **Files:** ArtSource/Wasteland, ModelLibrary, DiverView, PilotHud
-- **Acceptance criteria:** All three fly, swim, drive, build and eject. Each has a measurable advantage on its intended route and can finish without a required relic. Character identity follows the player, including after a seat swap.
+- **Acceptance criteria:** The Diver and all approved specialists can fly, swim, drive, build, eject and finish without a required relic. Each specialist has a measurable advantage over the Diver on its preferred route. The Diver remains viable across all three. Character identity follows the player, including after a seat swap.
 - **Tests:** Route traces, quick silhouette comparison, moving exit in both views, underwater thrust, obstruction, four fitted slots and stock seat checks.
 
 ## 10. Open questions and working defaults
 
-The owner has yet to select the three production bodies. Keep the [studies](../design/wasteland/field-guide/index.html#content) as proposals and preserve the solo Diver. Defer movement multipliers, occupied-slot swap rules and any save contract until their own trials. Review the earlier HAUL dependencies before scheduling.
+Keep the Diver as a choice. The owner has yet to select which [specialist studies](../design/wasteland/field-guide/index.html#content) enter production. Defer movement multipliers, occupied-slot swap rules and any save contract until their own trials. Review the earlier HAUL dependencies before scheduling.
 
 ## 11. References and native proof
 

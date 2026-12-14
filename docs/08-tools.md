@@ -318,7 +318,11 @@ The lead runs `tools/ledger-sync.py` to refresh task metadata, readiness and cou
 
 Keep IDs stable. If a rewrite retires an anchor, give its new location a visible marker with `data-review-from="old-id"`. For a split topic, give the first marker a fractional `data-review-until` and put the other marker later in the page. The overlay tries the original text first. Verify each jump from Comments and keep the saved records intact. In a gallery, set the enlarged image’s `data-review-original` to its source figure ID so a Shift-click returns to that picture.
 
-Render the [pilot pairs](../ArtSource/Wasteland/studies/pilots.py) with `tools/pv pilots --variant 0` through `--variant 2`. Keep both the travelling body and the driving pose in each frame. For the merchant study use [the source](../ArtSource/Wasteland/studies/merchant.py) with `tools/pv merchant --variant 0 --views 1 2` through variant 3 under the normal preview guard. View 1 stands at the counter and view 2 shows the entire shop. Keep the comparison framing and scale figure consistent across all four.
+Render the [pilot pairs](../ArtSource/Wasteland/studies/pilots.py) with `tools/pv pilots --variant 0` through `--variant 2` and `tools/pv diver`. Keep both the travelling body and the driving pose in each frame.
+
+For [merchant previews](design/wasteland/field-guide/index.html#market), use the normal preview guard. Try `tools/pv inverted walk=-1 --views 1 2`, then `walk=1`. Substitute `tenant`, `many`, `appraiser` or `molter`. Use [merchant](../ArtSource/Wasteland/studies/merchant.py) with `--variant 0` through `--variant 3` for the original four. The first view is the counter and the second is the whole shop.
+
+When a design is ready, run `python3 tools/drywake-stalls.py inverted` from the project root on the Mac with Metal, NumPy and Pillow. The [script](../tools/drywake-stalls.py) lists the other names with `--help`. It renders 25 positions at 1280 × 720, stores only changed tiles in a WebP and writes both stills to `Logs/wld/stalls/`. Inspect both views. Run the same command with `--install` to copy the stills, WebP and matching tile masks into the source guide. Re-export the registered page. Check the walk in both directions, zoom, the keyboard slider and Shift-click on a close-up. Keep each counter, atlas and mask together when committing.
 
 ### Comments on private HTML
 

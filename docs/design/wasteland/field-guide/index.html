@@ -123,7 +123,29 @@ strong{font-weight:600}
 #market .note+p{max-width:none}
 dialog{background:var(--ink);color:white;padding:12px;width:min(1340px,96vw);border:0;border-radius:6px}
 dialog::backdrop{background:#07131de6}
-dialog img{width:auto;max-width:100%;max-height:75vh;margin:0 auto 12px}
+dialog img{width:100%}
+.close-frame{position:relative;width:min(100%,118vh,1280px);margin:0 auto 12px}
+.stops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 12px;margin:22px 0 32px}
+.stops a{font-size:.9rem;color:var(--teal);font-weight:600;text-decoration:none}
+.stops span{display:grid;aspect-ratio:16/9;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.stops a:last-child span{grid-template-columns:1fr 1fr}
+.stops a:hover span{outline:2px solid var(--orange);outline-offset:2px}
+@media(max-width:950px){.stops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.stops a{font-size:.83rem}}
+.stall{padding:28px 0 42px}
+.stall>h3,#returning{font-size:clamp(1.8rem,3vw,2.6rem);margin:7px 0 16px}
+.exchange{grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);margin-top:0;align-items:start;gap:clamp(18px,2.4vw,34px)}
+.exchange strong{display:block;font-size:1.12rem;letter-spacing:-.02em;margin-bottom:5px}
+[data-stall] button{position:relative}
+#market canvas{display:block;position:absolute;pointer-events:none;inset:0;width:100%;height:100%}
+.walk{display:flex;align-items:center;gap:14px;font:12px var(--mono);color:var(--teal);padding-top:8px}
+.walk input{cursor:ew-resize;accent-color:var(--rust);height:26px;flex:1;min-width:0;margin:0}
+#walk-zoom .walk{margin:0 auto 12px;width:min(100%,118vh,1280px);padding:0;color:var(--sea)}
+#walk-zoom input{accent-color:var(--orange)}
+@media(max-width:860px){.exchange{grid-template-columns:minmax(0,1fr)}.stall .gallery{margin-top:0}
+ .exchange figure+figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+ .exchange figure+figure figcaption{margin-top:0;font-size:.93rem}}
+@media(max-width:600px){.exchange figure+figure{display:block}.exchange figure+figure figcaption{margin-top:12px}}
 dialog button{padding:6px 14px;border:1px solid #769196;border-radius:4px}
 #approach summary{font-weight:650;color:var(--teal);font-size:1.1rem}
 #trip{background:#d8ebe2}
@@ -182,7 +204,7 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <div class="eyebrow">Mechanics review &nbsp; / &nbsp; 14 Dec 2026</div>
 <h1>Your pack<br>or <span>your ride?</span></h1>
 <p>You find a relic that softens a landing. Put it on your back for the jump down, or fit it to the bike for the ride out. Which bonuses go with it?</p>
-<a class="go" href="#loadout">Try the relics ↓</a><a href="#market">Compare four merchants</a>
+<a class="go" href="#loadout">Try the relics ↓</a><a href="#market">Meet the merchants</a>
 </div>
 <svg viewBox="0 0 720 440" role="img" aria-label="An orange relic block above a metal socket.">
 <defs>
@@ -268,7 +290,7 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <article class="row" id="home"><i data-review-from="mechanic-20"></i><span class="tag part">Partial</span><h3>Build a hideout</h3><p>You can already add and break individual blocks in the world. The goal is to shape the whole place you call home that way. Want another floor or a wider entrance? Build it yourself. You decide what counts as an upgrade.</p></article>
 <article class="row" id="save"><span class="tag future">Proposal</span><h3>Save &amp; reopen</h3><p>Leave the game and come back to your character, inventory, vehicle and the changes you made at home. Exactly what persists elsewhere depends on the larger loop.</p></article>
 <div class="eyebrow group">People &amp; exploration</div>
-<article class="row" id="choose"><span class="tag future">Planned</span><h3>Pick a character</h3><p>At the start of a playthrough, choose one of <a href='#content'>three characters</a>. All can fly with a jetpack. Each body has a different advantage on land, in the air or underwater.</p></article>
+<article class="row" id="choose"><span class="tag future">Planned</span><h3>Pick a character</h3><p>At the start of a playthrough, choose one of <a href='#content'>four characters</a>. All can fly with a jetpack. Each body has a different advantage on land, in the air or underwater.</p></article>
 <article class="row" id="navigate"><span class="tag part">Partial</span><h3>Read a map</h3><p>Today you can check bearings. Add a <a href='#navigation'>map</a> to see where you are and how the terrain connects, then put it away for an unobstructed view.</p></article>
 <article class="row" id="deal"><span class="tag future">Planned</span><h3>Trade</h3><p>Compare what a merchant wants with what you’ll receive. Accept to exchange items from inventory or walk away and keep them. Pricing and currency are open.</p></article>
 <article class="row" id="cooperate"><span class="tag future">Planned</span><h3>Play together</h3><p>Join a friend, work on the same vehicle at the same time and ride together. Each seat holds one player. The driver steers while the passenger is free to get out, even at speed.</p></article>
@@ -347,9 +369,9 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 </div></section>
 <section id="content"><div class="wrap">
 <div class="eyebrow">05 &nbsp; / &nbsp; Character studies</div>
-<div class="note"><i data-review-from="mechanic-11"></i><h2>One flooded canyon, three ways across</h2>
+<div class="note"><i data-review-from="mechanic-11"></i><h2>Four pilots, one flooded canyon</h2>
 <p class="intro">Your ride is on the far bank. Follow the rim, fly across the gap or dive for the tunnel?</p></div>
-<p class="note space"><i data-review-from="mechanic-31"></i><strong>All three can run, fly, swim and drive.</strong> Pick one for the playthrough. Same controls, four slots on each jetpack. Open a picture to compare the seating poses.</p>
+<p class="note space"><i data-review-from="mechanic-31"></i><strong>All four can run, fly, swim and drive.</strong> Pick one for the playthrough. Same controls, four slots on each jetpack. Open a picture to compare the seating poses.</p>
 <div class="gallery pilots">
 <figure id="character-1">
 <button aria-label="Enlarge Jackal"><img src="img/jackal.jpg" width="1280" height="720" alt="A long-eared runner on four sprung legs, then upright on its haunches with forepaws at the controls."></button>
@@ -366,25 +388,99 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <figcaption><div class="eyebrow">03 &nbsp; / &nbsp; Underwater agility</div>
 <h3>Brine</h3><p>Dive for the tunnel. Aim the water jets across the current, tuck the arms in to shoot through a narrow bend, then flare them to stop beside a side passage.</p>
 <p>Quickest to change direction underwater. On dry ground the arms pull you along more slowly. In a seat they curl round the base and leave the front pair free to steer.</p></figcaption></figure>
+<figure id="character-4">
+<button aria-label="Enlarge Diver"><img src="img/diver.jpg" width="1280" height="720" alt="The original ivory-helmeted Diver under jet power and seated slightly forward at the controls."></button>
+<figcaption><div class="eyebrow">04 &nbsp; / &nbsp; All-rounder</div>
+<h3>Diver</h3><p>Run to the lip, feather the jets to drop onto a shelf, then swim the last few metres. The Diver is the pilot you already play in the game.</p>
+<p>My pick for an unfamiliar route. A short burn is easy to aim on the way down, and you can turn a missed landing into a dive.</p></figcaption></figure>
 </div>
 </div></section>
 <section id="market"><div class="wrap">
-<div class="eyebrow">06 &nbsp; / &nbsp; First merchant · four alternatives</div>
-<div class="note"><i data-review-from="mechanic-05"></i><h2>The only stall for 1,000 km</h2>
-<p class="intro">You spot the shop from the ridge. Ten minutes later, you realise the thing moving above the roof is the shopkeeper.</p></div>
-<p>That tiny customer is you. You know you’re getting ripped off. Who would you still stop for?</p>
+<div class="eyebrow">06 &nbsp; / &nbsp; Five new encounters</div>
+<div class="note"><i data-review-from="mechanic-05"></i><h2>Who’s watching the counter?</h2>
+<p class="intro">Move across a counter or drag the slider to walk the Diver past a merchant. Watch what follows you. Open either picture for a closer look.</p></div>
+<div class="stops">
+<a href="#inverted">01 The Inverted</a><a href="#tenant">02 The Tenant</a><a href="#many">03 The Many</a><a href="#appraiser">04 The Appraiser</a><a href="#molter">05 The Molter</a><a href="#returning">Original four</a>
+</div>
+<article id="inverted" class="stall rule">
+<div class="eyebrow">01 &nbsp; / &nbsp; The Hanging Market</div><h3>The Inverted</h3>
+<div class="gallery exchange">
+<figure id="merchant-inverted" data-stall="inverted">
+<button aria-label="Enlarge The Inverted"><img src="img/inverted.jpg" width="1280" height="720" alt="A chain of amber lenses inside a pleated violet membrane peers down at the Diver among platforms of cargo."></button>
+<figcaption>You drive into the shadow of a floating island. The cables sway against the wind. A platform descends with the exact part you’ve been looking for.</figcaption>
+</figure>
+<figure id="approach-inverted">
+<button aria-label="Enlarge The Hanging Market"><img src="img/inverted-wide.jpg" width="1280" height="720" alt="Rows of suspended shops hang like rain from the underside of a floating cliff."></button>
+<figcaption><strong>The Hanging Market</strong><p>The merchant hangs from the island by a single twisting column of tissue. As the folds of its face open, each lens looks down along the next. The lowest one stops on your hands.</p></figcaption>
+</figure>
+</div>
+</article>
+<article id="tenant" class="stall rule">
+<div class="eyebrow">02 &nbsp; / &nbsp; The Walking Cathedral</div><h3>The Tenant</h3>
+<div class="gallery exchange">
+<figure id="merchant-tenant" data-stall="tenant">
+<button aria-label="Enlarge The Tenant"><img src="img/tenant.jpg" width="1280" height="720" alt="Muscle passes through a bank of shelves. Narrow folds of luminous tissue flex above the customer."></button>
+<figcaption>The ruin kneels and lowers a ramp wide enough for your car. Inside, a shelf rises against your shoulder with the first breath.</figcaption>
+</figure>
+<figure id="approach-tenant">
+<button aria-label="Enlarge The Walking Cathedral"><img src="img/tenant-wide.jpg" width="1280" height="720" alt="A vehicle climbs a ramp into a vast walking ruin with living tissue bursting out of its roof."></button>
+<figcaption><strong>The Walking Cathedral</strong><p>A previous civilisation built the machine. The current occupant has grown through its windows, wrapped the load-bearing columns and pulled the roof down to see you better. Move along the counter and watch which seams open.</p></figcaption>
+</figure>
+</div>
+</article>
+<article id="many" class="stall rule">
+<div class="eyebrow">03 &nbsp; / &nbsp; The Organ Exchange</div><h3>The Many</h3>
+<div class="gallery exchange">
+<figure id="merchant-many" data-stall="many">
+<button aria-label="Enlarge The Many"><img src="img/many.jpg" width="1280" height="720" alt="A tilted porcelain spine with a row of moving blue receptors extends over living specimens in small brass cages."></button>
+<figcaption>You make an offer on the bottom tier. Before you finish speaking, the stall at the very top supplies the last word.</figcaption>
+</figure>
+<figure id="approach-many">
+<button aria-label="Enlarge The Organ Exchange"><img src="img/many-wide.jpg" width="1280" height="720" alt="Hundreds of bodies occupy seven concentric trading galleries around a sunken exchange."></button>
+<figcaption><strong>The Organ Exchange</strong><p>The attendants share one nervous system. Strands run from the trading floor to the other bodies in the stands. Try walking out on a bad deal. The whole exchange watches you go.</p></figcaption>
+</figure>
+</div>
+</article>
+<article id="appraiser" class="stall rule">
+<div class="eyebrow">04 &nbsp; / &nbsp; The Gravity Well</div><h3>The Appraiser</h3>
+<div class="gallery exchange">
+<figure id="merchant-appraiser" data-stall="appraiser">
+<button aria-label="Enlarge The Appraiser"><img src="img/appraiser.jpg" width="1280" height="720" alt="A blade of eyes hovers above unconnected bones. A whole off-road vehicle hangs beside the counter."></button>
+<figcaption>You place a relic on the little brass scale. As the price settles, the ground drops away from all four tyres behind you.</figcaption>
+</figure>
+<figure id="approach-appraiser">
+<button aria-label="Enlarge The Gravity Well"><img src="img/appraiser-wide.jpg" width="1280" height="720" alt="A narrow ramp leads to a suspended platform inside a blue excavation full of parts."></button>
+<figcaption><strong>The Gravity Well</strong><p>The Appraiser holds itself together with the same force that keeps its stock in orbit. Look through the gaps between its bones. Your vehicle is hanging in the balance alongside the part you came to buy.</p></figcaption>
+</figure>
+</div>
+</article>
+<article id="molter" class="stall rule">
+<div class="eyebrow">05 &nbsp; / &nbsp; The Museum of Previous Selves</div><h3>The Molter</h3>
+<div class="gallery exchange">
+<figure id="merchant-molter" data-stall="molter">
+<button aria-label="Enlarge The Molter"><img src="img/molter.jpg" width="1280" height="720" alt="Jointed feeding limbs reach over a stall beneath an asymmetric shell of layered mineral spines."></button>
+<figcaption>The first doorway used to fit around the merchant’s mouth. The next one is larger. By the sixth, you can drive through.</figcaption>
+</figure>
+<figure id="approach-molter">
+<button aria-label="Enlarge The Museum of Previous Selves"><img src="img/molter-wide.jpg" width="1280" height="720" alt="A passage through discarded shells is lined with luminous growths and goods nested in their walls."></button>
+<figcaption><strong>The Museum of Previous Selves</strong><p>Each chamber is a body the merchant outgrew. Its stock occupies the empty sockets. At the last counter you see a familiar piece for sale, then notice it’s feeding from the same vein as the seller.</p></figcaption>
+</figure>
+</div>
+</article>
+<h3 class="rule" id="returning">The original four</h3>
+<p>These traders are still on the roster. Each keeps an eye on you as you walk past.</p>
 <p><a href="#approach">Compare the view from the road ↓</a></p>
 <div class="gallery">
-<figure id="merchant-a">
+<figure id="merchant-a" data-stall="0-underbite">
 <button aria-label="Enlarge Underbite"><img src="img/0-underbite.jpg" width="1280" height="720" alt="A tusked giant holds a wheel between two towers of parts. A customer stands at the drawer counter below."></button>
 <figcaption><h3><span class="key">A</span> Underbite</h3>You ask for a wheel. A hand the size of your car reaches past three storeys of spares and plucks out the right one. He’s already seen which tyre you’re limping on.</figcaption></figure>
-<figure id="merchant-b">
+<figure id="merchant-b" data-stall="1-snip">
 <button aria-label="Enlarge Snip"><img src="img/1-snip.jpg" width="1280" height="720" alt="An amber insect with several pairs of arms offers a sample between towering blue tanks and rows of small bottles."></button>
 <figcaption><h3><span class="key">B</span> Snip</h3>Blue light pours through the tanks at either end of the bar. Snip holds a sample up to the light with one claw. Another is already counting out your change.</figcaption></figure>
-<figure id="merchant-c">
+<figure id="merchant-c" data-stall="2-tassel">
 <button aria-label="Enlarge Tassel"><img src="img/2-tassel.jpg" width="1280" height="720" alt="A purple trader unfurls long arms over the ribs of a wreck, reaching down to a customer among crates and stacks of gold."></button>
 <figcaption><h3><span class="key">C</span> Tassel</h3>The counter runs the length of a broken hull. Follow an arm from the pile of coins to the part you want. Halfway there, another arm asks you to pay again.</figcaption></figure>
-<figure id="merchant-d">
+<figure id="merchant-d" data-stall="3-double-take">
 <button aria-label="Enlarge Double Take"><img src="img/3-double-take.jpg" width="1280" height="720" alt="Two huge hooked heads lean over the steps of a travelling shop. Folding walls above the wheels open to reveal shelves of goods."></button>
 <figcaption><h3><span class="key">D</span> Double Take</h3>The shop drops its steps and unfolds two walls of stock. The heads have each chalked up a different price for the same part. They share a till.</figcaption></figure>
 </div>
@@ -405,7 +501,7 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <figcaption><h3><span class="key">D</span> Double Take · Travelling shop</h3></figcaption></figure>
 </div>
 </details>
-<dialog aria-label="Concept close-up" aria-describedby="portrait"><img alt=""><div class="rail"><button id="prev">← Previous</button><strong id="portrait"></strong><button id="next">Next →</button><button id="closeup">Close</button></div></dialog>
+<dialog aria-label="Concept close-up" aria-describedby="portrait"><div class="close-frame"><img alt=""></div><div id="walk-zoom"></div><div class="rail"><button id="prev">← Previous</button><strong id="portrait"></strong><button id="next">Next →</button><button id="closeup">Close</button></div></dialog>
 </div></section>
 <section id="trip"><div class="wrap">
 <div class="eyebrow">07 &nbsp; / &nbsp; Game loop · open for review</div>
@@ -426,6 +522,17 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <path fill="#fff0bc" d="M8 12 21 5 34 12 21 19Z"/><path fill="#192f3d" d="M14 12 21 8 28 12 21 16Z"/></symbol>
 </defs>
 </svg>
+<template id="walk-atlases">
+<img src="img/0-underbite.webp" alt="" data-tiles="AAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAOBwAAHgfAAB4HwAAOH3AAD//8AA93AAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAPBwAADwfAAA8HwAAHH3AAB//8AAe/AAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAHhwAAB4fAAAeHwAAHj3AAB//8AAffAAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADxwAAA8fAAAPHwAADx3AAA//8AAPvAAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABxwAAA+fAAAPnwAABx3AAAf/8AAHnAAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAB5wAAAefAAAHnwAAA53AAAf/8AAD3AAAAAAAAAAAAAAAAAAAAwwAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAA9wAAAPfAAAD3wAAAZ/AAAP/8AAB3AAAAAAAAAAAAAAAAAAAAwAAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdwAAAH/AAAB/wAAAN/AAAH/8AAA/gAAAAAAAAAAAAAAAAAAAwAAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAD/AAAA/wAAAP/AAAD/8AAA/wAAAAAAAAAAAAAAAAAAAwAAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAD/AAAA/wAAAH/AAAB/8AAAfYAAAAAAAAAAAAAAAAAAAwAAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAB/AAAAfwAAAD/AAAB/8AAAfIAAAAAAAAAAAAAAAAAAAwAAAAMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAA/AAAAPwAAAD3AAAA/8AAAPEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwQAAAOMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAB4AAAAfgAAAH4AAAB3AAAA/8AAAHgAAAAAAAAAAAAAAAAAAAwQAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAABAAAAB4AAAAfwAAAH8AAAB/AAAA/+AAAHgAAAAAAAAAAAAAAAAAAAwQAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAfwAAAH+AAAB/AAAA/+AAAHwAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAf4AAAH+AAAB/AAAA//AAAHwAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAQAAAB/AAAAf8AAAH/AAAB/AAAA//AAAHYAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAB3AAAAf+AAAH/gAAB3AAAA//gAAHMAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAIAAAB3gAAAf+AAAH/wAAB3gAAA//wAAHMAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAABzwAAAf/AAAH/wAAB3gAAA//wAAHGAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAABzwAAAffgAAH34AAB3wAAA//4AAHDAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAABx4AAAffgAAH34AAB3wAAA//4AAHBAAAAAAAAAAAAAAAAAAA4QAAAOMAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAABw4AAAfPwAAHz8AAB34AAA//8AAHAAAAAAAAAAAAAAAAAAAA4QAAAOOAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAABw8AAAfP4AAHz+AAB3YAAA//8AAHAA" id="atlas-0-underbite">
+<img src="img/1-snip.webp" alt="" data-tiles="AAAAAAAAAAAAAAAAAACAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABjgAAB54AAAeOAAAP/gAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABzgAAA94AAAPOAAAP/gAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzgAAA94AAAPOAAAH/gAAB/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAf4AAAHuAAAH/gAAB/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAf4AAAHuAAAD/gAAA/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAP4AAAD+AAAD/gAAA/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAP4AAAD+AAAB/gAAAf4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAH4AAAB+AAAB/gAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAH4AAAB+AAAB/gAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAD4AAAA+AAAA/gAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAD4AAAA+AAAA/gAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAB4AAAAeAAAAfgAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAB8AAAAPAAAAfwAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAB8AAAAPAAAAfwAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAB+AAAAPgAAAfwAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAB/AAAAPwAAAf4AAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAD8AAAB/gAAAP4AAAf8AAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+AAAB/wAAAP4AAAf8AAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAADuAAAB7wAAAO8AAAf+AAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAADnAAAB74AAAO+AAAf/AAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAADngAAB58AAAOfAAAf/AAAH/wAAAAAAAAAAAAAAAAAAAAAAAAABAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADjgAAB4+AAAOPgAAf7gAAH/4AAAAAAAAAAAAAAAAAAAAAAAAABAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAADhwAAB4/AAAOPwAAf9gAAH/4AAAAAAAAAAAAAAAAAAAAAAAAABAAAAGwAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAADh4AAB4fgAAOH4AAf8wAAH/8AAAAAAA" id="atlas-1-snip">
+<img src="img/2-tassel.webp" alt="" data-tiles="AAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgwAAB4PgAAeH4AADh7gAA//+AAP/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwwAAA8PgAAPH4AADx7gAAf/+AAH/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwAAAePgAAHn4AAB57gAAf/+AAH/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYwAAAfPgAAH34AAA97gAAP/+AAD/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcwAAAPvgAAD/4AAAf7gAAP/+AAD/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMwAAAH/gAAB/4AAAf7gAAH/+AAB/5gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD/gAAA/4AAAP/gAAD/+AAA/9gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAD/gAAA/4AAAP/gAAB/+AAAf9gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAB/gAAAf4AAAH/gAAA/+AAAP/gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAA/gAAAP4AAAD/gAAA/+AAAP/gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAfgAAAP4AAAD/gAAAf+AAAH7gAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAfgAAAH4AAAB/gAAAf+AAAH7gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYAAABmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAPgAAAH8AAAB/wAAAf/AAAH5gAAAAAAAAAAAAAAAAAAAAAAAGYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAPwAAAH8AAAB/wAAAf/AAAH5gAAAAAAAAAAAAAAAAAAAAAAAGYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAP4AAAH+AAAB/wAAAf/AAAH5wAAAAAAAAAAAAAAAAAAAAAAAGYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAP4AAAH/AAAB/4AAAf/gAAH9gAAAAAAAAAAAAAAAAAAAAAAAGYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2AAAAP4AAAH/AAAB/4AAAf/gAAH9gAAAAAAAAAAAAAAAAAAAAAAAGYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3AAAAP8AAAH/gAAB/8AAAf/wAAH9gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAAAAP8AAAH/gAAB/8AAAf/wAAH/gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAAAAP+AAAH/wAAB78AAAf/wAAH/gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzgAAAP+AAAH/wAAB7+AAAf/wAAH/gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxgAAAP/AAAH/4AAB7/AAAf/4AAH7gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxwAAAP/AAAH/4AAB7/AAAf/4AAH5gAAAAAAAAAAAAAAAAAAAAAAAHYAAAB2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwAAAPvgAAH78AAB7/gAAf/8AAH5g" id="atlas-2-tassel">
+<img src="img/3-double-take.webp" alt="" data-tiles="AAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAIMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcOAAAP/wAAD/8ABg/8AB8aAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOOAAAP/wAAD/8AAh/8AA8MAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHOAAAP/wAAD/8AAB/8AAccAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHOAAAP/wAAD/8AAA/8AAMOAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuAAAO/wAAD/8AAA/8AAADAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuAAAH/wAAD/8AAA/8AAABAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAH/wAAB/8AAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAD/wAAB/8AAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAD/wAAA/8AAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAB/wAAA/8AAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAB/wAAAf8AAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAA/wAAAf8AAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAA/4AAAP+AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAA/4AAAP+AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAA/4AAAP+AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAA/8AAAP/AAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAA/8AAAP/AAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAA/+AAAP/gAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAA/+AAAP/gAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAA/+AAAP/gAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAA//AAAP/wAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO4AAA//AAAP/wAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO4AAA//gAAP/4AAD9gAAAAAAAAAAAAAAAAAAAAAAAAAwAAAM8AAADwAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOcAAA//gAAP/4AAD9gAAAAAA" id="atlas-3-double-take">
+<img src="img/inverted.webp" alt="" data-tiles="AAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAAHAAAADwAAAA4AAAAGAAAABgAAAAYAAAAAAAAA4YAAAOHgAAD5wAAA+eAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAAHAAAADwAAAA4AAAAGAAAABgAAAAIAAAAAAAAAYYAAAGHgAAB5wAAAeeAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAAHAAAADwAAAA4AAAAGAAAABgAAAAIAAAAAAAAAcYAAAHHgAAB9wAAAfeAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAADAAAADwAAAA4AAAAGAAAABgAAAAIAAAAAAAAAMYAAADngAAA9wAAAPeAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAADAAAABwAAAA4AAAAGAAAABgAAAAIAAAAAAAAAOYAAADngAAA9wAAAPeAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAADAAAABwAAAAYAAAAGAAAABgAAAAIAAAAAAAAAGYAAAB3gAAAfwAAAH+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAADAAAABwAAAAYAAAAGAAAABgAAAAIAAAAAAAAADYAAAB/gAAAPwAAAD+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAcAAAADAAAABwAAAAYAAAAGAAAABgAAAAIAAAAAAAAAD4AAAA/gAAAPwAAAD+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAB4AAAAfgAAAHwAAAB+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAB4AAAAfgAAAHwAAAB+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAA4AAAAPgAAADwAAAA+AAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAA4AAAAPgAAADwAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAAcAAAAHgAAAB4AAAAfAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAAeAAAAHwAAAB4AAAAfAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAAeAAAAHwAAAB8AAAAfgAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAAfAAAAH4AAAB+AAAAfgAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAGAAAAAgAAAAIAAAAAAAAAAbAAAAH4AAAB+AAAAfwAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAIAAAAAAAAAAbgAAAH8AAAB/AAAAfwAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAIAAAAAAAAAAbgAAAH8AAAB/AAAAfwAAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAIAAAAAAAAAAZgAAAH+AAAB3gAAAf4AAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAIAAAAAAAAAAZwAAAH+AAAB3gAAAf4AAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAMAAAAAAAAAAYwAAAHuAAABzwAAAe8AAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAMAAAAAAAAAAY4AAAHvAAABzwAAAe8AAAAAAAAAAAAAAAAAAAAAAAACAAAAAwAAAAMAAAADAAAABwAAAAYAAAAHAAAAAgAAAAMAAAAAAAAAAYYAAAHnAAABxwAAAecAAAAAA" id="atlas-inverted">
+<img src="img/tenant.webp" alt="" data-tiles="AAAAAAA4MAAAP3gAAB/8AAAf/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcA4AAHAPAABwDwAAcB5gAHAcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA4AADgPAAA8DwAAOB5gADgcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAEAAAAHA4AABwPAAAcDwAAHB5gABwcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAGAAAADg4AAB4PAAAPDwAADh5gAA4cAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAABw4AAA8PAAAPDwAABx5gAAccAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA44AAAePAAAHjwAAA55gAAOcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc4AAAPPAAADzwAAAd5gAAHcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAe4AAAHvAAAB7wAAAN5gAADcAAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO4AAAD/AAAA/wAAAH5gAAB8AAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAB/AAAAfwAAAH5gAAB8AAAAAAAAA4MAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAA/AAAAPwAAAD5gAAA8AAAAAAAAAoMAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAfAAAAHwAAAB5gAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQMAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAPgAAAD4AAAB5gAAAcAAAAAAAAAYMAAAP3gAAB/8AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAPwAAAD8AAAB9wAAAeAAAAAAAAA4MAAAP3wAAB/+AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAPwAAAD8AAAB9wAAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/AAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAP4AAAD/AAAB/4AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAP8AAAD/AAAB/8AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAP+AAAD/gAAB78AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5wAAAPeAAAD3wAAB5+AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5wAAAPfAAAD3wAAB5+AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA44AAAPPAAADz4AAB5/AAAcAAAAAAAAA4AAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA44AAAPHgAADz4AAB5/AAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4cAAAPHgAADx8AAB5vAAAcAAAAAAAAA4MAAAP3wAAB/+AAAP/gAAD/wAAAf8AAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4OAAAPDwAADw8AAB5vgAAcAA" id="atlas-tenant">
+<img src="img/many.webp" alt="" data-tiles="AAAAAMAAAAP8AcA//8f3//////////////////////9/////O/+99z/u+fc/TgkwO0ABu8OOAADDjgBAg44AAAPvgAAAAYAAAAAAAMAAAAP8AcA//8f3//////////////////////9/////O/+99z/u+fc/zgkwO0ABu8OOAADDjgBAg44AAAHvgAAAAYAAAAAAAMAAAAP8AcA//8f3//////////////////////9/////O/+d9z/u+fc/zgkwO0ABu8HOAADDzgBAgc4AAAH/gAAAAYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+d9z/u+fc/zgkwO0ABu4HOAACB7gBAge4AAAD/gAAAAYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+99z/u+fcfzgkwO0ABu4DuAACA7gBAgO4AAAD/gAAAAYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+99z/u+fcfzgkwO0ABu4DuAACA/gBAgP4AAAD/gAAAAYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+99z/u+fcfzgkwO0ABu4B+AACAfgBAgH4AAAB/gAAAEYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+99z/u+fcfzgkwOwABu4B+AACAfgBAgH4AAAA/gAAACYAAAAAAAMAAAAP8AcA//8fz//////////////////////9/////O/+99z/u+fcfzgkwOwABuwA+AACAPgBAgD4AAAA/gAAADYAAAAAAAMAAAAP8AMA//8fz//////////////////////9/////O/+99z/u+fcfxgkwO0ABuwA+AACAPgBAgD4AAAAfgAAAB4AAAAAAAMAAAAP8AMA//8fT//////////////////////9/////O/+99z/u+fcfxgkwO0AAmwAeAACAHgBAgB4AAAAfgAAAA4AAAAAAAMAAAAP8AMA//4fT//////////////////////9/////O/+99z/u+fcNhgkwIwAAmwAOAAAAHgBAAA4AAAAPgAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAP8AMA//4fT//////////////////////9/////O/+d9z9umfcdRgkgI0AAuQAPAACADwBAgA8AAAAPwAAAAcAAAAAAAMAAAAP8AMA//4fT//////////////////////9/////O/+d9z9v+fcfTgkwM0AAuwAPAACAD4BAgA+AAAAPwAAAAcAAAAAAAMAAAAP8AMA//4fT//////////////////////9/////O/+99z9v+f8fTgkwO0ABu4APgACAD8BAgA/AAAAP4AAAAeAAAAAAAMAAAAP8AMA//8fT//////////////////////9/////O/+99z/v+f8fTgkwO0ABu4APgACAD8DAgA/AAAAP8AAAAbAAAAAAAMAAAAP8AcA//8fT//////////////////////9/////O/+9/z/v+f8fTgkwO0ABu4APwACAD+DAgA/gAAAP8AAAAZAAAAAAAMAAAAP8AcA//8fT//////////////////////9/////O/+9/z/v+f8fTgkwO0ABu4AO4ACADvDAgA7wAAAP+AAAAZgAAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+9/z/v+f8fTwkwO0ABu4AOYACADvjAgA74AAAP/AAAAfwAAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+9/z/v+f8fT4kwO0ABu4AOcACADnjAgA54AAAP/AAAAf4AAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+9/z/v+f8fT4mwO0KBu4AOOACADnzAgA58AAAPvgAAAb4AAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+d/z/v+f8fT4mwO0KBu4AOOACADj/AgA4+AAAPvwAAAZ8AAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+d/z/v+f8fT4mwO0KBu4AOHACADh/AgA4fAAAPnwAAAZ+AAAAAAMAAAAP8A8A//8fT//////////////////////9/////O/+d/z/v+f8fT4mwO0KBu8AODgCADh/AgA4fAAAPj4AAAY+A" id="atlas-many">
+<img src="img/appraiser.webp" alt="" data-tiles="AAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAYwAAAOOAAADjgAAA+8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAYwAAAOOAAADjgAAAe8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAMwAAAHOAAABzgAAAe8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAMwAAAHOAAABzgAAAP8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAGwAAADuAAAA7gAAAP8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAgAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAGwAAADuAAAA7gAAAH8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAgAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAAGwAAAB+AAAAfgAAAH8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAgAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAADwAAAB+AAAAfgAAAD8AAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAgAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAABwAAAA+AAAAPgAAAD8AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/wAAAAwAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAAAAABwAAAA+AAAAPgAAAB8AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/gAAAAgAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAABwAAAAeAAAAHgAAAB8AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/gAAAAgAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAwAAAAeAAAAHgAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAB/gAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAPAAAADwAAAA+AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAB/gAAAAgAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA4AAAAPAAAAD4AAAA+AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/gAAAAwAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA4AAAAPgAAAD4AAAA/AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/gAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA8AAAAPwAAAD8AAAA/AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/wAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA8AAAAPwAAAD8AAAA/AAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/wAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA2AAAAPwAAAD+AAAA/gAAAAAAAAAAAAAAAAAAGAAAABgEAAAPnAAAD/wAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAA2AAAAP4AAAD+AAAA/gAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAyAAAAO4AAADuAAAA/wAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAACAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAzAAAAO8AAADvAAAA/wAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAzAAAAO8AAADvAAAA9wAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAxgAAAOeAAADngAAA9wAAAAAAAAAAAAAAAAAAGAAAABgMAAAPnAAAD/wAAAAwAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAxgAAAOeAAADngAAA94AAAAAA" id="atlas-appraiser">
+<img src="img/molter.webp" alt="" data-tiles="AAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwAAAeeAAAHngAABxwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYwAAAOeAAADngAAA5wAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYwAAAPeAAAD3gAAA5wAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMwAAAHeAAAB3gAAAdwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMwAAAH+AAAB/gAAAdwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOwAAAD+AAAA/gAAAPwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAD+AAAA/gAAAHwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwAAAB+AAAAfgAAAHwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAB+AAAAfgAAADwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAA+AAAAPgAAADwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAB4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAeAAAAPgAAABwAAAAAAAAAAAAAAAAAAAIAAAABgAAAAOAAAAA4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAeAAAAHgAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAABgAAAAOAAAAA4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAfAAAAHwAAAB4AAAAAAAAAAAAAAAAAAAMAAAABgAAAAOAAAAA4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAfAAAAH4AAAB4AAAAAAAAAAAAAAAAAAAMAAAABgAAAAOAAAAA4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAfgAAAH4AAAB8AAAAAAAAAAAAAAAAAAAMAAAABgAAAAOAAAAA4AAAAHgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAfgAAAH4AAAB8AAAAAAAAAAAAAAAAAAAMAAAABgAAAAOAAAAA4AAAAHgAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAfwAAAH8AAAB+AAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHgAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAf4AAAH+AAAB+AAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHgAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAf4AAAH+AAAB3AAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHgAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3AAAAf8AAAH/AAAB3AAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHgAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3AAAAf8AAAH/AAABzgAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHwAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3gAAAf+AAAH/gAABzgAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHwAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzgAAAe+AAAHvgAABxgAAAAAAAAAAAAAAAAAAMAAAABgAAAAPAAAAA4AAAAHwAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzgAAAe+AAAHvwAABxwAAAAAA" id="atlas-molter">
+</template>
 <script>
 'use strict'
 const $=s=>document.querySelector(s)
@@ -570,17 +677,116 @@ $('#openmap').onclick=()=>{
  $('#openmap').setAttribute('aria-pressed',shown)
  boost.disabled=shown
 }
+// Reuse the counter images so the portable file includes each illustration once.
+for(const link of document.querySelectorAll('.stops a')){
+ const strip=document.createElement('span')
+ const source=link.hash==='#returning'?'#returning ~ .gallery [data-stall]':link.hash+' [data-stall]'
+ for(const picture of document.querySelectorAll(source+' img')){
+  const thumb=picture.cloneNode()
+  thumb.alt=''
+  strip.append(thumb)
+ }
+ link.prepend(strip)
+}
+// A saved pin follows the original picture even when the view is enlarged.
+// Native poses share a camera. Only the 40px tiles that change are packed.
+const walks=new Map()
+for(const slot of document.querySelectorAll('[data-stall]')){
+ const button=slot.querySelector('button')
+ const picture=button.querySelector('img')
+ const atlas=$('#walk-atlases').content.getElementById('atlas-'+slot.dataset.stall)
+ const tileBits=atob(atlas.dataset.tiles), frames=[]
+ let sourceIndex=0
+ for(let f=0;f<25;f++){
+  const frame=[]
+  for(let t=0;t<576;t++){
+   if(tileBits.charCodeAt(f*72+(t>>3)) & (128>>(t&7))){
+    frame.push([sourceIndex%64*40,(sourceIndex>>6)*40,40,40,t%32*40,(t>>5)*40,40,40])
+    sourceIndex++
+   }
+  }
+  frames.push(frame)
+ }
+ const layer=document.createElement('canvas')
+ layer.width=1280;layer.height=720;layer.setAttribute('aria-hidden','true')
+ const ctx=layer.getContext('2d')
+ const label=document.createElement('label'),range=document.createElement('input')
+ label.className='walk'
+ range.type='range';range.min=-12;range.max=12;range.value=0
+ range.setAttribute('aria-label','Walk past '+button.getAttribute('aria-label').slice(8))
+ label.append('← Walk',range,'→')
+ button.after(label)
+ button.append(layer)
+ let pos=12,goal=12,loaded=false,active=false,start=0,sheet
+ function paintStep(){
+  ctx.clearRect(0,0,1280,720)
+  for(const tile of frames[pos])ctx.drawImage(sheet,...tile)
+  range.value=pos-12
+ }
+ function step(now){
+  if(now-start>=32){
+   start=now
+   pos+=Math.sign(goal-pos)
+   paintStep()
+  }
+  active=pos!==goal
+  if(active)requestAnimationFrame(step)
+ }
+ function move(f,immediate=false){
+  goal=Math.min(24,Math.max(0,Math.round(f)))
+  if(!sheet){
+   sheet=new Image()
+   sheet.onload=()=>{loaded=true;move(goal,true)}
+   sheet.onerror=()=>{label.textContent='Walk preview unavailable'}
+   sheet.src=atlas.getAttribute('src')
+  }
+  if(!loaded)return
+  if(immediate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   pos=goal;paintStep()
+  }else if(!active&&goal!==pos){
+   active=true;requestAnimationFrame(step)
+  }
+ }
+ function track(e){
+  if(e.pointerType!=='mouse'||e.shiftKey)return
+  const r=e.currentTarget.getBoundingClientRect()
+  move(((e.clientX-r.left)/r.width-.17)*24/.66)
+ }
+ range.oninput=()=>move(12+Number(range.value),true)
+ button.onpointermove=track
+ walks.set(button,{track,show(zoom){
+  if(zoom){
+   $('.close-frame').append(layer)
+   $('#walk-zoom').append(label)
+  }else{
+   button.append(layer)
+   button.after(label)
+  }
+ }})
+}
 $('a[href="#approach"]').onclick=()=>{$('#approach').open=true}
 if(location.hash==='#approach')$('#approach').open=true
 const dialog=$('dialog')
-let which=0,portraits=[]
+let which=0,portraits=[],zoomWalk
+function resetWalk(){
+ if(zoomWalk)zoomWalk.show(false)
+ zoomWalk=null
+ $('.close-frame').onpointermove=null
+}
+dialog.addEventListener('close',resetWalk)
 function enlarge(index){
  which=(index+portraits.length)%portraits.length
  const button=portraits[which],image=button.querySelector('img')
  $('dialog img').src=image.src
  $('dialog img').alt=image.alt
  $('dialog img').dataset.reviewOriginal=button.parentElement.id
- $('#portrait').textContent=button.parentElement.querySelector('h3').innerText.trim()
+ $('#portrait').textContent=button.parentElement.querySelector('h3')?.innerText.trim()||button.getAttribute('aria-label').slice(8)
+ resetWalk()
+ zoomWalk=walks.get(button)
+ if(zoomWalk){
+  zoomWalk.show(true)
+  $('.close-frame').onpointermove=zoomWalk.track
+ }
  if(!dialog.open)dialog.showModal()
 }
 document.querySelectorAll('.gallery').forEach(gallery=>{
@@ -591,6 +797,7 @@ $('#prev').onclick=()=>enlarge(which-1)
 $('#next').onclick=()=>enlarge(which+1)
 $('#closeup').onclick=()=>dialog.close()
 dialog.onkeydown=e=>{
+ if(e.target.matches('input'))return
  if(e.key==='ArrowLeft')enlarge(which-1)
  if(e.key==='ArrowRight')enlarge(which+1)
 }

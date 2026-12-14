@@ -8,7 +8,9 @@ Start new shapes in the [shared Python recipe](../../ArtSource/Wasteland/PREVIZ.
 
 **No bells.**
 
-For a playable character, draw the body moving and sitting in the same stock seat as the others. Show where the limbs go, how the pilot reaches the controls and where the jetpack sits in both poses. All can fly. Make each silhouette and its strongest way of getting around legible without a colour key. For an oversized trader, keep a customer in the shot and show how the two can exchange a part across the counter.
+For a playable character, draw the body moving and sitting in the same stock seat as the others. Show where the limbs go, how the pilot reaches the controls and where the jetpack sits in both poses. All can fly. Make each silhouette and its strongest way of getting around legible without a colour key.
+
+For [alien merchants](wasteland/field-guide/index.html#market), start with how the organism lives. Let its anatomy shape the building, the way it handles stock and how it notices a customer. The Molter keeps goods in the sockets of its shed shells. The Many can follow one visitor from hundreds of seats. Show the whole destination and the view at the counter. Keep a human-sized customer in frame. Walk them left and right and check that the gaze follows down to their height.
 
 Read the build at three distances. From a ridge identify the vehicle by stance, wheelbase and negative space. From the seat distinguish tread, steel, plates, fittings and damage. On foot see enamel rubbed off an edge, a latch, dark seams and grain in rock. Heavy Foundry plates and open blue-steel Trestle share an integer grid. No Moult kit. The workshop shows the actual part and orientation. Keep detail attached to its moving part.
 

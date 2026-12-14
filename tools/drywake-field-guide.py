@@ -28,8 +28,16 @@ def validate(page):
     images = set(re.findall(r'<img src="([^"]+)"', page))
     for rel in images:
         item = (GUIDE / rel).resolve()
-        if item.parent != IMAGES or not item.is_file() or item.suffix.lower() not in {".jpg", ".png"}:
+        if item.parent != IMAGES or not item.is_file() or item.suffix.lower() not in {".jpg", ".png", ".webp"}:
             raise SystemExit(f"Missing or unexpected illustration {rel}")
+    stalls = re.findall(r'data-stall="([a-z0-9-]+)"', page)
+    motion = re.findall(r'<img src="img/([a-z0-9-]+)\.webp" alt="" data-tiles="([^"]+)" id="atlas-\1"', page)
+    if sorted(stalls) != sorted(name for name, _ in motion):
+        raise SystemExit("Each counter needs its own walk atlas.")
+    for name, mask in motion:
+        frames = base64.b64decode(mask, validate=True)
+        if len(frames) != 25*72 or any(frames[12*72:13*72]) or not any(frames[:72]) or not any(frames[-72:]):
+            raise SystemExit(f"Check the walk positions for {name}.")
     print(f"{len(links)} local targets and {len(images)} illustrations.")
     return images
 
@@ -38,7 +46,7 @@ def data_uri(path):
     content = path.read_bytes()
     if content.startswith(b"version https://git-lfs"):
         raise SystemExit(f"Missing LFS content for {path.name}")
-    mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    mime = "image/webp" if path.suffix == ".webp" else mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     return "data:" + mime + ";base64," + base64.b64encode(content).decode("ascii")
 
 

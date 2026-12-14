@@ -20,6 +20,7 @@ CLOSE = [
     ((-.762,-4.234,.291),(0,-.472,1.613),17.5),
     ((-1.247,-4.252,.589),(.03,-.316,1.780),18)]
 VIEWS = [CLOSE[0],SHOTS[0][0]]
+DESIGN = {'walk': 0.0}
 FOG = 49
 BONE, GOLD, RUST, NAVY, HIDE = 'f1d39a','efa836','743320','263448','6e4033'
 ORANGE, CYAN, YELLOW = '+ff6926','+76fff8','+ffbc44'
@@ -47,11 +48,16 @@ def curve(knots,widths,palette):
 
 
 def eye(p,r,glow,roll=0,slit=False):
-    with at(p,(0,roll,0),r):
+    # The counter sits well below eye level. Keep the top lid anchored
+    # while the gaze sweeps through the lower part of each socket.
+    u=DESIGN['walk']
+    dx=.445*u
+    dz=-.305+.105*u*u
+    with at(p,(.25,roll,0),r):
         disk((0,0,0),1.08,soot,.19)
-        disk((0,-.19,0),.84,glow,.07)
-        disk((-.12,-.27,.02),.54,iron,.04)
-        disk((-.32,-.32,.16),.13,light,.03)
+        disk((0,-.19,0),.91,glow,.07)
+        disk((dx,-.27,dz),.445,iron,.04)
+        disk((dx-.165,-.32,dz+.146),.119,light,.03)
         if slit:
             box((0,-.24,.57),(1.95,.25,.85),NAVY,.1)
             box((0,-.36,.21),(1.94,.06,.08),brass,.01)
@@ -138,7 +144,7 @@ def underbite():
     disk((0,-.582,1.38),.154,NAVY)
     for j in range(3):
         box((-.07+j*.07,-.65,1.38),(.039,.038,.171),GOLD,.009,(0,.34,0))
-    with at((0,.15,2.51),(.06,.03,-.18)):
+    with at((0,.15,2.51),(.245,.03,-.035)):
         pill((0,0,.22),(2.33,1.42,1.15),jade)
         pill((0,-.33,.19),(2.09,1.32,.96),skin)
         for s in (-1,1):
@@ -255,7 +261,7 @@ def snip():
                     bottle((.476,-1.226,.602),.33,trim)
                     for h in (.654,.739):
                         rod((.476,-1.226,h),(.476,-1.226,h+.031),.075,CYAN,12)
-    with at((0,-.226,2.839),(.15,.19,-.13)):
+    with at((0,-.226,2.839),(.29,.115,.035)):
         for i in range(5):
             z=-.33+i*.167
             box((0,0,z),(.41+.25*i,.77+.064*i,.308),amber if i<3 else yellow,.075)
@@ -346,7 +352,7 @@ def tassel():
                 disk((p[0],p[1]-.09-.11/(j+1),p[2]),.074/(1+j*.17),BONE)
         for j in range(5):
             box((s*(1.23-.06*j)+.14,-.169,2.51+.155*j),(.33,.42,.298),ruby if j%2 else GOLD,.052)
-    with at((-.082,-.345,2.58),(0,-.125,-.117)):
+    with at((-.082,-.345,2.58),(.22,-.105,-.014)):
         pill((0,0,.033),(2.12,.959,1.368),purple)
         for i in range(7):
             box((0,-.265,-.233+i*.086),(1.301+.076*i,.556,.305),NAVY,.092)
@@ -452,9 +458,10 @@ def roadside(k):
         hose([(x+.5*sin(.43*j+i),y+.474*cos(.35*j+i),.009) for j in range(11)],.013,iron)
 
 
-def customer(x,y,z=0):
-    with at((x,y,z),(0,0,3.75 if x>0 else 2.47),.265):
-        crew.suit()
+def customer(x,y,z=0,step=0):
+    # Face the seller continuously when crossing the centreline.
+    with at((x,y,z),(0,.025*sin(3*pi*step),pi+.52*x),.265):
+        crew.suit(side_step=step)
 
 
 def tasklamp(p,w,lightcolor=YELLOW,roll=0):
@@ -617,7 +624,7 @@ def salvage():
     # Little shade over the customer. The dealer's paw is as wide as the roof.
     canopy((0,-1.11,.835),1.85,.592,paint,BONE,.22)
     seller((0,-1.698,.003),1.969,paint,0)
-    customer(-.851,-2.426)
+    customer(.94*DESIGN['walk'],-2.426,step=DESIGN['walk'])
     underbite()
 
 
@@ -704,7 +711,7 @@ def distillery():
                 stripe((u,-.126,-.663),(u,.44,-.663),.084,iron)
             tasklamp((0,-1.122,-.143),.751,CYAN)
     seller((0,-1.431,.012),1.957,GOLD,1)
-    customer(1.113,-2.459)
+    customer(.99*DESIGN['walk'],-2.459,step=DESIGN['walk'])
     snip()
 
 
@@ -759,7 +766,7 @@ def shipwreck():
         for j in range(rng.randrange(1,6)):
             rod((x,y,.015*j),(x,y,.015*j+.015),.036,GOLD if j%3 else brass,10)
     seller((-.127,-1.618,.009),1.738,brass,2)
-    customer(-.461,-2.393)
+    customer(.87*DESIGN['walk'],-2.393,step=DESIGN['walk'])
     tassel()
 
 
@@ -828,7 +835,7 @@ def roadtrain():
         packs((s*3.029-.312,-1.731,.011),3,trim,brass)
     seller((0,-1.015,.659),1.525,trim,3)
     # A short run of lit treads lets the customer reach the folded-down counter.
-    customer(-.791,-1.922,.127)
+    customer(.92*DESIGN['walk'],-1.922,.127,step=DESIGN['walk'])
     for s in (-1,1):
         with at((1.371*s,-1.238,1.34),(0,-s*.15,-s*.18)):
             box((0,0,0),(.381,.057,.498),brass,.023)
