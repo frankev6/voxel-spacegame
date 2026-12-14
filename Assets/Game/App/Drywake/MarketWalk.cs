@@ -131,47 +131,31 @@ namespace Game.App.Drywake
             }
         }
 
-        // Sample the authored vault at cell centres. A single vertical span
-        // per column gives both faces of the shell without filling the nave.
+        // Same two-metre ledges as molter_grotto.shelf. A single span per
+        // column leaves open sky over the original four approach arches.
         static void MolterCave(VoxelBank bank,Vector3 origin)
         {
-            static float Arch(float x,float radius,float height) =>
-                height*(.32f+.68f*Sqrt(Max(0,1-x*x/(radius*radius))));
-
-            var centre=bank.CellOf(origin);
-            float cell=bank.Cell;
-            int mouth=RoundToInt(71/cell);
-            for (int z=-RoundToInt(18/cell);z<mouth;z++)
+            for (int d=-43;d<41;d+=2)
+            for (int x=-47;x<48;x+=2)
             {
-                float along=(z+.5f)*cell;
-                float t=SmoothStep(0,1,InverseLerp(68,19,along));
-                float radius=15+10*t, height=20+11*t;
-                int edge=RoundToInt((radius+2)/cell);
-                for (int x=-edge;x<edge;x++)
+                float side=Abs(x+1.62f*Sin(d*.21f));
+                float back=d+17+1.66f*Cos(x*.31f);
+                float lip=15+.014f*x*x+.14f*x+2.72f*Sin(x*.34f)+1.26f*Cos(.78f*x)-d;
+                float fissure=1.51f*Cos(.28f*x+.15f*d)+.93f*Sin(.71f*d-.24f*x);
+                float bottom=side>=24 || back<0 ? 0 : 29-.017f*x*x+fissure;
+                float ridge=Max(0,15-.97f*Abs(x-13)-.87f*Abs(d+1));
+                float peak=Max(0,10-1.32f*Abs(x+17)-Abs(d+8));
+                float cap=34+.091f*x-.008f*x*x+ridge+peak+fissure;
+                float fall=Max(Max(0,side-25),Max(-back-2,(side-back-22)*.73f));
+                float top=cap-1.86f*fall-2.8f*Max(0,d-31);
+                if (lip<0)
                 {
-                    float across=Abs((x+.5f)*cell);
-                    float bottom=along< -16 || across>=radius ? 0 : Arch(across,radius,height);
-                    float top=Arch(across,radius+2,height+4);
-                    bank.Column(centre.x+x,centre.z+z,centre.y+RoundToInt(bottom/cell),
-                        centre.y+RoundToInt(top/cell));
+                    if (bottom>0) continue;
+                    top-=6-1.96f*lip;
                 }
-            }
-
-            // Each exterior ledge is two metres across. Match the artist's
-            // terrace tops, leaving the thin mineral crust as decoration.
-            for (int d=-41;d<71;d+=2)
-            {
-                float t=SmoothStep(0,1,InverseLerp(68,19,d));
-                float r=15+10*t,h=20+11*t;
-                for (int i=-45;i<=45;i+=2)
-                {
-                    if (d>=-18 && Abs(i)<CeilToInt(r)+2) continue;
-                    float x=Max(0,Abs(i)-r+5), z=Max(0,-d-9);
-                    float lip=26+3.1f*Sin(.41f*i+.21f*d)+2.35f*Cos(.37f*d-.62f*i);
-                    float rise=h*(.95f+.19f*Cos(i*.33f+d*.18f))*Max(0,1-Sqrt(x*x+z*z)/lip);
-                    if (rise<cell*.5f) continue;
-                    bank.Box(origin.x+i-1,origin.y,origin.z+d-1,origin.x+i+1,origin.y+rise,origin.z+d+1);
-                }
+                if (top>bottom)
+                    bank.Box(origin.x+x-1,origin.y+bottom,origin.z+d-1,
+                        origin.x+x+1,origin.y+top,origin.z+d+1);
             }
         }
     }

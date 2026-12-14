@@ -1,5 +1,5 @@
 """Rock and living nacre around the six discarded shells. Dimensions in game metres."""
-from math import sin, cos, sqrt, pi, ceil
+from math import sin, cos, pi
 from random import Random
 from studio import at, box
 from pilots import stroke
@@ -11,74 +11,68 @@ ROCK = ('26233e','26334c','293d56','304763','383655','383049','46405e')
 SIDES = (-1,1)
 
 
-def section(d):
-    # Same section as MarketWalk.MolterCave. Place blocks either side of
-    # this surface so the irregular rock edges overlap at the shoulders.
-    t=max(0,min(1,(68-d)/49))
-    t=t*t*(3-2*t)
-    return 15+10*t,20+11*t
-
-
-def arch(x,r,h):
-    return h*(.32+.68*sqrt(max(0,1-(x/r)**2))) if x<r else -.43
+def shelf(x,d):
+    """Undercut only the end of the lane. MarketWalk samples the same ledges."""
+    side=abs(x+1.62*sin(d*.21))
+    back=d+17+1.66*cos(x*.31)
+    lip=15+.014*x*x+.14*x+2.72*sin(x*.34)+1.26*cos(.78*x)-d
+    fissure=1.51*cos(.28*x+.15*d)+.93*sin(.71*d-.24*x)
+    soffit=29-.017*x*x+fissure
+    base=0 if side>=24 or back<0 else soffit
+    # A high western crag gives way to two broken shelves. The overhang
+    # projects farther over one bank, with scree only at the far edges.
+    ridge=max(0,15-.97*abs(x-13)-.87*abs(d+1))
+    peak=max(0,10-1.32*abs(x+17)-abs(d+8))
+    cap=34+.091*x-.008*x*x+ridge+peak+fissure
+    fall=max(0,side-25,-back-2,(side-back-22)*.73)
+    top=cap-1.86*fall-2.8*max(0,d-31)
+    if lip<0:
+        if base>0:
+            return 0,0
+        top-=6-1.96*lip
+    return round(4*base)/4,round(4*max(0,top))/4
 
 
 def basalt(rng):
-    # A bed thick enough to climb on. Course lengths change with the bedding.
-    d=-18
-    while d<71:
-        span=min(71-d,rng.choice((1.25,1.5,1.75,2,2.5)))
-        mid=d+span*.5
-        r,h=section(mid)
-        x=-r-2
-        bed=rng.randrange(5)
-        while x<r+2:
-            w=min(r+2-x,rng.choice((.75,1,1.25,1.5,1.75)))
-            cx=x+.5*w
-            lo=arch(abs(cx),r,h) if d>=-16 else -.43
-            hi=arch(abs(cx),r+2,h+4)
-            lo=round((lo-rng.random()*.48)*4)/4
-            hi=round(hi*4)/4
-            color=ROCK[(bed+int(2*sin(.45*cx)+rng.random()*3))%7]
-            box((cx,-mid,(hi+lo)*.5),(w+.046,span+.07,hi-lo),color)
-            if lo>1 and rng.random()<.54:
-                box((cx,-mid,lo),(.88*w,span*rng.uniform(.34,.84),rng.uniform(.17,.95)),
-                    rng.choice(ROCK))
-            if rng.random()<.61:
-                box((cx,-mid,hi),(.95*w,span*.84,rng.uniform(.18,.99)),rng.choice(ROCK))
-            x+=w
-        for side in SIDES:
-            # Break up the vertical cut faces on both sides of the vault.
-            for outside in (False,True):
-                y=-.36
-                while y<.32*h:
-                    size=rng.uniform(.58,1.89)
-                    x=side*(r+(1.94 if outside else .13)+rng.uniform(-.33,.31))
-                    box((x,-mid,y+.5*size),(rng.uniform(.77,2.12),span+.13,size+.05),rng.choice(ROCK))
-                    y+=size
-                if outside:
-                    for j in range(4):
-                        high=rng.uniform(2,9)/(1+.43*j)
-                        box((side*(r+2+j*1.38),-mid,high*.5-.63),
-                            (2.26,span+rng.random(),high),rng.choice(ROCK))
-        d+=span
-    # Chipped columns on the back and on the broken rock lip of the entrance.
-    for d,r,h in ((-18,27,35),(71,17,24)):
-        for i in range(-r,r):
-            hi=arch(abs(i+.5),r,h)
-            lo=arch(abs(i+.5),r-2,h-4) if d>0 else -.5
-            while lo<hi:
-                rise=min(hi-lo,rng.uniform(.59,2.23))
-                box((i+.5,-d,lo+.5*rise),(1.02,rng.uniform(.4,2.73),rise+.08),rng.choice(ROCK))
-                lo+=rise
-    # A dark floor under the spine, below the walk surface and flush with sand.
-    for j in range(47):
+    # An eroded bluff. Irregular courses still share a level at a fracture.
+    # Cool igneous undersides give way to sun-baked ochre at the exposed rim.
+    beds=('433449','594355','614354','804d48','945849','754755','54435e',
+          '685169','925854','b06854','ca8060','d4936a')
+    for d in range(-43,41,2):
+        for x in range(-47,48,2):
+            lo,hi=shelf(x,d)
+            if hi<=lo:
+                continue
+            foot=lo or -.67
+            color=ROCK[rng.randrange(5)]
+            box((x,-d,(foot+hi)*.5),(2.016,2.017,hi-foot),color)
+            # Do not skin a buried face. Give exposed cliffs a sloping seam,
+            # overhanging ledges and broken individual blocks at the edge.
+            cut=min(shelf(x+dx,d+dz)[1] for dx,dz in ((2,0),(-2,0),(0,2),(0,-2)))
+            z=max(foot,cut-.2)
+            while z<hi-.05:
+                rise=min(hi-z,rng.uniform(.78,2.46))
+                w=rng.uniform(2.12,2.81)
+                band=int(z*.52+.067*d+.09*x+1.15*sin(x*.22))
+                c=beds[band%len(beds)] if z>14 or abs(x)>25 or d< -17 else color
+                box((x,-d,z+rise*.5),(w,w*.97,rise+.09),c)
+                if rng.random()<.34:
+                    box((x+.15,-d+.097,z+rise*.33),(w+.28,w+.14,.237),beds[(band+2)%len(beds)])
+                z+=rise
+            if lo>0:
+                box((x,-d,lo+.21),(2.11,2.12,rng.uniform(.57,1.7)),rng.choice(ROCK))
+            cap=beds[int(hi*.42+.07*x+.091*d)%len(beds)]
+            box((x,-d,hi-.27),(2.12,2.11,.65),cap)
+            if rng.random()<.48:
+                box((x+.19,-d+.17,hi),(1.46,1.37,rng.uniform(.21,.71)),cap)
+    # The sand remains exposed between the four free-standing shells.
+    for j in range(23):
         d=-15+j*1.84
-        r,_=section(d)
-        box((0,-d,-.115),(r*2,1.89,.269+.014*sin(j)),ROCK[j%3])
+        w=24-max(0,d-11)*1.33
+        box((0,-d,-.115),(w*2,1.89,.269+.014*sin(j)),ROCK[j%3])
         for side in SIDES:
             for k in range(5):
-                x=side*rng.uniform(3.7,r)
+                x=side*rng.uniform(3.7,w)
                 box((x,-d,rng.uniform(-.15,-.07)),(rng.uniform(.5,3.1),rng.uniform(.6,2.39),.36),
                     rng.choice(ROCK))
 
@@ -102,9 +96,9 @@ def pendant(x,y,z,length,width,s):
 def canopy(rng):
     # Uneven curtains of hanging spawn. Veins run up from the wall, split
     # between the ribs, then branch into a hanging cluster above the aisle.
-    for j in range(12):
-        d=67-6.62*j
-        r,h=section(d)
+    for j in range(6):
+        d=13.6-5.2*j
+        r,h=24,28
         for s in SIDES:
             k=2*j+s
             reach=.93+.38*cos(3.71*k)
@@ -114,12 +108,15 @@ def canopy(rng):
                 u=i/9
                 a=reach*u
                 x=s*((r-1.24)*cos(a))
-                z=h*(.32+.68*sin(a))-.76*u
+                z=h*(.34+.64*sin(a))-.87*u
                 y=-d+run*u+.83*sin(4*u+k)
                 knots.append((x,y,z))
-            stroke([(*p,.65-.57*i/9) for i,p in enumerate(knots)],ROOT,(0,1,0),n=11,samples=3,
+            # The root disappears back into the stone of the brow.
+            x,y,z=knots[0]
+            knots.insert(0,(s*26,y,z-1.82))
+            stroke([(*p,.65-.57*i/10) for i,p in enumerate(knots)],ROOT,(0,1,0),n=11,samples=3,
                    bands=((1.33,INDIGO),(4,TEAL),(7,ROOT)))
-            stroke([(x-.32*s*(1-i/9),y-.27*(1-i/10),z-.246,.107-.006*i)
+            stroke([(x-.32*s*(1-i/10),y-.27*(1-i/10),z-.246,.107-.006*i)
                     for i,(x,y,z) in enumerate(knots)],IRIS,n=7,samples=3,bands=((3,SEA),(7,ICE)))
             for i in (4,7,9):
                 x,y,z=knots[i]
@@ -156,73 +153,23 @@ def chamber(plate):
 
 
 def reef(plate):
-    # Branching exposed mineral fans on the two desert faces. No smooth dome.
-    for d in (70.8,-17.9):
-        r,h=section(d)
-        for i in range(17):
-            a=.024+i*(pi-.048)/16
-            x,z=cos(a)*r,(.32+.68*sin(a))*h
-            with at((x,-d,z),(0,0,pi if d<0 else 0)):
-                turn=(pi/2-a)*(1 if d>=0 else -1)
-                length=5+2.3*sin(i*1.93)+4*sin(a)**5
-                plate((0,0,0),(-.19,turn,.06),1.76,length,.46,old=i%5==0)
-                for s in SIDES:
-                    stroke([(0,-.21,0,.04),(.83*s+sin(turn)*1.2,-.66,.97,.17),
-                            (sin(turn)*length*.68+.33*s,-.11,cos(turn)*length*.68,.04)],
-                           SEA,n=7,samples=3)
-    # Flared, overlapping shields over the exposed ribs. They stop short
-    # of the dorsal path. Silica needles break through on only one side.
-    for s in SIDES:
-        for j in range(10):
-            d=65-j*8.6+1.72*s
-            r,h=section(d)
-            angle=.45+.14*sin(1.72*j+s)
-            x=s*(r+1.51)*cos(angle)
-            z=(h+4)*(.32+.68*sin(angle))-.93
-            with at((x,-d,z),(.0,s*(.39+.21*sin(j)),s*pi*.5)):
-                size=10+6.5*sin(j*.62+s)**2+10*(s<0 and j in (2,3,7))
-                plate((0,0,0),(.46*s,0,0),5.1,size,-.47*s,old=j%4==1)
-                plate((2,.22,1),(.85*s,.24*s,0),3.21,size*.73,.49*s)
-            for k in range(3):
-                # Start in the weathered slope and curl back over the roof.
-                a=.72+k*.28
-                x=s*(r+2)*cos(a)
-                z=(h+4)*(.32+.68*sin(a))
-                w=2.7+.67*cos(j)
-                with at((x,-d,z),(.0,.0,s*1.57)):
-                    plate((0,0,-1),(.45*s,-.7,.0),w,5+3*cos(j*.71)+1.93*k,.71,
-                          old=k==0 and j%3==0)
-            x=s*(r+3)
-            plate((x,-d,4),(-.81*s,-.26,1.57*s),3.4,14+5*cos(j*4+s),.39)
-        # Splayed cheek plates shelter the entrance. A matching broken
-        # rosette continues down the scree on the far side of the chamber.
-        for j in range(7):
-            plate((s*(16.65+j*1.14),-70+j*1.04,3.62+.7*j),
-                  (.21,s*(.21+j*.13),-.37*s),3.4,20-1.27*j+3.6*sin(j),-.33*s,old=j%3==2)
-            plate((s*(1+j*3.43),21+.47*j,15-1.01*j),
-                  (-.34,-s*(.16+.09*j),pi),4.77,24+5*cos(j*1.8)-j,.32,old=j%4==1)
-
-
-def outcrops(rng):
-    # MarketWalk samples the same two-metre ledges around the outside.
-    # Each face carries a thin, offset seam under the cap of blue basalt.
-    for d in range(-41,71,2):
-        r,h=section(d)
-        for i in range(-45,46,2):
-            if d>=-18 and abs(i)<ceil(r)+2:
+    # Mineral fans follow faults, never a continuous frame around the entrance.
+    for x,d,count,w,yaw in ((16,5,6,3.1,.32),(-19,-11,4,2.87,-.97),
+                            (-29,13,5,2.22,-1.4),(29,23,5,2.96,.45),
+                            (9,-23,6,2.84,2.68),(-24,-19,3,2.78,-2.37)):
+        for j in range(count):
+            u=(j-.5*(count-1))
+            px=2*round((x+u*3.15*cos(yaw)-1)/2)+1
+            depth=2*round((d-u*3.15*sin(yaw)-1)/2)+1
+            base=shelf(px,depth)[1]
+            if base<3:
                 continue
-            run=sqrt(max(0,abs(i)-r+5)**2+max(0,-d-9)**2)
-            lip=26+3.1*sin(.41*i+.21*d)+2.35*cos(.37*d-.62*i)
-            rise=round(4*h*(.95+.19*cos(i*.33+d*.18))*max(0,1-run/lip))/4
-            if rise<=0:
-                continue
-            box((i,-d,.5*rise-.5),(2.04,2.04,rise+1),rng.choice(ROCK))
-            for j in range(3):
-                z=rise*(.96-.32*j)
-                w=rng.uniform(2.14,2.57)
-                box((i,-d,z-.28),(w,w,rng.uniform(.24,.68)),
-                    rng.choice(('673a4b','78504a','75506a','405874','3c4562')))
-            box((i,-d,rise-.18),(1.91,1.92,.48),rng.choice(('354773','41617c','56466d')))
+            size=w*(3.65+.86*cos(j*2.57)-.31*abs(u))
+            with at((px,-depth,base-2.05),(0,0,yaw)):
+                plate((0,0,0),(.35,.29*u-.34,.04),w,size,-.45,old=j%4==0)
+                plate((0,-.74,.35),(.97,.21*u,.11),w*.71,.71*size,.31)
+                stroke([(0,-.65,.32,.04),(.08,-1.44,2.2,.149),
+                        (u*.21,-2.1,.53*size,.013)],SEA,n=7,samples=3)
 
 
 def cavern(plate):
@@ -232,4 +179,3 @@ def cavern(plate):
         chamber(plate)
         canopy(rng)
         reef(plate)
-        outcrops(rng)

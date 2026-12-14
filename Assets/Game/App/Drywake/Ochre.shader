@@ -708,7 +708,7 @@ Shader "Drywake/Ochre"
                 if (_ShellOrigin.w>0.)
                 {
                     float3 eye=_WorldSpaceCameraPos-_ShellOrigin.xyz;
-                    float interior=(1.-smoothstep(71.,94.,eye.z))*(1.-smoothstep(21.,37.,abs(eye.x)))*
+                    float interior=(1.-smoothstep(19.,49.,eye.z))*(1.-smoothstep(21.,37.,abs(eye.x)))*
                         (1.-smoothstep(20.,37.,eye.y))*smoothstep(-25.,-14.,eye.z);
                     float3 vapour=float3(.028,.056,.149);
                     mist=lerp(mist,vapour,interior);

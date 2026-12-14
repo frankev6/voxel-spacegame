@@ -43,40 +43,39 @@ namespace Game.Tests.EditMode.App
             var origin=MarketWalk.Stop(4).Origin;
             bool Solid(float x,float y,float z) => bank.Solid(origin+new Vector3(x,y,z));
             MarketWalk.BlockOut(bank,1);
-            Assert.That(Solid(0,8,-17),Is.False,"Unrelated live previews must not load the cave");
+            Assert.That(Solid(0,8,-19),Is.False,"Unrelated live previews must not load the cave");
             MarketWalk.BlockOut(bank,1<<3);
-            Assert.That(Solid(0,8,-17),Is.True);
+            Assert.That(Solid(0,8,-19),Is.True);
             Assert.That(Solid(0,8,-15),Is.False);
             Assert.That(Solid(1,6,-21),Is.True,"Rear rock terraces");
             Assert.That(Solid(1,6,-43),Is.False,"Clear beyond the terraces");
             foreach (int side in new[]{-1,1})
             {
-                Assert.That(Solid(side*26,2,11),Is.True,"Inner chamber wall");
+                Assert.That(Solid(side*28,2,11),Is.True,"Inner chamber wall");
                 Assert.That(Solid(side*16,2,11),Is.False,"The chamber widens");
-                Assert.That(Solid(side*16,2,70),Is.True,"Mouth wall");
-                Assert.That(Solid(side*16,2,72),Is.False,"Past the lip");
-                Assert.That(Solid(side*12,13,70),Is.False);
-                Assert.That(Solid(side*12,16,70),Is.True,"Curved shoulder of the arch");
+                Assert.That(Solid(side*28,2,42),Is.False,"Leave the first four shells exposed");
             }
             for (float y=.5f;y<=19;y+=bank.Cell)
                 Assert.That(Solid(-10,y,11.6f),Is.False,"Flight path beside the counter");
         }
 
         [Test]
-        public void Molter_CaveRoof_SupportsAContinuousWalkOverTheHollowApproach()
+        public void Molter_ApproachHasSkyUntilTheBrokenOverhang_AndSupportAboveTheCounter()
         {
             using var bank=new VoxelBank(null,null,4);
             MarketWalk.BlockOut(bank,1<<3);
             var origin=MarketWalk.Stop(4).Origin;
-            float previous=origin.y+24;
-            for (float z=70;z>=10;z-=bank.Cell)
+            for (float z=71;z>=21;z-=bank.Cell)
+                Assert.That(bank.Top(origin+new Vector3(0,55,z),50,out _),Is.False,
+                    "No second entrance over the free-standing arches");
+            for (float z=12;z>=-12;z-=bank.Cell)
             {
                 Assert.That(bank.Solid(origin+new Vector3(0,19,z)),Is.False,"Clear approach");
-                Assert.That(bank.Top(origin+new Vector3(0,36,z),13,out float top),Is.True);
-                Assert.That(top,Is.InRange(previous,previous+bank.Cell),"Unbroken roof steps");
-                previous=top;
+                Assert.That(bank.Top(origin+new Vector3(0,55,z),29,out float top),Is.True);
+                Assert.That(top-origin.y,Is.InRange(30f,40f));
             }
-            Assert.That(previous,Is.EqualTo(origin.y+35));
+            Assert.That(bank.Solid(origin+new Vector3(13,40,1)),Is.True,"High crag");
+            Assert.That(bank.Solid(origin+new Vector3(-13,40,1)),Is.False,"Lower shoulder");
         }
 
         [Test]

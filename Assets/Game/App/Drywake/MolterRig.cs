@@ -130,7 +130,7 @@ namespace Game.App.Drywake
             if (range>100*100 && !nearby && !watching && interest==0 && still) return;
             nearby=range<=100*100;
             var lane=shop.InverseTransformDirection(fromShop);
-            float width=15+10*(1-Ramp(19,68,lane.z));
+            float width=15+10*(1-Ramp(16,37,lane.z));
             float inside=(1-Ramp(width-3,width+1,Abs(lane.x)))*
                 (1-Ramp(width+1,width+6,lane.y))*Ramp(-17,-10,lane.z)*(1-Ramp(82,91,lane.z));
             trail.SetVector("_CaveVisitor",new Vector4(lane.x,lane.y,lane.z,1+inside));
