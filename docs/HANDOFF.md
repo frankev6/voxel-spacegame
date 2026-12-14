@@ -2,6 +2,10 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-044 · Molter light studies
+
+Frank picked **Tideglass** in the [three-pattern study](../ArtSource/Wasteland/studies/molter_light.py). Run `python3 tools/drywake-molter.py` on Mac to rebuild the local interactive comparison. This review left the player and the field guide at WLD-043.
+
 ## WLD-043 · The Molter
 
 The Mac player at `Builds/Unity/Drywake.app` includes `871b1dde`. Press **4** on foot outside the workshop. Follow the six earlier shells to the blue seed in his claw. [Player views and checks](design/wasteland/playground/README.md#wld-043--the-molter) · [Responsive concept](design/wasteland/field-guide/index.html#molter) · [Source](../ArtSource/Wasteland/studies/molter.py). Keep the full market export and the field guide views together when changing the model. Gaze tracking remains in the guide.
