@@ -112,6 +112,7 @@ namespace Game.App.Drywake
                         Box(6,-3,5.5f,0,9);
                         Box(3,5.5f,6.75f,0,1.25f);
                         Box(2.8f,10.5f,79,-.25f,.25f);
+                        MolterCave(bank,p);
                         break;
                     default:
                         Box(12,-4,3,0,5);
@@ -126,6 +127,33 @@ namespace Game.App.Drywake
                             Box(3.75f,5.25f,i==5?7.25f:i==6?6.25f:7,0,1.25f);
                         }
                         break;
+                }
+            }
+        }
+
+        // Sample the authored vault at cell centres. A single vertical span
+        // per column gives both faces of the shell without filling the nave.
+        static void MolterCave(VoxelBank bank,Vector3 origin)
+        {
+            static float Arch(float x,float radius,float height) =>
+                height*(.32f+.68f*Sqrt(Max(0,1-x*x/(radius*radius))));
+
+            var centre=bank.CellOf(origin);
+            float cell=bank.Cell;
+            int mouth=RoundToInt(71/cell);
+            for (int z=-RoundToInt(18/cell);z<mouth;z++)
+            {
+                float along=(z+.5f)*cell;
+                float t=SmoothStep(0,1,InverseLerp(68,19,along));
+                float radius=15+10*t, height=20+11*t;
+                int edge=RoundToInt((radius+2)/cell);
+                for (int x=-edge;x<edge;x++)
+                {
+                    float across=Abs((x+.5f)*cell);
+                    float bottom=along< -16 || across>=radius ? 0 : Arch(across,radius,height);
+                    float top=Arch(across,radius+2,height+4);
+                    bank.Column(centre.x+x,centre.z+z,centre.y+RoundToInt(bottom/cell),
+                        centre.y+RoundToInt(top/cell));
                 }
             }
         }

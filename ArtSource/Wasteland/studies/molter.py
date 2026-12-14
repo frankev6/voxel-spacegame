@@ -5,6 +5,7 @@ from contextlib import nullcontext
 from studio import V, at, part, socket, mesh, beam, box, rod, brass, light, steel, iron, paint, trim
 from pilots import stroke, oval, lock
 import merchant
+import molter_grotto as grotto
 
 DESIGN = {'walk': 0.0}
 VIEWS = [((-.329,-5.712,.428),(-.069,-.775,1.973),17.94),
@@ -545,6 +546,17 @@ def husk(idx,depth,radius):
         for k,color in enumerate((VEIL,JADE,BONE)):
             stroke([(x*(1-.019*k),u+.203+.062*cos(idx)+w,z+.119-.039*k,w*(.211-.021*k))
                     for x,u,z,w in spine],color,(0,1,0),n=8,samples=4)
+        # The old shells keep their chemistry, even on the side facing
+        # the exit. A capillary runs along each arch and into the teeth.
+        for side in BOTH:
+            for k in (-1,1):
+                stroke([(x*(1-.047*k),u+side*(w+.022)+(.217+.062*cos(idx) if side>0 else 0),
+                         z-.037*k+.029*side,.011+.008*w) for x,u,z,w in spine],
+                       grotto.SEA if k>0 else grotto.IRIS,(0,1,0),n=7,samples=4)
+        for j,(x,y,z,w) in enumerate(spine[1:-1]):
+            for k in range(3):
+                p=(x+w*.29*(k-1),y-w,z-.21*w)
+                oval(p,(.013,.029,.021),grotto.ICE if k==1 else grotto.SEA,n=8)
         # The third molt lost part of the jaw. Even the surviving cups carry
         # uneven chips where the claws pried loose.
         for j in range(7):
@@ -600,32 +612,14 @@ def husk(idx,depth,radius):
                             (xx,-.162,-h,.031),(xx,-.162,-h-.036,.008)],
                            TIDE,n=11,samples=3,bands=((.667,BONE),(1.33,FLESH)))
                     oval((xx,-.162,-h),(.023,.027,.051),FLESH,n=12)
-                    oval((xx,-.181,-h-.018),(.016,.016,.033),GLINT if j==1 else EMBER,n=10)
+                    oval((xx,-.181,-h-.018),(.016,.016,.033),grotto.ICE if j==1 else grotto.IRIS,n=10)
     for s in BOTH:
         exhibit(idx,depth,radius,s)
 
 
 def vault():
-    # The hollow cup behind the curled body gives the face a quiet field
-    # even in the open desert. Its ribs echo the six progressively taller molts.
-    oval((-.18,2.45,.673),(5.08,1.427,5.467),'141738',(.084,.083,0),n=36)
-    for j in range(6):
-        with at((-.374,1.539+.217*j,0),(0,-.019*j,0),1+.052*j):
-            stroke([(-4.529,.572,-.418,.553),(-4.428,.107,1.611,.444),
-                    (-3.038,.082,4.063,.548),(-1.02,.003,5.173,.335),
-                    (1.579,.161,4.638,.584),(3.832,.324,2.608,.318),
-                    (4.711,.629,-.473,.747)],(TIDE,VEIL,JADE,MID,VIOLET,TIDE)[j],n=20,samples=5)
+    grotto.cavern(nacre)
     for s in BOTH:
-        for k in range(8):
-            a=(k+.19)*pi/15
-            x=s*4.317*cos(a)-.213
-            z=4.573*sin(a)-s*.32
-            nacre((x,2.276,z),(-.42,s*(1.491-a),-.213*s),.817,
-                  2.741+.612*sin(k*2+s),.49*s,old=k<2)
-            # Narrow threads of mineral in the cup radiate from its joint.
-            stroke([(.66*x,.907,.614*z,.027),(.785*x,1.135,.788*z,.122),
-                    (.972*x,1.093,.974*z,.049),(1.113*x,1.736,1.209*z,.011)],
-                   TIDE,n=9,samples=4,bands=((1,VEIL),(1.5,JADE),(2,BONE)))
         for k in range(6):
             # Shed forelimbs fork outward into the sand. Exposed ridges get
             # shorter toward the entrance where the oldest shell has split.
@@ -669,11 +663,11 @@ def path():
             stroke([(x+.059*s,y-.13,.024,.031),(x,y,.038,.056),
                     (x+.042*s,y+.136,.029,.031)],VEIL if j%3 else GOLD,n=7,samples=2)
             if j%3==0:
-                oval((x,y,.091),(.031,.044,.009),GLINT,n=8)
+                oval((x,y,.091),(.031,.044,.009),grotto.ICE,n=8)
             if j%2==0 and y<-3.21:
                 stroke([(x+.021*s,y+.038,.054,.041),(x+.239*s,y+.081,.063,.056),
                         (x+.399*s,y+.146,.034,.032),(x+.503*s,y+.24,.006,.006)],
-                       JADE,n=8,samples=3,bands=((1,BONE),(1.667,PEARL)))
+                       grotto.IRIS,n=8,samples=3,bands=((1,grotto.SEA),(1.667,grotto.ICE)))
     for i in range(347):
         y=rng.uniform(-24,7)
         x=rng.uniform(-5.3,5.3)

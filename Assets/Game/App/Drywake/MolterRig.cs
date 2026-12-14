@@ -18,12 +18,13 @@ namespace Game.App.Drywake
         readonly Transform[] petals=new Transform[6];
         readonly Vector3[] centres=new Vector3[8];
         readonly Quaternion[] hinges=new Quaternion[8], buds=new Quaternion[6];
-        readonly MaterialPropertyBlock light=new MaterialPropertyBlock();
+        readonly MeshRenderer cave;
+        readonly MaterialPropertyBlock light=new MaterialPropertyBlock(), trail=new MaterialPropertyBlock();
         readonly List<MeshRenderer> shell=new List<MeshRenderer>(32);
         Vector2 gaze, turn;
         double lastTick;
         float age, interest, offerAge, clock;
-        bool watching, offering, lit, still=true;
+        bool watching, offering, lit, still=true, nearby;
 
         internal MolterRig(Transform root)
         {
@@ -47,7 +48,7 @@ namespace Game.App.Drywake
             cordSpan=cord.Find("tap").localPosition;
 
             void Surface(Transform joint) => shell.Add(joint.GetComponent<MeshRenderer>());
-            Surface(root);
+            cave=root.GetComponent<MeshRenderer>();
             Surface(face);
             Surface(shoulder);
             Surface(arm);
@@ -86,6 +87,9 @@ namespace Game.App.Drywake
             var p=shop.position;
             light.SetVector("_ShellOrigin",new Vector4(p.x,p.y,p.z,1/shop.lossyScale.x));
             foreach (var surface in shell) surface.SetPropertyBlock(light);
+            trail.SetVector("_ShellOrigin",light.GetVector("_ShellOrigin"));
+            trail.SetVector("_CaveVisitor",new Vector4(0,0,120,1));
+            cave.SetPropertyBlock(trail);
         }
 
         void SetLight(float wave,float bloom)
@@ -96,7 +100,10 @@ namespace Game.App.Drywake
             lit=wave>0 || bloom>0;
             var p=seed.TransformPoint(Vector3.down*.205f);
             light.SetFloat("_ShellWave",wave);
-            light.SetVector("_OpenSeed",new Vector4(p.x,p.y,p.z,bloom));
+            var seedLight=new Vector4(p.x,p.y,p.z,bloom);
+            light.SetVector("_OpenSeed",seedLight);
+            trail.SetVector("_ShellWave",wave);
+            trail.SetVector("_OpenSeed",seedLight);
             foreach (var surface in shell) surface.SetPropertyBlock(light);
         }
 
@@ -117,7 +124,20 @@ namespace Game.App.Drywake
             // Respiration continues before he notices us and after we leave.
             // Ease to the cast pose well before culling distant animation.
             float wake=1-Ramp(48*48,72*72,range);
-            if (wake==0 && !watching && interest==0 && still) return;
+            // The first shell is outside the animal's animation radius. The
+            // trail is in metres along the market lane, independent of gaze.
+            if (range>100*100 && !nearby && !watching && interest==0 && still) return;
+            nearby=range<=100*100;
+            var lane=shop.InverseTransformDirection(fromShop);
+            float width=15+10*(1-Ramp(19,68,lane.z));
+            float inside=(1-Ramp(width-3,width+1,Abs(lane.x)))*
+                (1-Ramp(width+1,width+6,lane.y))*Ramp(-17,-10,lane.z)*(1-Ramp(82,91,lane.z));
+            trail.SetVector("_CaveVisitor",new Vector4(lane.x,lane.y,lane.z,1+inside));
+            if (wake==0 && !watching && interest==0 && still)
+            {
+                cave.SetPropertyBlock(trail);
+                return;
+            }
             still=wake==0;
             clock+=dt;
             // The exit radius is wider so standing on the threshold cannot
@@ -222,6 +242,7 @@ namespace Game.App.Drywake
             TendSeeds(wake,sway,breath,clearance);
             float wave=age<2.1f && watching ? age*2.58f : 0;
             SetLight(wave,interest*bloom*(.91f+.09f*Sin(9*offerAge)));
+            cave.SetPropertyBlock(trail);
             if (interest==0) gaze=turn=Vector2.zero;
         }
 
@@ -239,7 +260,7 @@ namespace Game.App.Drywake
             {
                 float beat=1.69f*clock-.38f*i-1.11f;
                 float flare=wake*(2+3.9f*Sin(beat)+1.17f*Sin(beat*2));
-                gills[i].localRotation=Quaternion.Euler(.32f*flare,flare-1.4f*i*tuck,-.58f*flare);
+                gills[i].localRotation=Quaternion.Euler(.32f*flare,flare-2.8f*i*tuck,-.58f*flare);
             }
         }
 

@@ -9,6 +9,75 @@ namespace Game.Tests.EditMode.App
     public sealed class DrywakeMarketTests
     {
         [Test]
+        public void Molter_EntranceLightsBeforeTheGreeting_AndDimsAfterReturningHome()
+        {
+            var model=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/App/Drywake/Market.dwmodel");
+            var shop=Object.Instantiate(model.transform.Find("molter"));
+            try
+            {
+                var rig=new MolterRig(shop);
+                var props=new MaterialPropertyBlock();
+                var roof=shop.GetComponent<MeshRenderer>();
+                Vector4 Visitor(float x,float y,float z)
+                {
+                    rig.UpdatePose(new Vector3(x,y,z),DriveSimulation.TickDelta);
+                    roof.GetPropertyBlock(props);
+                    return props.GetVector("_CaveVisitor");
+                }
+                Assert.That(Visitor(0,1.6f,81),Is.EqualTo(new Vector4(0,1.6f,81,2)));
+                Assert.That(props.GetFloat("_ShellWave"),Is.Zero);
+                Assert.That(Visitor(-1,2,33).z,Is.EqualTo(33));
+                Assert.That(Visitor(0,29,69).w,Is.EqualTo(1),"Above the mouth");
+                Assert.That(Visitor(0,2,81).w,Is.EqualTo(2));
+                Assert.That(Visitor(0,2,365).w,Is.EqualTo(1),"After a jump home");
+                shop.Find("mantle/face").GetComponent<MeshRenderer>().GetPropertyBlock(props);
+                Assert.That(props.GetVector("_CaveVisitor"),Is.EqualTo(Vector4.zero));
+            }
+            finally { Object.DestroyImmediate(shop.gameObject); }
+        }
+
+        [Test]
+        public void Molter_CaveBlocksTheSidesAndBack_LeavesTheMouthAndJetRouteOpen()
+        {
+            using var bank=new VoxelBank(null,null,4);
+            var origin=MarketWalk.Stop(4).Origin;
+            bool Solid(float x,float y,float z) => bank.Solid(origin+new Vector3(x,y,z));
+            MarketWalk.BlockOut(bank,1);
+            Assert.That(Solid(0,8,-17),Is.False,"Unrelated live previews must not load the cave");
+            MarketWalk.BlockOut(bank,1<<3);
+            Assert.That(Solid(0,8,-17),Is.True);
+            Assert.That(Solid(0,8,-15),Is.False);
+            foreach (int side in new[]{-1,1})
+            {
+                Assert.That(Solid(side*26,2,11),Is.True,"Inner chamber wall");
+                Assert.That(Solid(side*16,2,11),Is.False,"The chamber widens");
+                Assert.That(Solid(side*16,2,70),Is.True,"Mouth wall");
+                Assert.That(Solid(side*16,2,72),Is.False,"Past the lip");
+                Assert.That(Solid(side*12,13,70),Is.False);
+                Assert.That(Solid(side*12,16,70),Is.True,"Curved shoulder of the arch");
+            }
+            for (float y=.5f;y<=19;y+=bank.Cell)
+                Assert.That(Solid(-10,y,11.6f),Is.False,"Flight path beside the counter");
+        }
+
+        [Test]
+        public void Molter_CaveRoof_SupportsAContinuousWalkOverTheHollowApproach()
+        {
+            using var bank=new VoxelBank(null,null,4);
+            MarketWalk.BlockOut(bank,1<<3);
+            var origin=MarketWalk.Stop(4).Origin;
+            float previous=origin.y+24;
+            for (float z=70;z>=10;z-=bank.Cell)
+            {
+                Assert.That(bank.Solid(origin+new Vector3(0,19,z)),Is.False,"Clear approach");
+                Assert.That(bank.Top(origin+new Vector3(0,36,z),13,out float top),Is.True);
+                Assert.That(top,Is.InRange(previous,previous+bank.Cell),"Unbroken roof steps");
+                previous=top;
+            }
+            Assert.That(previous,Is.EqualTo(origin.y+35));
+        }
+
+        [Test]
         public void Molter_FollowsHelmetsAcrossAndAboveTheCounter_ThenReleasesBehind()
         {
             var stage=new GameObject("Market test");

@@ -6,6 +6,7 @@ Shader "Drywake/Ochre"
         _Recovered ("Recovered enamel", Float) = 0
         _Placement ("Workshop validity", Float) = 0
         [HideInInspector] _ShellOrigin ("Shell origin", Vector) = (0,0,0,0)
+        [HideInInspector] _CaveVisitor ("Visitor in the shell passage", Vector) = (0,0,0,0)
         [HideInInspector] _OpenSeed ("Seed bloom", Vector) = (0,0,0,0)
         [HideInInspector] _ShellWave ("Crest wave", Float) = 0
     }
@@ -72,7 +73,7 @@ Shader "Drywake/Ochre"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float _Swatch, _Recovered, _Placement;
-            float4 _ShellOrigin, _OpenSeed;
+            float4 _ShellOrigin, _OpenSeed, _CaveVisitor;
             float _ShellWave;
             CBUFFER_END
             #include "WaterLight.hlsl"
@@ -155,6 +156,21 @@ Shader "Drywake/Ochre"
                 f=f*f*(3.-2.*f);
                 return lerp(lerp(hash(float3(id,5)),hash(float3(id+float2(1,0),5)),f.x),
                     lerp(hash(float3(id+float2(0,1),5)),hash(float3(id+1.,5)),f.x),f.y);
+            }
+
+            // Only the fixed museum has this property. Near the Diver the
+            // response rises from the path into the vault. The chamber catches
+            // up as a whole when the last arch has been passed.
+            float ShellPassage(float3 p)
+            {
+                float3 v=_CaveVisitor.xyz;
+                float thread=sin(.81*p.x+.44*p.y+.51*p.z);
+                float ahead=v.z-p.z+.27*abs(v.y-p.y)+.14*abs(v.x-p.x)+.68*thread;
+                float run=smoothstep(-16.,-3.,ahead)*(1.-smoothstep(6.,16.,ahead));
+                float crest=1.-smoothstep(.35,3.4,abs(ahead-5.8));
+                float chamber=(1.-smoothstep(16.,36.,v.z))*(1.-smoothstep(17.,29.,p.z));
+                float tide=.93+.07*sin(_Almanac.z*2.12+.34*p.y+thread);
+                return (_CaveVisitor.w-1.)*(max(run,chamber)*tide+.53*crest);
             }
 
             // Same RGB555 pair and angle response as draft.metal. All four
@@ -512,12 +528,23 @@ Shader "Drywake/Ochre"
                         col+=alloy*lerp(float3(.017,.073,.119),float3(.014,.193,.274),night)*blue;
                     }
                 }
+                float passage=0.;
+                if (_CaveVisitor.w>0.)
+                {
+                    float3 localMetres=i.pos-_ShellOrigin.xyz;
+                    passage=ShellPassage(localMetres);
+                    // Cool skylight and a bounce across the bedding under each lit arch.
+                    float seam=.5+.5*sin(localMetres.z*.7+localMetres.y*.29+localMetres.x*.19);
+                    float3 scatter=lerp(float3(.066,.026,.185),float3(.012,.225,.279),seam);
+                    float exposure=.39+.61*saturate(.45+.48*n.y+.25*n.z);
+                    col+=passage*exposure*scatter*(.12+1.6*pigment);
+                }
                 if ((kind & 192) == 128)
                 {
                     // The study mixes display colours. Decode once before the
                     // atmospheric passes and keep the normal emission protection.
                     pigment=pow(max(0.,Tideglass(i.color,i.pos,q,n,v)),2.2);
-                    col=pigment*1.72;
+                    col=pigment*(_CaveVisitor.w>0. ? .077+2.1*passage : 1.72);
                     kind=1;
                 }
                 if (_OpenSeed.w>0.)
@@ -676,6 +703,19 @@ Shader "Drywake/Ochre"
                 float basin=smoothstep(18.,127.,d)*(1.-smoothstep(5.,65.,i.pos.y));
                 float3 mist=lerp(float3(.79,.411,.198),float3(.67,.139,.094),dusk);
                 mist=lerp(mist,float3(.114,.243,.555),night);
+                // Cool, sheltered air behind the lip. Restore the normal
+                // horizon through the entrance and from outside the valley.
+                if (_ShellOrigin.w>0.)
+                {
+                    float3 eye=_WorldSpaceCameraPos-_ShellOrigin.xyz;
+                    float interior=(1.-smoothstep(71.,94.,eye.z))*(1.-smoothstep(21.,37.,abs(eye.x)))*
+                        (1.-smoothstep(20.,37.,eye.y))*smoothstep(-25.,-14.,eye.z);
+                    float3 vapour=float3(.028,.056,.149);
+                    mist=lerp(mist,vapour,interior);
+                    horizon=lerp(horizon,vapour,interior);
+                    haze*=1.-.61*interior;
+                    basin*=1.-.64*interior;
+                }
                 col=lerp(col,mist,.26*basin);
                 // Blue reflected light under the distant dry cliffs keeps
                 // successive shelves distinct across the kilometre-wide lake.

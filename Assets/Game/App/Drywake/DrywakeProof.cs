@@ -172,23 +172,20 @@ namespace Game.App.Drywake
             }
         }
 
-        // -drywakeMolter <folder>. Walk from shortcut four before recording.
-        // Keep the helmet aimed between the crown and the offered seed.
+        // -drywakeMolter <folder>. The check also records the 456-tick walk
+        // from shortcut four, without a cut or a reset at the first gaze frame.
         void MolterRoute(Valley valley,ref float yaw,ref float pitch)
         {
             var sim=valley.Sim;
             var stop=MarketWalk.Stop(4);
-            string trace=Path.Combine(folder,"gaze.tsv");
+            int shot=frame-1-(molterCheck?114:8);
             if (frame==1)
             {
                 if (!sim.VisitMarket(4)) { End(false,"Molter approach obstructed"); return; }
-                File.WriteAllText(trace,"frame\ttick\tx\ty\tz\tyaw\tpitch\tgrounded\n");
-                File.WriteAllText(Path.Combine(folder,"gaze.fps"),"15\n");
-            }
-            int shot=frame-9;
-            if (shot<0)
-            {
                 yaw=stop.Yaw;
+            }
+            if (shot<0 && !molterCheck)
+            {
                 pitch=-15;
                 for (int i=0;i<57;i++) valley.Step(new DriveInput { Yaw=yaw, Throttle=1 });
                 return;
@@ -225,6 +222,18 @@ namespace Game.App.Drywake
             }
             float range=new Vector2(at.x+.84f,at.z-5.19f).magnitude;
             pitch=-Mathf.Atan2(6.33f,range)*Mathf.Rad2Deg;
+            if (shot<0)
+            {
+                // Look up the lit arches, then settle on the face.
+                float bend=1+shot/32f;
+                yaw=Mathf.SmoothStep(stop.Yaw,yaw,bend);
+                pitch=Mathf.SmoothStep(-20,pitch,bend);
+            }
+            else
+            {
+                // Follow the amber seed while it unfolds on our left.
+                yaw-=Mathf.SmoothStep(0,7,(shot-30)/15f)-Mathf.SmoothStep(0,7,(shot-82)/15f);
+            }
             if (shot==0 && Mathf.Abs(at.z-24)>2) { End(false,"Molter approach short at "+at); return; }
             if (sim.DiverGrounded && at.z>12 && at.z<17.5f)
             {
@@ -232,10 +241,18 @@ namespace Game.App.Drywake
                 left|=at.x>5;
                 right|=at.x< -5;
             }
+            string sequence=shot<0?"approach":"gaze";
+            int index=shot<0?frame-1:shot;
+            string trace=Path.Combine(folder,sequence+".tsv");
+            if (index==0)
+            {
+                File.WriteAllText(trace,"frame\ttick\tx\ty\tz\tyaw\tpitch\tgrounded\n");
+                File.WriteAllText(Path.Combine(folder,sequence+".fps"),"15\n");
+            }
             var p=sim.Diver.Position;
             File.AppendAllText(trace,FormattableString.Invariant(
-                $"{shot}\t{sim.Tick}\t{p.x:F3}\t{p.y:F3}\t{p.z:F3}\t{yaw:F2}\t{pitch:F2}\t{sim.DiverGrounded}\n"));
-            Snap($"gaze{shot:D4}");
+                $"{index}\t{sim.Tick}\t{p.x:F3}\t{p.y:F3}\t{p.z:F3}\t{yaw:F2}\t{pitch:F2}\t{sim.DiverGrounded}\n"));
+            Snap($"{sequence}{index:D4}");
         }
 
         // Optional stills after the continuous film. Stage only the close start
