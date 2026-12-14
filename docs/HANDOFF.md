@@ -2,6 +2,12 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-046 · The living Molter
+
+The Mac player in `Builds/Unity/Drywake.app` and the live preview include `8dda0ef5`. Press **4** on foot, walk the six shells and wait after the amber offering. Frank wants the original first arch against open sky. Keep the first four clear of rock. The last two lead into the illuminated chamber. [Native views](design/wasteland/playground/README.md#wld-046--the-shell-passage) · [Checks](QA-PLAYGROUND.md#wld-039--market-walk) · [Capture](08-tools.md#export-the-illustrated-guide).
+
+Keep the ledges in `molter_grotto.shelf` and `MarketWalk.MolterCave` together. The static museum gets the Diver position separately from the animal’s attention, so entering the first shell can light it before the Molter greets you. The whole market still uses one packed model. The trading props and delicate growths are visual only. Mac verified. Windows remains untested for this pass.
+
 ## WLD-045 · Tideglass in the market
 
 The local Mac player at `Builds/Unity/Drywake.app` and its walkaround build include `c553093c`. Press **4** and follow the archway to the counter. Pause as the crown opens and move to either side. [Player views](design/wasteland/playground/README.md#wld-045--tideglass) · [Reproduce the walk](08-tools.md#export-the-illustrated-guide) · [Rig](../Assets/Game/App/Drywake/MolterRig.cs). The Diver is the gaze target. The camera changes the hue of the veins. The field guide keeps its earlier illustrated gaze study. No trading or individual item collision. Mac verified. Windows remains untested for this change.

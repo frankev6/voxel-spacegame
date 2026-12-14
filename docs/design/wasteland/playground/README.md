@@ -1,5 +1,15 @@
 # The Switchyard · Native playtest
 
+## WLD-046 · The shell passage
+
+| Open approach | Offer | Turn |
+|---|---|---|
+| ![The first luminous shell against the sky.](molter-passage.jpg) | ![The amber seed unfolds in front of the outer crown.](molter-offer.jpg) | ![The Diver has crossed to the blue seed side and the Molter turns to watch.](molter-turn.jpg) |
+
+Press **4** on foot. The first four shells stand clear of the cliff. As you walk, light travels up the edges above you. The last shells lead into an undercut beneath a taller crag on one side. Look up from the counter to see the hanging seeds. After the amber offer, wait for the small hand to tap and the far wrist to turn the blue seed. Fly up beside the Molter for the overlapping plates at the back of the neck.
+
+These are reduced frames from the Mac player at `8dda0ef5`. The [scripted helmet walk](../../../08-tools.md#export-the-illustrated-guide) uses approach frame 0 and gaze frames 70 and 106. All 294 recorded frames use the ordinary foot solver with scripted inputs and camera aim. The 19.6 s sequence runs without cuts. Separate views cover the idle, close pass, flight, retreat and both sides of the cliff. The close pass, retreat and exterior views have staged starting positions. The roof, walls and steps have static voxel support. Small growths and moving limbs have no separate collision.
+
 ## WLD-045 · Tideglass
 
 | He notices the Diver | The seed opens |
