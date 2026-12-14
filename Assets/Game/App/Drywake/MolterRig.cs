@@ -102,7 +102,7 @@ namespace Game.App.Drywake
             light.SetFloat("_ShellWave",wave);
             var seedLight=new Vector4(p.x,p.y,p.z,bloom);
             light.SetVector("_OpenSeed",seedLight);
-            trail.SetVector("_ShellWave",wave);
+            trail.SetFloat("_ShellWave",wave);
             trail.SetVector("_OpenSeed",seedLight);
             foreach (var surface in shell) surface.SetPropertyBlock(light);
         }
