@@ -145,6 +145,7 @@ namespace Game.App.Drywake
                 bed = Min(bed,Lerp(1,.12f,pier));
                 h = Lerp(h,Max(WaterLevel-MaxDepth,bed),shore);
             }
+            h = MarketWalk.Grade(x,z,h);
             float rim=108+16*crest+11*swell;
             // A saddle in the far southern wall leaves a wedge of daylight
             // under the freight arch. The grade still turns back above the lap.

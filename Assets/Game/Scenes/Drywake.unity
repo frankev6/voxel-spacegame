@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff329e357e3d34b2da08790a856098c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.App::Game.App.Drywake.DrywakePlayer
+  market: {fileID: 4693574765828100546, guid: 20f73baf589f241dab79db693db4fcf5, type: 3}
   Art: {fileID: 4900000, guid: 6b946539a467346da94a7f51ceacbd3a, type: 3}
   Ochre: {fileID: 2100000, guid: bae41fb7573ce48d581867553dae9720, type: 2}
   Sky: {fileID: 2100000, guid: db4bc63dacd8f49ea9d7c46ae4473bd1, type: 2}

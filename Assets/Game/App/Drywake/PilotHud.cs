@@ -68,7 +68,7 @@ namespace Game.App.Drywake
             if (paused)
             {
                 string title=(s.Active??s.Last)?.Name??"Diver";
-                string controls=s.OnFoot ? "WASD   Move     F   Board / Exit\nSpace   Jump     Hold Space   Pack thrust\nB   Build     Scroll   Part     Q   Rotate" :
+                string controls=s.OnFoot ? "WASD   Move     F   Board / Exit\nSpace   Jump     Hold Space   Pack thrust\nB   Build     Scroll   Part     Q   Rotate\n1–8   Market stalls on foot     R   Walk home" :
                     !s.Driver ? "Passenger" :
                     "W/S   Drive and brake     A/D   Steer\nSpace   "+brake+"     "+ThrustHint(false)+
                     "\nAir   W/S   Pitch     A/D   Roll     Q/E   Yaw\nSpace   Slow spin     "+ThrustHint(true)+
@@ -128,7 +128,7 @@ namespace Game.App.Drywake
             }
             else if(!build && ride?.Design==GarageDesigns.Lantern) prompt="Head past the lamps    /    Q   Dive     E   Rise     F   Exit";
             else if(!build && s.OnFoot && (prompt.Length==0 || s.Tick<640) && !prompt.StartsWith("F    "))
-                prompt="L   Lake slipway     F   Seat     Tab   Bearings     Esc   Controls";
+                prompt="1–8   Market stalls     L   Lake     F   Seat     Tab   Bearings     Esc   Controls";
             bool swallowed=Forge.Within(s.Diver.Position) && (s.Swimming || ride!=null && ride.Motion.Water.Wet);
             if(!build && swallowed)
             {

@@ -129,6 +129,14 @@ namespace Game.Tests.PlayMode.App
             Assert.That(bike.LastInput,Is.EqualTo(last));
             Assert.That(sim.Last,Is.SameAs(bike));
 
+            // A number chooses a stop only outside build mode, on foot.
+            yield return KeysFor(2,Key.Digit1);
+            Assert.That(Vector3.Distance(sim.Diver.Position,MarketWalk.Stop(1).Arrival),Is.LessThan(.5f));
+            yield return KeysFor(2,Key.Digit8);
+            Assert.That(Vector3.Distance(sim.Diver.Position,MarketWalk.Stop(8).Arrival),Is.LessThan(.5f));
+            yield return KeysFor(2,Key.R);
+            Assert.That(Vector3.Distance(sim.Diver.Position,start),Is.LessThan(.5f));
+
             IEnumerator KeysFor(uint duration,params Key[] keys)
             {
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState(keys));

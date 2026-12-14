@@ -731,7 +731,7 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
 | 7 | What counts as nearby and what is the new dry pace? | WLD-029 uses 7.5 m/s, 2.25 m between seats and 4.3 m from the eye. WLD-036 requests easier targeting on both sides of the empty cab while retaining reach and obstruction checks. | Lead |
 | 8 | How should we test the next trip and item shortcuts? | Use inventory shortcuts. The [review](../design/wasteland/field-guide/index.html#trip) keeps the reason to leave and return open. The earlier ferry and hoist example is retired. | Owner |
-| 9 | Which merchant and starter characters should we build? | Keep [the Diver and three specialists](../design/wasteland/field-guide/index.html#content) as choices. All can fly and take a seat. Compare [five new alien markets](../design/wasteland/field-guide/index.html#market) and the original four. Show each trader looking down and tracking the customer. Specialist and merchant selections remain open. | Owner |
+| 9 | Which merchant and starter characters should we build? | Keep [the Diver and three specialists](../design/wasteland/field-guide/index.html#content) as choices. All can fly and take a seat. Compare [four new alien markets](../design/wasteland/field-guide/index.html#market) and the original four. Show each trader tracking the customer in the guide. The Unity test uses still poses. Specialist and merchant selections remain open. | Owner |
 
 ## 11. References and final playtest
 

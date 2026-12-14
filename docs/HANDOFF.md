@@ -2,11 +2,15 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-039 · Market walk
+
+Walk south from the Switchyard or use **1–8** on foot outside the workshop to visit the eight traders. The arrivals face each counter. The Tenant’s ramp, the Appraiser’s descending bridge, the Molter’s six shells and Double Take’s stairs are walkable. Use V for helmet view and R to return home. The [shared import](08-tools.md#export-the-illustrated-guide) places static art against simple voxel supports. The walk tests scale. These stands have no commerce, gaze animation or destructible detailing.
+
 ## WLD-038 · Pilots and traders
 
 [Compare the Diver, Jackal, Kestrel and Brine](design/wasteland/field-guide/index.html#content) in motion and in the same seat. Keep the Diver as the all-rounder. Compare the other three across one flooded cut with dry, airborne and submerged routes. Each can fly, swim and drive in the proposal.
 
-[Five new markets](design/wasteland/field-guide/index.html#market) pair a close encounter with the view from outside. The Inverted hangs under an island, the Tenant occupies a walking ruin, the Many fill an amphitheatre, the Appraiser weighs your car and the Molter trades inside its old shells. [The original four](design/wasteland/field-guide/index.html#returning) remain available. Move the pointer across a counter or use Walk to see the trader follow the Diver. Click a view to enlarge it. [Rebuild the studies](08-tools.md#export-the-illustrated-guide) in the same review. These are Metal concepts. Unity still has the solo Diver.
+[Four new markets](design/wasteland/field-guide/index.html#market) pair a close encounter with the view from outside. The Inverted hangs under an island, the Tenant occupies a walking ruin, the Appraiser weighs your car and the Molter trades inside its old shells. [The original four](design/wasteland/field-guide/index.html#returning) remain available. Move the pointer across a counter or use Walk to see the trader follow the Diver. Click a view to enlarge it. [Rebuild the studies](08-tools.md#export-the-illustrated-guide) in the same review. The interactive poses belong to the guide. Unity has the eight static stalls and the solo Diver.
 
 Follow the [design guide](design/DESIGN-GUIDE.md#material-and-form). The current hideout is the Switchyard and block 17 is the Jump jet. Its fitting, mass and thrust are unchanged. Keep earlier captures and decisions as historical evidence.
 
@@ -18,7 +22,7 @@ Keep physical hauling, rack handling, towing, fixed home upgrades, suit swaps an
 
 ## Start after KIT-013
 
-**[Authoring tools](specs/SPEC-82-authoring-tools.md) phases 1–3 are available.** Use the [modeling guide](../ArtSource/Wasteland/PREVIZ.md) for pose sheets and fitting studies and [native trials](08-tools.md#disposable-unity-trials) for actual contact, motion and outlets. The fixtures run in PlayMode. No new study has been installed as game content.
+**[Authoring tools](specs/SPEC-82-authoring-tools.md) phases 1–3 are available.** Use the [modeling guide](../ArtSource/Wasteland/PREVIZ.md) for pose sheets and fitting studies and [native trials](08-tools.md#disposable-unity-trials) for actual contact, motion and outlets. The fixtures run in PlayMode. WLD-039 also uses the importer for a temporary scale walk.
 
 For a first edit, try `tools/try keel_wheel guard=-1,0 --vehicle keel --check`. The lowered lip intersects the tyre, the stock one clears the samples. Then close the Mac Editor and run `tools/try keel_wheel --vehicle keel` in the background. The command guards the Editor. Keep all C# frozen until it exits. Replay the printed run’s `turn.json` locally. A changed model or source must reject the old trace. See the [measurement limits](../ArtSource/Wasteland/PREVIZ.md#repeat-the-authoring-comparison) before claiming an authoring speedup.
 

@@ -160,9 +160,6 @@ namespace Game.App.Drywake
 
         internal void ReturnHome()
         {
-            Active = Deck = null;
-            OnStreet = false;
-            Seat = null;
             Vector3 spawn = Switchyard.Spawn;
             for (int i=0; i<40; ++i)
             {
@@ -175,9 +172,18 @@ namespace Game.App.Drywake
                 }
             }
             for (int i=0; i<40 && !world.Free(spawn); i++) spawn.y++;
+            StandAt(spawn,0);
+        }
+
+        void StandAt(Vector3 spawn,float yaw)
+        {
+            Active=Deck=null;
+            OnStreet=Swimming=false;
+            Seat=null;
+            PackFlow=Vector3.zero;
             Diver.Position = spawn;
-            Diver.Yaw = 0;
-            Diver.Rotation = Quaternion.identity;
+            Diver.Yaw = yaw;
+            Diver.Rotation = Quaternion.Euler(0,yaw,0);
             Diver.Velocity = supportVelocity = Vector3.zero;
             Diver.Save();
             Flying=false;

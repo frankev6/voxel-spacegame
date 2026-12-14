@@ -20,7 +20,7 @@ ART = ROOT / 'ArtSource/Wasteland'
 GUIDE = ROOT / 'docs/design/wasteland/field-guide'
 SHOPS = {name: ('merchant', i) for i, name in enumerate(
     ('0-underbite', '1-snip', '2-tassel', '3-double-take'))}
-SHOPS.update({k: (k, 0) for k in ('inverted', 'tenant', 'many', 'appraiser', 'molter')})
+SHOPS.update({k: (k, 0) for k in ('inverted', 'tenant', 'appraiser', 'molter')})
 COUNT = 25
 SIZE = 40
 

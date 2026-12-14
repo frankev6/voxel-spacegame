@@ -10,6 +10,7 @@ namespace Game.App.Drywake
     public sealed class DrywakePlayer : MonoBehaviour
     {
         public TextAsset Art;
+        [SerializeField] GameObject market;
         public Material Ochre, Sky, Dust;
         DayCycle sky;
         Slipstream effects;
@@ -71,6 +72,7 @@ namespace Game.App.Drywake
             eye.gameObject.AddComponent<AudioListener>();
             sky = new DayCycle(lightSource,eye,Dust);
             valley = new Valley(models.Plans,models,transform,Ochre);
+            MarketWalk.Place(market,transform);
             wardens = new WardenView(transform,eye.transform,models,Dust);
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
@@ -253,6 +255,17 @@ namespace Game.App.Drywake
             {
                 yaw=Mathf.LerpAngle(yaw,0,1-Mathf.Exp(-4*dt));
                 pitch=Mathf.Lerp(pitch,0,1-Mathf.Exp(-3*dt));
+            }
+            if(sim.OnFoot && !building)
+            {
+                int stop=keys.MarketKey;
+                if (stop>0 && sim.VisitMarket(stop))
+                {
+                    yaw=sim.Diver.Yaw;
+                    pitch=MarketWalk.Stop(stop).Pitch;
+                    controls=default;
+                    action=0;
+                }
             }
             if(keys.Pressed("l") && !building)
             {

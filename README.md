@@ -33,6 +33,17 @@ A passenger seat gives you a ride without steering. Stop and step out on solid g
 
 In the workshop, scroll through the parts or use 1–9 for the first nine. The preview shows the selected fitting in green when it fits and red when blocked. **Q** rotates. The angle display follows a snapped socket. Left click fits, right click pulls and **E** patches a damaged part on a stopped vehicle. Try building the same wheel guard with the heavy Foundry cast key (1) and the light Trestle frame joint (2). Pull a cast or frame cell from the hall to select the same piece for the next fit. Changes last until you reset or leave this session. Press **Esc** then **M** for reduced motion.
 
+## Market scale walk
+
+On foot outside build mode, press **1–8** to jump to a stall. Walk up with **W**, look around with the mouse and switch to helmet view with **V**. **R** takes you home. All eight are south of the Switchyard. They're static displays for judging scale. Trading is still a proposal.
+
+| Key | Market | Key | Market |
+|---|---|---|---|
+| 1 | The Inverted | 5 | Underbite |
+| 2 | The Tenant | 6 | Snip |
+| 3 | The Appraiser | 7 | Tassel |
+| 4 | The Molter | 8 | Double Take |
+
 ## Sounding Lake
 
 Press **L** outside build mode to visit the slipway, or hold **Tab** and follow Lake northeast. Lantern, the eleventh ride, is parked on the bank. Look at its seat and press **F**. Drive between the paired lamps. Release any air controls as you hit the water.

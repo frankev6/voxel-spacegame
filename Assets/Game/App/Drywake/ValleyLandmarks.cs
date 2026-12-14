@@ -69,6 +69,7 @@ namespace Game.App.Drywake
                 }
             }
             Switchyard.Foundations(works);
+            MarketWalk.BlockOut(stalls);
             Crossing.Build(works,stone);
             LostFreight.Build(works);
             Sounding.Build(stone,works);

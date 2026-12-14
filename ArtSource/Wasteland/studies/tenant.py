@@ -202,18 +202,19 @@ def arcade():
     box((0,.346,4.514),(13.305,10.485,.773),STONE,.132)
 
 
-def outside():
-    rng=Random(487)
-    box((0,0,-4.82),(160,160,.386),'ad825d')
-    for j in range(187):
-        a,b=rng.uniform(-16,16),rng.uniform(-19,-4)
-        if abs(a)>3:
-            r=rng.uniform(.046,.469)
-            box((a,b,-4.602),(r,.71*r,.628*r),'9b6745',.013,(0,0,b))
-    strata.butte(21,-4,-4.722,10,9.537)
-    strata.butte(27,-8,-4.722,8,14.289)
-    for i in range(10):
-        strata.butte(rng.choice((-1,1))*rng.uniform(18,47),rng.uniform(10,42),-5,rng.uniform(5,17),rng.uniform(7,23))
+def outside(*, staged=True):
+    if staged:
+        rng=Random(487)
+        box((0,0,-4.82),(160,160,.386),'ad825d')
+        for j in range(187):
+            a,b=rng.uniform(-16,16),rng.uniform(-19,-4)
+            if abs(a)>3:
+                r=rng.uniform(.046,.469)
+                box((a,b,-4.602),(r,.71*r,.628*r),'9b6745',.013,(0,0,b))
+        strata.butte(21,-4,-4.722,10,9.537)
+        strata.butte(27,-8,-4.722,8,14.289)
+        for i in range(10):
+            strata.butte(rng.choice((-1,1))*rng.uniform(18,47),rng.uniform(10,42),-5,rng.uniform(5,17),rng.uniform(7,23))
     for s in (-1,1):
         for j in range(3):
             y=-3.952+j*3.977
@@ -315,8 +316,9 @@ def outside():
             x=s*(2.37+.479*j)
             root([(x,-1.268,-.384,.191),(x*.716,-3.14,-1.793,.129),
                   (x*.479,-1.371,-2.672,.079),(x*.291,.699,-1.681,.031)],SKIN)
-    with at((-.39,-12.186,-3.021),(-.394,0,pi),.279):
-        kits.keel(2,far=True)
+    if staged:
+        with at((-.39,-12.186,-3.021),(-.394,0,pi),.279):
+            kits.keel(2,far=True)
     beam((0,-4.727,-.186),(0,-15.672,-4.821),4.364,steel,.319)
     for s in (-1,1):
         beam((s*2.203,-4.691,0),(s*2.203,-15.69,-4.62),.217,brass)

@@ -20,6 +20,8 @@ namespace Game.Input
         }
         internal bool Pressed(string action) => map[action].WasPressedThisFrame();
         internal bool Down(string action) => map[action].IsPressed();
+        internal int MarketKey => Pressed("1")?1:Pressed("2")?2:Pressed("3")?3:Pressed("4")?4:
+            Pressed("5")?5:Pressed("6")?6:Pressed("7")?7:Pressed("8")?8:0;
         internal Vector2 Look => map["look"].ReadValue<Vector2>();
         internal float Scroll => map["cycle"].ReadValue<float>();
         internal float Axis(string positive,string negative) =>

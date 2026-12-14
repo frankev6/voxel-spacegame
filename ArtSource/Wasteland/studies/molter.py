@@ -458,13 +458,15 @@ def path():
         oval((x,y,z),(w,w,w*1.689),rng.choice((EMBER,JADE,BONE,COLD)),n=6)
 
 
-def museum():
-    box((0,0,-.161),(81,74,.318),SHALE)
+def museum(*, staged=True):
+    if staged:
+        box((0,0,-.161),(81,74,.318),SHALE)
     for i in range(6):
         husk(i,-18.292+2.434*i,1.899+.51*i)
     path()
     # Hollow growth behind the last discarded shell.
-    box((0,11,3),(47,1.45,96),'134461')
+    if staged:
+        box((0,11,3),(47,1.45,96),'134461')
     for j in range(10):
         h=.264*j
         stroke([(-6.312,3.387,.283,.262),(-4.088-h,4.13,4.11+h,.397),
@@ -527,7 +529,8 @@ def museum():
                         (x-.119,.148,z-.171-.238*sin(j*.831),.001)],VEIL,n=8,samples=3,
                        bands=((1,TIDE),(2,JADE),(2.34,MID)))
     for s in BOTH:
-        box((s*11,-4,3),(1.1,33,96),DARK)
+        if staged:
+            box((s*11,-4,3),(1.1,33,96),DARK)
         for j in range(16):
             x=s*(.74+.55*j)
             y=6.105+.94*cos(j*1.43)

@@ -9,7 +9,7 @@ namespace Game.App.Drywake
     internal sealed class DrywakeProof
     {
         readonly string folder;
-        readonly bool film;
+        readonly bool film, markets;
         internal readonly int Width, Height, StepsPerFrame;
         int frame, state, seconds;
         bool exchange, crossed, secondLens, resetForRun;
@@ -19,7 +19,8 @@ namespace Game.App.Drywake
         DrywakeProof(string path,string[] args)
         {
             folder=path;
-            film=Array.IndexOf(args,"-drywakeFilm")>=0;
+            markets=Array.IndexOf(args,"-drywakeMarkets")>=0;
+            film=!markets && Array.IndexOf(args,"-drywakeFilm")>=0;
             bool draft=Array.IndexOf(args,"-drywakeDraft")>=0;
             bool review=!film && Array.IndexOf(args,"-drywakeReview")>=0;
             Width=draft ? 960 : review ? 1920 : 1280;
@@ -38,6 +39,11 @@ namespace Game.App.Drywake
         {
             var s=valley.Sim;
             frame++;
+            if (markets)
+            {
+                MarketRoute(valley,ref yaw,ref pitch);
+                return;
+            }
             if (secondLens)
             {
                 secondLens=false;
@@ -152,6 +158,38 @@ namespace Game.App.Drywake
                 }
                 if (state<4 && s.Tick>950) { End(false,"handoff "+state+" at "+s.Diver.Position+" "+s.Message); return; }
             }
+        }
+
+        void MarketRoute(Valley valley,ref float yaw,ref float pitch)
+        {
+            var sim=valley.Sim;
+            int index=(frame-1)/18+1, step=(frame-1)%18;
+            if (index>MarketWalk.Count)
+            {
+                sim.ReturnHome();
+                End(sim.DiverGrounded,"Eight market approaches and return");
+                return;
+            }
+            var stop=MarketWalk.Stop(index);
+            if (step==0 && !sim.VisitMarket(index)) { End(false,stop.Name+" obstructed"); return; }
+            yaw=stop.Yaw;
+            pitch=step<10?stop.Pitch:-27;
+            if (step>=5 && step<=13)
+            {
+                // Skip rendering intermediate ticks. The ordinary on-foot solver still walks the full approach.
+                int ticks=RoundSteps(step-4)-RoundSteps(step-5);
+                for(int i=0;i<ticks;i++) valley.Step(new DriveInput { Yaw=yaw, Throttle=1 });
+            }
+            else valley.Step(new DriveInput { Yaw=yaw });
+            if (step==4) Snap(index+"-approach");
+            if (step!=15) return;
+            Vector3 at=sim.Diver.Position;
+            File.AppendAllText(Path.Combine(folder,"walk.txt"),stop.Name+" "+at+" ground="+sim.DiverGrounded+"\n");
+            Snap(index+"-counter");
+            if (Mathf.Abs(at.z-stop.Origin.z)>11 || Mathf.Abs(at.y-stop.Origin.y)>1)
+                End(false,stop.Name+" short at "+at);
+
+            int RoundSteps(int n) => Mathf.RoundToInt(n*(stop.Distance-9)*8/9);
         }
 
         readonly System.Collections.Generic.HashSet<string> captured=new System.Collections.Generic.HashSet<string>();

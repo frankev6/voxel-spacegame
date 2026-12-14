@@ -14,6 +14,7 @@ namespace Game.App.Drywake
     {
         const float Cell = .5f;
         readonly VoxelBank stone, works;
+        readonly VoxelBank stalls = new VoxelBank(null,null,4);
         internal readonly LastCrossing Crossing;
         readonly Sand ownedDunes;
         readonly CableWorks rigging;
@@ -48,6 +49,7 @@ namespace Game.App.Drywake
         internal static float Noise(int x,int y) => ((math.hash(new int2(x,y))&1023u)/1023f)-.5f;
         internal void Column(int x,int z,int bottom,int top) => stone.Column(x,z,bottom,top);
         internal bool Solid(Vector3 p) => Crossing.Solid(p) || stone.Solid(p) || works.Solid(p) ||
+            (p.z < -218 && p.z > -386 && stalls.Solid(p)) ||
             (dunes != null && !dunes.Converted(p.x,p.z) && p.y < dunes.Cap(p.x,p.z,out _));
 
         // Seed surface probes from the cached sand triangles. Sample still
@@ -98,6 +100,13 @@ namespace Game.App.Drywake
                 kind = GroundSurface.Metal;
                 id = 3;
             }
+            if (origin.z < -218 && origin.z > -386 && stalls.Top(origin,range,out float stallY) && stallY>=h)
+            {
+                h=stallY;
+                n=Vector3.up;
+                kind=GroundSurface.Metal;
+                id=3; // Fixed metal, like the other works. ID 4 belongs to the moving street.
+            }
             if (Crossing.Top(origin,range,out float deckY) && deckY>=h)
             {
                 hit = new GroundHit {
@@ -121,7 +130,8 @@ namespace Game.App.Drywake
             ref Vector3 normal,ref float depth) =>
             stone.Contact(p,rot,body,radius,ref normal,ref depth) |
             works.Contact(p,rot,body,radius,ref normal,ref depth) |
-            Crossing.Contact(p,rot,body,radius,ref normal,ref depth);
+            Crossing.Contact(p,rot,body,radius,ref normal,ref depth) |
+            (p.z-radius < -218 && p.z+radius > -386 && stalls.Contact(p,rot,body,radius,ref normal,ref depth));
 
         bool Anchored(int3 p)
         {
@@ -269,6 +279,7 @@ namespace Game.App.Drywake
             litter?.Dispose();
             rigging?.Dispose();
             ownedDunes?.Dispose();
+            stalls.Dispose();
             works.Dispose();
         }
     }
