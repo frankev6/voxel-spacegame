@@ -186,7 +186,18 @@ These are small local trials. Count export each time geometry changes. A changed
 
 ### Editing the model
 
-Follow the [internal modeling spec](../ArtSource/Wasteland/PREVIZ.md). Keep authoring in Python. The first useful experiment is to reuse the unchanged parts of a shot. The current C++ renderer is optional and Mac-only.
+Use [the recipe runner](../ArtSource/Wasteland/PREVIZ.md#run-a-shot) for new work. Write one Python file, render the first view and edit it in place. Use `--views 1 2 3` to share assembly and mesh export. Each new command starts from source. Check atmosphere and emission in Cycles before accepting a finish.
+
+WLD-032 measured three independent launches per route on the M5 Pro, Blender 5.2.2, 768 × 450. Times are medians to first PNG, including startup and assembly, excluding the cached host build and process teardown. The first host compile took 0.89 s. The private Orison review and [ledger](LEDGER.md) separate authoring, inspection and command cost.
+
+| Study | C++ / Metal | Cycles on Metal, four samples |
+|---|---:|---:|
+| Crimp | 1.27 s | 2.91 s |
+| Crimp with cable reel | 1.27 s | 2.78 s |
+| Tide Choir | 1.59 s | 3.01 s |
+| Last Tide | 1.55 s | 2.90 s |
+
+The fast route approximates lighting. The illuminated baggage floor is visibly darker and more directional in Cycles. The Windows route was not measured in this pilot. Use the [existing worker](../tools/drywake-blender-preview.py) for a staged Blender scene on a compatible GPU host.
 
 The WLD-030 follow-up measured a fresh process after a one-parameter edit, with three runs per route on the M5 Pro at 768 × 450. Both routes executed the same Blender Python recipe. One exported the evaluated triangles for the experimental Metal renderer. The other rendered with four Cycles samples on Metal and the original compositor.
 
@@ -196,7 +207,7 @@ The WLD-030 follow-up measured a fresh process after a one-parameter edit, with 
 | Kiln jaw opening | 2.492 s | 5.591 s | The daylight preview lost the red cave lighting. |
 | Plica fan height | 6.555 s | 6.186 s | Regenerating the landscape and exporting 4.5 million triangles erased the draw saving. |
 
-These times end when the PNG is ready. No authoring time, token counts or comparison of writing models in C++ versus Python was recorded. The private side-by-side review is `The cost of one edit.html` under the study folder above. Its measurements are in `Experiment/modeling-times.json`. The original companion and landscape recipes are on the local WLD-022 branch at `f8903817` under `ArtSource/Wasteland/exo/second/`. The [jaw study](../ArtSource/Wasteland/sounding/forge.py) is in this checkout.
+These times end when the PNG is ready. That earlier experiment recorded rendering only. Both pilots use Python for authoring. The private side-by-side review is `The cost of one edit.html` under the study folder above. Its measurements are in `Experiment/modeling-times.json`. The original companion and landscape recipes are on the local WLD-022 branch at `f8903817` under `ArtSource/Wasteland/exo/second/`. The [jaw study](../ArtSource/Wasteland/sounding/forge.py) is in this checkout.
 
 ## 6. Documentation
 

@@ -1,0 +1,112 @@
+"""Optional Mac stills. Only the shared triangle mesh and palette cross this pipe."""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from time import perf_counter
+import zlib
+
+import bpy
+import numpy as np
+
+here = Path(__file__).resolve().parent
+width, height = 768, 450
+
+
+def executable():
+    if sys.platform != "darwin":
+        raise RuntimeError("the native preview needs macOS")
+    source = here / "draft.mm"
+    cache = here.parents[3] / "Logs/wld/metal"
+    cache.mkdir(parents=True, exist_ok=True)
+    binary = cache / "draft"
+    if not binary.exists() or source.stat().st_mtime_ns > binary.stat().st_mtime_ns:
+        start = perf_counter()
+        tmp = binary.with_suffix(f".{os.getpid()}")
+        try:
+            subprocess.run(["clang++", "-std=c++17", "-O2", "-fobjc-arc", "-framework", "Foundation",
+                            "-framework", "Metal", str(source), "-o", str(tmp)], check=True, timeout=45)
+            tmp.replace(binary)
+        finally:
+            tmp.unlink(missing_ok=True)
+        print(f"Compiled Metal host in {perf_counter()-start:.3f}s")
+    return binary
+
+
+def rgb(code):
+    return [x / 255 for x in bytes.fromhex(code)]
+
+
+def camera(cam, aim, sun, sky, fog):
+    def axes(v):
+        return v.x, v.z, -v.y
+
+    x, y, z = cam.matrix_world.to_3x3().transposed()
+    distance = (cam.location - aim).length
+    focus = max(distance * 1.25, distance * 36 / cam.data.lens)
+    return struct.pack("<32f", *axes(cam.location), focus, *axes(-z), cam.data.clip_start,
+                       *axes(x), cam.data.lens * width / cam.data.sensor_width, *axes(y), fog,
+                       *axes(sun), 1, *rgb(sky[0]), width, *rgb(sky[1]), height,
+                       *rgb(sky[2]), distance)
+
+
+def array(items, field, dtype, size=1):
+    buf = np.empty(len(items) * size, dtype)
+    items.foreach_get(field, buf)
+    return buf.reshape(-1, size) if size > 1 else buf
+
+
+def geometry(paints):
+    # Evaluate once after the Blender bevels and alternate edge materials.
+    for instance in bpy.context.evaluated_depsgraph_get().object_instances:
+        obj = instance.object
+        if obj.hide_render or not instance.show_self or obj.type in ("CAMERA", "LIGHT", "EMPTY"):
+            continue
+        if obj.type != "MESH":
+            raise RuntimeError(f"{obj.type} requires Cycles")
+        mesh = obj.data
+        mesh.calc_loop_triangles()
+        faces = mesh.loop_triangles
+        if not faces:
+            continue
+        colors = np.asarray([paints[m.name] for m in mesh.materials], dtype=np.uint32)
+        verts = array(mesh.vertices, "co", np.float32, 3)
+        matrix = np.array(instance.matrix_world, dtype=np.float32)
+        verts = (verts @ matrix[:3, :3].T + matrix[:3, 3])[:, [0, 2, 1]]
+        verts[:, 2] *= -1
+        triangles = array(faces, "vertices", np.int32, 3)
+        buf = np.empty((len(faces), 11), dtype=np.float32)
+        for i in range(3):
+            buf[:, i*4:i*4+3] = verts[triangles[:, i]]
+        surface = colors[array(faces, "material_index", np.int32)]
+        buf.view(np.uint32)[:, 3] = surface[:, 0]
+        buf.view(np.uint32)[:, 7] = surface[:, 1]
+        yield buf.tobytes()
+
+
+def png(data):
+    def chunk(kind, blob):
+        return struct.pack(">I", len(blob)) + kind + blob + struct.pack(">I", zlib.crc32(kind + blob))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    rows = b"".join(b"\0" + data[i:i+width*3] for i in range(0, len(data), width*3))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
+            chunk(b"IDAT", zlib.compress(rows, 1)) + chunk(b"IEND", b""))
+
+
+def render(cameras, paints, paths):
+    binary = executable()
+    start = perf_counter()
+    mesh = b"".join(geometry(paints))
+    if not mesh:
+        raise RuntimeError("no triangles")
+    header = struct.pack("<II", len(cameras), len(mesh)//44)
+    print(f"Exported {len(mesh)//44} triangles in {perf_counter()-start:.3f}s")
+    raw = subprocess.check_output([str(binary)], cwd=here, timeout=45,
+                                  input=header + b"".join(cameras) + mesh)
+    size = width * height * 3
+    if len(raw) != size * len(paths):
+        raise RuntimeError("incomplete RGB readback")
+    for i, path in enumerate(paths):
+        path.write_bytes(png(raw[i*size:(i+1)*size]))

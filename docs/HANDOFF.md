@@ -2,9 +2,11 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-031
+## Start after WLD-032
 
-Read [the internal modeling spec](../ArtSource/Wasteland/PREVIZ.md) when working on preview tooling. Use the existing Python drawing functions and add a helper or write raw geometry as needed. The proposed optional renderer switch is unimplemented. Measure editing effort and actual token use alongside [preview time](08-tools.md#editing-the-model) if piloting it. The game and its scope review are unchanged.
+[Run the modeling pilot](../ArtSource/Wasteland/PREVIZ.md#run-a-shot) for a quick concept. Use `--recipe crimp`, `choir` or `umbilical` in the [existing runner](../ArtSource/Wasteland/r2/run.py). Create a Python helper or emit vertices when stock parts fall short. One command can share a subject across three views. Metal is an optional Mac draft path. Check finish and custom effects in Cycles.
+
+The three Orison concepts are proposals only. The local comparison and edit timings are in `~/Documents/Drywake/Orison WLD-032/Orison.html`. Use `python3 tools/review_pages.py notes orison` for comments. No Unity content or scope changes.
 
 ## WLD-030 review tools
 
