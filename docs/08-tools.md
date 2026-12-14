@@ -177,7 +177,7 @@ Set `run` to the paired Keel trial folder above. Run `tools/pv keel_wheel --trac
 
 ### Test two outlets at the waterline
 
-Run `tools/try outlets lift=.25 --scene outlets`. The [study](../ArtSource/Wasteland/studies/outlets.py) moves the right jet and its socket together by 25 cm. The six frames show idle, ignition, full flame, split immersion, bubbles and the cut. The fixture prescribes the pose of the stand and sends real boost input. Only disposable presentation instances read the sockets. The game still owns forces and damage. The pack check uses both standard port positions and a real swim input.
+Run `tools/try outlets lift=.25 --scene outlets`. The [study](../ArtSource/Wasteland/studies/outlets.py) moves the right jet and its socket together by 25 cm. The six frames show idle, ignition, full flame, split immersion, bubbles and the cut. The stand tilts the vehicle and sends real boost input. At 2.15 seconds, after both jets are underwater, the test deliberately damages the right jet. The detached jet falls away while its neighbour keeps emitting bubbles. Immersion alone leaves both attached. Only disposable presentation instances read the sockets. The game still owns forces and damage. The pack check uses both standard port positions and a real swim input.
 
 Inspect `outlets.json` for gain targets and fresh emissions. The exposed nozzle produces a flame while the submerged one emits bubbles. Cutting one leaves the other active. The replacement gets a new live ID and starts cold. Listen to `mix.wav` for ignition, immersion, the cut, restart, pack and mute. This file uses the native mixer on an idle audio source. It includes checks after the last picture.
 

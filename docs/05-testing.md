@@ -29,6 +29,8 @@ Names in the table are example filters. Supply one per invocation. `tools/test.s
 
 ## 3. Release evidence
 
+For [authoring trials](08-tools.md#disposable-unity-trials), label the staged setup, scripted controls, deliberate damage and what the camera omits. Match the sheet and recording to the same run folder. Use the native simulation for contact and the local replay for rig alignment.
+
 For gameplay changes verify the behavior in the native player through ordinary input, simulation and rendering. Pair the relevant observation with a state assertion or recorded outcome. Identify staged setups and camera work. Keep automated results and human judgments separate. Choose the rows relevant to the change. Cover the full set for a playground release.
 
 **Separate verification from delivery.** Keep routine tests, traces and diagnostic recordings with the worker. A minor fix can finish with a concise result. Show one to three stills for a new vehicle, location or material. Use a short continuous clip for a meaningful mechanic when timing or transitions matter. One run can prove several related changes. Reuse frames from that run. Preserve longer footage only where continuity is itself under test or Frank asks for it. Use [preview budgets](08-tools.md#preview-budgets) and keep working during captures.

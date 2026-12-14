@@ -2,7 +2,7 @@
 
 [Open the six approved originals and sunset film](wasteland/approved/README.md) before visual work. The linked settings and Blender scenes define the cameras, lights, materials and output. [SPEC-94 §5.4](../specs/SPEC-94-wasteland.md#54-the-environment-must-feel-finished-at-walking-speed-and-at-full-throttle) defines playable acceptance. The prior NOCTURNE guide is preserved at `a7e3b4a4:docs/design/DESIGN-GUIDE.md`.
 
-Start new shapes in the [shared Python recipe](../../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop) and preview on Metal. Mark moving pieces and attachment points there for [Unity import](../../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Keep the original Blender files to reproduce the approved plates. New work needs no Blender installation on Mac.
+Start new shapes in the [shared Python recipe](../../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop) and preview on Metal. Mark moving pieces and attachment points there for [Unity import](../../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Review [rig motion](../../ArtSource/Wasteland/PREVIZ.md#move-a-rig) locally and check contact, damage and effects in a [disposable Unity trial](../08-tools.md#disposable-unity-trials). Keep the original Blender files to reproduce the approved plates. New work needs no Blender installation on Mac.
 
 ## Material and form
 

@@ -82,7 +82,7 @@ For the longest climb, take the western gorge road. The lower bridge has a missi
 
 ## Run locally
 
-Use Git LFS and the Unity version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). Open this checkout and press Play. The Editor and the native Mac player start in [Drywake.unity](Assets/Game/Scenes/Drywake.unity). The pre-baked procedural models are tracked. The [modeling guide](ArtSource/Wasteland/PREVIZ.md) covers previews, export and Unity import. Playing and rebuilding the models do not require Blender.
+Use Git LFS and the Unity version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt). Open this checkout and press Play. The Editor and the native Mac player start in [Drywake.unity](Assets/Game/Scenes/Drywake.unity). The pre-baked procedural models are tracked. The [modeling guide](ArtSource/Wasteland/PREVIZ.md) covers previews, motion, export and Unity import. [Disposable Unity trials](docs/08-tools.md#disposable-unity-trials) let you test a study on Mac without changing the game scene. Playing and rebuilding the models do not require Blender.
 
 Follow the [background build instructions](docs/08-tools.md#4-build-and-prove-the-mac-player) with the project closed. Launch the reported app, normally `Builds/Unity/Drywake.app`. [Playtest tools](tools/playtest/README.md) cover the standalone proof. The [playground spec](docs/specs/SPEC-94-wasteland.md), [approved art](docs/design/wasteland/approved/README.md), [playtest videos](docs/design/wasteland/playground/README.md) and [ledger](docs/LEDGER.md) record the scope and remaining work.
 

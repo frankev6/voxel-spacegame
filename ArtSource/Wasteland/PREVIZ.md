@@ -38,7 +38,7 @@ Use [tools/pv](../../tools/pv) from the checkout root for new concepts. Use Pyth
 2. For a one-off change, run one command. For several source edits, start a bounded watch. Keep working while it renders. The worker who made the model should see the first result directly.
 3. Inspect one compact sheet when there is a decision to make. Check a full-size frame for a mount, clearance, contact, wear or light. Review one final shot in context before presenting it. Don't send every save to the model or to Frank.
 
-The examples show the arguments after the [background guard](../../docs/08-tools.md#2-running-background-jobs). Use `python3 tools/pv` where the executable bit is unavailable.
+Use the [background guard](../../docs/08-tools.md#2-running-background-jobs) for `tools/pv` and the regression commands below. Native `tools/try` runs guard Unity themselves. Run them in the background with the Mac Editor closed and freeze C# until exit. Use `python3 tools/pv` where the executable bit is unavailable.
 
 ```sh
 tools/pv bobbin --controls
@@ -101,6 +101,8 @@ Keep the geometry in these isolated views identical to the main shot. Use the wh
 
 ## Send a subject to Unity
 
+For an experiment, start with `tools/try bobbin --scene yard`. This [disposable Unity trial](../../docs/08-tools.md#disposable-unity-trials) stages two revisions, checks their pivots and removes its temporary inputs. Add `--check` to validate the export without opening Unity. Use the steps below when saving or promoting a model.
+
 Give the useful pieces stable names **in the recipe**. Draw the landscape or scale vehicle outside any part. One command can preview and write the selected subject. The mesh comes from the same triangles used for the preview. No image reconstruction, FBX or scene editor.
 
 ```python
@@ -135,7 +137,7 @@ tools/pv counterweight --unity Logs/station.dwmodel
 1. Keep experiments in `Logs/`. For a selected asset, point `--unity` at a stable `.dwmodel` path under `Assets/`. An ordinary Unity refresh runs the [importer](../../Assets/Game/Editor/Art/DrywakeModelImporter.cs). It reads data only. It never runs Python. On Windows use `py -3 tools/pv` with NumPy for export. Teammates using a committed asset just pull LFS and open Unity.
 2. Drag the imported model into the scene. Check the hierarchy, scale, contact, normals, pivot motion, socket axes and response to light. The importer shares the game's mesh reader and Ochre material. Keep gameplay on a wrapping prefab. Preserve the output path, its `.meta`, node names and parent paths across revisions. Treat imported geometry as generated. Keep the chosen controls in source. Commit the source, approved asset via Git LFS and metadata together.
 3. Edit the recipe and export again to the same path. On Mac add `--watch 120` for live preview and replacement on valid saves. Identical output leaves the file untouched. A broken edit leaves the last successful model in place. Check `--peek` for freshness. Restart after changing helpers. Stop a watch targeting Assets before tests, builds or other work requiring frozen inputs.
-4. The transfer supplies rigid visual parts, pigments, material classes and transforms. Unity owns rigging, animation, behaviour, collisions, voxel occupancy and breakage, block IDs, mass, attachment rules and network state. Build those on the imported visual. A prop alone is neither a functional fitting nor breakable terrain. Do a native check before accepting the result. Nothing in this command registers a new game item or changes the stock library.
+4. Plain `--unity` export supplies rigid visual parts, pigments, material classes and transforms. Unity owns rigging, animation, behaviour, collisions, voxel occupancy and breakage, block IDs, mass, attachment rules and network state. Build those on the imported visual. A prop alone is neither a functional fitting nor breakable terrain. Do a native check before accepting the result. Nothing in this command registers a new game item or changes the stock library.
 
 ### Check a wheel
 
@@ -190,7 +192,13 @@ tools/pv keel_wheel guard=1 --trace "$run/turn-1.json" --frame 60
 
 The [replay](r2/trace_pose.py) checks every recorded tick and supplied half step against Unity’s rig-local transforms. A sheet selects six moments. To inspect one exact sample, use the printed 1-based index with `--frame`. The number after “owner” identifies the installed wheel. Zero means absent. The ghost chassis stays fixed. This checks the fitted tyre, front guard and child sockets. After a model or helper edit, repeat the trial to obtain a matching trace.
 
+### Test exhaust and sound
+
+Run `tools/try outlets lift=.25 --scene outlets` to raise the right nozzle and its socket together. The [waterline trial](../../docs/08-tools.md#test-two-outlets-at-the-waterline) binds both outlets to existing effects and sound. The fixture deliberately breaks the right jet after submersion. Repair and pack checks follow the last frame.
+
 ### Regression checks
+
+Run `python3 -m unittest discover -s tools/tests -p test_kit_trial.py` under the guard for trial validation, cleanup and recording checks.
 
 Under the guard run `python3 -m unittest discover -s ArtSource/Wasteland/r2`, `python3 ArtSource/Wasteland/r2/check_helpers.py` and on Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. The last one checks linked preview and export, invalid saves, recovery and no-op re-export. For motion on Mac also run `python3 ArtSource/Wasteland/r2/check_motion.py`. To prove actual Unity reimport, produce the two Bobbin files above then run the following with the Editor closed under the [normal guard and freeze](../../docs/08-tools.md#3-compile-and-test).
 

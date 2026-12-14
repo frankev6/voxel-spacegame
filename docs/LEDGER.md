@@ -1509,6 +1509,10 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 ## Log
 
+### 2026-12-14 — KIT-009 · Publication handoff
+
+Frank requested a docs refresh and publication to main. Updated the modeling, QA, art and field guides for disposable trials. The outlet clip shows a scripted cut at 2.15 seconds. Submersion switches effects without detaching hardware. Documentation only. The native checks below cover the unchanged implementation.
+
 ### 2026-12-14 — KIT-006 through KIT-009 · Motion and outlets
 
 **Local work** · [Authoring tools](specs/SPEC-82-authoring-tools.md) phase 2. Rigid poses `26dca014`, Metal review `d6890903`, native trace `6ee9d3cf`, replay `d2f36693`, stale dependency checks `02eeb167`, outlet bindings and trial preflight `65664817`, recording verification `85981a74`. Use [the guide](08-tools.md#try-a-moving-assembly) from a fresh checkout. KIT-010 is next. Only disposable instances have the new bindings. No new playable content or changes to the stock library.
