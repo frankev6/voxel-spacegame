@@ -199,3 +199,38 @@ For the pilot, try the same fresh shape and one revision with both workflows. St
 | Quality | Check proportions, joints, material separation and the intended light. Count any necessary fallback and rework. |
 
 Keep a shortcut for the jobs where it saves overall time or tokens without making edits harder or degrading the decision. If a tiny shape change requires C++ work, simplify the Python side first. A short note in the existing task log is enough.
+
+### Repeat the authoring comparison
+
+Freeze the same four requests before trying a shortcut. The starting revision is `5fbdb4c9` (WLD-034). Read [SPEC-82 §8](../../docs/specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) for timing boundaries. Use disposable copies and the same camera, lighting, input and detail on both sides. Keep the original and the revised frame. Record a missing control wherever the old tools cannot perform the same trial.
+
+| Request | Starting files | Correct result and deliberate failure |
+|---|---|---|
+| Fit | `r2/studio.py` wheel, `r2/garage_fleet.py` trim and first plan, stock Keel | Raise the right front guard one 0.25 m cell. Type 6 at minimum (4,0,4) keeps its hub at (1.25,0.75,1.75) m in Unity. Offset the hub by one cell, detect it and undo. Check droop and bump, then drive, lose and refit that wheel. |
+| Pose | `studies/bobbin.py`, variant 3, view 1, original sun | Change span from 0.52 to 0.64 m. Inspect both rims at 0°, 7°, 15°, 22°, 11° and 3° about local +Y. The guards stay still. Check cable contact and arm pins, and check the cargo socket remains at body-local (0,0,0.82) m. Break a save, withhold stale proof, then recover. |
+| Effects | `GarageDesigns.Nozzle`, `TurbineTrail`, `LakeView.Jets`, `MotorAudio` | Move one of two active outlets 0.25 m up locally. Tilt until only one is wet. Check fire, bubbles and each gain contribution, cut the moved outlet and replace it. Old particles may drift. No fresh emission from a detached outlet. |
+| Site | `Badlands`, `Valley`, seed 17 and the [crossing fixture](../../docs/specs/SPEC-82-authoring-tools.md#56-destructible-sites-from-the-same-recipe) | Remove one bridge support then the other. Find the first cell blocking the direct drive. Walk below and drive back on the independent ramp. Restore, then drop the underpass ceiling by one cell at head height and detect that obstruction too. |
+
+**Repeat Bobbin on a Mac.** From the checkout root create a disposable copy to keep later helpers out of the control. The first command below creates the archive, the second measures the unmodified old renderer. The only scripted edit around `rim()` is a local `with at(rot=(0,angle*pi/180,0)):` inside its existing part. The script also changes the span. It leaves six full frames in the printed folder.
+
+```sh
+mkdir -p Logs
+run=$(mktemp -d Logs/pose.XXXXXX)
+git archive 5fbdb4c9 tools/pv ArtSource/Wasteland/r2 ArtSource/Wasteland/studies \
+  docs/design/wasteland/approved/settings/enamel.json | tar -x -C "$run"
+python3 tools/guard-drywake.py --log "$run/timing.log" --timeout 90 --stall 75 -- \
+  python3 ArtSource/Wasteland/r2/check_baseline.py "$run" &
+```
+
+For the manual change start the watch below. For a cold host use a fresh archive. Open the printed folder's `fast-1.png`. Change just `'span': .52` to `'span': .64` in `$run/ArtSource/Wasteland/studies/bobbin.py`. Run `"$run/tools/pv" "$folder" --peek` using the printed folder before inspecting the revised full frame. Keep a copy of the revised image and model. Append `oops !` on its own line. Peek must reject the syntax error and the model must remain unchanged. Undo that line. Require a fresh successful peek and byte-identical recovered outputs. Touch `"$folder/stop"` and check the guard exit. The export here stays in Logs. To repeat six scripted saves after the manual change, restore the original recipe in the archive first.
+
+```sh
+python3 tools/guard-drywake.py --log "$run/manual.log" --timeout 220 --stall 210 -- \
+  "$run/tools/pv" bobbin --variant 3 --views 1 --watch 200 --unity "$run/base.dwmodel" &
+```
+
+**Observed 14 December 2026.** Mac M5 Pro, 48 GiB, macOS 27, Python 3.9.6, NumPy 2.0.2. Other work including an Editor run overlapped. These checks used Metal at 1280 × 720 with no video or Unity import.
+
+- One prepared manual edit took **25.3 s** from watch submission through checking exit, including two full-frame inspections, a deliberate rejection and a recovery. The guard ran 21.6 s. Six tool submissions including the exit check, one watch, three peeks, one changed source line, three saves, three rendered frames and two viewed. The first inspection led to the edit at +12.5 s, then rejection and recovery at +21.2 s. The cold watch reported ready at 1.607 s including 831 ms host compilation. After watch detection the linked preview and DWM1 took 116 ms for the edit and 62 ms for recovery. Wheel centres moved from ±0.52 to ±0.64 m, height 1.26 m, cargo height 0.82 m. The revised pins stayed connected and both wheels met the cable. The old geometry gives visual contact only.
+- Separately, three fresh processes with a cached host and **no export** took 306, 178 and 179 ms to first view. Six warm saves per process totalled 326, 316 and 314 ms of save-to-ready time. Median per save was **52.4 ms** (49.3–68.7). The probe starts just before writing and ends at a matching source hash and published image. The renderer clock starts later, at detection. Its median was 44 ms, with 13 ms inside mesh assembly and packing and 17 ms between full frame and sheet readiness. The old log combines build, transport, draw, readback and PNG writing across stages. Individual costs are unavailable. Each six-pose sequence sent 8,821,824 triangle bytes. Of 21 renders, one set of six distinct poses was reviewed, including the zero frame identical to the revised manual shot. The spokes moved while guards and cable held position.
+- This is a local repeat baseline. Initial reading, the archive, the [timing helper](r2/check_baseline.py), native staging, other authors and billed token counts are outside the measured manual interval or unavailable. Keep them separate in a paired trial. The wheel drive, mixed outlets and seed-17 crossing still lack comparable old-path measurements. Do not infer a full authoring speedup from these numbers.
