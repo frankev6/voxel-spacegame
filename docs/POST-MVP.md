@@ -2,7 +2,7 @@
 
 **Implementation brief · WLD-023 and WLD-024 · 12 December 2026**
 
-**First priority · WLD-035 · 14 December.** Implement [SPEC-82 · Authoring and iteration](specs/SPEC-82-authoring-tools.md) before new content. The KIT tasks sit outside the thirteen game proposals and their field guide. The first two passes are available in the [tools guide](08-tools.md#disposable-unity-trials). The [roadmap](ROADMAP.md) gives each pass a concrete demonstration.
+**Authoring · WLD-035 · 14 December.** Use [SPEC-82](specs/SPEC-82-authoring-tools.md) for the internal tools. The KIT tasks sit outside the thirteen game proposals and their field guide. The [four examples](../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials) cover all three passes. The [roadmap](ROADMAP.md) gives each pass a concrete demonstration.
 
 **Scope under review · WLD-030.** Frank is revising the loop and cutting mechanics. Treat the plans below as proposals. All current Playground content is for testing. Consult the [review notes](08-tools.md#comments-on-private-html) before changing scope.
 
@@ -24,7 +24,7 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 2. Read sections 1–5 of the domain spec for the player promise, scope, decisions, data and flow. Sections 6–8 locate ownership, failure policy and resource bounds. Section 9 has independently claimable cards. Check sections 10–11 for assumptions and proof. Work on one card. Label code paths and measurements that do not yet exist as planned.
 3. Start with the named live files and one failing fixture. For each risk write down what an actual player does, the expected state before and after, the refusal path and what should remain unchanged. Check the visible consequence on an ordinary build. A debug spawn may shorten setup only if disclosed.
 4. Run the relevant focused checks and native steps under the [single Editor schedule](ORCHESTRATION.md). Record the controls, state trace and exact build ID. Capture short uncut gameplay when timing is under test. Follow [testing](05-testing.md) for broader integration, headless limitations and performance policy. Update the ledger and handoff with actual observations.
-5. Continue with KIT-010 for the destructible site. Once player work resumes, the proposed first assignments are RIG-001 for layouts and binding, DUO-001 for actor authority and UXD-001 for input states. The lead owns the integration decision. Before touching the same file, agree on one writer. A blocked writer can still exercise the named fixtures in an independent test file.
+5. Keep the destructible crossing in the test fixtures. Once player work resumes, the proposed first assignments are RIG-001 for layouts and binding, DUO-001 for actor authority and UXD-001 for input states. The lead owns the integration decision. Before touching the same file, agree on one writer. A blocked writer can still exercise the named fixtures in an independent test file.
 
 ## Implementation map
 

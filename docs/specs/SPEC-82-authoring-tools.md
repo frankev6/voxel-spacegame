@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Phases 1 and 2 available** as of 14 December 2026. KIT-010 starts phase 3. These are internal tools. |
+| **Status** | **Phases 1–3 available** as of 14 December 2026. See [the four examples](../../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials). These are internal tools. |
 | **Area code** | KIT |
 | **Module(s)** | ArtSource/Wasteland, tools, existing Game.Editor and test assemblies with the current Drywake runtime as the reference |
 | **Depends on specs** | [SPEC-94](SPEC-94-wasteland.md) through WLD-034 for the game, shared art and import. Retain [voxel](SPEC-10-voxel-data-model.md) and [physics](SPEC-12-voxel-physics.md) contracts. |
@@ -201,10 +201,13 @@ tools/try outlets lift=.25 --scene outlets
 
 For the replay set `run` to the directory printed by the matching Keel trial. Each `tools/try` invocation guards its own Editor session. The graphics trial requires a closed Mac Editor. Use `--check` for CPU validation. A failed native case does not publish a successful result.
 
-**Planned for phase 3**
+**[Destructible site and routes](../08-tools.md#cut-a-test-crossing)**
 
 ```sh
+tools/try crossing low=1 --scene works --seed 17 --check
+tools/pv crossing low=1 probe=1,2 --views 1 3
 tools/try crossing --scene works --seed 17
+tools/try bobbin --poses fold --then crossing low=1 --scene works --seed 17
 ```
 
 - Let the study supply sensible case defaults such as slot, framing and required control. A bare `tools/try marsh_wheel --vehicle keel` exercises a second tread using the existing tyre profile. An unknown role should identify the missing game implementation. Offer visual-only inspection explicitly.
@@ -392,7 +395,7 @@ Each card is one claim on a topic branch. Start with the smallest failing exampl
 |---|---|---|---|
 | 523 | What takes priority over new content? | **Resolved, 14 December.** Implement the authoring and iteration tools first. Keep the future game proposals separate. | Owner |
 | 524 | How much metadata should ship? | None of the trial data. Keep DWM1 and DW02 unchanged. Revisit only with an accepted production contract and a real consumer. | Lead with RIG-001 |
-| 525 | How far should warm Unity reuse go? | **Resolved for the trial.** Batch up to three revisions in a guarded graphics session. Refuse an open Editor. Revisit live reuse if measured startup cost warrants it. | Lead with KIT-002 |
+| 525 | How far should warm Unity reuse go? | **Resolved for the trial.** Batch up to three revisions per fitting or static yard trial. KIT-013 groups independent requests with `--then` in one guarded Editor session and shares the frozen backdrop. Refuse an open Editor. | Lead with KIT-002 |
 
 ## 11. References and playable evidence
 
@@ -404,4 +407,4 @@ Each card is one claim on a topic branch. Start with the smallest failing exampl
 | [Workshop tests](../../Assets/Game/Tests/EditMode/App/DrywakeWorkshopTests.cs) · [boot and input](../../Assets/Game/Tests/PlayMode/App/DrywakeBootTests.cs) · [route tests](../../Assets/Game/Tests/EditMode/App/DrywakeRouteTests.cs) | Native loss and refit, real action map, layered ground and repair. |
 | [Production boundary](SPEC-95-vehicle-construction.md) · [QA](../QA-PLAYGROUND.md) · [proof costs](../08-tools.md#preview-budgets) | Rules that stay with the game, evidence expectations and when to record motion. |
 
-After each pass leave the next worker a command they can run from checkout, the starting state, expected result and exact refusal to trigger. Link the revision, case and measured costs in the ledger. A useful result includes a limitation. Label local rendering, staged Play Mode and ordinary player evidence separately. See [the ledger](../LEDGER.md#log) for the first two passes. The crossing, pipe, route trials and fresh checkout handoff remain in phase 3.
+After each pass leave the next worker a command they can run from checkout, the starting state, expected result and exact refusal to trigger. Link the revision, case and measured costs in the ledger. A useful result includes a limitation. Label local rendering, staged Play Mode and ordinary player evidence separately. See [the ledger](../LEDGER.md#log) for measured timings, functional checks and limits. For new content, start with the [four examples](../../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials). Each `--then` group uses one PlayMode test. Keep the per-study receipts and check that each required native leg finished.

@@ -67,6 +67,33 @@ class TrialTests(unittest.TestCase):
                     raise error('injected')
             self.assertEqual(list(self.assets.iterdir()), [])
 
+    def test_group_shares_lock_and_releases_every_stage_on_error(self):
+        second = self.root/'second'
+        second.mkdir()
+        model = second/'0.dwmodel'
+        model.write_bytes(b'new')
+        case = dict(file='Assets/KitTrial-second/0.dwmodel',sha=trial.digest(model))
+        group = [(second,[case])]
+        with trial.staged(self.root,self.run,self.cases,group):
+            self.assertEqual((self.root/case['file']).read_bytes(), b'new')
+            self.assertTrue((self.root/self.cases[0]['file']).exists())
+        self.assertEqual(list(self.assets.iterdir()),[])
+        model.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            with trial.staged(self.root,self.run,self.cases,group):
+                self.fail()
+        self.assertEqual(list(self.assets.iterdir()),[])
+
+    def test_no_native_launch_with_mixed_check_only_or_failed_preflight(self):
+        with patch.object(trial,'native') as native, patch.object(trial,'prepare') as prepare:
+            with patch.object(sys,'argv',['try','bobbin','--then','outlets','--check']), self.assertRaises(SystemExit):
+                trial.main()
+            prepare.assert_not_called()
+            prepare.side_effect = [None,ValueError("bad input")]
+            with patch.object(sys,'argv',['try','bobbin','--then','missing.py']), self.assertRaisesRegex(SystemExit,'bad input'):
+                trial.main()
+            native.assert_not_called()
+
     def test_busy_and_stale_are_rejected(self):
         from unity_tool_lock import ProjectLock
         with ProjectLock(self.root, 'other'):

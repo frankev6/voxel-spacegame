@@ -116,8 +116,10 @@ namespace Game.Tests.PlayMode.App
         IEnumerator Crossing(Transform root,Site site)
         {
             // The boot camera and day cycle stay active. Never advance its Valley twice.
-            foreach(var renderer in player.GetComponentsInChildren<Renderer>()) renderer.enabled=false;
-            foreach(var rig in player.Simulation.Rides) rig.Root.gameObject.SetActive(false);
+            var backdrop=player.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).ToArray();
+            var parked=player.Simulation.Rides.Where(r=>r.Root.gameObject.activeSelf).ToArray();
+            foreach(var renderer in backdrop) renderer.enabled=false;
+            foreach(var rig in parked) rig.Root.gameObject.SetActive(false);
             var stage=new GameObject("Works trial").transform;
             root.position=site.Origin;
             using var art=new ModelLibrary(player.Art,player.Ochre);
@@ -212,7 +214,12 @@ namespace Game.Tests.PlayMode.App
                 yield return Traverse(world,site,proof,root,suit,spray);
                 File.WriteAllText(Path.Combine(folder,"site-result.json"),JsonUtility.ToJson(proof,true));
             }
-            finally { Object.Destroy(stage.gameObject); }
+            finally
+            {
+                Object.Destroy(stage.gameObject);
+                foreach(var rig in parked) rig.Root.gameObject.SetActive(true);
+                foreach(var renderer in backdrop) renderer.enabled=true;
+            }
         }
     }
 }

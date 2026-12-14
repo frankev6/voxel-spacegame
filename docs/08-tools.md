@@ -151,6 +151,8 @@ The verifier retains twelve internal plates. `--stills yard flight driver` selec
 
 From a clean Editor shutdown on Mac, the lead runs `tools/try bobbin --variant 2 --scene yard` in the background during the [usual freeze](ORCHESTRATION.md#one-editor-channel). This command guards Unity itself. It checks two spans (0.52 and 0.64 m), one invariant cargo socket and fresh graphics frames. Give `span=.55` for one revision or `span=.55,.60,.65` for three. Other named studies open in the same yard with automatic framing. Use `--check` to export and validate without launching Unity.
 
+Use [the four worked examples](../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials) for the failure cases. For example, `tools/try bobbin span=.64 --poses fold --then crossing --scene works --seed 17` validates both exports before staging them. One guard, project lock and Editor launch cover both trials. They share the frozen boot scene and use separate study instances. An invalid input stops the group. Use `--check` on an individual study first. Run one study alone to isolate a failure. A native failure invalidates the grouped test even when earlier frames are present. Timings for the session include every study.
+
 Read `Logs/try/<run>/result.json`, `request.json` and the matching `sheet.png`. Full 720p frames use zero-based indices. These are staged PlayMode captures. Check `tests.xml`, `guard.log` and `editor.log` on failure. The runner holds the project lock while it stages and removes only its generated models under `Assets/KitTrial-<run>`. If the Editor crashes and the runner reports a leftover directory, confirm Editor exit and check that run’s request before removing its temporary inputs and metadata.
 
 ### Inspect a fitting on its own
@@ -208,7 +210,7 @@ Run the [background guard](#2-running-background-jobs) for the Metal command. Th
 
 ### Editing the model
 
-[The first two authoring passes](specs/SPEC-82-authoring-tools.md) are available. Site checks are phase 3. Use the [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) to account for authoring and inspection time.
+[The three authoring passes](specs/SPEC-82-authoring-tools.md) cover fresh exports, motion, effects and destructible sites. Use the [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) to account for authoring and inspection time.
 
 Start with the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for contacts and surface detail. Only inspect images when they inform a decision. Keep the 768 × 450 runner for smaller comparisons. For the playable game inspect Unity itself.
 

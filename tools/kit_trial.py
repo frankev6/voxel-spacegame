@@ -1,6 +1,6 @@
 """Disposable Unity trials, run with tools/try. No changes to the normal build."""
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import math
@@ -175,36 +175,44 @@ def export(folder, source, variant, controls, index, scenario, snapshot, poses):
 
 
 @contextmanager
-def staged(root, folder, cases):
+def staged(root, folder, cases, others=()):
     """Only the owner removes the staged inputs, even on test failure or cancellation."""
     from unity_tool_lock import ProjectLock
     lockfile = root/'Temp/UnityLockfile'
     with ProjectLock(root, 'tools/try'):
         if lockfile.exists():
             raise RuntimeError('Close the Editor for this checkout before staging new models')
-        stage = root/'Assets'/('KitTrial-'+folder.name)
-        meta = stage.with_suffix('.meta')
-        if meta.exists():
-            raise RuntimeError(f'Unexpected staging metadata {meta}')
-        stage.mkdir()
-        owned = []
-        try:
-            for i, case in enumerate(cases):
-                src = folder/f'{i}.dwmodel'
-                dest = stage/src.name
-                if dest != root/case['file'] or digest(src) != case['sha']:
-                    raise ValueError(f'Stale model or wrong path for revision {i}')
-                owned.append(dest)
-                shutil.copyfile(src, dest)
+        with ExitStack() as stack:
+            for path, entries in [(folder,cases),*others]:
+                stack.enter_context(_stage_models(root,path,entries,lockfile))
             yield
-        finally:
-            if lockfile.exists():
-                raise RuntimeError(f'Editor still holds the project. Check {stage} after exit.')
-            for dest in owned:
-                dest.unlink(missing_ok=True)
-                dest.with_suffix('.dwmodel.meta').unlink(missing_ok=True)
-            stage.rmdir()
-            meta.unlink(missing_ok=True)
+
+
+@contextmanager
+def _stage_models(root,folder,cases,lockfile):
+    stage = root/'Assets'/('KitTrial-'+folder.name)
+    meta = stage.with_suffix('.meta')
+    if meta.exists():
+        raise RuntimeError(f'Unexpected staging metadata {meta}')
+    stage.mkdir()
+    owned = []
+    try:
+        for i, case in enumerate(cases):
+            src = folder/f'{i}.dwmodel'
+            dest = stage/src.name
+            if dest != root/case['file'] or digest(src) != case['sha']:
+                raise ValueError(f'Stale model or wrong path for revision {i}')
+            owned.append(dest)
+            shutil.copyfile(src, dest)
+        yield
+    finally:
+        if lockfile.exists():
+            raise RuntimeError(f'Editor still holds the project. Check {stage} after exit.')
+        for dest in owned:
+            dest.unlink(missing_ok=True)
+            dest.with_suffix('.dwmodel.meta').unlink(missing_ok=True)
+        stage.rmdir()
+        meta.unlink(missing_ok=True)
 
 
 def verify(folder, cases):
@@ -264,7 +272,8 @@ def verify_routes(proof, low):
         previous = trip['end']
 
 
-def native(folder,cases):
+def native(runs):
+    folder,cases = runs[0]
     if sys.platform != 'darwin':
         raise RuntimeError('Use --check here. The graphics trial requires the Mac Unity runner.')
     editor = subprocess.check_output(['zsh','-c','source tools/_env.sh; unity_editor'],text=True).strip()
@@ -279,26 +288,34 @@ def native(folder,cases):
     art = ROOT/'Assets/Game/App/Drywake/Art.bytes'
     original = digest(art)
     start = monotonic()
-    with staged(ROOT,folder,cases):
-        proc = subprocess.Popen(cmd,env=dict(os.environ,DRYWAKE_TRIAL=str(folder)),stdout=subprocess.DEVNULL)
+    with staged(ROOT,folder,cases,runs[1:]):
+        batch = json.dumps(dict(folders=[str(path) for path,_ in runs]))
+        proc = subprocess.Popen(cmd,env=dict(os.environ,DRYWAKE_TRIAL=batch),stdout=subprocess.DEVNULL)
         # The guard owns the Editor process group. Let it finish before removing any inputs.
         def cancel(sig, frame):
             proc.terminate()
         handlers = {s:signal.signal(s,cancel) for s in (signal.SIGTERM,signal.SIGHUP,signal.SIGINT)}
         try:
             if proc.wait() != 0:
-                raise RuntimeError('Unity failed. Inspect guard.log, tests.xml and editor.log')
+                xml = folder/'tests.xml'
+                reason = ''
+                if xml.exists():
+                    reason = ElementTree.parse(xml).findtext('.//test-case/failure/message','').strip()[:400]
+                raise RuntimeError(f'Unity failed. {reason} See {folder}/editor.log')
         finally:
             for sig,handler in handlers.items():
                 signal.signal(sig,handler)
-        duration = verify(folder,cases)
+        for path,entries in runs:
+            if path!=folder:
+                shutil.copyfile(folder/'tests.xml',path/'tests.xml')
+            duration = verify(path,entries)
     if digest(art) != original:
         raise RuntimeError('Art.bytes changed during trial')
-    return dict(editorSeconds=monotonic()-start, caseSeconds=duration, stockSha256=original, testsPassed=1)
+    return dict(session=folder.name,editorSeconds=monotonic()-start, caseSeconds=duration, stockSha256=original, testsPassed=1)
 
 
-def main():
-    cli = argparse.ArgumentParser(description=__doc__,epilog='Example: tools/try bobbin span=.52,.64 --variant 2 --scene yard')
+def prepare(argv):
+    cli = argparse.ArgumentParser(allow_abbrev=False,description=__doc__+' Join trials with --then to share one Editor launch.',epilog='Example: tools/try bobbin span=.52,.64 --variant 2 --scene yard')
     cli.add_argument('study')
     cli.add_argument('controls',nargs='*',help='name=value or up to three paired revisions')
     mode = cli.add_mutually_exclusive_group()
@@ -309,7 +326,7 @@ def main():
     cli.add_argument('--seed', type=int, help='set the works study seed (also accepts seed=N)')
     cli.add_argument('--poses',help='stage six rigid poses from one yard study')
     cli.add_argument('--check',action='store_true',help='only export and validate, no Editor or GPU')
-    args = cli.parse_intermixed_args()
+    args = cli.parse_intermixed_args(argv)
     source = recipe(args.study).resolve()
     if not source.is_file():
         cli.error(f'No trusted study at {source}')
@@ -327,71 +344,92 @@ def main():
     base = ROOT/'Logs/try'
     base.mkdir(parents=True,exist_ok=True)
     folder = Path(tempfile.mkdtemp(dir=base))
-    start = monotonic()
     print(f'{source.stem} · {scenario} · {folder}',flush=True)
+    edits = pairs(args.controls)
+    if args.poses and (scenario!='yard' or len(edits)!=1):
+        raise ValueError('Choose a single yard study for --poses')
+    if scenario in ('outlets','works') and len(edits) != 1:
+        raise ValueError(f'One revision per six-frame {scenario} trial')
+    if scenario=='yard' and source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
+        edits = [dict(span=.52),dict(span=.64)]
+    def git(*a):
+        return subprocess.check_output(['git',*a], text=True).strip()
+    request = dict(id=folder.name, subject=source.stem, source=digest(source), variant=variant,
+                   stockSha256=stock_digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
+                   scenario=scenario, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
+    snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else None
+    cases = [export(folder,source,variant,edit,i,scenario,snapshot,args.poses) for i,edit in enumerate(edits)]
+    if args.vehicle:
+        import trial
+        for i in range(len(cases)):
+            trial.verify(folder/f'{i}.dwmodel')
+    if request['source'] != digest(source):
+        raise ValueError('Source changed during export, retry')
+    (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
+    if scenario=='works' and not cases[0]['diagnostics']['ok']:
+        raise ValueError('Unexpected clearance. Inspect cases[0].diagnostics in request.json')
+    return args,source,folder,request,cases
+
+
+def finish(args,source,folder,request,cases,start,result):
+    scenario = request['scenario']
+    if scenario=='works' and not args.check:
+        site = site_data(folder/'0.dwmodel')
+        proof = json.loads((folder/'site-result.json').read_text())
+        if proof['seed'] != site['seed'] or proof['modelSha256'] != cases[0]['sha']:
+            raise ValueError('Site evidence does not match this run')
+        verify_routes(proof,site['low'])
+        for case in cases[0]['diagnostics']['cases']:
+            if case['first']:
+                trip = next(t for t in proof['trips'] if (t['state'],t['name'])==(case['state'],case['name']))
+                case['first']['nativeTick'] = trip['contact'] if trip['name']=='under' else trip['end']
+        result.update(works=proof, diagnostics=cases[0]['diagnostics'])
+        print(' · '.join(f"{t['name']}/{t['state']} {t['status']}" for t in proof['trips']))
+        print(f"seed {site['seed']} · {proof['cells']} cells · {proof['lost']} lost at final cut · restored")
+    if scenario=='outlets' and not args.check:
+        result['outlets'] = json.loads((folder/'outlets.json').read_text())
+        if (folder/'mix.wav').stat().st_size <= 44:
+            raise ValueError('Missing outlet audio')
+    if args.vehicle and not args.check:
+        measured = json.loads((folder/'snapshot.json').read_text())
+        if measured['stockSha256'] != result['stockSha256']:
+            raise ValueError('Stock library changed between export and test')
+        import fit
+        import trial
+        result['drives'] = []
+        for i in range(len(cases)):
+            data = trial.verify(folder/f'{i}.dwmodel')
+            actual = drive_evidence(folder,i,cases[i])
+            actual['fit'] = fit.report(data, measured)
+            result['drives'].append(actual)
+            print(f"{i} · {measured['workshop']} {actual['fit']['summary']}")
+    elapsed = monotonic()-start
+    if digest(source)!=request['source']:
+        raise ValueError('Study changed during trial, retry')
+    result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode',
+                  requestSha256=digest(folder/'request.json'))
+    temporary = folder/'result.tmp'
+    temporary.write_text(json.dumps(result,indent=2,allow_nan=False))
+    temporary.replace(folder/'result.json')
+    print(source.stem,', '.join(c['sha'][:10] for c in cases),result['mode'],f'{elapsed:.2f}s',
+          'checked' if args.check else f"1 test passed · {folder/'sheet.png'}")
+
+
+def main():
+    start = monotonic()
+    jobs = [[]]
+    for arg in sys.argv[1:]:
+        if arg=='--then':
+            jobs.append([])
+        else:
+            jobs[-1].append(arg)
+    if len(jobs)>1 and any('--check' in job for job in jobs):
+        raise SystemExit('Run --check individually. --then groups native trials.')
     try:
-        edits = pairs(args.controls)
-        if args.poses and (scenario!='yard' or len(edits)!=1):
-            raise ValueError('Choose a single yard study for --poses')
-        if scenario in ('outlets','works') and len(edits) != 1:
-            raise ValueError(f'One revision per six-frame {scenario} trial')
-        if scenario=='yard' and source.stem=='bobbin' and variant==2 and not args.controls and not args.poses:
-            edits = [dict(span=.52),dict(span=.64)]
-        def git(*a):
-            return subprocess.check_output(['git',*a], text=True).strip()
-        request = dict(id=folder.name, subject=source.stem, source=digest(source), variant=variant,
-                       stockSha256=stock_digest(ROOT/'Assets/Game/App/Drywake/Art.bytes'),
-                       scenario=scenario, revision=git('rev-parse','HEAD'), dirty=git('status','--short'))
-        snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else None
-        cases = [export(folder,source,variant,edit,i,scenario,snapshot,args.poses) for i,edit in enumerate(edits)]
-        if args.vehicle:
-            import trial
-            for i in range(len(cases)):
-                trial.verify(folder/f'{i}.dwmodel')
-        if request['source'] != digest(source):
-            raise ValueError('Source changed during export, retry')
-        (folder/'request.json').write_text(json.dumps(dict(request,cases=cases),indent=2))
-        if scenario=='works' and not cases[0]['diagnostics']['ok']:
-            raise ValueError('Unexpected clearance. Inspect cases[0].diagnostics in request.json')
-        result = {} if args.check else native(folder,cases)
-        if scenario=='works' and not args.check:
-            site = site_data(folder/'0.dwmodel')
-            proof = json.loads((folder/'site-result.json').read_text())
-            if proof['seed'] != site['seed'] or proof['modelSha256'] != cases[0]['sha']:
-                raise ValueError('Site evidence does not match this run')
-            verify_routes(proof,site['low'])
-            for case in cases[0]['diagnostics']['cases']:
-                if case['first']:
-                    trip = next(t for t in proof['trips'] if (t['state'],t['name'])==(case['state'],case['name']))
-                    case['first']['nativeTick'] = trip['contact'] if trip['name']=='under' else trip['end']
-            result.update(works=proof, diagnostics=cases[0]['diagnostics'])
-            print(' · '.join(f"{t['name']}/{t['state']} {t['status']}" for t in proof['trips']))
-            print(f"seed {site['seed']} · {proof['cells']} cells · {proof['lost']} lost at final cut · restored")
-        if scenario=='outlets' and not args.check:
-            result['outlets'] = json.loads((folder/'outlets.json').read_text())
-            if (folder/'mix.wav').stat().st_size <= 44:
-                raise ValueError('Missing outlet audio')
-        if args.vehicle and not args.check:
-            measured = json.loads((folder/'snapshot.json').read_text())
-            if measured['stockSha256'] != result['stockSha256']:
-                raise ValueError('Stock library changed between export and test')
-            import fit
-            result['drives'] = []
-            for i in range(len(cases)):
-                data = trial.verify(folder/f'{i}.dwmodel')
-                actual = drive_evidence(folder,i,cases[i])
-                actual['fit'] = fit.report(data, measured)
-                result['drives'].append(actual)
-                print(f"{i} · {measured['workshop']} {actual['fit']['summary']}")
-        elapsed = monotonic()-start
-        if digest(source)!=request['source']:
-            raise ValueError('Study changed during trial, retry')
-        result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode',
-                      requestSha256=digest(folder/'request.json'))
-        temporary = folder/'result.tmp'
-        temporary.write_text(json.dumps(result,indent=2,allow_nan=False))
-        temporary.replace(folder/'result.json')
-        print(', '.join(c['sha'][:10] for c in cases),result['mode'],f'{elapsed:.2f}s',
-              'checked' if args.check else f"1 test passed · {folder/'sheet.png'}")
+        prepared = [prepare(job) for job in jobs]
+        runs = [(folder,cases) for _,_,folder,_,cases in prepared]
+        result = {} if prepared[0][0].check else native(runs)
+        for job in prepared:
+            finish(*job,start,result.copy())
     except (ValueError,RuntimeError,OSError,subprocess.SubprocessError,KeyError,IndexError,struct.error,ElementTree.ParseError) as exc:
-        raise SystemExit(f'Trial failed: {exc}\n{folder}') from None
+        raise SystemExit(f'Trial failed: {exc}') from None

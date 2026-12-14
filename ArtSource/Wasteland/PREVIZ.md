@@ -196,6 +196,26 @@ The [replay](r2/trace_pose.py) checks every recorded tick and supplied half step
 
 Run `tools/try outlets lift=.25 --scene outlets` to raise the right nozzle and its socket together. The [waterline trial](../../docs/08-tools.md#test-two-outlets-at-the-waterline) binds both outlets to existing effects and sound. The fixture deliberately breaks the right jet after submersion. Repair and pack checks follow the last frame.
 
+### Repeat the four trials
+
+Start in a clean checkout on Mac. Check [setup and background jobs](../../docs/08-tools.md#1-prepare-the-checkout), including LFS. The CPU commands below work without Unity, Blender or a GPU. Use a guarded background job for preview and test commands. The last command launches a guarded Editor itself. Only the lead runs it, with the Editor closed and C# frozen until exit. Keep the printed folders.
+
+1. **Fit.** Run `tools/try keel_wheel guard=-1,0,1 --vehicle keel --check`. Only the lowered lip should intersect the tyre. For a bad mount, copy [keel_wheel.py](studies/keel_wheel.py) to `Logs/shift.py` and edit `socket('hub')` to `socket('hub',(.25,0,0))`. Use `tools/try Logs/shift.py guard=1 --vehicle keel --check`. Expect refusal at the hub. Undo just that edit and rerun. For the live drive, compare `drive-0.json` and `drive-1.json` for compression and new part IDs after repair. [Replay the turn](#replay-a-recorded-suspension-stroke) for a moving view.
+2. **Pose.** Run `tools/try bobbin span=.64 --poses missing --check`. An unknown clip must fail. Select `fold` instead. Use `tools/pv bobbin span=.64 --variant 2 --poses fold` for a local six-frame sheet. Check both rim hinges, the cable ends and the fixed body against the .52 m version. Trial variant 2 is the third design. The native trial checks the cargo socket as well as the transforms.
+3. **Effects.** Run `tools/try outlets lift=.5 --scene outlets --check`. It must refuse a lift over .4 m. Use `lift=.25` and rerun. Inspect the native sheet, `outlets.json` and `mix.wav` for the [intentional cut, restart and pack checks](../../docs/08-tools.md#test-two-outlets-at-the-waterline).
+4. **Site.** Run `tools/try crossing low=1 pipe=2 --scene works --seed 17 --check`. The first problem should be the ceiling at works cell `[0,7,-1]`. A known obstruction is a successful diagnosis. Set `low=0` to restore clearance. The cut lane still loses its support. [Use the overlay](../../docs/08-tools.md#check-both-levels-and-the-detour) to see each cross-section. For an unexpected obstruction in a disposable copy, add `put('sliver',(-9,5,0),(1,1,1),2)` just before the line starting `pipe =`. This one must stop the command. Remove it before running Unity.
+
+Run one brief by dropping `--check`. When checking them together, join the independent commands with `--then` to pay Editor startup once. This does not install any model.
+
+```sh
+tools/try keel_wheel guard=0,1 --vehicle keel \
+  --then bobbin span=.64 --poses fold \
+  --then outlets lift=.25 --scene outlets \
+  --then crossing low=1 pipe=2 --scene works --seed 17
+```
+
+Open each printed `sheet.png` and at least one full frame. Check `result.json` for the session and `request.json` for the controls and export times. The first folder owns the shared Editor log and test XML. One grouped session is one PlayMode test. The studies share a frozen backdrop and camera. Each request starts with fresh study models and its own simulation where needed. Verify `git status --short` is clean and no `Assets/KitTrial-*` remains. During a timing comparison, note first read, first use, subsequent edits, retries, commands and inspections separately from Editor time. Never add shared durations together.
+
 ### Regression checks
 
 Run `python3 -m unittest discover -s tools/tests -p test_kit_trial.py` under the guard for trial validation, cleanup and recording checks.

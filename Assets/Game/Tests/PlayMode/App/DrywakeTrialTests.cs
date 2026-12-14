@@ -55,6 +55,9 @@ namespace Game.Tests.PlayMode.App
             public Study[] cases = null;
         }
 
+        [Serializable]
+        sealed class Batch { public string[] folders=null; }
+
         Scene yard;
         Camera lens;
         RenderTexture target;
@@ -75,11 +78,10 @@ namespace Game.Tests.PlayMode.App
         [UnityTest]
         public IEnumerator Stage()
         {
-            folder = Environment.GetEnvironmentVariable("DRYWAKE_TRIAL");
-            if (string.IsNullOrEmpty(folder)) Assert.Ignore("Run tools/try with a study.");
-            var request = JsonUtility.FromJson<Request>(File.ReadAllText(Path.Combine(folder, "request.json")));
-            Assert.That(request.id, Is.EqualTo(Path.GetFileName(folder)));
-            Assert.That(request.cases.Length, Is.InRange(1,3));
+            string data=Environment.GetEnvironmentVariable("DRYWAKE_TRIAL");
+            if (string.IsNullOrEmpty(data)) Assert.Ignore("Run tools/try with a study.");
+            var batch=JsonUtility.FromJson<Batch>(data);
+            Assert.That(batch.folders,Is.Not.Empty);
             Assert.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null));
             yield return SceneManager.LoadSceneAsync(0, LoadSceneMode.Additive);
             yard = SceneManager.GetSceneByBuildIndex(0);
@@ -93,6 +95,23 @@ namespace Game.Tests.PlayMode.App
             player.enabled = false;
             target = new RenderTexture(Width,Height,24);
             lens.targetTexture = target;
+            // Share only the frozen backdrop. Each request owns its simulation and study models.
+            foreach(var path in batch.folders)
+            {
+                folder=path;
+                frame=0;
+                yield return StageStudy();
+                Object.Destroy(sheet);
+                sheet=null;
+                yield return null;
+            }
+        }
+
+        IEnumerator StageStudy()
+        {
+            var request = JsonUtility.FromJson<Request>(File.ReadAllText(Path.Combine(folder, "request.json")));
+            Assert.That(request.id, Is.EqualTo(Path.GetFileName(folder)));
+            Assert.That(request.cases.Length, Is.InRange(1,3));
             bool motion=request.scenario is "outlets" or "works" || request.cases[0].frames?.Length>0;
             sheet = new Texture2D(Width/2*(motion ? 3 : request.cases.Length), motion ? Height : Height/2,
                                   TextureFormat.RGB24,false);
