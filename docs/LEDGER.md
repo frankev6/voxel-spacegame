@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 14 | 0 | 1 | 144 | 1 | 278 | 13 |
+| M4 | 118 | 15 | 0 | 1 | 144 | 1 | 279 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -730,6 +730,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-041 | Sculpt Forge outside and within | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028, WLD-040 | yes | done | codex (gpt-6) | 2026-12-14 | 6c863ddf | Private day and night dives · 12 finds and exit |
 | WLD-042 | Carry the Forge modeling standard into future work | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038, WLD-041 | yes | done | codex (gpt-6) | 2026-12-14 | cd18721e | [Illustrated modeling standard](design/DESIGN-GUIDE.md#modeling-monsters-and-other-subjects) |
 | WLD-043 | Polish the Molter and its museum | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, WLD-040, WLD-042 | yes | done | codex (gpt-6) | 2026-12-14 | 871b1dde | [Native Molter views](design/wasteland/playground/README.md#wld-043--the-molter) |
+| WLD-044 | Angle-dependent light on the Molter | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-043 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Molter light |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |

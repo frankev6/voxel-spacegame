@@ -755,6 +755,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Take the Diver to stop four, follow the old shells and walk to the counter. Recognise the tilted head and presenting limb against the hollow behind them. Distinguish the stock from the body and read the path from both ends. Preserve all eight stops and the return route. Keep the moving gaze in the study and the static pose in the playground.
 - **Tests:** Compare road, counter and reverse views. Check the gaze, the other seven exports, Unity compile, focused tests, native market walk and ordinary launch.
 
+### WLD-044 — Angle-dependent light on the Molter
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-043
+- **Do:** Grow living bands of light into the Molter’s shell. Shift their colour with the viewer's direction. Preserve the sculpt, the readable eyes and the exchange at the counter.
+- **Files:** Shared study and preview, packed market, Unity material and proof, field guide, tests and handoff.
+- **Acceptance criteria:** Walk up to trader four and move from one side to the other. See the same markings change colour on the living plates. Returning to an angle restores the colour. The eyes, stock, dead shells and other stalls keep their own materials. Avoid timed cycling or tinting the scene.
+- **Tests:** Check material routing, preview an arc in both directions, compare the seven other meshes, run Unity compile, focused tests, packed audit, ordinary launch and the market walk with native views.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
