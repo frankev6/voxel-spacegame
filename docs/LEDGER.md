@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 122 | 14 | 0 | 1 | 132 | 1 | 270 | 14 |
+| M4 | 121 | 15 | 0 | 1 | 132 | 1 | 270 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -611,7 +611,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | done | codex (gpt-6) | 2026-12-14 | d6890903 | 18 warm saves. Median 47.05 ms for six frames, one upload. Both 24 fps clips checked. |
 | KIT-008 | Replay a real drive in the local renderer | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-007 | yes | done | codex (gpt-6) | 2026-12-14 | d2f36693 | 6ee9d3cf capture and local playback verified 170 ticks and 161 half steps including wheel loss and replacement. |
 | KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | done | codex (gpt-6) | 2026-12-14 | 65664817 | Keel and pack outlets. Split medium, cut, cold rebind, fade and mixer tested in Unity. |
-| KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | yes | todo |  |  |  |  |
+| KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Stamp a shared bridge, verify supports, pipe output, real collapse, reset. |
 | KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | no | todo |  |  |  |  |
 | KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | no | todo |  |  |  |  |
 | KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | no | todo |  |  |  |  |
