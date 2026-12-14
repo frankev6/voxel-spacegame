@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 118 | 15 | 0 | 1 | 138 | 1 | 273 | 13 |
+| M4 | 118 | 14 | 0 | 1 | 139 | 1 | 273 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -724,7 +724,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 64df8dc2 | [SPEC-82](specs/SPEC-82-authoring-tools.md) prioritised before content. KIT-001–003 ready. Documentation only. |
 | WLD-036 | Revise the illustrated mechanics review | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-030, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 8b738f33 | [Mechanics review](design/wasteland/field-guide/index.html), interactive relic and control studies, four merchant options and annotation continuity. |
 | WLD-037 | Distinct pilots and large alien shops | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-036 | yes | done | codex (gpt-6) | 2026-12-14 | 72ad550e | [Pilots](design/wasteland/field-guide/index.html#content) and [traders](design/wasteland/field-guide/index.html#market) for review. Jump jet and Switchyard in `9ef99e00`. |
-| WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Preserve the Diver and demo trader gaze in the review. |
+| WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | done | codex (gpt-6) | 2026-12-14 | 98fa112f | Four pilots, five new markets and four returning traders with interactive gaze. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1401,7 +1401,8 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | KIT-013 uses `--then` to share a frozen backdrop across trials in one guarded session. Fit and static yard accept up to three revisions apiece. Close the Editor before native trials. |
 | 526 | 2026-12-14 | SPEC-94, WLD-036 | Which post-MVP ideas remain in scope? | Inventory shortcuts, four self-managed relic slots, player or vehicle effects, three distinct traversal choices and a free-built home. | Owner | [Scope changes](POST-MVP.md) override earlier logistics, suits and upgrade tracks. Story, world and loop remain open. |
 | 527 | 2026-12-14 | SPEC-94, WLD-036 | Which merchant and characters should enter play? | Keep four [merchant options](design/wasteland/field-guide/index.html#market) and three silhouette studies available. | Owner | No variant selected. See 528 for the updated comparisons. |
-| 528 | 2026-12-14 | SPEC-25, SPEC-94, WLD-037 | How should the three characters differ? | Test the same crossing with different strengths on the ground, in flight and underwater. Show a seated pose for each. | Owner | Every character has a jetpack and can take a seat. Body shape is open. [Characters](design/wasteland/field-guide/index.html#content) and [shops](design/wasteland/field-guide/index.html#market) remain studies. |
+| 528 | 2026-12-14 | SPEC-25, SPEC-94, WLD-037 | How should the three characters differ? | Test the same crossing with different strengths on the ground, in flight and underwater. Show a seated pose for each. | Owner | Every character has a jetpack and can take a seat. Body shape is open. [Characters](design/wasteland/field-guide/index.html#content) and [shops](design/wasteland/field-guide/index.html#market) remain studies. See 529 for the Diver. |
+| 529 | 2026-12-14 | SPEC-25, SPEC-94, WLD-038 | Who stays in the review? | Keep the Diver as a fourth option alongside the three specialists. Retain all four merchants and build the five approved alien concepts. Show their gaze follow the player below. | Owner | [Pilot pairs](design/wasteland/field-guide/index.html#content) and [nine stalls](design/wasteland/field-guide/index.html#market) are studies. No production selection of the additions. |
 
 ## Measurements
 
@@ -1514,6 +1515,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-038 · Five alien markets
+
+**Local change** · `98fa112f` adds [the Inverted, the Tenant, the Many, the Appraiser and the Molter](design/wasteland/field-guide/index.html#market), preserves the four previous merchants, refines the three specialist studies and restores the [Diver](design/wasteland/field-guide/index.html#content). Each counter has 25 rendered positions and a separate wide view. See the [rebuild steps](08-tools.md#export-the-illustrated-guide). These are procedural Metal studies. Trading, free movement through the shops and the three extra pilots are outside this review. No Unity assets or gameplay changed.
+
+**Verification** · spec-required: 5, extra: 3. Reviewed four paired poses, all stalls and approaches, walk extremes and returns, narrow and desktop layouts, gallery and Shift-click targeting. Checked the registered review and offline version, all 225 positions, 22 stills, nine WebPs, three font files, same review identity and 21 unchanged resolved comments. Documentation and link checks passed. Also passed 51 modeling tests, helper and Metal checks, six review tests and a comparison of twelve existing suit configurations against `75661a42`. NumPy emitted matrix warnings from the shared mesh transform. All emitted vertices and triangles were finite at the centre and both extremes of every counter and on all four pilots. The existing twelve suit bakes matched exactly. Local logs under `Logs/kit/guide038-*.log`.
 
 ### 2026-12-14 — WLD-037 · Pilots and traders
 
