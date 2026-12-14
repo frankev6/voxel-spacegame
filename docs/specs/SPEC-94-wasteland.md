@@ -735,6 +735,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From the lake entrance drive, swim and approach a sleeping animal. Recognise the same silhouette as the jaws part. Swim in, see the seal from behind, read a clear passage into a living chamber, distinguish dead travellers and earlier meals in the folds, and recover all twelve finds across four distinct wrecks. Escape through the teeth. No new obstruction on the former route, duplicate rewards or dry change.
 - **Tests:** Compile and focused Unity checks, real Mac player with the long swim and normal dry proof. Inspect matched approach, waking, inner seal, throat, stomach and exit images, including at night. Keep reveal captures private.
 
+### WLD-042 — Carry the Forge modeling standard into future work
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-038, WLD-041
+- **Do:** Give authors and reviewers one visual standard for monsters and other models, grounded in Forge and the four newer alien merchants. Keep the approved lighting, playable grid and private reveal intact.
+- **Files:** Worker instructions, design guide, authoring and review guidance, handoff and ledger.
+- **Acceptance criteria:** Starting at the worker instructions or the modeling guide, find the reference images and working recipes. Use the criteria to catch a slab-built creature or an arbitrary platform inside an animal. Apply the same level of finish to a working part without obscuring its placement, wear or motion.
+- **Tests:** Check the reference paths, inspect the examples, sync the ledger and run documentation and whitespace checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
