@@ -1,4 +1,8 @@
-"""Drywake concept plates. Blender 5.2, no imported geometry, textures or fonts."""
+"""Drywake concept plates. Blender 5.2, no imported geometry, textures or fonts.
+
+If the shape you need is missing, make the tool for it. Write a local Python
+helper or call mesh() directly alongside the existing parts. See PREVIZ.md.
+"""
 import math
 import random
 import sys

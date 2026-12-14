@@ -184,7 +184,19 @@ On 14 December 2026 we tested the Metal path from [C++ Motion Guide](https://git
 
 These are small local trials. Count export each time geometry changes. A changed shader took 0.637 s on its first launch. Exclude executable compilation and authoring from both timing claims. Keep the scene source in Blender. A cached viewer could be useful for camera, pose, block layout and paint variants. The adapted pass used depth outlines, contact shading, one shadow map, grain and procedural sky. With unchanged settings the wider shot lost the arch shadow, atmospheric depth and glow. Continue using Blender and in-game comparisons to approve finishes.
 
-Before adopting a viewer, test repeated edits and whole-shot throughput against warm Blender and an in-engine preview. Reuse one geometry and surface description. Cache static mesh data on the device, instance repeated cells and stream transforms. Check frame consistency and visibility under multiple lighting states. Measure upload, GPU time, readback, encoding and delivery separately. The experimental shader is Metal only. The 3060 would need an equivalent D3D path and matched output checks. Keep camera scrubbing local and distribute independent expensive shots only if doing so improves measured completion time.
+### Editing the model
+
+Follow the [internal modeling spec](../ArtSource/Wasteland/PREVIZ.md). Keep authoring in Python. The first useful experiment is to reuse the unchanged parts of a shot. The current C++ renderer is optional and Mac-only.
+
+The WLD-030 follow-up measured a fresh process after a one-parameter edit, with three runs per route on the M5 Pro at 768 × 450. Both routes executed the same Blender Python recipe. One exported the evaluated triangles for the experimental Metal renderer. The other rendered with four Cycles samples on Metal and the original compositor.
+
+| Edited fixture | Blender + C++ median | Blender + Cycles median | What the comparison showed |
+|---|---:|---:|---|
+| Vellum wing reach | 1.471 s | 3.979 s | The membrane and ribs changed together. |
+| Kiln jaw opening | 2.492 s | 5.591 s | The daylight preview lost the red cave lighting. |
+| Plica fan height | 6.555 s | 6.186 s | Regenerating the landscape and exporting 4.5 million triangles erased the draw saving. |
+
+These times end when the PNG is ready. No authoring time, token counts or comparison of writing models in C++ versus Python was recorded. The private side-by-side review is `The cost of one edit.html` under the study folder above. Its measurements are in `Experiment/modeling-times.json`. The original companion and landscape recipes are on the local WLD-022 branch at `f8903817` under `ArtSource/Wasteland/exo/second/`. The [jaw study](../ArtSource/Wasteland/sounding/forge.py) is in this checkout.
 
 ## 6. Documentation
 

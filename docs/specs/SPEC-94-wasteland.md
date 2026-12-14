@@ -640,7 +640,7 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WLD-030
-- **Do:** Write a development-only preview spec for the person or agent authoring Drywake art. Compare Python and C++ for editing, token use and execution. Keep raw geometry and custom helpers available.
+- **Do:** Write a [development-only preview spec](../../ArtSource/Wasteland/PREVIZ.md) for the person or agent authoring Drywake art. Compare Python and C++ for editing, token use and execution. Keep raw geometry and custom helpers available.
 - **Files:** ArtSource/Wasteland documentation, tools guide, handoff and ledger.
 - **Acceptance criteria:** An author can find the existing drawing functions, extend them for an unusual shape, choose a preview path and tell whether the total work went down. Separate measured times from estimates. This task delivers the spec only.
 - **Tests:** Verify the example against source, cross-check the recorded timings, check links and run the documentation checks.

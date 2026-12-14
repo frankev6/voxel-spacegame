@@ -1,5 +1,11 @@
 # Drywake concept plates
 
+## Modeling a new idea
+
+**If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Use Blender directly when that helps. Keep the design you intended. Share a helper when it saves work on another model.
+
+Use [the modeling spec and short example](PREVIZ.md) for the proposed workflow. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](render.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
+
 ## Volume III
 
 Open the [kit comparison](../../docs/design/wasteland/r2/index.html#kits) to review the shared kit. In the current book, one placement cell is 25 cm. The 50 cm pack sockets are a separate measure. The generated plans describe rectangular clearances per part. The rendering adds surface detail, working gear, glass, braces and scenery. The interactive bench edits seven independent copies of those plans in memory. Both the first-person fitting and the four pack switches use fixed-angle Blender plates.
