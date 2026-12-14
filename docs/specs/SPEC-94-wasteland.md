@@ -616,6 +616,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** From L board Lantern, descend, eject and swim down the lamp trail. See a sleeping animal, hear it stir and watch the jaws slowly separate. A closed mouth blocks passage. Swim past the teeth into the throat and look back as the mouth seals. Never crush a swimmer or a vehicle at the lip. Reach the stomach under normal control, find earlier divers, take several different rewards, return through the throat, and re-enter without duplicating loot. Check the camera against the walls, session reset, recovery and retreat before entering.
 - **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac player and asset audit. Verify the continuous native route, dry regression and a visible inside-to-outside return.
 
+### WLD-029 — Expedition field guide and simpler boarding
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-028
+- **Do:** Cross-check the live game, future mechanics and proposed additions. Explain the repeat trip, open design choices and production lessons in an illustrated offline guide. Simplify dry movement and driver selection in the game and its specs.
+- **Files:** Drywake Diver, controls, route inputs, EditMode tests, live specs, guide, packaging tool, QA and handoff.
+- **Acceptance criteria:** One full-input dry pace between the old walk and sprint. No climb or extra lip assist. Keep normal stairs, jump, pack and wet thrust. Looking at a passenger on an empty vehicle selects its reachable nearby driver. Preserve distant and blocked cases. Show the same answer in the prompt. Distinguish playable mechanics, proposed designs, new hypotheses and Swarm measurements.
+- **Tests:** Guarded compile, focused EditMode, PlayMode boot, Mac player, asset audit, native drive, documentation check, offline browser and source coverage checks.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
@@ -628,6 +637,8 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 4 | How much assistance should the vehicles give? | Forgiving low-speed bike balance, progressive steering and a manual recovery action. Preserve real slips, wheel lift and failed jumps. Compare matched laps before adding more assistance. | Lead |
 | 5 | Which anatomy best fits Forge? | Resolved. Frank kept native block modeling and requested a sleeping giant with a traversable mouth. | Owner |
 | 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
+| 7 | What counts as nearby and what is the new dry pace? | Try 7.5 m/s. Prefer a driver within 2.25 m of the targeted seat and 4.3 m of the Diver's eye with a clear opening. | Lead |
+| 8 | How should we test the next trip and item shortcuts? | Compare an unprompted second departure after the same ferry recovery. Try shortcuts to reachable property. Keep both as proposals. | Owner |
 
 ## 11. References and final playtest
 
