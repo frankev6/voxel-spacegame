@@ -14,14 +14,23 @@ elif [[ ! -s Assets/Game/App/Drywake/Art.bytes ]] || grep -aq '^version https://
   echo "Missing Drywake Art.bytes. Restore the tracked library with git lfs pull."
   exit 1
 fi
+method=BuildMac
+stage=Stage
+if [[ "${1:-}" == "--walk" ]]; then
+  method=BuildWalk
+  stage=Walk
+  if pgrep -f -x "$PWD/Builds/Unity/Walk/Drywake.app/Contents/MacOS/Drywake( .*)?" >/dev/null; then
+    echo "Quit the walkaround player before rebuilding it."; exit 1
+  fi
+fi
 log="$OUT_DIR/build-drywake.log"
 "$(unity_editor)" -batchmode -nographics -quit -projectPath "$PROJECT_ROOT" -logFile "$log" \
-  -buildTarget OSXUniversal -executeMethod Game.Editor.Build.DrywakeBuild.BuildMac >/dev/null 2>&1 || {
+  -buildTarget OSXUniversal -executeMethod Game.Editor.Build.DrywakeBuild.$method >/dev/null 2>&1 || {
     grep -E '(error CS[0-9]+|[Ee]xception:|Shader error|Error building)' "$log" | head -25
     echo "Build failed. See $log"
     exit 1
   }
-test -f Builds/Unity/Stage/Drywake.app/Contents/Info.plist
+test -f "Builds/Unity/$stage/Drywake.app/Contents/Info.plist"
 test -s Logs/wld/packed-assets.txt
 # Unity may report a successful build with a missing Metal variant.
 if grep -q 'Shader error in ' "$log"; then
@@ -31,6 +40,10 @@ if grep -q 'Shader error in ' "$log"; then
 fi
 if grep -q 'Assets/Game/Audio/Sfx/repair_weld.wav' "$log"; then
   echo "Unexpected ship audio in Drywake. See $log"; exit 1
+fi
+if [[ "$stage" == Walk ]]; then
+  echo "Walkaround ready at $PWD/Builds/Unity/Walk/Drywake.app"
+  exit 0
 fi
 # Keep the last good player available until the replacement has built.
 if pgrep -f -x "$PWD/Builds/Unity/Drywake.app/Contents/MacOS/Drywake( .*)?" >/dev/null; then

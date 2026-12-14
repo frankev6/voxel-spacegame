@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Game.Editor.Art;
+using Game.App.Drywake;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -94,7 +94,7 @@ namespace Game.Tests.EditMode.App
             void Reject(byte[] bytes)
             {
                 using var input = new BinaryReader(new MemoryStream(bytes));
-                Assert.Throws<InvalidDataException>(() => DrywakeModelImporter.Read(input, "invalid", null));
+                Assert.Throws<InvalidDataException>(() => StudyReader.Read(input, "invalid", null));
             }
             Reject(Triangle(count: int.MaxValue));
             Reject(Triangle(lastIndex: 3));
@@ -103,6 +103,49 @@ namespace Game.Tests.EditMode.App
             Reject(Triangle(Layout.Replace("\"mesh\":\"\"", "\"mesh\":\"hull\"")));
             Reject(Triangle(Layout.Replace("[0,0,0,1]", "[0,0,0,0]")));
             Reject(Triangle(Layout.Replace("millimetres\":2", "millimetres\":1025")));
+        }
+
+        [Test]
+        public void Release_InactiveStudy_DestroysOwnedMeshAndLeavesMaterialIntact()
+        {
+            var surface = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/App/Drywake/Ochre.mat");
+            using var input = new BinaryReader(new MemoryStream(Triangle()));
+            var root = StudyReader.Read(input, "preview", surface);
+            var mesh = root.GetComponentInChildren<MeshFilter>().sharedMesh;
+            root.SetActive(false);
+            StudyReader.Release(root);
+            Assert.That(!root && !mesh && surface, Is.True);
+        }
+
+        [Test]
+        public void LiveWalk_GenericStudy_UsesCommandOrderRealSupportsAndLeavesPackedMarketOut()
+        {
+            string folder=Path.Combine("Logs",Path.GetRandomFileName());
+            Directory.CreateDirectory(folder);
+            var stage=new GameObject("walk test");
+            try
+            {
+                File.WriteAllLines(Path.Combine(folder,"lineup.txt"),new[]{"0 small","0 large"});
+                File.WriteAllBytes(Path.Combine(folder,"1.dwmodel"),Triangle(width:750));
+                File.WriteAllBytes(Path.Combine(folder,"2.dwmodel"),Triangle(width:2000));
+                using var valley=new Valley(DrywakeFittingTests.ReadDesigns());
+                using var walk=new LiveWalk(folder,stage.transform,null,valley);
+                float yaw=0,pitch=0;
+                Assert.That(stage.transform.childCount,Is.EqualTo(2));
+                Assert.That(walk.Visit(2,ref yaw,ref pitch) && valley.Sim.DiverGrounded);
+                var bounds=stage.transform.Find("large/body").GetComponent<MeshRenderer>().bounds;
+                Assert.That(bounds.size.x,Is.EqualTo(4).Within(.001f));
+                Assert.That(valley.Sim.Diver.Position.x,Is.EqualTo(bounds.center.x).Within(.001f));
+                Assert.That(valley.Rocks.Solid(bounds.center+Vector3.up*.1f));
+                Assert.That(valley.Rocks.Solid(MarketWalk.Stop(6).Origin+Vector3.up),Is.False);
+                Assert.That(walk.Visit(3,ref yaw,ref pitch),Is.False);
+                Assert.That(walk.Visit(1,ref yaw,ref pitch) && valley.Sim.DiverGrounded);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(stage);
+                Directory.Delete(folder,true);
+            }
         }
 
         // Supply both independent exports for the WLD-034 acceptance pass. No committed game asset is required.

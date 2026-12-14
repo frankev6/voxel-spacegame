@@ -14,7 +14,7 @@ namespace Game.App.Drywake
     {
         const float Cell = .5f;
         readonly VoxelBank stone, works;
-        readonly VoxelBank stalls = new VoxelBank(null,null,4);
+        VoxelBank stalls = new VoxelBank(null,null,4);
         internal readonly LastCrossing Crossing;
         readonly Sand ownedDunes;
         readonly CableWorks rigging;

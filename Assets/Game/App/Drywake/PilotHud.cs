@@ -7,6 +7,7 @@ namespace Game.App.Drywake
     {
         readonly Label rig, reading, fuel, notice, keys, menu, aim;
         readonly VisualElement root;
+        internal string OnFootHint="1–8   Market stalls     L   Lake     F   Seat     Tab   Bearings     Esc   Controls";
         bool hidden;
         MotorPool selected;
         uint boarded, revision;
@@ -128,7 +129,7 @@ namespace Game.App.Drywake
             }
             else if(!build && ride?.Design==GarageDesigns.Lantern) prompt="Head past the lamps    /    Q   Dive     E   Rise     F   Exit";
             else if(!build && s.OnFoot && (prompt.Length==0 || s.Tick<640) && !prompt.StartsWith("F    "))
-                prompt="1–8   Market stalls     L   Lake     F   Seat     Tab   Bearings     Esc   Controls";
+                prompt=OnFootHint;
             bool swallowed=Forge.Within(s.Diver.Position) && (s.Swimming || ride!=null && ride.Motion.Water.Wet);
             if(!build && swallowed)
             {

@@ -13,7 +13,7 @@ namespace Game.App.Drywake
         internal float Yaw => Origin.z < -280 ? 180 : 0;
         internal Vector3 Arrival => Origin + Vector3.forward*(Yaw == 180 ? Distance : -Distance);
 
-        MarketWalk(string name, float x, float z, float distance, float pitch, float height=0, float suit=.265f)
+        internal MarketWalk(string name, float x, float z, float distance, float pitch, float height=0, float suit=.265f)
         {
             Name=name;
             Origin=new Vector3(x,6+height,z);
@@ -66,10 +66,11 @@ namespace Game.App.Drywake
 
         // Static, unrendered blocking in the ordinary quarter-metre grid. Only
         // support the stairs, floors, counters and large masses for the walk.
-        internal static void BlockOut(VoxelBank bank)
+        internal static void BlockOut(VoxelBank bank, int mask = -1)
         {
             for (int i=1;i<=Count;i++)
             {
+                if ((mask & (1 << (i-1))) == 0) continue;
                 var stall=Stop(i);
                 var p=stall.Origin;
                 float front=stall.Yaw==180?1:-1;
@@ -131,10 +132,11 @@ namespace Game.App.Drywake
 
     internal sealed partial class DriveSimulation
     {
-        internal bool VisitMarket(int index)
+        internal bool VisitMarket(int index) => VisitMarket(index,MarketWalk.Stop(index));
+
+        internal bool VisitMarket(int index,MarketWalk stall,string hint="1–8   Stalls")
         {
             if (!OnFoot) return false;
-            var stall=MarketWalk.Stop(index);
             var top=stall.Arrival;
             top.y=8;
             if (!world.Floor(top,3,out var floor,out var ride) || ride!=null ||
@@ -144,7 +146,7 @@ namespace Game.App.Drywake
                 return false;
             }
             StandAt(floor.Point+Vector3.up*.02f,stall.Yaw);
-            Say(index+"   /   "+stall.Name+"     ·     1–8   Stalls     ·     R   Home");
+            Say(index+"   /   "+stall.Name+"     ·     "+hint+"     ·     R   Home");
             return true;
         }
     }

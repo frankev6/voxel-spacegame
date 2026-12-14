@@ -24,10 +24,13 @@ namespace Game.Editor.Build
         [MenuItem("Game/Drywake/Build Mac")]
         public static void BuildMac() => Build(BuildTarget.StandaloneOSX, "Builds/Unity/Stage/Drywake.app");
 
+        // The local file reader is compiled only into this authoring player and the Editor.
+        public static void BuildWalk() => Build(BuildTarget.StandaloneOSX, "Builds/Unity/Walk/Drywake.app",true);
+
         [MenuItem("Game/Drywake/Build Windows x64")]
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Unity/Windows/Drywake.exe");
 
-        static void Build(BuildTarget target, string path)
+        static void Build(BuildTarget target, string path, bool walk=false)
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
                 throw new InvalidOperationException($"Install {target} build support for this Editor in Unity Hub.");
@@ -43,7 +46,7 @@ namespace Game.Editor.Build
                 PlayerSettings.productName = "Drywake";
                 PlayerSettings.SetApplicationIdentifier(platform, "com.koalastudios.drywake.playtest");
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-                BuildScene(target, path);
+                BuildScene(target, path, walk);
             }
             finally
             {
@@ -53,13 +56,14 @@ namespace Game.Editor.Build
             }
         }
 
-        static void BuildScene(BuildTarget target, string path)
+        static void BuildScene(BuildTarget target, string path, bool walk)
         {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { Scene },
                 target = target,
                 locationPathName = Path.GetFullPath(path),
+                extraScriptingDefines = walk ? new[] { "DRYWAKE_WALK" } : Array.Empty<string>(),
                 options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)

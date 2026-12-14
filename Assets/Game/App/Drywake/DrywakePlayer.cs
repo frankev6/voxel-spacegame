@@ -34,6 +34,9 @@ namespace Game.App.Drywake
         Placement pending;
         bool first, building, paused;
         DrywakeProof proof;
+#if UNITY_EDITOR || DRYWAKE_WALK
+        LiveWalk walk;
+#endif
         LightStudy study;
         PlaygroundTour tour;
         ExpeditionView places;
@@ -72,14 +75,28 @@ namespace Game.App.Drywake
             eye.gameObject.AddComponent<AudioListener>();
             sky = new DayCycle(lightSource,eye,Dust);
             valley = new Valley(models.Plans,models,transform,Ochre);
-            MarketWalk.Place(market,transform);
+            string[] args=Environment.GetCommandLineArgs();
+            pitch=12;
+#if UNITY_EDITOR || DRYWAKE_WALK
+            int live=Array.IndexOf(args,"-drywakeWalk");
+            if (live>=0)
+            {
+                walk=new LiveWalk(args[live+1],transform,Ochre,valley);
+                Application.runInBackground=true;
+                if (!walk.Visit(1,ref yaw,ref pitch)) throw new InvalidOperationException("Walk entrance blocked.");
+            }
+            else
+#endif
+                MarketWalk.Place(market,transform);
             wardens = new WardenView(transform,eye.transform,models,Dust);
             places = new ExpeditionView(transform,eye.transform,Ochre,Dust);
             wires = new RoadWires(transform,Ochre);
             view = new RigView(valley,models,eye);
-            string[] args=Environment.GetCommandLineArgs();
             lake = new LakeView(transform,eye.transform,Ochre,Dust,view.Pack,models);
             hud = new PilotHud(GetComponent<UIDocument>());
+#if UNITY_EDITOR || DRYWAKE_WALK
+            if (walk!=null) hud.OnFootHint=walk.Shortcuts+"     V   View     H   Hide HUD     R   Home";
+#endif
             proof = DrywakeProof.Begin(Environment.GetCommandLineArgs());
             effects = new Slipstream(Dust,view.Pack,Ochre,eye.transform);
             study=LightStudy.Begin(Environment.GetCommandLineArgs());
@@ -101,7 +118,6 @@ namespace Game.App.Drywake
                 Array.IndexOf(args,"-drywakeGorge")>=0, Array.IndexOf(args,"-drywakeFlow")>=0);
             if (study!=null || tour!=null || inland!=null || (lakeStudy!=null && Array.IndexOf(args,"-drywakeLakeHud")<0)) hud.Toggle();
             keys = new PlaygroundActions();
-            pitch=12;
             if (!Capturing) motor = gameObject.AddComponent<MotorAudio>();
             ghost = new WorkshopGhost(models,transform);
             Lock(!Capturing);
@@ -118,6 +134,10 @@ namespace Game.App.Drywake
         void OnApplicationFocus(bool focus)
         {
             if (Application.isBatchMode || valley == null || Capturing) return;
+#if UNITY_EDITOR || DRYWAKE_WALK
+            // Keep the study visible when the author switches to the source editor.
+            if (!focus && walk!=null) { Lock(false); return; }
+#endif
             if (!focus) paused = true;
             Lock(focus && !paused);
         }
@@ -170,6 +190,10 @@ namespace Game.App.Drywake
         void Update()
         {
             if (!CaptureReady()) return;
+#if UNITY_EDITOR || DRYWAKE_WALK
+            walk?.Poll(yaw,pitch);
+            if (walk!=null && !Capturing && !Application.isFocused) return;
+#endif
             var sim=valley.Sim;
             if(lakeStudy!=null)
             {
@@ -259,10 +283,8 @@ namespace Game.App.Drywake
             if(sim.OnFoot && !building)
             {
                 int stop=keys.MarketKey;
-                if (stop>0 && sim.VisitMarket(stop))
+                if (stop>0 && Visit(stop))
                 {
-                    yaw=sim.Diver.Yaw;
-                    pitch=MarketWalk.Stop(stop).Pitch;
                     controls=default;
                     action=0;
                 }
@@ -330,6 +352,17 @@ namespace Game.App.Drywake
             Present(dt);
         }
 
+        bool Visit(int stop)
+        {
+#if UNITY_EDITOR || DRYWAKE_WALK
+            if (walk!=null) return walk.Visit(stop,ref yaw,ref pitch);
+#endif
+            if (!valley.Sim.VisitMarket(stop)) return false;
+            yaw=valley.Sim.Diver.Yaw;
+            pitch=MarketWalk.Stop(stop).Pitch;
+            return true;
+        }
+
         Ray Aim()=>new Ray(eye.transform.position,eye.transform.forward);
 
         Placement Present(float dt)
@@ -355,6 +388,9 @@ namespace Game.App.Drywake
 
         void OnDestroy()
         {
+#if UNITY_EDITOR || DRYWAKE_WALK
+            walk?.Dispose();
+#endif
             keys?.Dispose();
             lake?.Dispose();
             places?.Dispose();
