@@ -730,9 +730,9 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WLD-028, WLD-040
-- **Do:** Give the sleeping Forge and the swallowed route the anatomical modeling and surface definition of the new traders. Replace the rectangular jaw, repeated square tunnel ribs and uniform salvage shelves. Preserve the original creature, underwater mood, fixed simulation and discoverable way out.
+- **Do:** Give the sleeping Forge and the swallowed route the anatomical modeling and surface definition of the new traders. Replace the rectangular jaw, repeated square tunnel ribs and uniform salvage shelves. The belly holds animals, lost travellers and the belongings they swallowed with them. Tie remains to tissue and let swimmers pass under and around the wrecks. Remove every platform, including hidden supports. Preserve the original creature, underwater mood, fixed simulation and discoverable way out.
 - **Files:** Wasteland recipe, model and lake presentation, tests, tools guide, handoff and ledger.
-- **Acceptance criteria:** From the lake entrance drive, swim and approach a sleeping animal. Recognise the same silhouette as the jaws part. Swim in, see the seal from behind, read a clear passage into a living chamber, discover four distinct wrecks and recover all twelve finds. Escape through the teeth. No new obstruction on the former route, duplicate rewards or dry change.
+- **Acceptance criteria:** From the lake entrance drive, swim and approach a sleeping animal. Recognise the same silhouette as the jaws part. Swim in, see the seal from behind, read a clear passage into a living chamber, distinguish dead travellers and earlier meals in the folds, and recover all twelve finds across four distinct wrecks. Escape through the teeth. No new obstruction on the former route, duplicate rewards or dry change.
 - **Tests:** Compile and focused Unity checks, real Mac player with the long swim and normal dry proof. Inspect matched approach, waking, inner seal, throat, stomach and exit images, including at night. Keep reveal captures private.
 
 ## 10. Open questions

@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 141 | 1 | 276 | 14 |
+| M4 | 118 | 14 | 0 | 1 | 142 | 1 | 276 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -727,7 +727,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-038 | Diver, organic pilot studies and responsive traders | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-037 | yes | done | codex (gpt-6) | 2026-12-14 | 98fa112f | Four pilots, five new markets and four returning traders with interactive gaze. |
 | WLD-039 | Eight market stalls at player scale | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-038 | yes | done | codex (gpt-6) | 2026-12-14 | ce036881 | [Eight walkable market studies](design/wasteland/playground/README.md#wld-039--market-walk). |
 | WLD-040 | Live walkaround for authoring studies | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-039, KIT-013 | yes | done | codex (gpt-6) | 2026-12-14 | 27eca397 | [Live walk and timings](design/wasteland/playground/README.md#wld-040--live-model-changes). |
-| WLD-041 | Sculpt Forge outside and within | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028, WLD-040 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Forge modeling |
+| WLD-041 | Sculpt Forge outside and within | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-028, WLD-040 | yes | done | codex (gpt-6) | 2026-12-14 | 6c863ddf | Private day and night dives · 12 finds and exit |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1407,6 +1407,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 528 | 2026-12-14 | SPEC-25, SPEC-94, WLD-037 | How should the three characters differ? | Test the same crossing with different strengths on the ground, in flight and underwater. Show a seated pose for each. | Owner | Every character has a jetpack and can take a seat. Body shape is open. [Characters](design/wasteland/field-guide/index.html#content) and [shops](design/wasteland/field-guide/index.html#market) remain studies. See 529 for the Diver. |
 | 529 | 2026-12-14 | SPEC-25, SPEC-94, WLD-038 | Who stays in the review? | Keep the Diver as a fourth option alongside the three specialists. Retain all four merchants and build the five approved alien concepts. Show their gaze follow the player below. | Owner | [Pilot pairs](design/wasteland/field-guide/index.html#content) and [nine stalls](design/wasteland/field-guide/index.html#market) are studies. No production selection of the additions. See 530. |
 | 530 | 2026-12-14 | SPEC-94, WLD-039 | Which traders should enter the scale walk? | Retire the Many from the guide and source. Keep the four other new traders and four originals. Walk the same eight in Unity at the size implied by the illustrated Diver. | Owner | Supersedes 529 for the trader list. The [current review](design/wasteland/field-guide/index.html#market) retains gaze movement. The in-game stalls are static. |
+| 531 | 2026-12-14 | SPEC-94, WLD-041 | What belongs in Forge’s stomach? | Swallowed creatures, previous travellers, wreckage and loose belongings caught in digestive folds. No platforms. Match the finish of the latest four merchants inside and out. | Owner | Supersedes the salvage ledges and their hidden supports. The encounter stays in the solo Playground. |
 
 ## Measurements
 
@@ -1519,6 +1520,14 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-041 · Forge and the swallowed travellers
+
+**Local change** · `6c863ddf` brings the [articulated shell](../ArtSource/Wasteland/studies/forge_maw.py) into the normal lake, draws breathing folds around the simulation and replaces four platforms with swallowed expeditions. A compact core stops the swimmer at each wreck. The old supports are gone. Moved the rear rock buttress out of the last fold. The first staged player exposed a wrong model reference. The scene now uses the imported root's actual ID, and the Mac and Windows build method checks for both packed models.
+
+**Verification** · spec-required: 6, extra: 4. Guarded compile, 37 EditMode with the Bobbin fixtures (lake, Floodline, routes, market, import, conventions and assemblies), one PlayMode boot, Apple Silicon player, two full private dives and the dry proof passed. The extra checks passed across 52 Python tests, a byte-identical shell re-export, an audit of 2,521 packed paths and a comparison with the old route. Source and packed evidence in `Logs/forge041` includes `verified.xml`, `playFinal.xml`, `packed.log` and `packed-assets.txt`. The Mac M5 Pro build took 27.5 s. Unity reported 17.2 MB packed for Forge. No tuning passes or frame budget measurements.
+
+**Observed** · Day without HUD and night with HUD each passed `check-dive.py --swallow` at 1280 × 720. Both have 112 PNGs and 185 states with identical trajectories. Manually inspected approach, opening, reverse seal, folds, all wrecks, terminal recess and exit. Against WLD-028’s archived `maw28c` the maximum sampled swimmer displacement is 0.48 m with identical jaw and find states. The dry draft passed exchange, crossing, 1.70 s air and 190-cell cut. Inputs and camera turns were scripted from the slipway and yard. No new Windows, human navigation or hardware sound check. Keep inside images local.
 
 ### 2026-12-14 — WLD-040 · Live study walkaround
 
