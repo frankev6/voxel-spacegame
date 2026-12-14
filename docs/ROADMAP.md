@@ -10,7 +10,7 @@ Frank accepted the solo MVP’s visuals and existing mechanics on 12 December 20
 
 ## First priority · Authoring and iteration
 
-**Build [SPEC-82](specs/SPEC-82-authoring-tools.md) before adding new content.** The [first three claims](specs/SPEC-82-authoring-tools.md#9-tasks) can start together. The ledger tracks these internal tools separately from the proposed player features below.
+**Build [SPEC-82](specs/SPEC-82-authoring-tools.md) before adding new content.** [KIT-001–009](08-tools.md#disposable-unity-trials) are available. Continue with [KIT-010](specs/SPEC-82-authoring-tools.md#9-tasks). The ledger tracks these internal tools separately from the proposed player features below.
 
 | Order | What the next worker should be able to do |
 |---|---|

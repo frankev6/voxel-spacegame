@@ -4,7 +4,7 @@ Use [HANDOFF](HANDOFF.md) for current status, [the ledger](LEDGER.md) for claims
 
 ## Start or resume
 
-For the current [tooling priority](specs/SPEC-82-authoring-tools.md#2-scope), coordinate KIT-001 on Python and fixtures, KIT-002 on native staging and KIT-003 on independent measurement. Use the [task cards](specs/SPEC-82-authoring-tools.md#9-tasks) for ownership and the Editor channel below for all Unity work. Reserve the shared preview entry point for one writer.
+For the current [tooling priority](specs/SPEC-82-authoring-tools.md#2-scope), start KIT-010 with one owner for the site recipe, one for the disposable native fixture and one for the cut, emission and traversal checks. Use the [task cards](specs/SPEC-82-authoring-tools.md#9-tasks) for ownership and the Editor channel below for all Unity work. Reserve the shared preview entry point for one writer.
 
 The lead works alongside at least two active subagents. Frank selected two GPT-6.3 Astra agents for this work. Assign substantial, independent parts of the current request or distinct verification work. Refresh each assignment as the task changes. Report an actual staffing constraint immediately.
 

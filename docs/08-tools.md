@@ -169,9 +169,23 @@ Reuse the printed run folder with `tools/pv keel_wheel guard=-1,0 --inspect fit 
 
 For the native rigid-pose check run `tools/try bobbin --poses fold`. This sends six sampled transforms and one model into an isolated graphics trial, checks parent-relative pivots against the Python world positions and produces a chronological 3 × 2 sheet. It works for a single rigid study with a named motion. An ordinary `--unity` export still contains the rest hierarchy. A trial does not install a runtime animator. Stretched spans such as the Counterweight cables use the local motion preview.
 
+For local iteration run `tools/pv bobbin span=.64 --variant 2 --poses fold`. Inspect one frame with `--frame 3` or request a 24 fps clip with `--movie`. The [motion guide](../ArtSource/Wasteland/PREVIZ.md#move-a-rig) covers watch, raw transforms and spans. Ordinary saves publish a compact sheet. A comparative spin study on this Mac took about 47 ms per six-pose sheet across 18 warm saves. That excludes the time to write and review a change. The earlier six separate rebuilds produced six full images.
+
+### Replay a real suspension stroke
+
+Set `run` to the paired Keel trial folder above. Run `tools/pv keel_wheel --trace "$run/turn.json"` for the stock-height guard or `tools/pv keel_wheel guard=1 --trace "$run/turn-1.json" --frame 60` for a full view near peak compression. These commands verify hub, rim, guard, lip and rotation against the native markers including supplied half steps. The local study keeps the floor and contextual chassis still. Check ground contact in Unity. Change a control without recording again to exercise stale trace refusal. If the study or a source helper changes, repeat the native trial.
+
+### Test two outlets at the waterline
+
+Run `tools/try outlets lift=.25 --scene outlets`. The [study](../ArtSource/Wasteland/studies/outlets.py) moves the right jet and its socket together by 25 cm. The six frames show idle, ignition, full flame, split immersion, bubbles and the cut. The fixture prescribes the pose of the stand and sends real boost input. Only disposable presentation instances read the sockets. The game still owns forces and damage. The pack check uses both standard port positions and a real swim input.
+
+Inspect `outlets.json` for gain targets and fresh emissions. The exposed nozzle produces a flame while the submerged one emits bubbles. Cutting one leaves the other active. The replacement gets a new live ID and starts cold. Listen to `mix.wav` for ignition, immersion, the cut, restart, pack and mute. This file uses the native mixer on an idle audio source. It includes checks after the last picture.
+
+Only for timing, prefix the same trial with `DRYWAKE_TRIAL_FRAMES=1` and encode the resulting sequence under the guard with `swift tools/drywake-film.swift "$run" flow`. This records the first 150 simulation ticks at 20 fps as a silent 2.5-second clip. Keep the longer mixer check separate.
+
 ### Editing the model
 
-[The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.
+[The first two authoring passes](specs/SPEC-82-authoring-tools.md) are available. Site checks are phase 3. Use the [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) to account for authoring and inspection time.
 
 Start with the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for contacts and surface detail. Only inspect images when they inform a decision. Keep the 768 × 450 runner for smaller comparisons. For the playable game inspect Unity itself.
 

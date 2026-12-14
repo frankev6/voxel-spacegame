@@ -8,7 +8,7 @@
 - **Owner** is `name (model)`, e.g. `alex (claude-opus-5-5)` or `frank (human)`. Any task is `done` at its Definition of Done; systems get an in-depth review per milestone, logged as `system-review: name (model)` ([04-workflow §8](04-workflow.md), ADR-0019).
 - `tools/check-docs.py` fails if a spec task has no row, a status is invalid, or a `done` row has no commit hash.
 
-**Active game — Drywake.** Start with [the handoff](HANDOFF.md). The [solo MVP](specs/SPEC-94-wasteland.md) is accepted. **First priority** is [KIT-001–003](specs/SPEC-82-authoring-tools.md#9-tasks) for authoring and iteration. The [post-MVP implementation map](POST-MVP.md#implementation-map) covers proposed player work after the tools. Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
+**Active game — Drywake.** Start with [the handoff](HANDOFF.md). The [solo MVP](specs/SPEC-94-wasteland.md) is accepted. **Next tooling task** is [KIT-010](specs/SPEC-82-authoring-tools.md#9-tasks) after the [first two passes](08-tools.md#disposable-unity-trials). The [post-MVP implementation map](POST-MVP.md#implementation-map) covers proposed player work after the tools. Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
 
 ## Summary
 
@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 122 | 15 | 0 | 1 | 131 | 1 | 270 | 13 |
+| M4 | 122 | 14 | 0 | 1 | 132 | 1 | 270 | 14 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -610,8 +610,8 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | yes | done | codex (gpt-6) | 2026-12-14 | 26dca014 | 32 Python tests. Identical rest frames, both spans and six Unity poses. |
 | KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | done | codex (gpt-6) | 2026-12-14 | d6890903 | 18 warm saves. Median 47.05 ms for six frames, one upload. Both 24 fps clips checked. |
 | KIT-008 | Replay a real drive in the local renderer | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-007 | yes | done | codex (gpt-6) | 2026-12-14 | d2f36693 | 6ee9d3cf capture and local playback verified 170 ticks and 161 half steps including wheel loss and replacement. |
-| KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Bind air and water FX and audio through named sockets. |
-| KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | no | todo |  |  |  |  |
+| KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | yes | done | codex (gpt-6) | 2026-12-14 | 65664817 | Keel and pack outlets. Split medium, cut, cold rebind, fade and mixer tested in Unity. |
+| KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | yes | todo |  |  |  |  |
 | KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | no | todo |  |  |  |  |
 | KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | no | todo |  |  |  |  |
 | KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | no | todo |  |  |  |  |
@@ -1395,7 +1395,7 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Proposed in the field guide. |
 | 523 | 2026-12-14 | SPEC-82, WLD-035 | What goes ahead of new content? | Authoring and iteration tools. | Owner | Frank prioritised implementation of the tools on 14 December. Start KIT-001–003. |
 | 524 | 2026-12-14 | SPEC-82, KIT-001 | How much trial metadata ships? | None. Keep DWM1 and DW02 unchanged until a production contract has a consumer and an accepted decision. | Lead with RIG-001 | |
-| 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | |
+| 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | Batch up to three revisions. The initial runner requires a closed Editor. Revisit if import cost dominates. |
 
 ## Measurements
 
@@ -1508,6 +1508,18 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — KIT-006 through KIT-009 · Motion and outlets
+
+**Local work** · [Authoring tools](specs/SPEC-82-authoring-tools.md) phase 2. Rigid poses `26dca014`, Metal review `d6890903`, native trace `6ee9d3cf`, replay `d2f36693`, stale dependency checks `02eeb167`, outlet bindings and trial preflight `65664817`, recording verification `85981a74`. Use [the guide](08-tools.md#try-a-moving-assembly) from a fresh checkout. KIT-010 is next. Only disposable instances have the new bindings. No new playable content or changes to the stock library.
+
+**Verification** · spec-required: 4, extra: 5. Unity compile, 58 focused EditMode checks including reimport, two PlayMode checks covering stock boot and workshop refusal, 37 Python modeling tests and nine runner tests passed. Guarded helper, preview and motion checks passed. Audits caught an imported helper surviving a failed first save and preflight trusting default controls over the actual exported nodes. Regressions now cover both, partial captures, missing wheel loss and stale recordings. No runtime tuning passes.
+
+**Motion** · All six earlier rest views matched. Bobbin’s two spans ran in Unity, including six sampled rigid poses at 0.64 m in 15.18 s (`Logs/try/tmpy4gm01fd`). Stretching runs locally on Counterweight. Both short 24 fps encodes were checked. One motion upload took 1,470,304 geometry bytes and 1,152 transform bytes. [Measured comparison](../ArtSource/Wasteland/PREVIZ.md#repeat-the-authoring-comparison) found a 47.05 ms median for a compact sheet across 18 warm saves versus 316 ms for six individual rebuilds and full PNGs. Author and token savings remain unmeasured.
+
+**Drive** · Both stock-height and raised-guard traces in `Logs/try/tmpdnhffkly` agreed with Unity for 170 exact and 161 intermediate samples each. Wheel 13 was absent after tick 91 through 96, then 105 appeared. Fixed rig context can leave the tyre above the local floor. Use the native drive for actual contact. Latest paired trial with the stronger receipt checks took 20.20 s (`Logs/try/tmp_ffwh9tt`). The input, obstacle and strike were scripted.
+
+**Outlets** · Inspected the 50-frame, 20 fps Unity transition and heard the separate native mixer output in `Logs/try/tmp45pn_4oo`. A tilted test stand ran the actual boost command with the right socket raised 0.25 m. Jet target gain changed from 0.105 dry to 0.0705 mixed, 0.036 wet and 0.018 after the cut. The submerged port and pack each emitted seven bubbles per tested tick. A fresh owner replaced 64 with 156 and started at 0.068 pressure. After one muted second spool fell below 0.00012. The clip stops before the pack and mute checks. A second run at zero lift took 17.88 s and gave the same transitions. Mac graphics PlayMode and an offline audio buffer only. No Windows or player run for the tools.
 
 ### 2026-12-14 — KIT-001 through KIT-005 · Fit a study, drive it and repair it
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Next implementation priority** by Frank’s direction, 14 December 2026. WLD-034 is available. All KIT tasks below are planned. |
+| **Status** | **Phases 1 and 2 available** as of 14 December 2026. KIT-010 starts phase 3. These are internal tools. |
 | **Area code** | KIT |
 | **Module(s)** | ArtSource/Wasteland, tools, existing Game.Editor and test assemblies with the current Drywake runtime as the reference |
 | **Depends on specs** | [SPEC-94](SPEC-94-wasteland.md) through WLD-034 for the game, shared art and import. Retain [voxel](SPEC-10-voxel-data-model.md) and [physics](SPEC-12-voxel-physics.md) contracts. |
@@ -21,7 +21,7 @@ Measure success on the **next** wheel, elbow, leaking pipe or bridge. Build the 
 
 - [The current guide](../../ArtSource/Wasteland/PREVIZ.md) covers Python and NumPy, local Metal, watch, compact contact sheets, isolation, controls and GPU-free export. [WLD-034](SPEC-94-wasteland.md) transfers selected rigid geometry, pigments, material classes, local pivots, named sockets and parentage into Unity. Ordinary concept work needs neither Blender nor Swarm.
 - [The importer](../../Assets/Game/Editor/Art/DrywakeModelImporter.cs) reads a `DWM1` visual. The normal game loads the tracked `DW02` library. Neither file currently turns an artist’s hinge into motion or a guard into a removable fitting. A successful preview proves appearance from that camera.
-- The last three studies reached a temporary Play Mode setup. Recreating that harness, re-entering positions and finding mistakes after an Editor launch are the costs to remove. No assignment may depend on ignored files from that run.
+- `tools/try` now stages a fresh PlayMode test from a recipe. Keel and the Marsh tread use the same live fitting. Bobbin and the outlets exercise rigid motion and emission. Recreate all inputs from the checkout. A prior run folder is only needed to replay that specific run.
 
 ## 2. Scope
 
@@ -33,7 +33,7 @@ Measure success on the **next** wheel, elbow, leaking pipe or bridge. Build the 
 | **2 · Move and listen** · KIT-006–009 | Pose Bobbin’s limbs, replay an actual suspension stroke, then move an outlet through the waterline. | Motion agrees at sampled ticks. Effects and audio follow their owners through cuts, replacements and reset. |
 | **3 · Build and break** · KIT-010–013 | Walk under a bridge, drive over it, cut a support, find a second way up and restore the fixture. | Another worker can vary the site, find a deliberately broken route, fix it and reproduce the result on a clean checkout. |
 
-The first three claims can run independently from WLD-034. **KIT-001** owns the Python recipe and fixtures. **KIT-002** owns the Unity runner against plain DWM1. **KIT-003** records the manual baseline and comparison recipe before adopting either shortcut. The lead coordinates the one Editor channel. Integrate the first pass before expanding the motion library. §9 lists hard dependencies. Priority does not turn a timing goal into a gate.
+The initial claims ran from WLD-034. [The guide](../../ArtSource/Wasteland/PREVIZ.md#repeat-the-authoring-comparison) records the baseline. The lead coordinates the one Editor channel. §9 lists hard dependencies. Priority does not turn a timing goal into a gate.
 
 ### Keep it small
 
@@ -56,15 +56,14 @@ Use the existing `tools/pv` entry point for modeling and inspection. Add one `to
 
 ### 4.1 One wheel
 
-Proposed Python call shape. Reuse the existing wheel geometry. Keep the hub relative to the fitting centre. The slot in the disposable vehicle supplies the placement. An author should only need to state a dimension once.
+The [complete example](../../ArtSource/Wasteland/studies/keel_wheel.py) derives the frame from the Keel plan. Keep the hub relative to the fitting centre. The profile supplies the cell dimensions.
 
 ```python
-with part("tyre"):
+with slot(6, 4, -10), part("tyre"):
     wheel()
-    garage_fleet.wheel_trim()
-    socket("hub", (0, 0, 0))
-    fitting("keel_wheel", profile=6, cells=(2, 6, 6),
-            mount="hub", axle=(1, 0, 0), travel=(0, 0, 1))
+    garage.wheel_trim()
+    socket("hub")
+    fitting("keel_wheel", profile=6, mount="hub", axle=(1, 0, 0), travel=(0, 0, 1))
 ```
 
 The first fixture is Keel’s front-right type 6. Identify it by minimum `(4,0,4)` and profile. Compare the declared cells with `GarageDesigns.Size`, the hub with `Fitting.Center` at `(1.25,0.75,1.75)` m, travel with `SupportMount.Axis` and axle with the cross product of travel and forward. At turn zero the width is 0.50 m, radius 0.75 m, droop 0.33 m and maximum bump 0.236 m. The current wheel mesh spans about 0.544 m across its width. Its X bounds run from −232 to +312 mm. The outer hardware extends 62 mm beyond the reserved box while the inner edge stays 18 mm inside. Mirroring follows `GarageView.ModelScale`. Centring by bounds would displace the hub by 40 mm. Fail a 250 mm hub shift even if the mesh still looks centred.
@@ -149,7 +148,7 @@ Start with hinge, rotor and slide. Express compound cases as Python calls produc
 
 ### 5.5 One outlet for light, particles and sound
 
-The author places the socket once. A small role binding connects it to an existing presentation effect and its live signal. Today `TurbineTrail`, `GarageDesigns.Nozzle` and `LakeView.Jets` compute positions independently. A transform by itself would do nothing. Where required, extract a small internal pose resolver within the existing presentation owner. Use the stock calculation by default and pass trial poses only to disposable instances. Keep the force application point with simulation. Keep outlet-local pose, owning installation or cell, medium and gain separate. Change a socket in the recipe, then stage the moved outlet without editing an effect script.
+The author places the socket once. A small role binding connects it to an existing presentation effect and its live signal. The [outlet study](../../ArtSource/Wasteland/studies/outlets.py) supplies local poses to disposable `Slipstream`, `LakeView` and `MotorAudio` instances through `JetOutlets`. Stock game instances still use the original positions. A transform by itself would do nothing. Where required, extract a small internal pose resolver within the existing presentation owner. Use the stock calculation by default and pass trial poses only to disposable instances. Keep the force application point with simulation. Keep outlet-local pose, owning installation or cell, medium and gain separate. Change a socket in the recipe, then stage the moved outlet without editing an effect script.
 
 - On the main thread resolve the current world pose and exposure **per outlet**. Use the current thrust, immersion and contact state. Reuse `TurbineTrail`, `Slipstream`, `LakeView`, `MotorAudio` and the pack path. Test one dry and one submerged outlet on a tilted ride. Smooth ignition and shutdown visually. Leave the force response untouched. The dry plume starts blue and breaks into warm turbulent tips. The submerged outlet releases bubbles with residual drift. Do not paint fire below the surface.
 - Send bounded scalar targets to existing audio mixing. No lookups, scene transforms, allocation or one voice per particle on the audio thread. `MotorAudio` aggregates jet gain. Observe the owning contribution before mixing and the aggregate with a second outlet still active. Check the target and listen once for onset, attenuation, water transition, pause and mute. Record a short sample only when sound is the thing under review.
@@ -184,27 +183,31 @@ Return the first failed segment, world and local position, obstructing bank and 
 
 ## 6. Public API and worker commands
 
-No public game API changes. The following is the proposed internal interface. Keep command help, an example and the implementation together. Reuse the existing study-name and control parser. Avoid a flag until a real example needs it.
+No public game API changes. The [tools guide](../08-tools.md#disposable-unity-trials) documents the current internal interface. Keep command help, an example and the implementation together. Reuse the existing study-name and control parser. Avoid a flag until a real example needs it.
 
 **Available today** under the [normal guard](../08-tools.md#2-running-background-jobs) from the repository root.
 
 ```sh
 tools/pv bobbin --variant 2 --views 1 2 --unity Logs/bobbin.dwmodel
-```
-
-**Planned command examples** become available as the corresponding cards land.
-
-```sh
 tools/try bobbin --variant 2 --scene yard
 tools/try keel_wheel --vehicle keel --check
 tools/pv keel_wheel guard=1 --inspect fit
 tools/try keel_wheel guard=1 --vehicle keel
 tools/pv bobbin --variant 2 --poses fold
-tools/pv keel_wheel --trace Logs/try/example/turn.json
+tools/try bobbin --poses fold
+tools/pv keel_wheel guard=1 --trace "$run/turn.json"
+tools/try outlets lift=.25 --scene outlets
+```
+
+For the replay set `run` to the directory printed by the matching Keel trial. Each `tools/try` invocation guards its own Editor session. The graphics trial requires a closed Mac Editor. Use `--check` for CPU validation. A failed native case does not publish a successful result.
+
+**Planned for phase 3**
+
+```sh
 tools/try crossing --scene works --seed 17
 ```
 
-- Let the study supply sensible case defaults such as slot, framing and required control. A bare `tools/try marsh_wheel --vehicle keel` should suffice once a worker writes that study against the same profile. An unknown role should identify the missing game implementation. Offer visual-only inspection explicitly.
+- Let the study supply sensible case defaults such as slot, framing and required control. A bare `tools/try marsh_wheel --vehicle keel` exercises a second tread using the existing tyre profile. An unknown role should identify the missing game implementation. Offer visual-only inspection explicitly.
 - Reuse the existing watch and freshness checks. On save regenerate the affected local preview. Run Unity only on an explicit trial. Keep repeated edits and a short list of revisions in one native run. A plain geometry change should require no source change or player rebuild.
 - Print the subject, case and digest prefix, earliest issue with a value and source key, test count, elapsed times and one output path. A useful failure reads `keel_wheel / hub X 1.50 m, expected 1.25 m, +1 cell, Unity skipped`. Keep verbose data in the run directory. Return failure for invalid input, unmet expectations or incomplete required proof. A fixture expecting a specific refusal passes only on that refusal.
 - Promotion is deliberate. Keep recipes and small fixtures in source. Commit an approved model and its stable `.meta` only through the [current art path](../../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Preserve wrapper overrides. The trial description never becomes a game dependency. When RIG adopts an asset, derive the candidate definition from the same source, compare every field with the authoritative catalogue and bind the approved role. Custom logic remains in game code. Recheck the shipped path without the tooling installed.
@@ -389,7 +392,7 @@ Each card is one claim on a topic branch. Start with the smallest failing exampl
 |---|---|---|---|
 | 523 | What takes priority over new content? | **Resolved, 14 December.** Implement the authoring and iteration tools first. Keep the future game proposals separate. | Owner |
 | 524 | How much metadata should ship? | None of the trial data. Keep DWM1 and DW02 unchanged. Revisit only with an accepted production contract and a real consumer. | Lead with RIG-001 |
-| 525 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session first. Use the existing live path only when idle, compatible and verifiable. Measure before adding any further mechanism. | Lead with KIT-002 |
+| 525 | How far should warm Unity reuse go? | **Resolved for the trial.** Batch up to three revisions in a guarded graphics session. Refuse an open Editor. Revisit live reuse if measured startup cost warrants it. | Lead with KIT-002 |
 
 ## 11. References and playable evidence
 
@@ -401,4 +404,4 @@ Each card is one claim on a topic branch. Start with the smallest failing exampl
 | [Workshop tests](../../Assets/Game/Tests/EditMode/App/DrywakeWorkshopTests.cs) · [boot and input](../../Assets/Game/Tests/PlayMode/App/DrywakeBootTests.cs) · [route tests](../../Assets/Game/Tests/EditMode/App/DrywakeRouteTests.cs) | Native loss and refit, real action map, layered ground and repair. |
 | [Production boundary](SPEC-95-vehicle-construction.md) · [QA](../QA-PLAYGROUND.md) · [proof costs](../08-tools.md#preview-budgets) | Rules that stay with the game, evidence expectations and when to record motion. |
 
-After each pass leave the next worker a command they can run from checkout, the starting state, expected result and exact refusal to trigger. Link the revision, case and measured costs in the ledger. A useful result includes a limitation. Label local rendering, staged Play Mode and ordinary player evidence separately. No KIT implementation or new native run is claimed by this specification.
+After each pass leave the next worker a command they can run from checkout, the starting state, expected result and exact refusal to trigger. Link the revision, case and measured costs in the ledger. A useful result includes a limitation. Label local rendering, staged Play Mode and ordinary player evidence separately. See [the ledger](../LEDGER.md#log) for the first two passes. The crossing, pipe, route trials and fresh checkout handoff remain in phase 3.

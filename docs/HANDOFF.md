@@ -2,11 +2,13 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-035
+## Start after KIT-009
 
-**Implement the [authoring tools](specs/SPEC-82-authoring-tools.md) before new content.** This handoff adds the plan and ledger cards. Existing previews, exports, game and playable builds are unchanged. The proposed `tools/try` and motion flags are still to build.
+**[Authoring tools](specs/SPEC-82-authoring-tools.md) phases 1 and 2 are available.** Use the [modeling guide](../ArtSource/Wasteland/PREVIZ.md) for pose sheets and fitting studies and [native trials](08-tools.md#disposable-unity-trials) for actual contact, motion and outlets. The fixtures run in PlayMode. No new study has been installed as game content.
 
-Start [KIT-001–003](specs/SPEC-82-authoring-tools.md#9-tasks) in parallel. One worker defines the Keel wheel study, one makes the reusable Unity trial with existing Bobbin files, and one measures a matched manual change. The lead schedules Unity. The first integrated proof is a one-cell guard edit followed by a drive, loss and repair on the same Keel. Compare total authoring and inspection effort with the [baseline protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost).
+For a first edit, try `tools/try keel_wheel guard=-1,0 --vehicle keel --check`. The lowered lip intersects the tyre, the stock one clears the samples. Then close the Mac Editor and run `tools/try keel_wheel --vehicle keel` in the background. The command guards the Editor. Keep all C# frozen until it exits. Replay the printed run’s `turn.json` locally. A changed model or source must reject the old trace. See the [measurement limits](../ArtSource/Wasteland/PREVIZ.md#repeat-the-authoring-comparison) before claiming an authoring speedup.
+
+Next is [KIT-010](specs/SPEC-82-authoring-tools.md#9-tasks). Start with the real voxel crossing, two independent supports and the copper drip. Route checks and a fresh author handoff follow in phase 3. Player features remain under scope review.
 
 ## Working baseline from WLD-034
 
