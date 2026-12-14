@@ -672,6 +672,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** With Blender unavailable, preview and revise a trusted recipe, send its selected subject to Unity from source, and reimport an edit. Preserve local axes, scale, material IDs, grouping and sockets. Exclude staging scenery. Reject malformed data. Preserve existing Art.bytes and gameplay. Distinguish automated transfer from rigging, gameplay and asset approval.
 - **Tests:** Check native previews against previous shots, exercise controls and warm edits, run a real Unity import and refresh with the production mesh reader, validate error handling and existing art, run guarded compilation and documentation checks.
 
+### WLD-035 — Prioritize the authoring and iteration tools
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-034
+- **Do:** Specify functional authoring, Unity staging, moving parts, timed previews, effects, breakable sites and traversal checks. Put this internal work ahead of new content.
+- **Files:** Authoring specification, roadmap, coordination and tooling guides, spec index and ledger.
+- **Acceptance criteria:** A new worker can select and verify the first assignments with existing game fixtures. Separate current tools from proposals, define the handoff to gameplay owners and measure complete changes including inspection. Preserve the accepted player.
+- **Tests:** Validate specification and ledger consistency, dependency order, local links and the separate player scope. Check the diff.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
