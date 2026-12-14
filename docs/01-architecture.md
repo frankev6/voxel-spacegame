@@ -118,6 +118,7 @@ Rig and construction cells span 0.25 m. Stone and excavated sand use 0.5 m. A br
 
 | Area | Relevant reference |
 |---|---|
+| KIT | [SPEC-82 · Internal authoring tools and Unity trials](specs/SPEC-82-authoring-tools.md) · no change to runtime ownership |
 | WLD | [SPEC-94 · Ground game and acceptance](specs/SPEC-94-wasteland.md) |
 | CORE, INP, DATA, PERS | [Clock and identity](specs/SPEC-02-core-utilities.md), [input](specs/SPEC-03-input.md), [definitions](specs/SPEC-04-content-and-blocks.md), [storage](specs/SPEC-05-persistence.md) |
 | VOX, REN, PHY, DMG | [Grid](specs/SPEC-10-voxel-data-model.md), [rendering](specs/SPEC-11-voxel-rendering.md), [physics](specs/SPEC-12-voxel-physics.md), [damage](specs/SPEC-13-damage-destruction.md) |

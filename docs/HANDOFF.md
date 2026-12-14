@@ -2,7 +2,13 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-034
+## Start after WLD-035
+
+**Implement the [authoring tools](specs/SPEC-82-authoring-tools.md) before new content.** This handoff adds the plan and ledger cards. Existing previews, exports, game and playable builds are unchanged. The proposed `tools/try` and motion flags are still to build.
+
+Start [KIT-001–003](specs/SPEC-82-authoring-tools.md#9-tasks) in parallel. One worker defines the Keel wheel study, one makes the reusable Unity trial with existing Bobbin files, and one measures a matched manual change. The lead schedules Unity. The first integrated proof is a one-cell guard edit followed by a drive, loss and repair on the same Keel. Compare total authoring and inspection effort with the [baseline protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost).
+
+## Working baseline from WLD-034
 
 For new art start with [tools/pv](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Python with NumPy builds one set of surfaces for local Metal previews and [Unity transfer](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). No Blender or Swarm step on Mac. Use a short watch, inspect a compact sheet early and check contact and finish at full size. [The timings](08-tools.md#editing-the-model) separate generation from inspection.
 
@@ -53,11 +59,11 @@ Read [Beyond the playground](POST-MVP.md) and the [roadmap](ROADMAP.md) before s
 
 - Start in [Drywake.unity](../Assets/Game/Scenes/Drywake.unity) as the Diver above ten machines. Summit VI is the earlier Apple Silicon baseline for comparing the driving and patrol routes. Use the [controls](../README.md) and [native run record](design/wasteland/playground/README.md) for the actual evidence and reproduction details. Builds are local. A fresh checkout needs Git LFS and the [documented build](08-tools.md#4-build-and-prove-the-mac-player).
 - The single driver, session workshop, support-aware parking and recovery remain intact. Ballast, Kite and Splinter have working fittings. Drive outside, face open ground and tap T for a patrol. The encounter is optional. The three vehicle starts in the film are staged. There is no heist, save progression or multiplayer session.
-- [SPEC-94](specs/SPEC-94-wasteland.md) is the active scope. Read the [ledger](LEDGER.md) WLD rows and most recent log before claiming a task. Use the post-MVP guide for new work. Prior ship milestones do not select the next task.
+- [SPEC-94](specs/SPEC-94-wasteland.md) describes the playable baseline. Read the [ledger](LEDGER.md) KIT rows and most recent log before claiming a task. Follow the [roadmap](ROADMAP.md) for current priority. Prior ship milestones do not select the next task.
 
-## Next
+## Proposed game work after the tools
 
-Start RIG-001, DUO-001 and UXD-001 as coordinated design and fixture tasks. The first playable checkpoint is RIG-003, a driveable vehicle built from empty rails. Review actor and item identity before adding a second driver. Follow the [future field test](QA-EXPEDITION.md) as increments land.
+When play scope resumes, the proposed first design and fixture tasks are RIG-001, DUO-001 and UXD-001. The first playable checkpoint is RIG-003, a driveable vehicle built from empty rails. Review actor and item identity before adding a second driver. Follow the [future field test](QA-EXPEDITION.md) as increments land.
 
 ## Working agreement
 

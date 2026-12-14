@@ -8,13 +8,25 @@
 
 Frank accepted the solo MVP’s visuals and existing mechanics on 12 December 2026 after roughly one hour of play. Daniel’s reported hour of successful PC play closes the first Windows drive. Preserve the shipped experience. The inland sea’s three [named manual routes](QA-PLAYGROUND.md#inland-sea) retain separate review notes. Treat the existing comparisons as regression evidence.
 
+## First priority · Authoring and iteration
+
+**Build [SPEC-82](specs/SPEC-82-authoring-tools.md) before adding new content.** The [first three claims](specs/SPEC-82-authoring-tools.md#9-tasks) can start together. The ledger tracks these internal tools separately from the proposed player features below.
+
+| Order | What the next worker should be able to do |
+|---|---|
+| KIT-001–005 · Fit and try | Edit a Keel guard, inspect travel, run the changed wheel in Unity and check loss and repair without rebuilding a test scene. |
+| KIT-006–009 · Move and listen | Pose a rig, review six frames, replay a real drive and bind an outlet that responds to water and damage. |
+| KIT-010–013 · Build and break | Generate a small destructible crossing, find a blocked route and hand the same change to a second author. |
+
+Measure [time from brief to verified result](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost), commands, token use where available, retries and visual quality. A 2–3× improvement is a target. Keep the simple paths available regardless of the timing result.
+
 ## What the next expedition must prove
 
 A new driver can choose a destination by sight, bring an identifiable part back and name what changed because they fitted it. The strongest signal is a voluntary second departure. At checkpoint 3, try [one ferry, two sockets and two leads](specs/SPEC-35-progression.md#55-measure-pacing-and-freedom) before tuning a whole economy. Preserve this experiment as separate from the engineering route that tests both sockets.
 
 ## Proposed playable checkpoints
 
-Read down for the next thing to put in a player’s hands. This is an integration order. A worker can start any independent prerequisite after it becomes ready. Each card in §9 of its spec is one scoped assignment. Use the [ledger](LEDGER.md) for the actual dependencies and claim.
+When player work resumes, read down for the proposed integration order. Each card in §9 of its spec is one scoped assignment. Use the [ledger](LEDGER.md) for the actual dependencies and claim.
 
 | Checkpoint | Implement in this order within the track | Demonstrate before expanding |
 |---|---|---|

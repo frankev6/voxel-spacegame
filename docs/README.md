@@ -18,6 +18,8 @@ Read the numbered guides in order before implementation. The design, architectur
 
 ## Beyond the accepted MVP
 
+**Current priority** · [Authoring and iteration tools](specs/SPEC-82-authoring-tools.md). Start with [KIT-001–003](specs/SPEC-82-authoring-tools.md#9-tasks) before adding new content. The [current modeling workflow](../ArtSource/Wasteland/PREVIZ.md) remains available while these tools are built.
+
 Use [the implementation brief](POST-MVP.md) to choose among the thirteen proposed post-MVP specifications. [The roadmap](ROADMAP.md) gives the playable order. [The Expedition drive](QA-EXPEDITION.md) covers future combined tests. Keep the Playground manual checks for the current build.
 
 ## During implementation

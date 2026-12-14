@@ -149,6 +149,8 @@ The verifier retains twelve internal plates. `--stills yard flight driver` selec
 
 ### Editing the model
 
+[The next tooling work](specs/SPEC-82-authoring-tools.md) covers fit inspection, disposable Unity trials, motion, effects and site checks. Its [measurement protocol](specs/SPEC-82-authoring-tools.md#8-performance-and-authoring-cost) includes authoring and inspection time. The new commands in that plan remain proposals. Use the current workflow below.
+
 Start with the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for contacts and surface detail. Only inspect images when they inform a decision. Keep the 768 × 450 runner for smaller comparisons. For the playable game inspect Unity itself.
 
 WLD-034 ran the same six-edit sequence below on this Mac with `BLENDER` pointing at a nonexistent executable. The first view includes Python startup with a compiled Metal host. Warm medians cover a file save through matching 720p PNG and sheet. They exclude authoring, image inspection, Unity export and import.

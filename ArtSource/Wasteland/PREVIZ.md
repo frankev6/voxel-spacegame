@@ -2,6 +2,8 @@
 
 **WLD-034.** Write one Python recipe. Use [local previews](#short-feedback-loop) to choose the design and [transfer the selected parts to Unity](#send-a-subject-to-unity) from that same source. Blender is optional for older scenes and specialty lighting.
 
+[SPEC-82](../../docs/specs/SPEC-82-authoring-tools.md) is the next implementation priority. Its trial runner, fit checks and motion commands are planned. Use the working commands here until each card lands.
+
 ## What the author needs to see
 
 Keep this advice in the [drawing module](r2/shapes.py) and [local guide](README.md). The [runner](r2/run.py) repeats it in `--help`.

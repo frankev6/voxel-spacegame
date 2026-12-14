@@ -8,7 +8,7 @@
 - **Owner** is `name (model)`, e.g. `alex (claude-opus-5-5)` or `frank (human)`. Any task is `done` at its Definition of Done; systems get an in-depth review per milestone, logged as `system-review: name (model)` ([04-workflow §8](04-workflow.md), ADR-0019).
 - `tools/check-docs.py` fails if a spec task has no row, a status is invalid, or a `done` row has no commit hash.
 
-**Active game — Drywake.** Start with [the handoff](HANDOFF.md). The [solo MVP](specs/SPEC-94-wasteland.md) is accepted. Select new work through [the post-MVP implementation map](POST-MVP.md#implementation-map). Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
+**Active game — Drywake.** Start with [the handoff](HANDOFF.md). The [solo MVP](specs/SPEC-94-wasteland.md) is accepted. **First priority** is [KIT-001–003](specs/SPEC-82-authoring-tools.md#9-tasks) for authoring and iteration. The [post-MVP implementation map](POST-MVP.md#implementation-map) covers proposed player work after the tools. Counts also include historical ship work. An old Ready flag only measures dependencies and does not reopen that programme.
 
 ## Summary
 
@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 122 | 1 | 257 | 14 |
+| M4 | 131 | 15 | 0 | 1 | 122 | 1 | 270 | 16 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -602,6 +602,19 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | DEV-034 | The district map: teleport between playable places (ADR-0125) | [SPEC-70](specs/SPEC-70-devtools-harness.md) | M4 | frontier | DEV-028, HUD-016, EXT-009 | yes | done | claude (claude-opus-5-5) | 2026-12-01 | 7a3e0c7b | Daniel's request 2026-12-01; compile clean in the Editor; Daniel checked it: "works great, merge the changes to main" |
 | TST-010 | Owner-directed performance audit and comparative evidence | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-001 | yes | done | lead (gpt-6-astra) | 2026-11-06 | ef1e4d5c | Parallel audit and raw evidence in docs/performance/2026-11-audit.md; rendered capture valid, no FPS speedup claim |
 | TST-011 | Integrated gameplay FPS and end-to-end loading optimization | [SPEC-71](specs/SPEC-71-testing-perf-gates.md) | M4 | frontier | TST-010 | yes | in-progress | lead (gpt-6-astra) | 2026-11-06 |  | Owner correction: actual FPS/game load time; earlier subsystem wins insufficient |
+| KIT-001 | Declare a functional study against an existing profile | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | todo |  |  |  |  |
+| KIT-002 | Replace the throwaway Unity stage | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | WLD-034 | yes | todo |  |  |  |  |
+| KIT-003 | Record the cost of a real authoring change | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | WLD-034 | yes | todo |  |  |  |  |
+| KIT-004 | Inspect occupancy and motion before launching Unity | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-001 | no | todo |  |  |  |  |
+| KIT-005 | Close the loop on a stock Keel | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-002, KIT-004 | no | todo |  |  |  |  |
+| KIT-006 | Pose rigid parts from local pivots | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-005 | no | todo |  |  |  |  |
+| KIT-007 | Review six poses from one upload | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
+| KIT-008 | Replay a real drive in the local renderer | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-007 | no | todo |  |  |  |  |
+| KIT-009 | Bind effects and audio to named outlets | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-006 | no | todo |  |  |  |  |
+| KIT-010 | Cut through a site and remove its supported detail | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-008, KIT-009 | no | todo |  |  |  |  |
+| KIT-011 | Vary one landscape without disturbing its routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-010 | no | todo |  |  |  |  |
+| KIT-012 | Diagnose and traverse stacked routes | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | frontier | KIT-010 | no | todo |  |  |  |  |
+| KIT-013 | Hand the tools to another author | [SPEC-82](specs/SPEC-82-authoring-tools.md) | M4 | standard | KIT-003, KIT-011, KIT-012 | no | todo |  |  |  |  |
 | NET-001 | Spike setup, ADR and plan | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | — | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 68c80533 | spike worktree only |
 | NET-002 | Game.Net module, transport and sessions | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-001 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | transport, handshake, net commands, dev build; spike worktree only |
 | NET-003 | Role policy and the replica boot path | [SPEC-90](specs/SPEC-90-coop-prototype.md) | M4 | frontier | NET-002 | yes | done | lead (claude-opus-5-5) | 2026-10-15 | 02e53156 | RoleSystemPolicy + test, replica sandbox entry, KeepRunning pause; spike worktree only |
@@ -1380,6 +1393,9 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 520 | 2026-12-13 | SPEC-94, WLD-028 | How does the jaw release a swallowed player? | Return to the teeth from inside to trigger a release. | Lead | Resolved in 472ddb34. Wait near the inner lip. Preserve recovery and session finds. |
 | 521 | 2026-12-13 | SPEC-94, WLD-029 | What is a nearby driver and a single dry pace? | 2.25 m between seats within clear 4.3 m reach. Try 7.5 m/s. | Lead | Implemented in 152708ce. Check with a player. |
 | 522 | 2026-12-13 | SPEC-94, WLD-029 | What should shortcuts and the second trip prove? | Trial reachable-item shortcuts and watch an unprompted second departure after the ferry. | Owner | Proposed in the field guide. |
+| 523 | 2026-12-14 | SPEC-82, WLD-035 | What goes ahead of new content? | Authoring and iteration tools. | Owner | Frank prioritised implementation of the tools on 14 December. Start KIT-001–003. |
+| 524 | 2026-12-14 | SPEC-82, KIT-001 | How much trial metadata ships? | None. Keep DWM1 and DW02 unchanged until a production contract has a consumer and an accepted decision. | Lead with RIG-001 | |
+| 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | |
 
 ## Measurements
 
