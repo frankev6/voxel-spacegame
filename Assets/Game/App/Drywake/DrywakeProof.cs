@@ -9,7 +9,7 @@ namespace Game.App.Drywake
     internal sealed class DrywakeProof
     {
         readonly string folder;
-        readonly bool film, markets, molter;
+        readonly bool film, markets, molter, molterCheck;
         internal readonly int Width, Height, StepsPerFrame;
         int frame, state, seconds;
         bool exchange, crossed, secondLens, resetForRun;
@@ -22,6 +22,7 @@ namespace Game.App.Drywake
         {
             folder=path;
             molter=Array.IndexOf(args,"-drywakeMolter")>=0;
+            molterCheck=molter && Array.IndexOf(args,"-drywakeMolterCheck")>=0;
             markets=!molter && Array.IndexOf(args,"-drywakeMarkets")>=0;
             film=!molter && !markets && Array.IndexOf(args,"-drywakeFilm")>=0;
             bool draft=Array.IndexOf(args,"-drywakeDraft")>=0;
@@ -193,11 +194,20 @@ namespace Game.App.Drywake
                 return;
             }
             var at=sim.Diver.Position-stop.Origin;
-            if (shot==132)
+            int length=molterCheck?180:132;
+            if (shot==length)
             {
-                bool settled=sim.OnFoot && sim.DiverGrounded && Mathf.Abs(at.x)<1 && Mathf.Abs(at.z-15.4f)<1;
-                End(left && right && nearFrames>=75 && settled,
-                    $"Molter walk left={left} right={right} nearFrames={nearFrames} settled={settled}");
+                bool settled=sim.OnFoot && sim.DiverGrounded && Mathf.Abs(at.x)<1 && Mathf.Abs(at.z-16.95f)<1;
+                bool passed=left && right && nearFrames>=75 && settled;
+                if (!molterCheck || !passed)
+                {
+                    End(passed,$"Molter walk left={left} right={right} nearFrames={nearFrames} settled={settled}");
+                    return;
+                }
+            }
+            if (shot>=length)
+            {
+                MolterChecks(valley,stop,shot-length,ref yaw,ref pitch);
                 return;
             }
 
@@ -207,16 +217,16 @@ namespace Game.App.Drywake
             {
                 float t=(shot*StepsPerFrame+i)*DriveSimulation.TickDelta;
                 float x=6.2f*Mathf.Sin(2*Mathf.PI*Mathf.InverseLerp(2.6f,8,t));
-                var delta=new Vector3(x-at.x,0,15.4f-.032f*x*x-at.z);
+                var delta=new Vector3(x-at.x,0,16.95f-.032f*x*x-at.z);
                 var move=Quaternion.Euler(0,-yaw,0)*Vector3.ClampMagnitude(delta,1);
                 valley.Step(new DriveInput { Yaw=yaw, Steer=move.x, Throttle=move.z });
                 at=sim.Diver.Position-stop.Origin;
-                yaw=180+Mathf.Atan2(at.x+.45f,at.z-3.45f)*Mathf.Rad2Deg;
+                yaw=180+Mathf.Atan2(at.x+.84f,at.z-5.19f)*Mathf.Rad2Deg;
             }
-            float range=new Vector2(at.x+.45f,at.z-3.45f).magnitude;
-            pitch=-Mathf.Atan2(5.6f,range)*Mathf.Rad2Deg;
+            float range=new Vector2(at.x+.84f,at.z-5.19f).magnitude;
+            pitch=-Mathf.Atan2(6.33f,range)*Mathf.Rad2Deg;
             if (shot==0 && Mathf.Abs(at.z-24)>2) { End(false,"Molter approach short at "+at); return; }
-            if (sim.DiverGrounded && at.z>12 && at.z<17)
+            if (sim.DiverGrounded && at.z>12 && at.z<17.5f)
             {
                 nearFrames++;
                 left|=at.x>5;
@@ -226,6 +236,53 @@ namespace Game.App.Drywake
             File.AppendAllText(trace,FormattableString.Invariant(
                 $"{shot}\t{sim.Tick}\t{p.x:F3}\t{p.y:F3}\t{p.z:F3}\t{yaw:F2}\t{pitch:F2}\t{sim.DiverGrounded}\n"));
             Snap($"gaze{shot:D4}");
+        }
+
+        // Optional stills after the continuous film. Stage only the close start
+        // and the retreat. Six ticks per view stay within the rig's 0.1 s step.
+        void MolterChecks(Valley valley,MarketWalk stop,int step,ref float yaw,ref float pitch)
+        {
+            var sim=valley.Sim;
+            string checks=Path.Combine(folder,"checks");
+            string trace=Path.Combine(checks,"poses.tsv");
+            if (step==0)
+            {
+                Directory.CreateDirectory(checks);
+                File.WriteAllText(trace,"step\ttick\tx\ty\tz\tyaw\tpitch\tgrounded\tstaged\tstill\n");
+            }
+            if (step==119) { End(true,"Molter walk, idle, close crossing, flight and retreat"); return; }
+            bool stage=step==40 || step==105;
+            if (stage)
+            {
+                var start=new MarketWalk(stop.Name,stop.Origin.x+(step==40?9.75f:0),
+                    stop.Origin.z,step==40?11.6f:33,stop.Pitch);
+                if (!sim.VisitMarket(4,start)) { End(false,"Blocked Molter check "+step); return; }
+            }
+            var move=step>=50 && step<77 ? Quaternion.Euler(0,-yaw,0)*Vector3.left : Vector3.zero;
+            for (int i=0;i<6;i++)
+                valley.Step(new DriveInput { Yaw=yaw, Steer=move.x, Throttle=move.z,
+                    Jump=step>=87 && step<105, JumpEdge=step==87 && i==0 });
+
+            var p=sim.Diver.Position;
+            var at=p-stop.Origin;
+            var aim=new Vector3(-.84f,7.98f,5.19f)-at-Vector3.up*1.649f;
+            yaw=180+Mathf.Atan2(-aim.x,-aim.z)*Mathf.Rad2Deg;
+            pitch=-Mathf.Atan2(aim.y,new Vector2(aim.x,aim.z).magnitude)*Mathf.Rad2Deg;
+            bool grounded=sim.DiverGrounded;
+            var (still,reached)=step switch
+            {
+                13 or 26 or 39 => ("idle"+step,grounded && Mathf.Abs(at.x)<1),
+                49 => ("left",grounded && at.x>8 && at.z<13),
+                63 => ("close",grounded && Mathf.Abs(at.x)<2 && at.z<13),
+                86 => ("right",grounded && at.x< -8 && at.z<13),
+                104 => ("high",sim.Flying && at.y>10),
+                105 or 108 or 117 => ("retreat"+step,grounded && at.z>30),
+                _ => ("",true)
+            };
+            File.AppendAllText(trace,FormattableString.Invariant(
+                $"{step}\t{sim.Tick}\t{p.x:F3}\t{p.y:F3}\t{p.z:F3}\t{yaw:F2}\t{pitch:F2}\t{grounded}\t{stage}\t{still}\n"));
+            if (!reached || !sim.OnFoot) { End(false,"Missed Molter check "+step+" at "+at); return; }
+            if (still.Length>0) Snap(Path.Combine("checks",still));
         }
 
         void MarketRoute(Valley valley,ref float yaw,ref float pitch)

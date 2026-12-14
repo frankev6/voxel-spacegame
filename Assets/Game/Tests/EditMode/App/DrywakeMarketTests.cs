@@ -17,7 +17,7 @@ namespace Game.Tests.EditMode.App
                 var model=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/App/Drywake/Market.dwmodel");
                 var rig=MarketWalk.Place(model,stage.transform);
                 var shop=stage.transform.GetChild(0).Find("molter");
-                var face=shop.Find("face");
+                var face=shop.Find("mantle/face");
                 var pupil=face.Find("eye0/pupil0");
                 var start=pupil.localPosition;
                 var visitor=shop.position+new Vector3(0,1.64f,14);
@@ -50,12 +50,14 @@ namespace Game.Tests.EditMode.App
             var shop=Object.Instantiate(model.transform.Find("molter"));
             try
             {
-                var rig=new MolterRig(shop);
                 shop.localScale=Vector3.one*MarketWalk.Stop(4).Scale;
+                var rig=new MolterRig(shop);
                 var visitor=shop.position+new Vector3(0,1.62f,15);
-                var fan=shop.Find("face/fan0");
-                var edge=shop.Find("face/fan6");
-                var seed=shop.Find("offer/wrist/seed");
+                var fan=shop.Find("mantle/face/fan0");
+                var edge=shop.Find("mantle/face/fan6");
+                var shoulder=shop.Find("mantle/amberShoulder");
+                var seed=shoulder.Find("offer/wrist/seed");
+                var resting=shoulder.InverseTransformPoint(seed.position);
                 var petal=seed.Find("petal2");
                 var f=fan.localRotation;
                 var e=edge.localRotation;
@@ -73,7 +75,8 @@ namespace Game.Tests.EditMode.App
                 Assert.That(properties.GetFloat("_ShellWave"),Is.GreaterThan(0));
                 Assert.That(Quaternion.Angle(fan.localRotation,f),Is.GreaterThan(15));
                 Assert.That(Quaternion.Angle(edge.localRotation,e),Is.LessThan(10));
-                Assert.That(Vector3.Distance(at,seed.position),Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(resting,shoulder.InverseTransformPoint(seed.position)),
+                    Is.LessThan(.16f),"the arm should be within its resting swing");
                 Advance(208);
                 Assert.That(seed.position.y-at.y,Is.GreaterThan(1));
                 Assert.That(seed.position.z-at.z,Is.GreaterThan(1));
@@ -84,8 +87,48 @@ namespace Game.Tests.EditMode.App
                 Advance(210);
                 surface.GetPropertyBlock(properties);
                 Assert.That(properties.GetVector("_OpenSeed").w,Is.EqualTo(0));
-                Assert.That(Vector3.Distance(at,seed.position),Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(resting,shoulder.InverseTransformPoint(seed.position)),
+                    Is.LessThan(.16f),"the arm should be within its resting swing");
                 Assert.That(Quaternion.Angle(petal.localRotation,p),Is.LessThan(.1f));
+            }
+            finally { Object.DestroyImmediate(shop.gameObject); }
+        }
+
+        [Test]
+        public void Molter_BreathesWithoutACustomer_AndKeepsBothEndsOfTheSiphonAttached()
+        {
+            var model=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/App/Drywake/Market.dwmodel");
+            var shop=Object.Instantiate(model.transform.Find("molter"));
+            try
+            {
+                shop.localScale=Vector3.one*MarketWalk.Stop(4).Scale;
+                var rig=new MolterRig(shop);
+                var body=shop.Find("mantle");
+                var tap=body.Find("face/cord/tap");
+                var ferrule=body.Find("blueShoulder/blueElbow/blueWrist/ferrule");
+                var mask=body.Find("face");
+                var cast=mask.localPosition;
+                Transform[] parts={body,body.Find("rib2"),body.Find("gill3"),body.Find("amberShoulder"),
+                    body.Find("blueShoulder/blueElbow"),ferrule.parent,body.Find("sorter/hand"),
+                    mask.Find("feeler3"),mask.Find("lure0")};
+                var initial=System.Array.ConvertAll(parts,p=>p.localRotation);
+                var angles=new float[parts.Length];
+                float worstGap=0;
+                for (int i=0;i<810;i++)
+                {
+                    Vector3 target=i<210?new Vector3(0,1.6f,35):
+                        new Vector3(11*Mathf.Sin(i*.027f),7+7*Mathf.Cos(i*.021f),11.5f);
+                    rig.UpdatePose(target,DriveSimulation.TickDelta);
+                    worstGap=Mathf.Max(worstGap,Vector3.Distance(tap.position,ferrule.position));
+                    if (i<210)
+                        for (int j=0;j<parts.Length;j++)
+                            angles[j]=Mathf.Max(angles[j],Quaternion.Angle(initial[j],parts[j].localRotation));
+                    if (Mathf.Abs(mask.forward.x)>.27f && mask.localPosition.z<cast.z+.15f)
+                        Assert.Fail("The neck did not extend into the turn");
+                }
+                Assert.That(worstGap,Is.LessThan(.001f));
+                for (int i=0;i<parts.Length;i++) Assert.That(angles[i],Is.GreaterThan(1f),parts[i].name);
+                Assert.That(shop.position,Is.EqualTo(Vector3.zero));
             }
             finally { Object.DestroyImmediate(shop.gameObject); }
         }

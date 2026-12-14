@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -7,29 +8,67 @@ namespace Game.App.Drywake
     // state. Use the Diver's head for attention. Only the nacre follows the camera.
     internal sealed class MolterRig
     {
-        readonly Transform shop, face, arm, wrist, seed;
+        readonly Transform shop, mantle, throat, face, shoulder, arm, wrist, seed;
+        readonly Transform blueShoulder, elbow, palm, sorter, hand, cord, ferrule;
+        readonly Transform[] gills=new Transform[6], ribs=new Transform[5];
+        readonly Transform[] curls=new Transform[10], lures=new Transform[2];
+        readonly Quaternion[] roots=new Quaternion[10], stalks=new Quaternion[2];
+        readonly Vector3 maskBase, collarBase, cordSpan;
         readonly Transform[] eyes=new Transform[8], pupils=new Transform[8], fans=new Transform[8];
         readonly Transform[] petals=new Transform[6];
         readonly Vector3[] centres=new Vector3[8];
         readonly Quaternion[] hinges=new Quaternion[8], buds=new Quaternion[6];
         readonly MaterialPropertyBlock light=new MaterialPropertyBlock();
-        readonly MeshRenderer[] shell=new MeshRenderer[12];
+        readonly List<MeshRenderer> shell=new List<MeshRenderer>(32);
         Vector2 gaze, turn;
         double lastTick;
-        float age, interest, offerAge;
-        bool watching, offering, lit;
+        float age, interest, offerAge, clock;
+        bool watching, offering, lit, still=true;
 
         internal MolterRig(Transform root)
         {
             shop=root;
-            face=root.Find("face");
-            arm=root.Find("offer");
+            mantle=root.Find("mantle");
+            throat=mantle.Find("throat");
+            collarBase=throat.localPosition;
+            face=mantle.Find("face");
+            maskBase=face.localPosition;
+            shoulder=mantle.Find("amberShoulder");
+            arm=shoulder.Find("offer");
             wrist=arm.Find("wrist");
             seed=wrist.Find("seed");
-            shell[0]=shop.GetComponent<MeshRenderer>();
-            shell[1]=face.GetComponent<MeshRenderer>();
-            shell[2]=arm.GetComponent<MeshRenderer>();
-            shell[3]=wrist.GetComponent<MeshRenderer>();
+            blueShoulder=mantle.Find("blueShoulder");
+            elbow=blueShoulder.Find("blueElbow");
+            palm=elbow.Find("blueWrist");
+            sorter=mantle.Find("sorter");
+            hand=sorter.Find("hand");
+            ferrule=palm.Find("ferrule");
+            cord=face.Find("cord");
+            cordSpan=cord.Find("tap").localPosition;
+
+            void Surface(Transform joint) => shell.Add(joint.GetComponent<MeshRenderer>());
+            Surface(root);
+            Surface(face);
+            Surface(shoulder);
+            Surface(arm);
+            Surface(wrist);
+            Surface(blueShoulder);
+            Surface(elbow);
+            Surface(palm);
+            Surface(sorter);
+            Surface(hand);
+            for (int i=0;i<ribs.Length;i++) Surface(ribs[i]=mantle.Find("rib"+i));
+            for (int i=0;i<gills.Length;i++) Surface(gills[i]=mantle.Find("gill"+i));
+            for (int i=0;i<curls.Length;i++)
+            {
+                curls[i]=face.Find("feeler"+i);
+                roots[i]=curls[i].localRotation;
+            }
+            for (int i=0;i<lures.Length;i++)
+            {
+                lures[i]=face.Find("lure"+i);
+                stalks[i]=lures[i].localRotation;
+            }
             for (int i=0;i<eyes.Length;i++)
             {
                 eyes[i]=face.Find("eye"+i);
@@ -37,7 +76,7 @@ namespace Game.App.Drywake
                 centres[i]=pupils[i].localPosition;
                 fans[i]=face.Find("fan"+i);
                 hinges[i]=fans[i].localRotation;
-                shell[i+4]=fans[i].GetComponent<MeshRenderer>();
+                Surface(fans[i]);
             }
             for (int i=0;i<petals.Length;i++)
             {
@@ -75,19 +114,24 @@ namespace Game.App.Drywake
         {
             Vector3 fromShop=visitor-shop.position;
             float range=fromShop.sqrMagnitude;
-            if (!watching && interest==0 && range>24*24) return;
+            // Respiration continues before he notices us and after we leave.
+            // Ease to the cast pose well before culling distant animation.
+            float wake=1-Ramp(48*48,72*72,range);
+            if (wake==0 && !watching && interest==0 && still) return;
+            still=wake==0;
+            clock+=dt;
             // The exit radius is wider so standing on the threshold cannot
             // restart the greeting. Finish settling before another entrance.
-            var d=shop.InverseTransformDirection(visitor-face.position);
+            var centre=shop.TransformPoint(mantle.localPosition+maskBase);
+            var d=shop.InverseTransformDirection(visitor-centre);
             if (watching && (range>29*29 || d.z<-.5f)) watching=false;
-            if (!watching && interest==0)
+            if (!watching && interest==0 && d.z>=1 && range<=24*24)
             {
-                if (d.z<1 || range>24*24) return;
                 watching=true;
                 age=offerAge=0;
                 offering=false;
             }
-            age+=dt;
+            if (watching || interest>0) age+=dt;
             interest=MoveTowards(interest,watching?1:0,dt*(watching?3.5f:1.6f));
             float yaw=Atan2(d.x,Max(1,d.z))*Rad2Deg;
             // The cast already bows about 20 degrees towards a standing customer.
@@ -100,7 +144,7 @@ namespace Game.App.Drywake
                 offering=true;
                 offerAge=0;
             }
-            if (offering)
+            if (offering && interest>0)
             {
                 offerAge+=dt;
                 if (offerAge>=12) offering=false;
@@ -110,12 +154,32 @@ namespace Game.App.Drywake
             float listen=Ramp(.4f,1.2f,age)-Ramp(1.45f,2.5f,age);
             float lift=Ramp(.22f,1.27f,offerAge)-Ramp(3.73f,5.05f,offerAge);
             float bloom=Ramp(1.18f,1.83f,offerAge)-Ramp(3.45f,4.16f,offerAge);
-            float breath=Sin(2.55f*age);
-            face.localRotation=Quaternion.Euler(interest*new Vector3(
-                .51f*turn.y+8*nod-4*listen+1.25f*breath,
-                .48f*turn.x,7*listen-.105f*turn.x-3*lift));
+            float breath=Sin(1.69f*clock+.19f*Sin(.81f*clock));
+            float lean=turn.x*interest;
+            float search=Sin(1.12f*clock);
+            float sway=wake*(.94f*search+.43f*Sin(2.23f*clock));
+            // The heavy trunk follows first. Nothing in the shop inherits it.
+            mantle.localRotation=Quaternion.Euler(1.42f*breath*wake,.074f*lean+.62f*sway,
+                -.63f*sway-.74f*lift*interest);
+            Breathe(wake,lean);
 
-            float x=Clamp((gaze.x-.36f*turn.x)/29,-1,1);
+            // A rotating mask alone drove the far temple into the shell.
+            // Extend the neck under the trailing edge and let the eyes finish
+            // the look. Use the same rest pose every frame, including on exit.
+            float tilt=Clamp(.34f*turn.y+6*nod-3*listen+1.2f*breath,-13,13)*interest;
+            float swivel=.355f*lean;
+            float roll=Clamp(6*listen-.074f*turn.x-2.5f*lift,-6,6)*interest;
+            float extension=.015f*Abs(swivel)+.01f*Abs(tilt);
+            var reachHead=new Vector3(.003f*lean,.046f*breath*wake+.054f*interest*listen,
+                extension+.041f*wake*(1+Sin(1.69f*clock-.43f)));
+            face.localPosition=maskBase+reachHead;
+            face.localRotation=Quaternion.Euler(tilt,swivel,roll);
+            throat.localPosition=collarBase+reachHead*.4f;
+            throat.localRotation=Quaternion.Euler(.32f*tilt,.29f*swivel,.4f*roll);
+            throat.localScale=new Vector3(1,1,1+.48f*extension);
+            Feelers(wake,tilt,swivel);
+
+            float x=Clamp((gaze.x-.31f*turn.x)/29,-1,1);
             float y=Clamp((gaze.y-.36f*turn.y)/23,-1,1);
             for (int i=0;i<eyes.Length;i++)
             {
@@ -125,7 +189,7 @@ namespace Game.App.Drywake
                 float t=age-.105f*pair;
                 float flare=Ramp(.14f,.56f,t)-Ramp(.66f,1.54f,t);
                 float tuck=Ramp(0,.14f,t)-Ramp(.14f,.38f,t);
-                float tip=interest*(flare*22-tuck*8+5*bloom+2*Sin(t*2.55f));
+                float tip=interest*(flare*22-tuck*6+5*bloom)+wake*3*Sin(clock*1.69f-.34f*pair);
                 fans[i].localRotation=hinges[i]*Quaternion.Euler(tip*.72f,0,-side*tip*.65f);
 
                 // Pupils run ahead of the heavier mask and settle within the
@@ -133,14 +197,18 @@ namespace Game.App.Drywake
                 var rest=centres[i];
                 pupils[i].localPosition=rest+rest.z*interest*new Vector3(.54f*x,-.23f*y,-.024f*x*x);
                 float blink=Max(0,1-Abs(Repeat(t+.82f,4.76f)-1.14f)/.135f);
-                eyes[i].localScale=new Vector3(1,1-.91f*interest*SmoothStep(0,1,blink),1);
+                float resting=Max(0,1-Abs(Repeat(clock-.085f*pair,6.82f)-5.8f)/.17f);
+                blink=Lerp(resting,blink,interest);
+                eyes[i].localScale=new Vector3(1,1-.91f*wake*SmoothStep(0,1,blink),1);
             }
             // A short draw back precedes the reach. Counter-rotate at the
             // wrist so the brass lock hangs down as the seed unfurls.
             float wind=Ramp(0,.22f,offerAge)-Ramp(.22f,.53f,offerAge);
             float reach=interest*(lift-.108f*wind);
-            arm.localRotation=Quaternion.Euler(-5*reach,(15+turn.x*.11f)*reach,-28*reach);
-            wrist.localRotation=Quaternion.Euler(10*reach,9*reach,20*reach);
+            shoulder.localRotation=Quaternion.Euler(1.8f*breath*wake,2*sway+4*reach,-1.4f*sway+2*reach);
+            arm.localRotation=Quaternion.Euler(-5*reach,(13+turn.x*.11f)*reach+2.1f*sway,
+                -29*reach+2.5f*wake*Sin(1.69f*clock-.49f));
+            wrist.localRotation=Quaternion.Euler(10*reach+3*sway,9*reach,20*reach-3*sway);
             seed.localRotation=Quaternion.Euler(-7*reach,interest*(73*bloom+9*lift*breath),8*reach);
             for (int i=0;i<petals.Length;i++)
             {
@@ -148,9 +216,74 @@ namespace Game.App.Drywake
                 float open=Ramp(1.07f,1.57f,t)-Ramp(3.32f,3.93f,t);
                 petals[i].localRotation=buds[i]*Quaternion.Euler(-interest*open*(43+5*Sin(5*t)),0,0);
             }
+            TendSeeds(wake,sway,breath);
             float wave=age<2.1f && watching ? age*2.58f : 0;
             SetLight(wave,interest*bloom*(.91f+.09f*Sin(9*offerAge)));
             if (interest==0) gaze=turn=Vector2.zero;
+        }
+
+        void Breathe(float wake,float lean)
+        {
+            // A breath propagates from the lower ribs to the small gills.
+            // Fold the high edges under the mask as it turns to that side.
+            float tuck=Max(0,lean)/42;
+            for (int i=0;i<ribs.Length;i++)
+            {
+                float swing=wake*(1.6f+2.4f*Sin(1.69f*clock-.41f*i));
+                ribs[i].localRotation=Quaternion.Euler(-.62f*swing,.84f*swing-1.4f*tuck*i,-.35f*swing);
+            }
+            for (int i=0;i<gills.Length;i++)
+            {
+                float beat=1.69f*clock-.38f*i-1.11f;
+                float flare=wake*(2+3.9f*Sin(beat)+1.17f*Sin(beat*2));
+                gills[i].localRotation=Quaternion.Euler(.32f*flare,flare-1.4f*i*tuck,-.58f*flare);
+            }
+        }
+
+        void Feelers(float wake,float tilt,float swivel)
+        {
+            // The long coral tips lag the turn. Their roots stay in the chin.
+            float trail=interest*(gaze.x-turn.x);
+            for (int i=0;i<curls.Length;i++)
+            {
+                float side=i%2==0?-1:1;
+                float phase=2.13f*clock-i*.51f;
+                float sweep=6.8f*Sin(phase)+2.4f*Sin(.56f*phase+side);
+                curls[i].localRotation=roots[i]*Quaternion.Euler(
+                    -.42f*tilt+wake*(sweep*.54f-5),-.5f*swivel,
+                    side*wake*sweep-.33f*trail);
+            }
+            for (int i=0;i<lures.Length;i++)
+            {
+                float tick=clock*2.41f+i*1.55f;
+                lures[i].localRotation=stalks[i]*Quaternion.Euler(
+                    -.46f*tilt+wake*(5*Cos(tick)-4),-.54f*swivel,
+                    9*wake*Sin(tick)-.41f*trail);
+            }
+        }
+
+        void TendSeeds(float wake,float sway,float breath)
+        {
+            // While the presenting arm settles, the other wrist rolls the
+            // blue seed forward. The little hand feels along the counter.
+            float inspect=interest*(Ramp(5.08f,6.09f,offerAge)-Ramp(7.1f,8.44f,offerAge));
+            float shift=Sin(1.63f*clock+.67f)*wake;
+            blueShoulder.localRotation=Quaternion.Euler(-1.4f*shift,-1.9f*sway+2*inspect,1.58f*shift);
+            elbow.localRotation=Quaternion.Euler(3*shift,-2.8f*sway-9*inspect,
+                2.16f*wake*breath+2*inspect);
+            palm.localRotation=Quaternion.Euler(-9*inspect+4*sway,3*shift-13*inspect,
+                -10*inspect+5*wake*Sin(2.17f*clock));
+            float check=Repeat(clock,5.31f);
+            float tap=wake*(Ramp(1.37f,1.83f,check)-Ramp(2.32f,3.01f,check));
+            sorter.localRotation=Quaternion.Euler(3*shift,2.77f*sway,3*shift+4*tap);
+            hand.localRotation=Quaternion.Euler(-7*tap-4*sway,5*shift+15*tap,
+                -17*tap-4.5f*wake*Sin(2.81f*clock));
+
+            // Both ends move. Rotate and stretch the curved hose between its
+            // sockets rather than leaving either fitting behind as the head lifts.
+            var span=face.InverseTransformPoint(ferrule.position)-cord.localPosition;
+            cord.localRotation=Quaternion.FromToRotation(cordSpan,span);
+            cord.localScale=Vector3.one*(span.magnitude/cordSpan.magnitude);
         }
     }
 }

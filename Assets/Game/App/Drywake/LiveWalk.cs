@@ -92,7 +92,7 @@ namespace Game.App.Drywake
                     if (slot.Preset==4)
                     {
                         var shop=root.transform.GetChild(0);
-                        slot.Molter=shop.Find("face")?new MolterRig(shop):null;
+                        slot.Molter=shop.Find("mantle/face")?new MolterRig(shop):null;
                     }
                 }
                 else

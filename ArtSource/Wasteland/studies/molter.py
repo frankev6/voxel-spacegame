@@ -2,7 +2,7 @@
 from math import sin, cos, pi
 from random import Random
 from contextlib import nullcontext
-from studio import V, at, part, mesh, beam, box, rod, brass, light, steel, iron, paint, trim
+from studio import V, at, part, socket, mesh, beam, box, rod, brass, light, steel, iron, paint, trim
 from pilots import stroke, oval, lock
 import merchant
 
@@ -175,9 +175,11 @@ def mask(light=None):
         for s in BOTH:
             for j in range(5):
                 x=.279+.209*j
-                h=.843+.177*sin(j*2.29)+.148*s
-                reach=.22+.173*j
-                with at((s*x,-.032+.049*j,-.334+.054*j)):
+                h=.807+.145*sin(j*2.29)+.067*s
+                reach=.225+.154*j
+                # The long fringe on the ribbed cheek curls out past its gills.
+                curl=(0,0,-6,-24,-27)[j] if s>0 else 0
+                with at((s*x,-.032+.049*j,-.334+.054*j),(curl*pi/180,0,0)), part(f'feeler{2*j+int(s>0)}'):
                     stroke([(0,.234,.41,.164),(.033*s,-.075,.014,.148),
                             (s*reach*.6,-.209,-.464*h,.106),(s*reach,-.17,-.838*h,.058),
                             (s*(reach-.261),-.077,-h,.008)],WINE,n=14,samples=5,
@@ -185,13 +187,14 @@ def mask(light=None):
                     stroke([(s*.059,-.195,-.03,.011),(s*reach*.6,-.313,-.464*h,.024),
                             (s*reach,-.224,-.838*h,.013),(s*(reach-.261),-.084,-h,.003)],
                            FLESH,n=7,samples=3,bands=((1.333,BONE),))
-            for k in range(3):
-                with at((s*(1.18+.084*k),.093,-.153+.062*k)):
-                    tip=(s*(.148+.235*k),-.434,-.991+.145*k)
-                    stroke([(0,.26,.26,.043),(s*.43,-.091,.02,.067),
-                            (s*(.632+.149*k),-.29,-.446+.117*k,.032),
-                            (*tip,.01)],WINE,n=10,samples=5,bands=((1,RASPBERRY),(1.6,FLESH),(2.4,BONE)))
-                    oval(tip,(.039,.033,.059),GLINT,n=10)
+            with at((s*1.27,.093,-.04),(-17*pi/180 if s>0 else 0,0,0)), part(f'lure{int(s>0)}'):
+                for k in range(3):
+                    with at((s*(-.09+.084*k),0,-.083+.062*k)):
+                        tip=(s*(.148+.235*k),-.434,-.853+.126*k)
+                        stroke([(0,.26,.26,.043),(s*.43,-.091,.02,.067),
+                                (s*(.632+.149*k),-.29,-.446+.117*k,.032),
+                                (*tip,.01)],WINE,n=10,samples=5,bands=((1,RASPBERRY),(1.6,FLESH),(2.4,BONE)))
+                        oval(tip,(.039,.033,.059),GLINT,n=10)
 
 
 def living_relic(p,w,col=EMBER,growth=.68,opens=False):
@@ -268,42 +271,41 @@ def feeder(knots,size,light=None,start=0,end=None):
 
 
 def molter(light=None):
+    # The plinth, stock and previous shells are separate from the living animal.
+    with part('mantle',(1.46,.42,.19)):
+        carapace(light)
+        # Layered throat between the mantle and the mobile mask. The broad rear
+        # flanges stay embedded when the throat telescopes towards a visitor.
+        with part('throat',(-.15,-.51,2.22)):
+            stroke([(.19,.093,2.41,.77,.74),(-.12,-.581,2.265,.847,.724),
+                    (-.194,-1.21,2.179,.66,.478),(-.26,-1.689,2.109,.514,.386)],
+                   MID,(1,0,0),n=26,samples=5,bands=((1.12,TIDE),(1.51,VIOLET),(2.61,DARK)))
+            for j in range(5):
+                with at((-.184-.016*j,-.727-.153*j,2.22-.018*j),(.116,.159,0)):
+                    oval((0,0,0),(.839-.058*j,.219,.635-.047*j),TIDE if j%2 else MID,n=24)
+        with at((-.057,-.432,.135)), part('face',(-.26,-.91,2.005)):
+            mask(light)
+            siphon()
+        arms(light)
+
+
+def carapace(light):
     # The centre of mass lives well to the right of the sensory ridge.
     stroke([(2.15,1.23,-.53,1.47,.962),(1.76,.474,.571,1.222,1.071),
-            (1.186,.309,2.147,1.493,1.257),(.051,.117,3.049,1.504,1.156),
+            (1.186,.461,2.147,1.463,1.231),(.051,.281,3.049,1.421,1.131),
             (-1.139,.094,3.476,.988,.831),(-1.893,.617,4.427,.222,.251)],
            MID,n=30)
     # Ribbed abalone growth splays over the creature's heavy right-hand lobe.
-    for j in range(15):
-        t=j/14
-        x=.517+.906*sin(pi*.978*t)
-        z=.367+2.02*t
-        y=-.844-.181*sin(t*pi)
-        stroke([(x-.214,y-.021,z-.12,.043,.039),(x+.144,y-.177,z+.023,.147,.168),
-                (x+.669,y-.084,z+.372,.217,.213),(x+1.142,y+.164,z+.643,.174,.114),
-                (x+1.451,y+.793,z+1.063+.113*sin(j),.052,.041),
-                (x+1.386,y+.811,z+1.217+.132*sin(j),.007,.006)],
-               VIOLET,(0,0,1),n=15,samples=5,bands=((.41,MID),(.81,TIDE),(1.21,VEIL),
-               (1.61,TIDE),(2,VIOLET),(2.41,VEIL),(3,JADE),(3.61,PEARL),(4,GOLD)))
-        if light:
-            light.rib(j,x,y,z)
-        stroke([(x-.214,y-.032,z-.113,.013),(x+.174,y-.359,z-.016,.024),
-                (x+.673,y-.301,z+.349,.019),(x+1.169,y+.062,z+.681,.009)],
-               JADE,n=8,samples=3)
-        for k in range(4):
-            oval((x+.096+.063*k,y-.334,z-.006+.037*k),(.015,.029,.019),
-                 COLD if k==1 else BONE,n=8)
-    for j in range(12):
-        t=j/11
-        x=.376+.36*t
-        z=.487+1.438*t
-        stroke([(x,-1.107,z,.038),(x+.228,-1.239,z+.111,.123,.102),
-                (x+.673,-1.208,z+.333,.067,.099),(x+1.212,-.769,z+.756,.015,.019)],
-               VIOLET,(0,0,1),n=14,samples=5,bands=((.8,'9072ae'),(1.21,TIDE),(1.8,VEIL),(2.4,JADE)))
-        if light:
-            light.gill(j,x,z)
-        for k in range(3):
-            oval((x+.18+.066*k,-1.331,z+.131+.037*k),(.008,.012,.009),JADE,n=8)
+    # Keep overlapping plates together in small banks. Their hinge is at
+    # the buried end. Open an arc for the temple near the top of each bank.
+    for bank in range(5):
+        with part(f'rib{bank}',(1.87,.264,.94+.38*bank)):
+            for j in range(3*bank,3*bank+3):
+                rib(j,light)
+    for bank in range(6):
+        with part(f'gill{bank}',(1.78,-.73,.97+.24*bank)):
+            for j in (2*bank,2*bank+1):
+                gill(j,light)
     for j in range(9):
         t=j/8
         with at((1.89-1.453*t,.367,.411+2.529*t),(0,-.24-.363*t,0),1.126+.115*sin(4*t)):
@@ -316,41 +318,96 @@ def molter(light=None):
            3.611+1.789*sin(3.66*t)+.123*sin(18*t))
         lock(a,b,.446-.11*t,MID,(-.217,-.198,.216),flat=.89,
              bands=((1,TIDE),(1.6,VIOLET),(2,VEIL),(2.5,JADE)))
-    with part('face',(-.26,-.91,2.005)):
-        mask(light)
+
+
+def rib(j,light):
+    t=j/14
+    x=.643+.806*sin(pi*.978*t)+.47*t*t
+    z=.367+2.02*t
+    y=-.707-.123*sin(t*pi)+.382*t*t
+    stroke([(x-.214,y-.021,z-.12,.043,.039),(x+.144,y-.177,z+.023,.147,.168),
+            (x+.669,y-.084,z+.372,.217,.213),(x+1.142,y+.164,z+.643,.174,.114),
+            (x+1.451,y+.793,z+1.063+.113*sin(j),.052,.041),
+            (x+1.386,y+.811,z+1.217+.132*sin(j),.007,.006)],
+           VIOLET,(0,0,1),n=15,samples=5,bands=((.41,MID),(.81,TIDE),(1.21,VEIL),
+           (1.61,TIDE),(2,VIOLET),(2.41,VEIL),(3,JADE),(3.61,PEARL),(4,GOLD)))
+    if light:
+        light.rib(j,x,y,z)
+    stroke([(x-.214,y-.032,z-.113,.013),(x+.174,y-.359,z-.016,.024),
+            (x+.673,y-.301,z+.349,.019),(x+1.169,y+.062,z+.681,.009)],
+           JADE,n=8,samples=3)
+    for k in range(4):
+        oval((x+.096+.063*k,y-.334,z-.006+.037*k),(.015,.029,.019),
+             COLD if k==1 else BONE,n=8)
+
+
+def gill(j,light):
+    t=j/11
+    x=.42+.375*t+.49*t*t
+    z=.487+1.213*t
+    with at((0,.226+.34*t*t,0)):
+        stroke([(x,-1.107,z,.038),(x+.228,-1.239,z+.111,.123,.102),
+                (x+.673,-1.208,z+.333,.067,.099),(x+1.212,-.769,z+.756,.015,.019)],
+               VIOLET,(0,0,1),n=14,samples=5,bands=((.8,'9072ae'),(1.21,TIDE),(1.8,VEIL),(2.4,JADE)))
+        if light:
+            light.gill(j,x,z)
+        for k in range(3):
+            oval((x+.18+.066*k,-1.331,z+.131+.037*k),(.008,.012,.009),JADE,n=8)
+
+
+def siphon():
+    # Both ends are sockets. The curved strand stretches between the throat
+    # and the brass ferrule as the other hand turns the blue seed.
+    with part('cord',(-.476,-1.039,1.83)):
+        stroke([(-.476,-1.039,1.83,.098),(-.585,-1.176,1.309,.068),
+                (-.625,-1.416,.793,.048),(-.827,-1.621,.506,.039),
+                (-1.053,-1.687,.498,.029)],WINE,n=14,samples=6,
+               bands=((.83,RASPBERRY),(1.5,FLESH),(2.66,GOLD)))
+        stroke([(-.59,-1.235,1.295,.01),(-.658,-1.509,.721,.012),
+                (-.84,-1.667,.539,.012),(-1.053,-1.722,.498,.007)],EMBER,n=7,samples=5)
+        socket('tap',(-1.053,-1.687,.498))
+
+
+def arms(light):
     # One arm tends the second tray. The outside elbow of the presenting
     # arm rises free of the body. Its three fingers cup a living seed by its cap.
     arm=[(1.716,-.006,2.277),(2.42,-.456,2.826),(3.15,-.767,2.42),
          (3.214,-1.047,1.926),(2.783,-1.27,1.57),(2.122,-1.449,1.446),
          (1.87,-1.61,1.169)]
-    if light:
+    with part('amberShoulder',arm[0]):
         feeder(arm,.24,light,end=3)
         with part('offer',arm[3]):
             feeder(arm,.24,light,start=3,end=5)
             with part('wrist',arm[5]):
                 feeder(arm,.24,light,start=5)
-                with part('seed',(1.87,-1.61,1.169)):
+                with part('seed',arm[6]):
                     living_relic((1.87,-1.61,.903),.271,EMBER,opens=True)
-    else:
-        feeder(arm,.24)
-        living_relic((1.87,-1.61,.903),.271,EMBER)
-    feeder([(-1.356,-.065,2.482),(-2.525,-.449,2.977),(-3.191,-.762,2.624),
-            (-3.236,-1.018,1.786),(-2.651,-1.372,1.323),(-1.827,-1.63,1.347),
-            (-1.161,-1.79,1.235),(-.938,-1.846,1.095)],.303,light)
-    # A vein loops out of the feeding siphon, through the seed's brass fitting.
-    stroke([(-.476,-1.039,1.83,.098),(-.674,-1.302,1.26,.068),
-            (-.63,-1.612,.832,.048),(-.78,-1.781,.613,.039),(-.963,-1.825,.603,.029)],
-           WINE,n=14,samples=6,bands=((.83,RASPBERRY),(1.5,FLESH),(2.66,GOLD)))
-    stroke([(-.68,-1.36,1.247,.01),(-.662,-1.661,.818,.012),
-            (-.794,-1.818,.637,.012),(-.953,-1.86,.612,.007)],EMBER,n=7,samples=5)
-    for s in BOTH:
-        stroke([(-.94,-1.849,1.136,.033),(-.94+s*.147,-1.87,1.006,.069,.051),
-                (-.94+s*.183,-1.913,.871,.038),(-.94+s*.139,-1.96,.795,.006)],
-               TIDE,n=11,samples=4,bands=((.75,VEIL),(1.5,JADE),(2,BONE),(2.5,PEARL)))
-    living_relic((-.94,-1.846,.718),.372,COLD,1)
-    feeder([(.71,-.58,1.691),(1.394,-.993,1.33),(1.616,-1.265,.876),
-            (1.251,-1.555,.773),(.89,-1.584,.639)],.147,light)
 
+    # Lower the wrist and curl the hand around the front of the jaw.
+    blue=[(-1.356,-.065,2.482),(-2.525,-.449,2.977),(-3.191,-.762,2.624),
+          (-3.236,-1.018,1.786),(-2.733,-1.441,1.273),(-2.025,-1.788,1.148),
+          (-1.437,-2.057,1.141),(-1.108,-2.138,1.125)]
+    with part('blueShoulder',blue[0]):
+        feeder(blue,.303,light,end=3)
+        with part('blueElbow',blue[3]):
+            feeder(blue,.303,light,start=3,end=5)
+            with part('blueWrist',blue[5]):
+                feeder(blue,.303,light,start=5)
+                with at((-.17,-.292,.03)):
+                    for s in BOTH:
+                        stroke([(-.94,-1.849,1.136,.033),(-.94+s*.147,-1.87,1.006,.069,.051),
+                                (-.94+s*.183,-1.913,.871,.038),(-.94+s*.139,-1.96,.795,.006)],
+                               TIDE,n=11,samples=4,bands=((.75,VEIL),(1.5,JADE),(2,BONE),(2.5,PEARL)))
+                    living_relic((-.94,-1.846,.718),.372,COLD,1)
+                    socket('ferrule',(-.94,-1.827,.603))
+
+    small=[(1.262,-.50,1.691),(1.994,-.913,1.33),(2.216,-1.185,.876),
+           (1.851,-1.475,.824),(1.49,-1.504,.716)]
+    with part('sorter',small[0]):
+        feeder(small,.147,light,end=2)
+        with part('hand',small[2]):
+            feeder(small,.147,light,start=2)
+            socket('fingertip',small[-1])
 
 
 def counter():
