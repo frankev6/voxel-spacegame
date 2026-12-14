@@ -6,6 +6,8 @@ Build a game where the most memorable part of a car is the story of how you got 
 
 [Order of work](ROADMAP.md) · [Task status](LEDGER.md) · [Current application](01-architecture.md) · [Field test](QA-EXPEDITION.md) · [Working agreements](04-workflow.md)
 
+**[Open the illustrated field guide](design/wasteland/field-guide/index.html)** for the live baseline, the proposed second trip, a searchable mechanics and dependency index, and the tooling investigation. WLD-029 removes the player climb and dry sprint, clarifies nearby boarding and proposes a physical inventory shortcut trial. WLD-025 through WLD-028 already deliver the separate Sounding Lake experiment.
+
 ## What is settled
 
 Frank accepts the current visual fidelity for the MVP and the existing mechanics after roughly an hour of play. He reports Daniel also played successfully for roughly an hour on PC. This closes WLD-010, WLD-012 and WLD-019 for this slice. Keep the reference shots and named controls as regression comparisons. Do not infer that an individual named route was observed, that two people played together, or that the current images are identical to Blender. WLD-021 remains a separate expedition review. The starting code is main at `b2d18872`, with the last recorded native crossing candidate at `cd727a29`.
@@ -25,7 +27,7 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 | Read this specification | What a player can eventually do | Handoff to verify |
 |---|---|---|
 | [95 · Vehicle construction](specs/SPEC-95-vehicle-construction.md) | Design from an empty pad, inspect loads, change hardware and save a drawing | RIG-003 drives a real 17-part chassis. RIG-010 verifies failure, recovery and editor. |
-| [25 · The Diver](specs/SPEC-25-diver.md) | Climb, carry, fit a friend’s pack and shed its load | DVR-005 rejects self-fitting and a fifth face, including on a moving surface. |
+| [25 · The Diver](specs/SPEC-25-diver.md) | Carry, board, fit a friend’s pack and shed its load | DVR-005 rejects self-fitting and a fifth face, including on a moving surface. |
 | [96 · Ground co-op](specs/SPEC-96-ground-coop.md) | Join, ride together, edit the same rig, damage the world and recover a lost connection | DUO-010 proves the same changes on Mac and Windows with roles reversed. |
 | [97 · Physical salvage](specs/SPEC-97-physical-salvage.md) | Free a buried device, tow it, secure it or lose it | HAUL-007 returns the actual scarred piece. HAUL-008 races two claimants. |
 | [15 · The Belfry](specs/SPEC-15-belfry.md) | Alter the building, feed a press, lift a vehicle and restore power | HOME-005 reopens an altered shared garage. |

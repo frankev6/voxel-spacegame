@@ -24,18 +24,18 @@ Propose a persistent Expedition alongside the accepted Playground. No levelling 
 
 | Rule | Playground | Expedition |
 |---|---|---|
-| Entry | Current fast spawn. Ten immediately usable machines and free edits. | New or Continue. One running carrier in the work bay and a walkable way to the first salvage. Other pitches show tyre outlines and example drawings. |
+| Entry | Current fast spawn. Free edits and eleven usable machines across ten Belfry pitches and the lake. | New or Continue. One running carrier in the work bay and a walkable way to the first salvage. Other pitches show tyre outlines and example drawings. |
 | Transport | Restore the intended build free for the session. | Parts have a physical source. Restore via local quote. An emergency hand tool and trolley always exist. |
 | World | Existing sights, opt-in practice, free experimentation and reset. | Shared discoveries, real wear, limited stock, active travellers, earned modifications and world saves. |
 | Access | Keep all approved rides and controls. | A player may draw anything. Assembly requires actual parts. A learned recipe is a reproducible method. A found device already works without a recipe. |
 
-Do not put nine intact loan vehicles in Expedition and then try to prevent dismantling them with arbitrary locks. One active vehicle per Diver. Leave any number of built machines in physical places within authored limits, subject to persistence and storage. No fleet screen, stored command group or remotely summoned cargo. A new crew member arrives on foot with personal kit. The shared stockpile and chapter do not reset.
+Do not put a yard of intact loan vehicles in Expedition and then try to prevent dismantling them with arbitrary locks. One active vehicle per Diver. Leave any number of built machines in physical places within authored limits, subject to persistence and storage. No fleet screen, stored command group or remotely summoned cargo. A new crew member arrives on foot with personal kit. The shared stockpile and chapter do not reset.
 
 ### The initial state is a test fixture
 
 At generation one, give the world the **8×16 carrier** in RIG §5, empty rack, hand bench, powered press, unpowered lift, permanent 12 kW emergency feed, receipt stand, four starter shelves and a route table. Start with 0 chits, two patch kits, four 2×1×2 Trestle pieces, one standard wheel, a winch and a lug in storage. Supply one manual jack and trolley as non-tradable services. No lift pads, free rare cores or hidden premium parts. Give each actor stock suit, cutter, jetpack and access to the same building tools. No second saleable starter on rejoin.
 
-Set initial ordinary definitions from the current catalogue. The spare wheel must match the standard carrier hub. Rotate the loose 2×6×6 spare flat into a 6×2×6 shelf volume. Validate storage orientation independently of its installed hub orientation. Seed Foundry, Trestle, brackets, rack, patch and tow recipes. Show the ten drawings at the table with their full parts list. The other machines remain instantly playable in Playground. Learning that Undertow uses four pads can happen before finding one.
+Set initial ordinary definitions from the current catalogue. The spare wheel must match the standard carrier hub. Rotate the loose 2×6×6 spare flat into a 6×2×6 shelf volume. Validate storage orientation independently of its installed hub orientation. Seed Foundry, Trestle, brackets, rack, patch and tow recipes. Show the eleven drawings at the table with their full parts list. The other machines remain instantly playable in Playground. Learning that Undertow uses four pads can happen before finding one.
 
 ## 4. Data model
 
@@ -95,7 +95,9 @@ Each crew starts with two ordinary service offers and an actual named scarce del
 
 ### 5.4 Early chapter, called The Last Share
 
-**First outing.** Inspect the vacant lift, find the mark under the ferry and secure the first pad. Return on the same carrier. Move the pad to the hoist, raise a wheel, put it back under the vehicle and compare the same hill. The second outing should start because the driver saw something above that hill. A player who leaves on foot can take the stair to the Rain Bell immediately.
+**Repeatable loop.** Pick a landmark and a question. Fit the one active machine for the approach and leave room for the return. Explore on foot, by pack or by vehicle. Learn how the place works, then earn, recover or take a specific piece. Get it home in its actual condition. Decide who gets its use. Put the change under load where the old machine struggled and show a new destination from there. A discovery or working shortcut can make an empty-handed trip worthwhile. Preserve peaceful leads alongside the heists and keep the box of free parts in Playground.
+
+**First outing.** Inspect the vacant lift, find the mark under the ferry and secure the first pad. Return on the same carrier. Let the player keep it on the hoist to expose a damaged underside or fit it to the carrier for a loaded return up the shelf. A single pad assists an axle. Only the hardware check needs to try both arrangements. Show what changed on the same hill or in the same trench. The second outing should start because the driver saw something above that hill. A player who leaves on foot can take the stair to the Rain Bell immediately.
 
 **Middle.** Two receipts use the same punch as the thirtieth cup. One is stamped at a moving scale, one behind the lower water regulator. Inspect either before accepting a lead. The Sounders will let a player earn a pad by servicing a blocked turnaround, delivering an ordinary relay and completing one loading shift. The Lockkeepers exchange a regulator for restoring two real broken conduit sections and carrying a seal to the service landing. If a turnout is clear, substitute inspection of three painted load markers. If a conduit was repaired or destroyed, inspect its two test taps or the portable service stand. If a landing is gone use the crew’s alternate stop. Both jobs consume the named goods at the actual counter. The faction grants one registered item on completion. The convoy and pump heists are alternate paths. Each legal supply is separate from the job prize. Never offer both for a single underlying ID.
 
@@ -104,6 +106,8 @@ Each crew starts with two ordinary service offers and an actual named scarce del
 **Regulator rule.** In the home socket store 120 kJ maximum (7,200,000 watt-ticks) from otherwise idle supply at up to 4 kW, deliver up to 12 kW only to an interrupted press. Ten full seconds at 12 kW consumes the entire reserve. Input and output cannot occur in the same tick. Detachment preserves remaining energy and never grants the handling of a vehicle pad. A public installation powers its local water circuit only.
 
 ### 5.5 Measure pacing and freedom
+
+**Early experiment proposed in WLD-029.** Before building the full chapter, test one ferry, one scarred pad, one physical stand and two working sockets in an expendable session. Keep an ordinary route up the hill. A broken cable seen from its crest points toward the scale. A matching clamp glimpsed on passing freight suggests another source. Let the player choose. Withhold the job list and ask for no particular destination. Record what they chose next, what they changed for that trip, where the pad stayed, whether they could explain the trade and how often an empty return felt wasted. Try a fresh set of drivers with the two clues reversed. If neither clue earns a second trip, revise placement and payoff before adding more tasks or raising rewards. This is a design test. The dependency graph and release checks stay in force.
 
 Log in a consented local QA session the first deliberate change, first unsupported build, first missed affordance, first useful payload, forced empty trips and second self-chosen destination. Pilot goals are a usable change in five minutes and a useful homecoming within 15–25 minutes for someone who follows the lead. These are diagnostic. Do not put a clock on discovery. Record how a service-only, exploration-first and pursuit-first playthrough each reach working hardware. If foot work dominates, change reward and travel lengths before adding tiers.
 
@@ -127,7 +131,7 @@ Bound outstanding quotes to one per actor. Index facts and terminal payment keys
 - **Depends on:** WLD-023, RIG-004, HAUL-001
 - **Do:** Create an isolated fixture, seed the exact carrier and shelf manifest once per world. Use temporary item adapters until HAUL integration.
 - **Files:** DrywakePlayer, Valley, stock manifests and mode chooser
-- **Acceptance criteria:** Playground still has ten machines. Expedition has one active starter, no pad and a physical route to a first job.
+- **Acceptance criteria:** Playground still has ten Belfry machines plus Lantern at the slipway. Expedition has one active starter, no pad and a physical route to a first job.
 - **Tests:** ExpeditionStartTests new, reset, guest retries and imported blueprint shortages.
 
 ### PROG-002 — Implement recipes and restoration yields

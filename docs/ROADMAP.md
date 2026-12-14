@@ -1,10 +1,14 @@
 # Drywake roadmap
 
-[Implementation brief](POST-MVP.md) · [Ledger](LEDGER.md) · [Current player](specs/SPEC-94-wasteland.md) · [Expedition field test](QA-EXPEDITION.md)
+[Illustrated field guide](design/wasteland/field-guide/index.html) · [Implementation brief](POST-MVP.md) · [Ledger](LEDGER.md) · [Current player](specs/SPEC-94-wasteland.md) · [Expedition field test](QA-EXPEDITION.md)
 
 ## Accepted starting point
 
 Frank accepted the solo MVP’s visuals and existing mechanics on 12 December 2026 after roughly one hour of play. Daniel’s reported hour of successful PC play closes the first Windows drive. Preserve the shipped experience. The inland sea’s three [named manual routes](QA-PLAYGROUND.md#inland-sea) retain separate review notes. Treat the existing comparisons as regression evidence.
+
+## What the next expedition must prove
+
+A new driver can choose a destination by sight, bring an identifiable part back and name what changed because they fitted it. The strongest signal is a voluntary second departure. At checkpoint 3, try [one ferry, two sockets and two leads](specs/SPEC-35-progression.md#55-measure-pacing-and-freedom) before tuning a whole economy. Preserve this experiment as separate from the engineering route that tests both sockets.
 
 ## Proposed playable checkpoints
 

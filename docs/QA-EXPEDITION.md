@@ -8,6 +8,8 @@ Use the packaged [Mac and Windows players](08-tools.md#4-build-and-prove-the-mac
 
 Give a fresh player the build and ask them to start an Expedition. Keep the route below out of sight. Observe the first thing they change, where they stall, the first useful cargo and what makes them leave again. Note elapsed time and any intervention. If they miss the ferry, record that before helping. Repeat the guided route from **Esc → Expeditions → New** in a separate slot.
 
+Before the directed hardware checks, try the [second departure experiment](specs/SPEC-35-progression.md#55-measure-pacing-and-freedom). Let the player leave the pad where they chose. Log a self-chosen destination before showing any job marker. Keep this observation separate from the deliberate swap below.
+
 ## 1. Bring the same part home
 
 1. **Look down the trench.** Check one running carrier, empty rack, unpowered hoist, striped receipt stand, starter shelves and zero chits. Look up a second drawing. It must show shortages. Fail if a design supplies parts or a second starter appears.

@@ -130,6 +130,24 @@ For six matched views use `-drywakeStudy`. Add `-drywakeFilm` in a separate run 
 
 For intentional geometry changes, add `--bake` to the build command. Set `BLENDER` to the executable if it differs from `/Applications/Blender.app/Contents/MacOS/Blender`. The script runs [geometry.py](../ArtSource/Wasteland/r2/geometry.py) and [unity_bake.py](../ArtSource/Wasteland/r2/unity_bake.py). Inspect `Logs/drywake/art.log` and review the tracked `Art.bytes` change. Recheck the result in the normal player against [the approved plates](design/wasteland/approved/README.md).
 
+### Check render hardware
+
+[The field guide](design/wasteland/field-guide/index.html#tools) separates Blender work from native player capture and encoding. Use the [factory probe](../tools/drywake-render-probe.py) for a device check without loading game art or writing a rendered file. From the repo root, run a guarded background command with the executable and backend for the specific machine. For a PC with one supported NVIDIA device use `OPTIX`. For the Mac use `METAL`. Run one job per physical device. Two host names can reach the same hardware.
+
+```sh
+python3 tools/guard-drywake.py --log "$run/probe.log" --timeout 600 --stall 300 -- \
+  /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup -t 4 \
+  --python-exit-code 1 --python tools/drywake-render-probe.py -- METAL --quick &
+```
+
+Read the final `DRYWAKE_PROBE` record and guard exit. Omit `--quick` for four frames at reference resolution. Keep the first-frame and warm times separate. Compare actual artwork only with matching Blender builds, inputs, cameras and compositor, counting transfer and verification. The probe is a diagnostic. The proposed Swarm GPU scheduler remains future work.
+
 ## 6. Documentation
 
 The lead runs `tools/ledger-sync.py` to refresh task metadata, readiness and counts. Inspect the ledger diff, then run `tools/check-docs.py` for spec, dependency and ledger checks. Check changed links, artifact paths and build claims separately. Follow [workflow](04-workflow.md) for local commits and permission to publish.
+
+### Export the illustrated guide
+
+[The source page](design/wasteland/field-guide/index.html) reads a [task snapshot](design/wasteland/field-guide/ledger.js) generated from the active specs and ledger. `python3 tools/drywake-field-guide.py` checks that snapshot. After intentional roadmap changes review the prose and diagrams, run with `--refresh`, then inspect the diff. Use `--output "$run/Field Guide.html"` to embed the images, type licences and cards. Add `--exchange "$run/proof/frame.mp4"` only for the checked Keel-to-Needle film from this candidate. Verify the embedded clip against the original. Keep private builds and films outside the source tree.
+
+Preflight the native toolchain before committing to a player demonstration. Flag a failed license or missing target promptly. Preserve the current working player while resolving it. Record the source revision, check filters and native route with each handoff. Keep raw frames until the movie and delivery copy pass verification. Review cleanup candidates separately from the last working build, local commits and original studies.

@@ -53,7 +53,7 @@ Route input through the topmost context in order of binding capture, confirmatio
 | Context | Keyboard and mouse | Proposed pad preset |
 |---|---|---|
 | Common | Mouse looks, F seat, V view, Tab local discovery, G recovery, Esc menus | Right stick looks, left directional button discovery, down recovery, Menu opens options |
-| On foot | WASD, Shift sprint, Space jump or hold for pack, E Use, P offer pack, J shed, B workshop | Left stick moves, click sprints, south jump or pack, west Use, left shoulder offer, right shoulder shed, up workshop, north seat, right stick click view |
+| On foot | WASD one pace, F seat, Space jump or hold for pack, E Use, P offer pack, J shed, B workshop | Left stick moves proportionally, south jump or pack, west Use, left shoulder offer, right shoulder shed, up workshop, north seat, right stick click view |
 | Driving | W/S forward and reverse, A/D steer, Shift boost, Space brake | Triggers forward and reverse, left stick steers, west boost, south brake, north exit, up view |
 | Airborne ride | W/S pitch, A/D roll, Q/E yaw, Space slows spin | Left stick pitch and roll after recenter, shoulder buttons yaw, south slows spin |
 | Swimming or amphibious driving | [TIDE §5.5](SPEC-36-living-ocean.md#55-let-the-diver-go-anywhere-the-body-fits) defines contextual swimming, depth, braking and purge | Use the same release gates. Provide a rebindable purge action. Keep exit, view and accessible help. |
@@ -62,7 +62,15 @@ Route input through the topmost context in order of binding capture, confirmatio
 
 Keep walking and looking in the workshop. Give E exactly one meaning per context. Use works on foot outside the workshop, patch inside it and yaw in airborne rides. Offer and shed activate on foot in normal play. Preserve SPEC-25’s emergency shed route while seated through a dedicated **Pack** action on the pad list or J on keyboard. Never map it to airborne yaw. A shoulder still held after leaving the workshop or an airborne ride must be released before it can shed anything. Right trigger cuts on foot. While driving, east cuts and right stick click uses the selected fitting. Passengers retain view and exit. Right directional button opens a labelled list for remaining actions including finish, patrol, mount selection, HUD and daylight. List effective bindings in **Help → Controls**.
 
-Display live input during remapping. Ignore stick drift below a radial 0.15 dead zone, rescale the remainder and allow separate look and steering adjustments. Provide independent axis inversion, sensitivity, stick swap, sprint toggle, bearings toggle and optional press-again cancellation for sustained Use. Preserve the required valid hold duration and cancellation rules. No toggle may confirm reset or emergency shed. Offer swap or cancel for conflicts within overlapping contexts. Keep a recovery route to defaults by mouse, keyboard and pad. Show actual key labels after a layout change. A meaningful device press changes glyphs. Noise cannot steal focus.
+Display live input during remapping. Ignore stick drift below a radial 0.15 dead zone, rescale the remainder and allow separate look and steering adjustments. Provide independent axis inversion, sensitivity, stick swap, bearings toggle and optional press-again cancellation for sustained Use. Preserve the required valid hold duration and cancellation rules. No toggle may confirm reset or emergency shed. Offer swap or cancel for conflicts within overlapping contexts. Keep a recovery route to defaults by mouse, keyboard and pad. Show actual key labels after a layout change. A meaningful device press changes glyphs. Noise cannot steal focus.
+
+#### Expedition shortcut trial · proposed in WLD-029
+
+First let players inspect both hands, the worn case, and the actual rack or bench they are facing. Display gross kg, occupied cells, condition, who can move the article and why the next action might fail. An index can show a remote locker and its last known contents. Opening it still requires walking there.
+
+Try four shortcuts on foot. Use 1–4 outside the workshop and recovery, or the pad action list. Bind an accessible hand or worn-case item from its inspection row. Show a ghost of the intended action first. Use performs the same reach, ownership, hand and support checks as direct interaction. A failed transfer leaves hands and case unchanged. Rebinding never moves the item. On drop, transfer, destruction or stale revision, dim the shortcut and show its last place until explicitly rebound. Clear stale references on world change. No automatic replacement by type.
+
+Workshop number keys keep selecting shapes. In Expedition the preview also lists local available stock and missing pieces. Changing context consumes the edge. Test G then 3, workshop 3 and shortcut 3, remap conflicts, blocked grips, a friend unloading the same case, restore and unplugged controllers. Prototype after HAUL-003 and UXD-002 before committing to a permanent HUD. Compare missed actions and time to retrieve the same patch kit with and without shortcuts.
 
 ### 5.3 Settings and recovery
 
