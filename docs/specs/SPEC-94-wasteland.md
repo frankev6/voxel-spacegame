@@ -764,6 +764,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Move the viewpoint across the counter and compare treatments at matching angles. See the same markings change colour on the living plates. Returning to an angle restores the colour. Keep the eyes, stock and dead shells stable.
 - **Tests:** Check the Metal material and the actual angle sequence. Inspect each option and compare with the unlit markings at the same angle. Check viewer navigation and comment targets. No Unity runs.
 
+### WLD-045 — Animate the Tideglass Molter in the market
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-044
+- **Do:** Give the chosen Molter a rig and two readable performances in the game. The player should feel noticed on approach. The crown fans in sequence and the merchant presents his glowing seed. Aim the face and pupils at the actual player, including height. Keep the store, shed shells and floor planted. Preserve all eight market stops and their scale.
+- **Files:** Market recipe, transfer tools and data, Drywake presentation, shader, focused tests, player proof and handoff.
+- **Acceptance criteria:** Enter stop four and walk towards the counter. See the crest open and the merchant offer the seed. Walk across the counter. Eyes lead the face and respond to player position independently of camera orbit. Tideglass changes hue with view. Walk away or behind the merchant and see a bounded return to rest. No disconnected arms, motion of the old shells or changes to interaction, blocking or the other merchants.
+- **Tests:** Inspect the rig export, pose bounds and player targeting. Compile and exercise market tests. Inspect a short moving native player proof. Keep this a visual interaction without adding a trading system.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
