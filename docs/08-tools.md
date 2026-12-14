@@ -7,7 +7,7 @@ For Windows, start with [the player and Unity Hub guide](WINDOWS.md). The shell 
 - Check `git status --short --branch` and `git rev-parse HEAD`. Confirm the expected revision of `main` or your task branch. Install Git LFS before cloning. Use `git lfs ls-files` and `git lfs checkout` for objects already available locally. Fetch missing objects from the repository. A local-only branch may contain LFS objects absent from the remote.
 - Check `Assets/Game/Scenes/Drywake.unity` and `Assets/Game/App/Drywake/Art.bytes`. A tiny text pointer beginning `version https://git-lfs.github.com/spec/v1` needs the LFS content. A normal build uses the tracked bake.
 - Use the exact Editor in [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt). [The zsh setup](../tools/_env.sh) finds the Hub install or honors `UNITY_EDITOR` pointing to the executable. It adds `~/.unity/bin` to PATH. Live Editor operations use the Unity CLI and Pipeline. Batch runs invoke the Editor directly.
-- Use Python 3, zsh and Git. Install Swift for native movie encoding. Blender is needed for an intentional art bake. Put generated output in `Logs/` or `Builds/`, outside imported assets and Unity’s disposable `Temp/`.
+- Use Python 3, zsh and Git. Install Swift for native movie encoding. For authoring use Python 3 with NumPy. Local previews also use clang++ and Metal on Mac. A normal game build uses the tracked art without these authoring tools. Put generated output in `Logs/` or `Builds/`, outside imported assets and Unity’s disposable `Temp/`.
 
 ## 2. Running background jobs
 
@@ -128,7 +128,11 @@ python3 tools/guard-drywake.py --log "$run/workshop.log" \
 
 For six matched views use `-drywakeStudy`. Add `-drywakeFilm` in a separate run for parked and moving transitions. Use `-drywakeTour` for the ten seats and its route switches for individual drives. Leave several GB free for long sequences. Encode consecutive PNGs with `swift tools/drywake-film.swift "$run/proof" frame` under the guard. The encoder writes a silent H.264 movie at the rate in the matching `.fps` file. Other sequences default to 30 fps. For other rates append the recorded value such as `12`, `12.5` or `15000/1001`. Never change playback speed to save capture time. Inspect ordering and missing frames before encoding. [The review builder](../tools/playtest/drywake-review.py) can reuse existing movies, so keep each candidate’s inputs separate.
 
-For intentional geometry changes, add `--bake` to the build command. Set `BLENDER` to the executable if it differs from `/Applications/Blender.app/Contents/MacOS/Blender`. The script runs [geometry.py](../ArtSource/Wasteland/r2/geometry.py) and [unity_bake.py](../ArtSource/Wasteland/r2/unity_bake.py). Inspect `Logs/drywake/art.log` and review the tracked `Art.bytes` change. Recheck the result in the normal player against [the approved plates](design/wasteland/approved/README.md).
+### Shared models
+
+For a new model use the [Python to Unity recipe](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Use one source for both outputs. Mark rigid groups with `part` and attachment frames with `socket`. Keep set dressing outside the groups. Under §2's guard run `tools/pv bobbin --variant 2 --views 1 2 --unity Logs/bobbin.dwmodel`. Drop the views to export without a GPU. Use an approved, stable path under Assets for Unity to import the data. Game code belongs on the wrapper. Keep the source, names and .meta stable. Verify the material, hierarchy, collision and action separately. See [checks and reimport](../ArtSource/Wasteland/PREVIZ.md#regression-checks).
+
+For an intentional **stock library** change, add `--bake` to `tools/build-drywake.sh`. This replaces tracked art. For a scratch comparison run `python3 ArtSource/Wasteland/r2/geometry.py -- "$run/art.bin"` then `python3 ArtSource/Wasteland/r2/unity_bake.py "$run/art.bin" "$run/Art.bytes"` in order under the guard. Both routes use Python with NumPy. The script runs [geometry.py](../ArtSource/Wasteland/r2/geometry.py) and [unity_bake.py](../ArtSource/Wasteland/r2/unity_bake.py). Inspect `Logs/drywake/art.log` and review the tracked `Art.bytes` change. Recheck the result in the normal player against [the approved plates](design/wasteland/approved/README.md).
 
 ### Preview budgets
 
@@ -136,12 +140,69 @@ Pick the cheapest check that answers the question. Keep routine test evidence lo
 
 | Question | First choice |
 |---|---|
-| Shape, camera, blocking | Blender draft, at most 960 × 540 and four samples. Go smaller for silhouettes. Use a single process for up to three frames. |
+| Shape, camera, blocking | Use a local Metal sheet from `tools/pv`. Check the silhouette in a small tile. Render up to three angles on one model build. |
 | Colour, finish, small fittings | Inspect a crop at native detail or request a review still up to 1920 × 1080. Use full reference resolution for matched parity checks. |
 | Game behaviour | Run the focused test. Use `verify-drywake.py --draft` for a 960 × 540 pass. The default is 1280 × 720. Use `--review` for 1080p stills. |
 | Motion | Add `--film --fps 15` for the seat sequence. Choose 30 when contacts, fast turns or flicker need it. Keep 60 Hz simulation. Use a real-time check for responsiveness. |
 
 The verifier retains twelve internal plates. `--stills yard flight driver` selects up to three after a pass in a fresh `share/` folder. The flag selects output, without skipping the other tests. It validates dimensions and film numbering and checks the film duration against the tick trace. Use a player built with WLD-030 or later. The scripted transfer has nine setup frames at either rate. Guarded tests found the same 5.93 seconds of action at both rates. Halving the rate saved 47.6% in sequence PNG bytes. The fixed-bitrate MP4 grew 3.3% with the longer setup.
+
+### Editing the model
+
+Start with the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for contacts and surface detail. Only inspect images when they inform a decision. Keep the 768 × 450 runner for smaller comparisons. For the playable game inspect Unity itself.
+
+WLD-034 ran the same six-edit sequence below on this Mac with `BLENDER` pointing at a nonexistent executable. The first view includes Python startup with a compiled Metal host. Warm medians cover a file save through matching 720p PNG and sheet. They exclude authoring, image inspection, Unity export and import.
+
+| Study | First full view | Warm edit, whole scene | Warm edit, subject alone |
+|---|---:|---:|---:|
+| Bobbin | 272 ms | 126 ms | 54 ms |
+| Selvage | 629 ms | 514 ms | 43 ms |
+| Counterweight | 429 ms | 296 ms | 60 ms |
+
+The isolated subject is the best way to get feedback inside 100 ms. Whole-scene Bobbin edits were slightly slower than WLD-033. Single flat chamfers change a few highlights. Across the six full views the largest mean absolute RGB difference against the older Blender-assisted Metal previews was 0.91 on a 0–255 scale. This measures the two preview pipelines. Unity's lighting, ink and wear still differ.
+
+A scratch bake kept all 97 mesh keys, per-mesh pigment and surface sets and all ten packed vehicle plans. Maximum bound movement was 1 mm. Triangles changed from 226,578 to 226,556. The tracked DW02 bytes remain the approved baseline. Use the earlier Blender entry point if reproducing its exact historical geometry.
+
+#### Previous measurements with Blender assembly
+
+WLD-033 tested Blender 5.2.2 with the local Metal preview on the M5 Pro. Times include model generation, assembly, GPU draw, 1280 × 720 PNG output and the small review image. The first column includes launching a watch with an already compiled Metal host. Each warm value is the median of six timed writes to a scratch recipe, from the start of the write through publication of the matching result. It excludes authoring, client calls, image transfer and model inspection.
+
+| Study | First full view | Warm edit, whole scene | Warm edit, subject alone |
+|---|---:|---:|---:|
+| Bobbin, wheel spacing | 682 ms | 112 ms | 60 ms |
+| Selvage, wind | 1,193 ms | 630 ms | 44 ms |
+| Counterweight, tilt | 1,075 ms | 462 ms | 70 ms |
+
+Repeat on copies of the recipes with the studies directory on the import path. Use a single camera and `--watch 160`. After the first image, change the chosen control (`span`, `wind` or `tilt`) through 0.61, 0.65, 0.72, 0.61, 0.75 and 0.69. Include a broken save after the second value, check for an error and exclude it from time statistics. Verify the repeated value gives identical pixels. Time until `status.json` has the corresponding hash and image. Repeat with variant 3 for Bobbin or 1 for the other two. The isolated shot omits the environment and retains the subject's real geometry. Recheck the full composition after editing.
+
+A separate parameter exercise took 15.6 s from first command through two sheet reviews, including one rejected reel fit and a retry. Checking the full-size gap brought it to 21.4 s. This began with a known model and existing controls. WLD-032's structural edits were different work. Neither trial establishes an overall productivity multiplier.
+
+The new scripts used 7,412 o200k_base tokens against 21,220 in the previous three scripts. Charging all three helper files adds 2,022 tokens, of which 423 were moved out of Crimp. These are finished Python source counts. The launcher, preview infrastructure, tests, unsuccessful edits, reads and inference are separate costs. Input, cached, output and image token usage were unavailable. Two authors reported roughly 234 s and 262 s on Bobbin and Selvage respectively, compared with 271 s and 272 s for Crimp and Choir. The new trials include extra experiments and differ in scope. A tiny sheet helped choose poses. It obscured cable clearance, small chips and fine foliage.
+
+WLD-032 measured three independent launches per route on the M5 Pro, Blender 5.2.2, 768 × 450. Times are medians to first PNG, including startup and assembly, excluding the cached host build and process teardown. The first host compile took 0.89 s. The private Orison review and [ledger](LEDGER.md) separate authoring, inspection and command cost.
+
+| Study | C++ / Metal | Cycles on Metal, four samples |
+|---|---:|---:|
+| Crimp | 1.27 s | 2.91 s |
+| Crimp with cable reel | 1.27 s | 2.78 s |
+| Tide Choir | 1.59 s | 3.01 s |
+| Last Tide | 1.55 s | 2.90 s |
+
+The fast route approximates lighting. The illuminated baggage floor is visibly darker and more directional in Cycles. The Windows route was not measured in this pilot. Use the [existing worker](../tools/drywake-blender-preview.py) for a staged Blender scene on a compatible GPU host.
+
+The WLD-030 follow-up measured a fresh process after a one-parameter edit, with three runs per route on the M5 Pro at 768 × 450. Both routes executed the same Blender Python recipe. One exported the evaluated triangles for the experimental Metal renderer. The other rendered with four Cycles samples on Metal and the original compositor.
+
+| Edited fixture | Blender + C++ median | Blender + Cycles median | What the comparison showed |
+|---|---:|---:|---|
+| Vellum wing reach | 1.471 s | 3.979 s | The membrane and ribs changed together. |
+| Kiln jaw opening | 2.492 s | 5.591 s | The daylight preview lost the red cave lighting. |
+| Plica fan height | 6.555 s | 6.186 s | Regenerating the landscape and exporting 4.5 million triangles erased the draw saving. |
+
+These times end when the PNG is ready. That earlier experiment recorded rendering only. Both pilots use Python for authoring. The private side-by-side review is `The cost of one edit.html` under the study folder above. Its measurements are in `Experiment/modeling-times.json`. The original companion and landscape recipes are on the local WLD-022 branch at `f8903817` under `ArtSource/Wasteland/exo/second/`. The [jaw study](../ArtSource/Wasteland/sounding/forge.py) is in this checkout.
+
+### Archived Blender workflow
+
+Use the original Blender projects for reference rerenders and specialty Cycles shots. Set `BLENDER` for the legacy runner when the executable is outside the normal location. The probes, Swarm instructions and renderer experiment below are retained for reproduction. Skip them for new models, previews and game builds.
 
 The [Blender preview worker](../tools/drywake-blender-preview.py) uses the saved camera, aspect and compositor. It leaves the original file intact. Use a packed scene, a fresh output folder and the exact Blender release. Run in the background.
 
@@ -182,46 +243,7 @@ On 14 December 2026 we tested the Metal path from [C++ Motion Guide](https://git
 | Parked | 988,282 | 1.3 s | 0.098 s | 3.0 s |
 | Moving camera composition, still | 1,645,838 | 1.5 s | 0.104 s | 5.3 s |
 
-These are small local trials. Count export each time geometry changes. A changed shader took 0.637 s on its first launch. Exclude executable compilation and authoring from both timing claims. Keep the scene source in Blender. A cached viewer could be useful for camera, pose, block layout and paint variants. The adapted pass used depth outlines, contact shading, one shadow map, grain and procedural sky. With unchanged settings the wider shot lost the arch shadow, atmospheric depth and glow. Continue using Blender and in-game comparisons to approve finishes.
-
-### Editing the model
-
-Use the [short feedback loop](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop) for new work. Launch [tools/pv](../tools/pv) locally. Inspect a compact sheet after blocking the shape, pose or route. Check a full 720p frame for individual contacts and surface detail. Metal is Frank's preferred concept output. Keep the original runner for a 768 × 450 baseline. Use Cycles for unsupported features and native Unity proof for the playable game.
-
-WLD-033 tested Blender 5.2.2 with the local Metal preview on the M5 Pro. Times include model generation, assembly, GPU draw, 1280 × 720 PNG output and the small review image. The first column includes launching a watch with an already compiled Metal host. Each warm value is the median of six timed writes to a scratch recipe, from the start of the write through publication of the matching result. It excludes authoring, client calls, image transfer and model inspection.
-
-| Study | First full view | Warm edit, whole scene | Warm edit, subject alone |
-|---|---:|---:|---:|
-| Bobbin, wheel spacing | 682 ms | 112 ms | 60 ms |
-| Selvage, wind | 1,193 ms | 630 ms | 44 ms |
-| Counterweight, tilt | 1,075 ms | 462 ms | 70 ms |
-
-Repeat on copies of the recipes with the studies directory on the import path. Use a single camera and `--watch 160`. After the first image, change the chosen control (`span`, `wind` or `tilt`) through 0.61, 0.65, 0.72, 0.61, 0.75 and 0.69. Include a broken save after the second value, check for an error and exclude it from time statistics. Verify the repeated value gives identical pixels. Time until `status.json` has the corresponding hash and image. Repeat with variant 3 for Bobbin or 1 for the other two. The isolated shot omits the environment and retains the subject's real geometry. Recheck the full composition after editing.
-
-A separate parameter exercise took 15.6 s from first command through two sheet reviews, including one rejected reel fit and a retry. Checking the full-size gap brought it to 21.4 s. This began with a known model and existing controls. WLD-032's structural edits were different work. Neither trial establishes an overall productivity multiplier.
-
-The new scripts used 7,412 o200k_base tokens against 21,220 in the previous three scripts. Charging all three helper files adds 2,022 tokens, of which 423 were moved out of Crimp. These are finished Python source counts. The launcher, preview infrastructure, tests, unsuccessful edits, reads and inference are separate costs. Input, cached, output and image token usage were unavailable. Two authors reported roughly 234 s and 262 s on Bobbin and Selvage respectively, compared with 271 s and 272 s for Crimp and Choir. The new trials include extra experiments and differ in scope. A tiny sheet helped choose poses. It obscured cable clearance, small chips and fine foliage.
-
-WLD-032 measured three independent launches per route on the M5 Pro, Blender 5.2.2, 768 × 450. Times are medians to first PNG, including startup and assembly, excluding the cached host build and process teardown. The first host compile took 0.89 s. The private Orison review and [ledger](LEDGER.md) separate authoring, inspection and command cost.
-
-| Study | C++ / Metal | Cycles on Metal, four samples |
-|---|---:|---:|
-| Crimp | 1.27 s | 2.91 s |
-| Crimp with cable reel | 1.27 s | 2.78 s |
-| Tide Choir | 1.59 s | 3.01 s |
-| Last Tide | 1.55 s | 2.90 s |
-
-The fast route approximates lighting. The illuminated baggage floor is visibly darker and more directional in Cycles. The Windows route was not measured in this pilot. Use the [existing worker](../tools/drywake-blender-preview.py) for a staged Blender scene on a compatible GPU host.
-
-The WLD-030 follow-up measured a fresh process after a one-parameter edit, with three runs per route on the M5 Pro at 768 × 450. Both routes executed the same Blender Python recipe. One exported the evaluated triangles for the experimental Metal renderer. The other rendered with four Cycles samples on Metal and the original compositor.
-
-| Edited fixture | Blender + C++ median | Blender + Cycles median | What the comparison showed |
-|---|---:|---:|---|
-| Vellum wing reach | 1.471 s | 3.979 s | The membrane and ribs changed together. |
-| Kiln jaw opening | 2.492 s | 5.591 s | The daylight preview lost the red cave lighting. |
-| Plica fan height | 6.555 s | 6.186 s | Regenerating the landscape and exporting 4.5 million triangles erased the draw saving. |
-
-These times end when the PNG is ready. That earlier experiment recorded rendering only. Both pilots use Python for authoring. The private side-by-side review is `The cost of one edit.html` under the study folder above. Its measurements are in `Experiment/modeling-times.json`. The original companion and landscape recipes are on the local WLD-022 branch at `f8903817` under `ArtSource/Wasteland/exo/second/`. The [jaw study](../ArtSource/Wasteland/sounding/forge.py) is in this checkout.
+These are small local trials. Count export each time geometry changes. A changed shader took 0.637 s on its first launch. Exclude executable compilation and authoring from both timing claims. The adapted pass used depth outlines, contact shading, one shadow map, grain and procedural sky. With unchanged settings the wider shot lost the arch shadow, atmospheric depth and glow. For current decisions use the shared recipe and in-game comparisons above.
 
 ## 6. Documentation
 

@@ -1,4 +1,4 @@
-"""Pack the shared, procedural Blender library into the native player's TextAsset."""
+"""Pack the shared, procedural mesh library into the native player's TextAsset."""
 from pathlib import Path
 import json
 import struct

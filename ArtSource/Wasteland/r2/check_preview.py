@@ -1,4 +1,4 @@
-"""Background Mac smoke test. Requires the local Blender and Metal route."""
+"""Background Mac smoke test. Use Python, NumPy and Metal."""
 import hashlib
 from pathlib import Path
 import struct
@@ -20,15 +20,17 @@ def check():
         src = Path(temp)/'revision.py'
         helper = src.with_name('palette_test.py')
         helper.write_text("plate='ff4019'")
-        code = """from studio import box
+        code = """from studio import box, part
 from palette_test import plate
 VIEWS = [((1,-3,1),(0,0,0),44),((-2,-2,2),(0,0,0),38)]
 DESIGN = dict(width=.5)
 def build(variant):
-    box((0,0,0), (DESIGN['width'],.4,.8), plate, .013)
+    with part('body'):
+        box((0,0,0), (DESIGN['width'],.4,.8), plate, .013)
 """
         src.write_text(code)
-        with subprocess.Popen([*pv,str(src),'--watch','30'], stdout=subprocess.PIPE, text=True) as worker:
+        asset = src.with_suffix('.dwmodel')
+        with subprocess.Popen([*pv,str(src),'--watch','30','--unity',str(asset)], stdout=subprocess.PIPE, text=True) as worker:
             folder = Path(worker.stdout.readline().strip())
             assert folder.parent == root/'Logs/wld/r2'
             def peek(ok=True):
@@ -43,12 +45,17 @@ def build(variant):
                 return hashlib.sha256(full.read_bytes()).digest()
             try:
                 original = peek()
+                first = asset.read_bytes()
+                assert first.startswith(b'DWM1')
                 src.write_text(code.replace('=.5','=1.1'))
                 assert original != peek()
+                changed = asset.read_bytes()
+                assert first != changed
                 src.write_text('incomplete edit!')
                 assert 'SyntaxError' in peek(False) and not (folder/'peek.png').exists()
+                assert asset.read_bytes() == changed
                 src.write_text(code)
-                assert original == peek()
+                assert original == peek() and asset.read_bytes() == first
                 helper.write_text("plate='55ccee'")
                 assert 'helper changed' in peek(False)
             finally:
@@ -61,7 +68,10 @@ def build(variant):
         for view in ('fast-1.png','fast-2.png'):
             a,b,c = [(path.parent/letter/view).read_bytes() for letter in 'ABC']
             assert a == c and a != b
-        print('720p, warm revision, error recovery, dependency freshness, shutdown and paired views passed.')
+        stamp = asset.stat().st_mtime_ns
+        subprocess.run([*pv,str(src),'--unity',str(asset)],check=True,timeout=10)
+        assert asset.stat().st_mtime_ns == stamp
+        print('720p, Unity transfer, unchanged output, warm revision, error recovery, dependency freshness, shutdown and paired views passed.')
 
 
 if __name__ == '__main__':

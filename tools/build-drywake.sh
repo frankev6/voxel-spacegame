@@ -1,5 +1,5 @@
 #!/bin/zsh
-# WLD-001. Generate the Blender mesh library, then build the dedicated Mac player.
+# Use the tracked DW02 library unless the author explicitly requests a rebake.
 . "$(dirname "$0")/_env.sh"
 if [[ "$GAME_UNITY_TOOL_LOCK_ROOT" != "${PROJECT_ROOT:A}" ]]; then
   exec python3 "$TOOLS_DIR/unity_tool_lock.py" "$PROJECT_ROOT" -- "$TOOLS_DIR/build-drywake.sh" "$@"
@@ -7,10 +7,12 @@ fi
 if editor_open; then echo "Close the Editor for this checkout before a batch build."; exit 1; fi
 set -e
 mkdir -p Logs/drywake Builds/Unity/Stage
-if [[ "${1:-}" == "--bake" || ! -s Assets/Game/App/Drywake/Art.bytes ]]; then
-  "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup --python-exit-code 1 \
-    --python ArtSource/Wasteland/r2/geometry.py -- "$PWD/Logs/drywake/art.bin" > Logs/drywake/art.log
+if [[ "${1:-}" == "--bake" ]]; then
+  python3 ArtSource/Wasteland/r2/geometry.py -- "$PWD/Logs/drywake/art.bin" > Logs/drywake/art.log
   python3 ArtSource/Wasteland/r2/unity_bake.py Logs/drywake/art.bin Assets/Game/App/Drywake/Art.bytes
+elif [[ ! -s Assets/Game/App/Drywake/Art.bytes ]] || grep -aq '^version https://git-lfs.github.com/spec/' Assets/Game/App/Drywake/Art.bytes; then
+  echo "Missing Drywake Art.bytes. Restore the tracked library with git lfs pull."
+  exit 1
 fi
 log="$OUT_DIR/build-drywake.log"
 "$(unity_editor)" -batchmode -nographics -quit -projectPath "$PROJECT_ROOT" -logFile "$log" \

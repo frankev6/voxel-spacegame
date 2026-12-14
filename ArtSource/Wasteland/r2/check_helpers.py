@@ -1,18 +1,26 @@
-"""Run with Blender -b --factory-startup --python-exit-code 1 -P this_file.py."""
+"""Run directly with Python and NumPy."""
+from collections import defaultdict
 from math import pi
-from pathlib import Path
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.argv = ['blender', '--', 'study', '']
-from studio import at, box, iron, parts, steel, V
+import numpy as np
+import shapes
+from studio import at, box, iron, steel, V
 from mechanics import limb, shell
 from panels import cladding
 from habitat import scatter
 
 
+parts = defaultdict(list)
+
+
+def capture(vertices, faces, key, bevel):
+    parts[key].extend(map(V, vertices))
+
+
+shapes.emit = capture
+
+
 def vertices(color):
-    return [v for (key, _), (verts, _) in parts.items() if key == color for v in verts]
+    return parts[color]
 
 
 # Mark the right socket on a turned, scaled shell. Its world position follows width.
@@ -20,8 +28,8 @@ for width in (2, 4):
     parts.clear()
     with at((10,11,13), (0,0,pi/2), 2):
         body = shell((0,0,0), (width,6,8))
-        assert body.top == V((0,0,4)) and body.front == V((0,-3,0))
-        assert body.point(-1,.5,0) == V((-width/2,1.5,0))
+        assert np.allclose(body.top, (0,0,4)) and np.allclose(body.front, (0,-3,0))
+        assert np.allclose(body.point(-1,.5,0), (-width/2,1.5,0))
         box(body.right, (.1,.1,.1), 'marker')
         limb(body.right, (4,0,2), (5,0,1), color='arm')
     center = sum(vertices('marker'), V((0,0,0))) / 8
@@ -39,7 +47,7 @@ def facade(damage=None):
 intact = facade()
 split = facade(lambda i,j: i == 0)
 assert len(intact) == 16 and split == intact[8:]  # other plate stays in place
-assert any(v.y < -.4 for verts,_ in parts.values() for v in verts)  # peeled outward
+assert any(v.y < -.4 for verts in parts.values() for v in verts)  # peeled outward
 
 
 def sites(**filters):

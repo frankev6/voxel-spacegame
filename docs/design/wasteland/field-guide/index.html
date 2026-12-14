@@ -289,8 +289,8 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 </div></section>
 <section class="paper" id="tools"><div class="wrap">
 <div class="tag">06 &nbsp; / &nbsp; Production notes</div>
-<h2>Which GPU gets the next frame?</h2>
-<p class="lead">Start small. Judge a shape at 960 × 540 or below. Show one to three images, going up to 1080p for detail. Use a short 720p clip when timing or interaction is the point. Tests stay with the team. Swarm handles Blender GPU work only.</p>
+<h2>From the preview to Unity</h2>
+<p class="lead">Start with the small review sheet from <code>tools/pv</code>. Inspect the 720p image for detail. Show one to three images, going up to 1080p for detail. Use a short 720p clip when timing or interaction is the point. Tests stay with the team. Use the same Python model for the local Metal preview and Unity. Export the chosen parts with <code>--unity</code>. Blender and Swarm are outside the current Mac workflow.</p>
 <div class="split">
 <div><h3 style="margin-top:0">Where the time went</h3>
 <p>A past Unity run spent 171.7 seconds capturing frames and 99.1 seconds encoding them. Those waits sit outside Blender. I would measure them separately so a faster Blender job gets credit only for the work it can accelerate.</p>
@@ -307,7 +307,7 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div class="bar"><b>Encode</b><i style="width:57.72%;background:#ff8657"></i>99.1</div>
 <div class="bar"><b>Audio</b><i style="width:3.73%"></i>6.4</div>
 <p class="compact" style="margin:22px 0 0">The orange bars are Unity capture and movie encoding. A faster Cycles renderer leaves both untouched.</p></div></div>
-<h3>What the Swarm probe showed</h3>
+<h3>Earlier Blender experiment · retained measurements</h3>
 <p class="sub">I ran the same in-memory Blender factory scene through Newton Ops on two machines. The general command runner can dispatch Blender and report completion now. At the time, its placement score considers host speed, slots, workload preferences, memory, disk, I/O and load. I found no render-specific device selection or scheduling by physical GPU.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Machine</th><th>Backend / Blender</th><th>First large frame</th><th>Next three frames</th><th>Warm median</th></tr></thead>
@@ -323,7 +323,7 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <p>Source inspection covered Newton revision e30be7d8f, <code style="overflow-wrap:anywhere">packages/newton-ops/src/ops.ts</code>, host definitions, snapshot handling and the job supervisor. Device checks used the Blender preferences and scene device together, as described in the <a href="https://docs.blender.org/manual/en/5.1/render/cycles/gpu_rendering.html">Cycles GPU guide</a>. Keep file loading and render arguments in the intended order when scripting the <a href="https://docs.blender.org/manual/en/4.0/advanced/command_line/arguments.html">Blender command line</a>.</p></details>
 
 <p><strong>What works now.</strong> A local command can ask Newton to run independent Blender jobs on both GPUs. A new 640 × 360 diagnostic clocked 0.392 seconds warm on Metal and 0.264 on OptiX. The actual art still needs matching Blender releases. Each machine currently needs its own copy of the input and keeps its output locally.</p>
-<h3>What a shared render queue still needs</h3>
+<h3>Archived proposal for a shared render queue</h3>
 <div class="three">
 <div><h4>1 · Find real devices</h4><p>Let each host report its Blender build, supported Cycles backends, physical device identity, available memory, scratch space and whether someone is using the GPU. Group aliases by the device. Start with one render at a time per physical GPU. Reserve a device for interactive work when requested.</p></div>
 <div><h4>2 · Stage a small scene</h4><p>Declare the renderer version, shot, camera, frame range, seed, samples, colour transform, compositor, output size and format. Collect permitted dependencies by content hash. Resolve LFS objects and linked textures first. Reuse verified copies. Reject missing files or an incompatible build before queueing.</p></div>
@@ -332,7 +332,7 @@ footer{padding:44px 0}footer p{font-size:14px}pre{white-space:pre-wrap;overflow-
 <div><h4>5 · Survive a lost PC</h4><p>If a host disappears, reconcile the completed frames, retire its lease and requeue only missing work. A late duplicate cannot replace an accepted frame. Flag out-of-memory or CPU fallback explicitly. Change quality only in a separately labelled preview. Stop the job cleanly on cancel.</p></div>
 <div><h4>6 · Prove a real win</h4><p>Match Blender versions and settings. Time six independent stills locally, on the PC and split. Compare edges, paint, grain and compositor output. For optional clips, inspect adjacent frames across each handoff. Count wall time through the last checked file.</p></div>
 </div>
-<div class="note"><strong>My adoption rule.</strong> Try the six-shot batch three times, including one cold start and one deliberate interrupted job. Require no missing frames, no visible change at a device boundary and a meaningful delivered-time improvement. I’d start with a 25% target. If transfers erase the win, keep small previews local and send longer batches. No Newton code, installations or persistent host settings changed in this pass.</div>
+<div class="note"><strong>Original adoption proposal.</strong> Try the six-shot batch three times, including one cold start and one deliberate interrupted job. Require no missing frames, no visible change at a device boundary and a meaningful delivered-time improvement. I’d start with a 25% target. If transfers erase the win, keep small previews local and send longer batches. No Newton code, installations or persistent host settings changed in this pass.</div>
 
 </div></section>
 

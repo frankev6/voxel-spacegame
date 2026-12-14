@@ -5,18 +5,30 @@ from pathlib import Path
 import random
 import sys
 
-import bpy
-from mathutils import Vector as V
-
 here = Path(__file__).resolve().parent
-sys.path[:0] = [str(here),str(here.parent)]
-name, output = sys.argv[sys.argv.index('--')+1:][:2]
-draft = '--draft' in sys.argv
-# Use the first study's batched mesh and transform primitives without rendering
-# any of its plates. Only geometry helpers are shared across art directions.
-sys.argv = sys.argv[:sys.argv.index('--')]
-from render import box, beam, at, mesh, rod, parts, node, lamp, rgb
-import render
+if 'bpy' in sys.modules or __name__ == '__main__':
+    # Historic plates and explicit Cycles passes keep their Blender setup.
+    import bpy
+    from contextlib import nullcontext
+    from mathutils import Vector as V, Euler
+    sys.path[:0] = [str(here),str(here.parent)]
+    name, output = sys.argv[sys.argv.index('--')+1:][:2]
+    draft = '--draft' in sys.argv
+    sys.argv = sys.argv[:sys.argv.index('--')]
+    from render import box, beam, at, mesh, rod, parts, node, lamp, rgb
+    import render
+
+    def part(name, pivot=(0,0,0)):
+        return nullcontext()
+
+    def socket(name, center=(0,0,0)):
+        pass
+
+    def scenery():
+        return nullcontext()
+else:
+    from shapes import V, Euler, at, mesh, rod, box, beam
+    from model import part, socket, scenery
 
 rng = random.Random(1173)
 rand, pick = rng.uniform, rng.choice

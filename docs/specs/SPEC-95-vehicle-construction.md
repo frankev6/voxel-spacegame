@@ -51,7 +51,7 @@ Allocate new grids from the world’s durable ID allocator, reserving existing i
 
 ### 4.2 Compatibility and the parts drawer
 
-Use 0.25 m cells. X right, Y up, +Z nose. Bounds include Min and exclude Min + Size. Floor before splitting negative positions into 16³ bricks. Import Blender minimum as `(x,z,-y-depth)` once. Preserve the proper cube rotation table. Convert current quarter turns through their actual basis. Serialize stable category-prefixed IDs such as `block_foundry_tile`. Freeze an explicit mapping for every DW02 type and paint key. Never infer identity from drawer order.
+Use 0.25 m cells. X right, Y up, +Z nose. Bounds include Min and exclude Min + Size. Floor before splitting negative positions into 16³ bricks. Convert the Z-up recipe’s minimum cell to Unity as `(x,z,-y-depth)` once. Preserve the proper cube rotation table. Convert current quarter turns through their actual basis. Serialize stable category-prefixed IDs such as `block_foundry_tile`. Freeze an explicit mapping for every DW02 type and paint key. Never infer identity from drawer order.
 
 | Group | Starting definitions in local X × Y × Z cells | Behaviour |
 |---|---|---|

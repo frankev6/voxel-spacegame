@@ -2,6 +2,8 @@
 
 [Open the six approved originals and sunset film](wasteland/approved/README.md) before visual work. The linked settings and Blender scenes define the cameras, lights, materials and output. [SPEC-94 §5.4](../specs/SPEC-94-wasteland.md#54-the-environment-must-feel-finished-at-walking-speed-and-at-full-throttle) defines playable acceptance. The prior NOCTURNE guide is preserved at `a7e3b4a4:docs/design/DESIGN-GUIDE.md`.
 
+Start new shapes in the [shared Python recipe](../../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop) and preview on Metal. Mark moving pieces and attachment points there for [Unity import](../../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Keep the original Blender files to reproduce the approved plates. New work needs no Blender installation on Mac.
+
 ## Material and form
 
 Read the build at three distances. From a ridge identify the vehicle by stance, wheelbase and negative space. From the seat distinguish tread, steel, plates, fittings and damage. On foot see enamel rubbed off an edge, a latch, dark seams and grain in rock. Heavy Foundry plates and open blue-steel Trestle share an integer grid. No Moult kit. The workshop shows the actual part and orientation. Keep detail attached to its moving part.
@@ -16,6 +18,6 @@ Build cliffs, caves and structures from layered, breakable material. Make sand r
 
 ## Proof and provenance
 
-Compare the two native cameras side by side with all three reference times at 2048 × 1200. Vertical fields of view are 29.6841° parked and 48.3414° chase. Check a normal HUD-on drive too. Record framing, lighting and surface differences, correct and recapture. Link the full-size originals, native comparison, video and remaining gaps in the [run record](wasteland/playground/README.md). Never pass off Blender, a browser concept or a graded still as the player.
+For a reference parity pass, compare the two native cameras side by side with all three reference times at 2048 × 1200. Vertical fields of view are 29.6841° parked and 48.3414° chase. Check a normal HUD-on drive too. Record framing, lighting and surface differences, correct and recapture. Link the full-size originals, native comparison, video and remaining gaps in the [run record](wasteland/playground/README.md). Label Metal concept renders, staged Unity checks and actual player captures separately.
 
 Use original procedural art, owned material and SIL OFL 1.1 fonts. No third-party copyrighted art. Each AI-generated asset requires Frank’s prior approval. Keep source, reproducible bake instructions, Unity metadata and LFS objects together.

@@ -2,9 +2,11 @@
 
 ## Modeling a new idea
 
-**If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Use Blender directly when that helps. Keep the design you intended. Share a helper when it saves work on another model.
+**If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Keep the design you intended. Share a helper when it saves work on another model.
 
-Start with [tools/pv and feedback on save](PREVIZ.md#short-feedback-loop). Use the [original runner](PREVIZ.md#run-a-shot) for a 768 × 450 image or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](render.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
+Start with [tools/pv and feedback on save](PREVIZ.md#short-feedback-loop). Use the [original runner](PREVIZ.md#run-a-shot) for a 768 × 450 image or a matched Metal and Cycles pair. [Studio](r2/studio.py) has ready-made parts. [The drawing helpers](r2/shapes.py) expose transforms, primitives and raw `mesh(verts, faces, color, bevel=0)` in the same scene.
+
+Write the asset once using Python and NumPy. Use [named parts and sockets](PREVIZ.md#send-a-subject-to-unity) to take it to Unity. Local Metal previews and the production mesh bake on Mac work without Blender. The older books below use Blender to reproduce their original plates.
 
 ## Volume III
 
@@ -22,7 +24,7 @@ python3 ArtSource/Wasteland/r2/run.py $(for f in docs/design/wasteland/r2/img/*.
 
 Run each example separately so a render and a draft never write to the same log. Use `layout.py` for integer plans, `kits.py` for Foundry, Trestle and mixed builds, `studio.py` for light, finish and hardware, `crew.py` for suits, `reach.py` for the valley and base, and `salvage.py` for the bikes, skiff and hauler.
 
-`fleet.py` holds the specialist plans and weights. `expedition.py` renders the extra hardware and vehicles. `strata.py` builds a solid grid, exposes the cut faces and shades the rock. `desert.py` and `sites.py` stage the road and the two co-op challenges. The Unity player uses the same Blender primitives through `ArtSource/Wasteland/r2/geometry.py` and `ArtSource/Wasteland/r2/unity_bake.py`. The terrain in that build is generated separately at runtime.
+`fleet.py` holds the specialist plans and weights. `expedition.py` renders the extra hardware and vehicles. `strata.py` builds a solid grid, exposes the cut faces and shades the rock. `desert.py` and `sites.py` stage the road and the two co-op challenges. The Unity player uses the same procedural parts through `ArtSource/Wasteland/r2/geometry.py` and `ArtSource/Wasteland/r2/unity_bake.py`. The terrain in that build is generated separately at runtime.
 
 ## Volume I
 

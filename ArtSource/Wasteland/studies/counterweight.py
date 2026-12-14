@@ -1,6 +1,6 @@
 """The Counterweight. The cable still goes up. The station slid down it."""
 from math import pi, sin, cos
-from mathutils import Euler
+from studio import Euler, part, socket
 from random import Random
 import kits, crew, selvage
 from studio import at, beam, box, rod, steel, paint, trim, brass, nick, beacon, iron, V
@@ -85,16 +85,18 @@ def station():
             hose((s*(9+i),-3,0),(s*(14+i),-1,-12),i*2+5,.12,ink)
 
 
-def build(variant=0):
+def mechanism():
     pivot = V((0,0,DESIGN['lift']))
     turn = Euler((0,DESIGN['tilt'],.06))
-    with at(pivot,turn):
+    with at(pivot,turn), part("lift"):
         station()
+        socket("sling",(-20,-3,-9))
     # One last car suspended from the sheared arm.
     hook = pivot + turn.to_matrix() @ V((-20,-3,-9))
     sling = Euler((0,-.36,.1))
     center = hook + V((0,-1,-15))
-    with at(center,sling):
+    with at(center,sling), part("cab"):
+        socket("hook",(0,0,5))
         shell((0,0,0),(10,7,5.8),paint)
         cladding((0,-3.58,-.4),(7,3),(6,2),[gold,ivory],77)
         for i in range(-3,4):
@@ -103,8 +105,14 @@ def build(variant=0):
         box((0,0,-3),(7,5,1),iron)
         for s in (-1,1):
             beam((s*3,0,2.5),(0,0,5),.38,steel)
-    for i in (-1,1):
-        hose(center + sling.to_matrix() @ V((0,0,5)),hook+V((i,0,0)),.12,.17,ink)
+    with part("cables", hook):
+        for i in (-1,1):
+            hose(center + sling.to_matrix() @ V((0,0,5)),hook+V((i,0,0)),.12,.17,ink)
+
+
+def build(variant=0):
+    with part("station"):
+        mechanism()
     if variant != 1:
         bridge()
         ravine()

@@ -1,7 +1,7 @@
 """Selvage. A pass through a forest that combs the wind for airborne minerals."""
 from math import sin, cos, pi
 from random import Random
-from studio import at, box, beam, rod, V
+from studio import part, at, box, beam, rod, V
 from habitat import scatter, spine
 import kits
 
@@ -77,14 +77,19 @@ def build(variant=0):
     if variant == 1:
         # Work on the hero plant in isolation. Use the same geometry as the pass.
         VIEWS[:] = [((8,-27,10),(2,0,7.5),26),((-16,-16,14),(1,0,8),23)]
-        loom(41, True)
+        with part("loom"):
+            loom(41, True)
         box((0,0,-.3), (10,8,.6), ROCK[1])
         return
     for i, (x,y,r,s) in enumerate([
             (-9,13,-.22,.91),(11,20,3.5,1.26),(-34,36,2.88,1.22),
             (-15,49,.95,.91),(19,42,2.1,1.46),(12,69,-.73,1.2)]):
         with at((x,y,0), (0,0,r), s):
-            loom(41+i, i<5)
+            if i==0:
+                with part("loom"):
+                    loom(41, True)
+            else:
+                loom(41+i, i<5)
     with at((path(1),1,0), (0,0,-.48)):
         kits.keel(2)
     field()

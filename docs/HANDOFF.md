@@ -2,11 +2,13 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
-## Start after WLD-033
+## Start after WLD-034
 
-For new art use [tools/pv](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). A short watch keeps Blender and Metal warm. Review a compact sheet directly, check contacts in the original frame and do a final full-scene pass. Frank prefers the local Metal concepts. Use Cycles when the subject needs it. No Swarm scheduling is planned for previews. See [timings](08-tools.md#editing-the-model).
+For new art start with [tools/pv](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop). Python with NumPy builds one set of surfaces for local Metal previews and [Unity transfer](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). No Blender or Swarm step on Mac. Use a short watch, inspect a compact sheet early and check contact and finish at full size. [The timings](08-tools.md#editing-the-model) separate generation from inspection.
 
-Bobbin, Selvage and Counterweight exercise the helpers. Inspect the two views per concept and three variation sheets in `~/Documents/Drywake/Selvage WLD-033`. These are new concept studies only. No Unity changes, new gameplay scope or approvals.
+Mark rigid parts, hinges and sockets in the source. Try `tools/pv bobbin --variant 2 --views 1 --unity Logs/bobbin.dwmodel` under the guard. Keep exploratory files outside Assets. Unity imports a selected model as a hierarchy with the game's surface shader. Keep gameplay in a wrapping prefab. Block definitions, collision, breakage and animation are separate work. Normal builds still use the tracked Art.bytes. Rebuilding the whole library is a separate explicit `--bake`.
+
+Bobbin, a Selvage plant and the Counterweight mechanism were temporarily staged in Unity Play Mode. See `~/Documents/Drywake/Shared art WLD-034` for Metal studies and the labelled Unity captures. They remain studies. The stock art, playable content and last playable build are unchanged. The older Blender-assisted previews are in `~/Documents/Drywake/Selvage WLD-033`.
 
 ## Retained WLD-032 evidence
 

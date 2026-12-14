@@ -1,5 +1,6 @@
-"""Small batches of independent, bounded Blender renders for the second book."""
+"""Run a trusted Python study, or reproduce the earlier Blender book plates."""
 import argparse
+import ast
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import subprocess
 import time
 import shutil
 import tempfile
+import sys
 
 here = Path(__file__).resolve().parent
 root = here.parents[2]
@@ -19,6 +21,25 @@ def recipe(name):
     return src if src.suffix else here.parent / 'studies' / (name + '.py')
 
 
+def legacy(src):
+    # Direct Blender studies need the original runner. Don't match comments or docstrings.
+    try:
+        tree = ast.parse(src.read_bytes())
+    except SyntaxError:
+        return False  # The watch can recover on the next save.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id in ('bpy','CYCLES_ONLY'):
+            return True
+        if isinstance(node, ast.ImportFrom) and node.module in ('bpy','mathutils'):
+            return True
+        if isinstance(node, ast.alias) and node.name in ('bpy','mathutils'):
+            return True
+        if (isinstance(node, ast.Attribute) and node.attr == 'scene'
+                and isinstance(node.value, ast.Name) and node.value.id in ('studio','st')):
+            return True
+    return False
+
+
 def preview(args, cli, options=None):
     src = recipe(args.recipe)
     if not src.is_file():
@@ -28,12 +49,24 @@ def preview(args, cli, options=None):
     variant = args.variant or 0
     if not 1 <= len(views) <= 3 or len(set(views)) != len(views) or min(views) < 1:
         cli.error('Choose one to three distinct views, starting at 1')
+    export = (options or {}).get('unity')
+    only = (options or {}).get('export_only')
+    if export and not only and sys.platform != 'darwin':
+        cli.error('Use --unity without views or watch for portable export')
+    # Old studies that use Blender directly still get their original runner.
+    direct = legacy(src)
+    if direct and export:
+        cli.error('Use the shared modeling helpers for Unity export')
+    standalone = renderer == 'fast' and not direct and (sys.platform == 'darwin' or only)
     logs.mkdir(parents=True, exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix=src.stem+'-', dir=logs)).resolve()
     logfile = dest / 'preview.log'
-    cmd = [blender, '-b', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1',
-           '-P', str(here/'preview.py'), '--', str(src.resolve()), str(dest), renderer,
-           str(variant), str(time.time()), *map(str, views)]
+    if standalone:
+        cmd = [sys.executable, '-u', str(here/'preview.py'), '--standalone']
+    else:
+        cmd = [blender, '-b', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1',
+               '-P', str(here/'preview.py')]
+    cmd.extend(['--', str(src.resolve()), str(dest), renderer, str(variant), str(time.time()), *map(str, views)])
     watch = 0
     if options:
         cmd.extend(['--pv', json.dumps(options)])
@@ -48,15 +81,20 @@ def preview(args, cli, options=None):
         lines = logfile.read_text(errors='replace').splitlines()
         reason = next((s for s in reversed(lines) if 'Error:' in s and not s.startswith('Error:')), '')
         if not reason:
-            reason = str(error) if isinstance(error, OSError) else '\n'.join(lines[-4:]) or 'Blender failed'
+            reason = str(error) if isinstance(error, OSError) else '\n'.join(lines[-4:]) or 'Preview failed'
         raise SystemExit(f'{reason}\nLog {logfile}')
     result = logfile.read_text(errors='replace').splitlines()
     if not any(s.startswith('DRAFT ') for s in result):
-        raise SystemExit(f'Blender returned no drafts. See {logfile}')
+        raise SystemExit(f'No drafts produced. See {logfile}')
+    if only:
+        print(result[-1])
+        return
     if options:
         data = json.loads((dest/'status.json').read_text())
         if data.get('error'):
             raise SystemExit(f"{data['error']}\nLog {logfile}")
+        if export:
+            print(next(s for s in reversed(result) if s.startswith('DRAFT Unity ')))
         for line in dict.fromkeys(s for s in result if s.startswith('FALLBACK ')):
             print(line)
         print(f"{data['renderer']} {data['seconds']:.3f}s {dest/data['image']}")
@@ -69,7 +107,7 @@ def preview(args, cli, options=None):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(epilog='If the shape you need is missing, make the tool for it. '
-        'Add a Python helper, call mesh() directly or use bpy. See ArtSource/Wasteland/PREVIZ.md.')
+        'Add a Python helper or call mesh() directly. See ArtSource/Wasteland/PREVIZ.md.')
     cli.add_argument('shots', nargs='*', help='existing book plates')
     cli.add_argument('--recipe', help='study name or path to a trusted local Python file')
     cli.add_argument('--renderer', choices=['fast', 'cycles', 'both'], help='default fast')

@@ -1,6 +1,6 @@
 """Mechanical studies in local metres. Combine freely with mesh(), beam() and at()."""
 from math import hypot
-from mathutils import Vector as V
+from studio import V
 from studio import beam, brass, iron, mesh, nick, paint, rod, rubber, steel
 
 ivory, black = 'ffebbc', '10162a'

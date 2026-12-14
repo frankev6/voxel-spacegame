@@ -1,18 +1,18 @@
 # Drywake internal modeling and preview spec
 
-**WLD-033.** Model in ordinary Python, preview locally with Metal and inspect the work as you build. Start with the [short feedback loop](#short-feedback-loop).
+**WLD-034.** Write one Python recipe. Use [local previews](#short-feedback-loop) to choose the design and [transfer the selected parts to Unity](#send-a-subject-to-unity) from that same source. Blender is optional for older scenes and specialty lighting.
 
 ## What the author needs to see
 
-Keep this advice in the [drawing module](render.py) and [local guide](README.md). The [runner](r2/run.py) repeats it in `--help`.
+Keep this advice in the [drawing module](r2/shapes.py) and [local guide](README.md). The [runner](r2/run.py) repeats it in `--help`.
 
-> **If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Use Blender directly when that helps. Keep the design you intended. Share a helper when it saves work on another model.
+> **If the shape you need is missing, make the tool for it.** Write a local Python function, combine primitives or emit vertices and faces directly. Keep the design you intended. Share a helper when it saves work on another model.
 
 Copy the closest working shot. Read just the helpers you need. Keep dimensions, colours, pose and seed together. Trying a new silhouette should take one file edit, with no C++ rebuild or part registration.
 
 ### Mix levels freely
 
-In an existing Blender shot that has loaded [studio.py](r2/studio.py), this adds a triangular indicator to a stock hub. Change one argument to revise the mark. Both pieces inherit the same transform.
+In a Python study using [studio.py](r2/studio.py), this adds a triangular indicator to a stock hub. Change one argument to revise the mark. Both pieces inherit the same transform.
 
 ```python
 from studio import accent, at, mesh, wheel
@@ -25,18 +25,18 @@ def marked_wheel(tip=0.026):
 ```
 
 - For a finished part, call the existing recipe. See [wheel and trim](r2/geometry.py) and [the custom rim](r2/garage_fleet.py).
-- For a new shape, use [at, box, beam, rod and mesh](render.py). Keep `mesh(verts, faces, color, bevel=0)` available in the same scope, with local metres, Z up and zero-based polygon indices. Keep arbitrary surfaces alongside [voxel terrain](r2/strata.py). A wing membrane need not be a solid grid.
-- For unusual modifiers, materials or lights, use `bpy` in the shot. The fast path may be approximate. If it drops a requested feature, say which one and use Blender for that view. Never silently omit geometry.
+- For a new shape, use [at, box, beam, rod and mesh](r2/shapes.py). Keep `mesh(verts, faces, color, bevel=0)` available in the same scope, with local metres, Z up and zero-based polygon indices. Keep arbitrary surfaces alongside [voxel terrain](r2/strata.py). A wing membrane need not be a solid grid.
+- Closed solids with consistent winding can use a flat chamfer. Use zero bevel on sheets. Give unusual topology explicit triangles and model the reverse face if it needs to read from both sides in Unity. Keep the transferable shapes in ordinary Python. Custom Blender objects only exist in the legacy route.
 
 ## Short feedback loop
 
-Use [tools/pv](../../tools/pv) from the checkout root for new concepts. It runs a trusted Python file in Blender 5.2.2. On this Mac, Metal is the default for exploration **and** concept decisions. Use Cycles when you need indirect light, custom materials or unsupported geometry. Keep game acceptance in Unity. There is no Swarm step.
+Use [tools/pv](../../tools/pv) from the checkout root for new concepts. Use Python 3 with NumPy (`python3 -c "import numpy"` to check). On a Mac with clang++ and Metal, this runs a trusted Python file, builds the triangles in memory and draws the preview locally. No Blender, Swarm or Unity launch. Unity is still the check for playable art. Export alone also works without the Mac renderer.
 
 1. Set a camera, a scale reference, an empty stage and the distinguishing shape. Inspect it before dressing the scene. Check the second angle when parts overlap.
 2. For a one-off change, run one command. For several source edits, start a bounded watch. Keep working while it renders. The worker who made the model should see the first result directly.
 3. Inspect one compact sheet when there is a decision to make. Check a full-size frame for a mount, clearance, contact, wear or light. Review one final shot in context before presenting it. Don't send every save to the model or to Frank.
 
-The examples show the arguments after the [background guard](../../docs/08-tools.md#2-running-background-jobs). Set BLENDER to the executable if needed. Use `python3 tools/pv` where the executable bit is unavailable.
+The examples show the arguments after the [background guard](../../docs/08-tools.md#2-running-background-jobs). Use `python3 tools/pv` where the executable bit is unavailable.
 
 ```sh
 tools/pv bobbin --controls
@@ -67,7 +67,7 @@ touch "$session/stop"
 
 Run `--peek` after a meaningful edit. It prints one local image path. In a tool call, save the file and pass that path to the local image viewer on success. The check allows up to three seconds for the current revision. A slow Cycles pass can take longer. A failed save reports the error and a later valid save recovers in the same process. The last command ends the session early. Check the guard's exit. The watcher replaces its previews on each edit, so copy a keeper before the next edit.
 
-Only the named study is watched. Save a complete edit, preferably by atomic replacement. The watcher keeps Blender and the Metal process warm and rebuilds geometry. Avoid mutable module-level state in imports. Restart after editing imported Python, shader or data files. The freshness check compares the recipe bytes and timestamps of local imported Python helpers. It cannot detect arbitrary external data changes. Use a fresh launch for the final check. Sessions expire after the chosen duration, at most ten minutes. No background service or scene cache is installed.
+Only the named study is watched. Save a complete edit, preferably by atomic replacement. The watcher keeps Python and the Metal process warm and rebuilds geometry. Avoid mutable module-level state in imports. Restart after editing imported Python, shader or data files. The freshness check compares the recipe bytes and timestamps of local imported Python helpers. It cannot detect arbitrary external data changes. Use a fresh launch for the final check. Sessions expire after the chosen duration, at most ten minutes. No background service or scene cache is installed.
 
 ### Model with local dimensions
 
@@ -97,17 +97,63 @@ def build(variant=0):
 
 Keep the geometry in these isolated views identical to the main shot. Use the whole scene for framing. Add a small helper when you need one, or work directly at the vertex level.
 
-For regression checks run `python3 ArtSource/Wasteland/r2/test_variations.py`, Blender in background with `--factory-startup --disable-autoexec --python-exit-code 1 -P ArtSource/Wasteland/r2/check_helpers.py` and on a Metal Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. Check the [measured costs and limitations](../../docs/08-tools.md#editing-the-model).
+## Send a subject to Unity
+
+Give the useful pieces stable names **in the recipe**. Draw the landscape or scale vehicle outside any part. One command can preview and write the selected subject. The mesh comes from the same triangles used for the preview. No image reconstruction, FBX or scene editor.
+
+```python
+from studio import at, box, paint, part, rod, socket, steel
+
+VIEWS = [((1.6,-3,1.2),(0,0,.4),42)]
+DESIGN = dict(span=.52)
+
+def build(variant=0):
+    with part("body"):
+        box((0,0,.4), (1,.5,.25), paint, .015)
+        socket("cargo", (0,0,.525))
+        for side, name in [(-1,"left"), (1,"right")]:
+            with at((side*DESIGN["span"],0,.2)), part(name):
+                rod((0,-.12,0),(0,.12,0),.2,steel,24)
+    box((0,0,-.05),(8,8,.1),"956b52")  # stage only
+```
+
+- `at` moves the pen. `part(name, pivot)` labels a group and sets its hinge in the current frame without moving the pen. Nest parts for parentage. A part with no direct geometry becomes an empty parent. `socket(name, center)` emits an empty transform with the current orientation. Use `with scenery():` inside a subject for preview-only props. Unnamed geometry outside every part is excluded. No named geometry means export fails.
+- Keep names unique across the file, 1–100 ASCII letters, digits, underscores or hyphens. The recipe uses metres, Z up and −Y forward. The importer gives Unity X right, Y up and +Z forward. Preserve axes and winding. Scale is baked into dimensions and offsets. Tiny details use 1 mm steps. Large parts choose the smallest integer step that fits their local bounds. Check `MESH` lines in the run log and split out precise fittings at their own pivots.
+- [Bobbin](studies/bobbin.py) separates spinning rims from stationary guards and exposes the cargo attachment. [Selvage](studies/selvage.py) exports a plant without its neighbours. Variant 1 centres it at the origin. [Counterweight](studies/counterweight.py) exports a station with a lift, cabin, cables and attachment points. Its 302 m lift uses 6 mm steps while its cabin keeps 1 mm.
+
+From the root, run these under the background guard. Pick one design per output. Without views or a watch, export skips the GPU entirely.
+
+```sh
+tools/pv bobbin --variant 2 --views 1 2 --unity Logs/bobbin.dwmodel
+tools/pv bobbin span=.64 --variant 2 --unity Logs/bobbin-wide.dwmodel
+tools/pv selvage --variant 1 --unity Logs/plant.dwmodel
+tools/pv counterweight --unity Logs/station.dwmodel
+```
+
+1. Keep experiments in `Logs/`. For a selected asset, point `--unity` at a stable `.dwmodel` path under `Assets/`. An ordinary Unity refresh runs the [importer](../../Assets/Game/Editor/Art/DrywakeModelImporter.cs). It reads data only. It never runs Python. On Windows use `py -3 tools/pv` with NumPy for export. Teammates using a committed asset just pull LFS and open Unity.
+2. Drag the imported model into the scene. Check the hierarchy, scale, contact, normals, pivot motion, socket axes and response to light. The importer shares the game's mesh reader and Ochre material. Keep gameplay on a wrapping prefab. Preserve the output path, its `.meta`, node names and parent paths across revisions. Treat imported geometry as generated. Keep the chosen controls in source. Commit the source, approved asset via Git LFS and metadata together.
+3. Edit the recipe and export again to the same path. On Mac add `--watch 120` for live preview and replacement on valid saves. Identical output leaves the file untouched. A broken edit leaves the last successful model in place. Check `--peek` for freshness. Restart after changing helpers. Stop a watch targeting Assets before tests, builds or other work requiring frozen inputs.
+4. The transfer supplies rigid visual parts, pigments, material classes and transforms. Unity owns rigging, animation, behaviour, collisions, voxel occupancy and breakage, block IDs, mass, attachment rules and network state. Build those on the imported visual. A prop alone is neither a functional fitting nor breakable terrain. Do a native check before accepting the result. Nothing in this command registers a new game item or changes the stock library.
+
+### Regression checks
+
+Under the guard run `python3 -m unittest discover -s ArtSource/Wasteland/r2`, `python3 ArtSource/Wasteland/r2/check_helpers.py` and on Mac `python3 ArtSource/Wasteland/r2/check_preview.py`. The last one checks linked preview and export, invalid saves, recovery and no-op re-export. To prove actual Unity reimport, produce the two Bobbin files above then run the following with the Editor closed under the [normal guard and freeze](../../docs/08-tools.md#3-compile-and-test).
+
+```sh
+env DRYWAKE_STUDY="$PWD/Logs/bobbin.dwmodel" DRYWAKE_STUDY_EDIT="$PWD/Logs/bobbin-wide.dwmodel" tools/test.sh editmode DrywakeModelImporterTests
+```
+
+Expect three passes. Without the exported files and variables the Bobbin case skips. Check the [measured costs and limitations](../../docs/08-tools.md#editing-the-model).
 
 ## Run a shot
 
-Run from the checkout root with Blender 5.2.2. Set `BLENDER` to the executable if needed. The default is one 768 × 450 PNG. Keep jobs in the background. The example uses a fresh log for the guard.
+Run the smaller comparison from the checkout root. Only historical Blender work, explicit Cycles comparisons and the non-Mac image fallback need Blender. Use 5.2.2 for archived scenes and set `BLENDER` to its executable if needed. The default is one 768 × 450 PNG. Keep jobs in the background. The example uses a fresh log for the guard.
 
 ```sh
 mkdir -p Logs/wld
 run=$(mktemp -d Logs/wld/shot.XXXXXX)
 python3 tools/guard-drywake.py --log "$run/job.log" --timeout 210 --stall 185 -- \
-  python3 ArtSource/Wasteland/r2/run.py --recipe crimp --views 1 2 --renderer both &
+  python3 ArtSource/Wasteland/r2/run.py --recipe crimp --views 1 2 &
 ```
 
 Change only the arguments after `run.py` to try these studies.
@@ -135,10 +181,10 @@ def build(variant=0):
 - Each view is an eye, target and lens in mm on a 36 mm horizontal sensor. Choose one to three indices starting at 1. The runner calls `build` once and exports one evaluated mesh for all requested cameras. A separate command starts clean. The short loop can also pair up to three designs in one invocation. Keep expensive terrain generation separate from local fittings when it matters.
 - Use the enamel keys or six hex digits. Prefix a custom glow with `+`. Optional `SUN` points toward the light. `SKY` holds horizon, zenith and sunlight hex values. `FOG` sets the approximate haze distance in metres. See [Crimp’s forged claw](studies/crimp.py), [the shared siphon](studies/choir.py) and [launch site](studies/umbilical.py).
 - `fast` uses the [C++ / Metal path](r2/metal/draft.mm) adapted from [C++ Motion Guide](https://github.com/cth9191/cpp-motion-guide) under [MIT](r2/metal/LICENSE). It needs a Mac with Metal and clang++. The host builds on demand in `Logs/wld/metal`. The shader loads at runtime. One shadow map, surface wear, outlines, haze and glow colours approximate the scene. Use `cycles` for bounce light, glow spill, physical finishes and custom effects. It tries Metal on Mac and OptiX elsewhere, then CPU. `both` shares the build. Windows has no native preview path in this pilot.
-- Add ordinary Blender objects in `build` when useful. Added objects, unsupported cameras and a missing accelerator report a fallback to Cycles. Set `CYCLES_ONLY = "custom world shader"` for other direct changes such as a node graph the exporter cannot detect. Use a specific reason. The runner owns the camera pose. Keep specialist scenes in their existing Blender scripts if that is easier.
+- For specialty Blender views request `--renderer cycles` explicitly. `both` uses Blender geometry for the comparison. Legacy recipes that directly use `bpy`, `mathutils` or `CYCLES_ONLY` go to the old runner. It falls back to Cycles for unsupported cameras or custom objects. Mark custom shaders with `CYCLES_ONLY` and a reason. A standalone Metal failure is reported. Retry with Cycles if appropriate. Blender-only objects cannot be exported through `--unity`.
 - Each run prints actual renderers, cumulative elapsed time and paths into a new `Logs/wld/r2` folder. The guard records those lines. Check the detailed `preview.log` for compilation, assembly, export and device details. Do not subtract two outputs from a shared run to compare cold launches. See [pilot results](../../docs/08-tools.md#editing-the-model).
 
-Keep this small. No separate editor, service, Unity importer or saved scene format. The numbers here describe local Mac work.
+Keep the recipe authoritative. The small Unity exchange file is generated output. The numbers here describe local Mac work.
 
 ## Check whether it helps the author
 

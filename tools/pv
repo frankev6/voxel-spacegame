@@ -18,10 +18,15 @@ cli.add_argument('settings', nargs='*', help='name=value or name=first,second,th
 cli.add_argument('--views', type=int, nargs='+')
 cli.add_argument('--variant', type=int)
 cli.add_argument('--renderer', choices=['fast','cycles','both'])
-cli.add_argument('--controls', action='store_true', help='print literal DESIGN defaults without launching Blender')
+cli.add_argument('--controls', action='store_true', help='print literal DESIGN defaults without rendering')
 cli.add_argument('--watch', type=int, default=0, metavar='SECONDS', help='refresh on recipe saves for up to 600s')
+cli.add_argument('--unity', type=Path, metavar='FILE.dwmodel',
+                 help='export named parts. Add --views or --watch to render as well')
 cli.add_argument('--peek', action='store_true', help='print only a current preview path or fail')
 args = cli.parse_intermixed_args()
+if args.unity and (args.peek or args.controls or args.unity.suffix != '.dwmodel'
+                   or args.renderer in ('cycles','both')):
+    cli.error('--unity takes one .dwmodel path on the shared Python route')
 if args.peek:
     folder = Path(args.recipe)
     try:
@@ -67,4 +72,8 @@ else:
         cli.error(str(error))
     if not 0 <= args.watch <= 600:
         cli.error('watch duration must be 1–600 seconds')
+    if args.unity:
+        if len(options['pairs']) != 1:
+            cli.error('choose one design to send to Unity')
+        options.update(unity=str(args.unity.resolve()), export_only=not (args.views or args.watch))
     preview(args, cli, options)

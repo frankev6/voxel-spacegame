@@ -1,7 +1,7 @@
 """BOBBIN. A cable swift that folds its roller arms down to run aground."""
 from math import pi
 from random import Random
-from mathutils import Vector as V
+from studio import V, part, socket, scenery
 import crimp
 from mechanics import shell, limb, joint, forge, black, ivory
 from studio import at, beam, box, rod, paint, trim, steel, iron, nick, brass, beacon, hose
@@ -15,7 +15,7 @@ SKY = ('ffd39a','427ada','ffebc8')
 FOG = 16
 
 
-def trolley():
+def rim():
     # Raised lips guide a taut 44 mm line on the rubber tread.
     joint((0,0,0),.12,ivory,.068)
     for s in (-1,1):
@@ -27,6 +27,9 @@ def trolley():
             with at(rot=(0,i*pi/6,0)):
                 box((0,s*.085,.096),(.016,.012,.048),iron,.002)
                 rod((0,s*.081,.115),(0,s*.088,.115),.007,brass,8)
+
+
+def guard():
     forge(0,[(.18,.028,.016,.083),(.142,.125,.016,.082),(.05,.184,.019,.082),
              (-.078,.179,.021,.082),(-.184,.094,.025,.066)],trim)
     for i in (-1,1):
@@ -76,30 +79,35 @@ def swift(loaded=False,ground=False):
     span, reach, length = DESIGN['span'], DESIGN['reach'], DESIGN['length']
     body = shell((0,0,.57),(length,.42,.32))
     with at(body.top):
+        socket("cargo",(0,0,.09))
         box((0,0,.027),(.283,.293,.059),iron,.012)
         crimp.fitting(loaded,(0,0,.09))
-    with at(body.right):
+    with at(body.right), part("head"):
         mask()
-    with at(body.left):
+    with at(body.left), part("tail"):
         vanes()
     if loaded and reach < .53:
         raise ValueError("The cable needs reach >= .53 to clear the fitted reel")
     axle = .16 if ground else .71+reach
     if not ground:
-        rod((-25,0,axle-.142),(25,0,axle-.142),.022,iron,24)
-        # Painted distance bands flash under the pulley every metre.
-        for x in (-2,-1,1,2):
-            for j in range(3):
-                a = x+j*.042
-                rod((a,0,axle-.142),(a+.023,0,axle-.142),.023,ivory if j==1 else paint,20)
+        with scenery():
+            rod((-25,0,axle-.142),(25,0,axle-.142),.022,iron,24)
+            # Painted distance bands flash under the pulley every metre.
+            for x in (-2,-1,1,2):
+                for j in range(3):
+                    a = x+j*.042
+                    rod((a,0,axle-.142),(a+.023,0,axle-.142),.023,ivory if j==1 else paint,20)
     for side in (-1,1):
         x = side*span
         with at((x,0,axle)):
-            trolley()
+            guard()
+            with part("wheel_L" if side<0 else "wheel_R"):
+                rim()
         for s in (-1,1):
             hip = body.point(side*.5,s,0)
             knee = (x*.78,s*.25,.34 if ground else .92)
-            limb(hip,knee,(x,s*.125,axle),.061,paint if side<0 else ivory)
+            with part(("arm_L" if side<0 else "arm_R")+("_front" if s<0 else "_back"),hip):
+                limb(hip,knee,(x,s*.125,axle),.061,paint if side<0 else ivory)
             hose([hip, (x*.5,s*.258,.481), (x*.35,s*.223,.446),
                   (.02,s*.153,.475)],.014,black)
     for s in (-1,1):
@@ -116,9 +124,10 @@ def build(variant=0):
                     ((-1.65,-2.55,1.98),(0,0,.44),43),
                     ((2.68,-2.23,1.26),(0,0,.46),45)]
         crimp.shore()
-        swift(ground=True)
+        with part("body"):
+            swift(ground=True)
     else:
-        with at(rot=(0,.125,0)):
+        with at(rot=(0,.125,0)), part("body"):
             swift(loaded=variant == 1)
         if variant == 3:
             return

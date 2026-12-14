@@ -7,7 +7,6 @@ import sys
 from time import perf_counter
 import zlib
 
-import bpy
 import numpy as np
 
 here = Path(__file__).resolve().parent
@@ -39,14 +38,18 @@ def rgb(code):
 
 
 def camera(cam, aim, sun, sky, fog):
-    def axes(v):
-        return v.x, v.z, -v.y
-
     x, y, z = cam.matrix_world.to_3x3().transposed()
-    distance = (cam.location - aim).length
-    focus = max(distance * 1.25, distance * 36 / cam.data.lens)
-    return struct.pack("<32f", *axes(cam.location), focus, *axes(-z), cam.data.clip_start,
-                       *axes(x), cam.data.lens * width / cam.data.sensor_width, *axes(y), fog,
+    return lens(cam.location, -z, x, y, (cam.location - aim).length, cam.data.lens,
+                sun, sky, fog, cam.data.clip_start, cam.data.sensor_width)
+
+
+def lens(eye, forward, x, y, distance, focal, sun, sky, fog, near=.031, sensor=36):
+    def axes(v):
+        return v[0], v[2], -v[1]
+
+    focus = max(distance * 1.25, distance * 36 / focal)
+    return struct.pack("<32f", *axes(eye), focus, *axes(forward), near,
+                       *axes(x), focal * width / sensor, *axes(y), fog,
                        *axes(sun), 1, *rgb(sky[0]), width, *rgb(sky[1]), height,
                        *rgb(sky[2]), distance)
 
@@ -58,6 +61,7 @@ def array(items, field, dtype, size=1):
 
 
 def geometry(paints):
+    import bpy
     # Evaluate once after the Blender bevels and alternate edge materials.
     for instance in bpy.context.evaluated_depsgraph_get().object_instances:
         obj = instance.object
@@ -103,6 +107,10 @@ def host():
 def render(cameras, paints, paths, process=None):
     start = perf_counter()
     mesh = b"".join(geometry(paints))
+    return draw(cameras, mesh, paths, process, start)
+
+
+def draw(cameras, mesh, paths, process, start):
     if not mesh:
         raise RuntimeError("no triangles")
     header = struct.pack("<II", len(cameras), len(mesh)//44)

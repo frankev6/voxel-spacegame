@@ -22,6 +22,8 @@ Use [the implementation brief](POST-MVP.md) to choose among the thirteen propose
 
 ## During implementation
 
+Use the [shared modeling guide](../ArtSource/Wasteland/PREVIZ.md) for Python geometry, quick Metal previews and Unity import. See [the tools guide](08-tools.md#editing-the-model) for timings and the separate production bake.
+
 Use [orchestration](ORCHESTRATION.md) for parallel work, [the roadmap](ROADMAP.md) for scope, [the design guide](design/DESIGN-GUIDE.md) for visual decisions and [the review checklist](QA-REVIEWER-PROMPT.md) for independent verification. [Manual routes](QA-PLAYGROUND.md), [capture switches](../tools/playtest/README.md) and [native evidence](design/wasteland/playground/README.md) form the playable record.
 
 ## Where the old project went

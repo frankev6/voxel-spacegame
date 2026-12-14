@@ -14,6 +14,7 @@ The lead freezes C# across the team, then runs each Unity command separately und
 | Terrain or contact effects | `tools/test.sh editmode DrywakeRouteTests` or `DrywakeFloodlineTests` | Affected drive in both directions, cut, newly exposed edge, shadow and wake |
 | Lake, underwater lighting or swimming | `tools/test.sh editmode DrywakeLakeTests` and `DrywakeFloodlineTests` | [Slipway to cave](../tools/playtest/README.md#sounding-lake), drive ashore, inspect distant ink above and below water |
 | Release or cross-system integration | `tools/compile.sh`, `tools/test.sh editmode`, `tools/test.sh playmode` | Mac build, packed asset audit and native runs in §3 |
+| Shared geometry and import | [Python, Metal and Unity reimport checks](../ArtSource/Wasteland/PREVIZ.md#regression-checks) | Check the actual model, pivots, empty mounts and material in Unity. For shipped changes check collision, breakage and interaction separately. |
 | Documentation or tooling | `tools/check-docs.py`, relevant Python checks and link review | Verify commands and evidence against the stated revision |
 
 Names in the table are example filters. Supply one per invocation. `tools/test.sh editmode Drywake` selects Drywake by name and omits shared tests. Both default modes exclude `Performance` and `LongRunning`. Check exit status and the cases in `Logs/test-results/<mode>.xml`. Failed, missing, stale or empty results cannot count as a pass. Count skips separately and verify the expected cases ran. Copy the XML before another run of that mode.

@@ -1,4 +1,4 @@
-"""Blender side of run.py --recipe. Build once, then move only the camera."""
+"""Python and optional Blender study runner. Build once, then move only the camera."""
 from contextlib import suppress
 import hashlib
 import json
@@ -19,11 +19,15 @@ folder = Path(dest)
 watch = options.get('watch', 0)
 settings = options.get('pairs', [{}])
 sys.path[:0] = [str(here), str(here.parent/'treatments'), str(Path(source).parent)]
+standalone = '--standalone' in sys.argv
 sys.argv = ['blender', '--', 'study', dest]
 import studio as st
 from studio import *  # r2 parts import the drawing functions from __main__
 import kits, crew, strata, desert
-import daylight, looks, surfaces, graph as g
+if standalone:
+    import model, transfer
+else:
+    import daylight, looks, surfaces, graph as g
 import metal
 import numpy as np
 import variations
@@ -116,10 +120,51 @@ def lights():
             for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
 
 
+def shared(code, values, output):
+    global process
+    model.reset()
+    st.rng.seed(1173)
+    recipe = {'__file__': source, '__name__': '<run_path>'}
+    exec(code, recipe)
+    variations.apply(recipe.get('DESIGN', {}), values)
+    recipe['build'](int(variant))
+    only = options.get('export_only')
+    target = options.get('unity')
+    start = time.perf_counter()
+    chunks = list(model.batches(subject_only=only))
+    if target:
+        data = transfer.encode(chunks)
+    if not only:
+        sky = recipe.get('SKY', ('ffc39c', '287ac9', 'ffe2b7'))
+        sun = V(recipe.get('SUN', (-.55, -.7, .8))).normalized()
+        cameras = []
+        if max(views) > len(recipe['VIEWS']):
+            raise ValueError(f"{source} has only {len(recipe['VIEWS'])} views")
+        for i in views:
+            eye, aim, focal = recipe['VIEWS'][i-1]
+            delta = V(aim)-V(eye)
+            x,y,_ = delta.to_track_quat('-Z','Y').T
+            cameras.append(metal.lens(eye, delta.normalized(), x, y, delta.length, focal,
+                                      sun, sky, recipe.get('FOG', 85)))
+        paths = [output/f'fast-{i}.png' for i in views]
+        if (watch or len(settings)>1) and process is None:
+            process = metal.host()
+        raw = metal.draw(cameras, b''.join(model.metal_mesh(chunks)), paths, process, start)
+        for path in paths:
+            print('DRAFT Metal', elapsed(), path, flush=True)
+    if target:
+        transfer.save(target, data)
+        print('DRAFT Unity', elapsed(), target, flush=True)
+    if not only:
+        return 'Metal', raw
+
+
 def shoot(code, values, output):
     global sc, study, dest, sky, fog, paints, fast_only, process, reusable, last_grade
     dest = str(output)
     output.mkdir(exist_ok=True)
+    if standalone:
+        return shared(code, values, output)
     if reusable:
         # Only a clean fast pass can reuse the empty stage. Never retain the model.
         reusable = False
@@ -276,8 +321,8 @@ def take(content):
         traceback.print_exc()
 
 
-if not options:
-    shoot(compile(Path(source).read_bytes(), source, 'exec'), {}, folder)
+if not options or options.get('export_only'):
+    shoot(compile(Path(source).read_bytes(), source, 'exec'), settings[0], folder)
 else:
     # Only run the trusted recipe on save. Never execute adjacent files just because they changed.
     limit = time.monotonic() + watch
