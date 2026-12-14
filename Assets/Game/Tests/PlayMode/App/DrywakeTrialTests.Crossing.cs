@@ -192,11 +192,23 @@ namespace Game.Tests.PlayMode.App
                 for(int i=0;i<40;i++) world.Step(default);
                 yield return View(3,eye,aim);
                 yield return View(4,new Vector3(-6,1.5f,-6),new Vector3(6,1,1));
+                var plant=site.details.FirstOrDefault(d=>d.node=="stem_0");
+                if(plant!=null)
+                {
+                    var rootCell=site.Point(plant.anchors.Single().cell,true);
+                    Assert.That(root.Find(plant.node).gameObject.activeSelf);
+                    Assert.That(rocks.CellSize(rootCell),Is.EqualTo(.5f));
+                    Assert.That(rocks.Edit(rootCell,-1),Is.True);
+                    site.Refresh(root,rocks);
+                    Assert.That(root.Find(plant.node).gameObject.activeSelf,Is.False);
+                    Assert.That(rocks.Solid(site.Point(site.alternate)),Is.True);
+                }
                 world.ResetTrialDebris();
                 Assert.That(site.Install(rocks,false),Is.EqualTo(proof.cells));
                 while(sim.Tick%60!=43) world.Step(default);
                 Verify(true,true);
                 yield return View(5,eye,aim);
+                if(plant!=null) Assert.That(root.Find(plant.node).gameObject.activeSelf);
                 File.WriteAllText(Path.Combine(folder,"site-result.json"),JsonUtility.ToJson(proof,true));
             }
             finally { Object.Destroy(stage.gameObject); }

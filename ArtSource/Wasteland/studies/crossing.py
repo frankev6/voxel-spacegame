@@ -1,11 +1,13 @@
 """Two-span test stand. Integer stamps are Unity X, Y up, Z. Detail uses study axes."""
 from studio import box, rod, beam, cable, part, scenery, trim, steel, paint, nick, brass, beacon, iron
+from shelf import decorate, fans
 from works_site import stamp, support, supported, state, surfaces, xyz
 
 CASE = 'works'
-DESIGN = dict(seed=17, pipe=0, low=0)
-VIEWS = [((-14,14,7.9),(2,0,1.3),30),((-9,-4,2.9),(-2.6,-1,1.72),45),
-         ((-6,0,1.12),(-1,0,1.15),33)]
+DESIGN = dict(seed=17, pipe=0, low=0, plants=19)
+VIEWS = [((18,20,10),(-2,0,1.63),30),((-6.35,-.1,1.2),(-2.6,-1,1.72),39),
+         ((-6,0,1.12),(-1,0,1.15),33),
+         ((-4.4,1.7,1.45),(-9,0,1.62),25), ((-4.1,-4.27,1.15),(-5.78,-5.73,1),42)]
 SUN = (-.7,.45,.8)
 FOG = 55
 
@@ -55,8 +57,14 @@ def layout():
     deck, alternate = [0,8,0],[32,8,0]
     details = [support('copper',pipe), support('cable',left,right,every=False),
                support('plating',deck), support('detour',alternate)]
-    return dict(version=1,controls=dict(DESIGN),origin=[-38,0,-31],seed=DESIGN['seed'],low=DESIGN['low'],left=left,right=right,
+    site = dict(version=1,controls=dict(DESIGN),origin=[-38,0,-31],seed=DESIGN['seed'],low=DESIGN['low'],left=left,right=right,
                 pipe=pipe,deck=deck,alternate=alternate,boxes=boxes,details=details)
+    site['routes'] = [dict(name='under',actor='diver',points=[[-4.5,0,0],[4.5,0,0]])]
+    for key,x in [('upper',0),('alternate',8)]:
+        points = [[x,y,z] for y,z in [(0,-17),(0,-13),(2.25,-4),(2.25,4),(0,13),(0,17)]]
+        site['routes'].append(dict(name=key,actor='keel',points=points))
+    decorate(site,DESIGN['plants'])
+    return site
 
 
 def details(site,banks):
@@ -105,5 +113,6 @@ def build(variant):
     banks = state(SITE)
     surfaces(banks)
     details(SITE,banks)
+    fans(SITE,banks)
     with scenery():
         box((0,0,-.1),(90,90,.2),'ad825d')
