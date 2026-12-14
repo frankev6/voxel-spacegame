@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 131 | 15 | 0 | 1 | 122 | 1 | 270 | 16 |
+| M4 | 131 | 14 | 0 | 1 | 123 | 1 | 270 | 16 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -721,7 +721,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-032 | Pilot the internal preview workflow | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-031 | yes | done | codex (gpt-6) | 2026-12-14 | ae321a0a | [Runner and Orison studies](../ArtSource/Wasteland/PREVIZ.md#run-a-shot). Metal on Mac, Cycles fallback. |
 | WLD-033 | Iterate on art while modeling | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-032 | yes | done | codex (gpt-6) | 2026-12-14 | 9a728b2c | [720p feedback on save](../ArtSource/Wasteland/PREVIZ.md#short-feedback-loop), three studies and [timings](08-tools.md#editing-the-model). |
 | WLD-034 | Author once for local previews and Unity | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-033 | yes | done | codex (gpt-6) | 2026-12-14 | 27a56bd5 | [One recipe for Metal and Unity](../ArtSource/Wasteland/PREVIZ.md#send-a-subject-to-unity). Verified real reimport and three staged subjects in Play Mode. |
-| WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | in-progress | codex (gpt-6) | 2026-12-14 |  | Specify and prioritize authoring tools using the WLD-034 transfer. |
+| WLD-035 | Prioritize the authoring and iteration tools | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-034 | yes | done | codex (gpt-6) | 2026-12-14 | 64df8dc2 | [SPEC-82](specs/SPEC-82-authoring-tools.md) prioritised before content. KIT-001–003 ready. Documentation only. |
 | RIG-001 | Establish identity, layout and transaction boundaries | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
 | RIG-002 | Expose both structural kits and validate sockets | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-001 | no | todo |  |  |  |  |
 | RIG-003 | Drive the first empty-pad chassis | [SPEC-95](specs/SPEC-95-vehicle-construction.md) | M4 | frontier | RIG-002 | no | todo |  |  |  |  |
@@ -1508,6 +1508,12 @@ Medium/large class tuning and the choice of a flyable starter remain unvalidated
 
 
 ## Log
+
+### 2026-12-14 — WLD-035 · Tooling before new content
+
+**Integrated locally** · `64df8dc2`. [SPEC-82](specs/SPEC-82-authoring-tools.md) gives the next worker three passes with 13 assignments for functional models, native trials, animation, effects, destruction and traversal. The [roadmap](ROADMAP.md) and [handoff](HANDOFF.md) start with the Keel profile, repeatable Bobbin stage and matched authoring baseline. The 2–3× target includes inspection, rework and cleanup. No speedup has been measured for the proposed tools.
+
+**Verification** · spec-required: 5, extra: 2. `tools/check-docs.py` passed with 52 specs and 774 tasks. Checked all new links and anchors, dependency order through KIT-013, `tools/drywake-field-guide.py` with 13 areas and 104 tasks, and `git diff --check`. Cross-checked the asymmetric wheel, turned guard and empty clearance cell against tracked DW02. Reconciled the six earlier guarded stage durations with their logs. All 760 pre-existing task rows are unchanged. Documentation only. No new Unity run, player change, tuning pass or publication.
 
 ### 2026-12-14 — WLD-034 · Shared geometry for previews and Unity
 
