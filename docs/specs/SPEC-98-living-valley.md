@@ -10,13 +10,13 @@
 
 ## 1. Purpose
 
-In the reeds beyond the last pier, rain is falling out of a clear sky. A hundred metres upstream, a city block of blue steel hangs between two cliffs. Every few seconds a row of little brass cups rattles underneath. Drive straight across the water or step out below to discover why the bridge has an extra lane.
+In the reeds beyond the last pier, rain is falling out of a clear sky. A hundred metres upstream, a city block of blue steel hangs between two cliffs. A row of white gauges slides up and down beneath the crossing as the water moves. Drive straight across the water or step out below to discover why the bridge has an extra lane.
 
 Make curiosity pay in useful knowledge. By the second trip the driver can read which road stays dry, where the wind will turn, which wall is hollow and where the calf will surface. A passenger can spot the next move. Someone who knows all the answers can take a shortcut on the first day.
 
 ## 2. Scope
 
-Keep the continuous valley, ten rides, ordinary workshop and free start at the Belfry. Add the Rain Bell, two smaller crossings, changing ground conditions, legible animal behaviour and a record of what people have learned. Deepen each [inland sea journey](../design/wasteland/crossings/README.md). Keep the northern channel inside the present rim. There is no destination on another planet in this plan.
+Keep the continuous valley, ten rides, ordinary workshop and free start at the Switchyard. Add the Hanging Flume, two smaller crossings, changing ground conditions, legible animal behaviour and a record of what people have learned. Deepen each [inland sea journey](../design/wasteland/crossings/README.md). Keep the northern channel inside the present rim. There is no destination on another planet in this plan.
 
 **Playground** starts clear. Use ordinary tools, free materials and the session reset. **Expedition** uses the same physical layout, clues and alternate entrances. A player short of materials can always reach a clue without spending a fitting. Expedition remembers the world's history when KEEP is integrated. No required combat, purchase, occupation of a second seat or completion order. Convoy schedules, human factions, companion decisions and heist consequences belong to their own systems.
 
@@ -30,7 +30,7 @@ Read [Valley.Step](../../Assets/Game/App/Drywake/Valley.cs), [Sand](../../Assets
 - Preserve accepted handling in clear conditions. Weather changes **where** a driver can see, find water and take a turn. Leave steering, engine, jump and pack controls intact. No surprise shove from a wind effect.
 - Show each important clue at three distances. At driving speed a gap in a silhouette frames the turn. A stopped driver sees a worn rail or continuous mineral seam. A Diver can touch the relevant cells and read a human trace. Every sound clue has a moving or patterned visual counterpart.
 - Hide knowledge in the arrangement of real things. A destroyed marker stays destroyed. Losing one sign leaves another clue or a physical route. Never respawn buildings to protect a puzzle. Extensive deliberate demolition can end a route.
-- Keep the [six originals and transition](../design/wasteland/approved/README.md) as the visual reference. Wind moves grit along the ground, leaving blue sky between banks. At dusk keep long shadows and apricot light under violet clouds. At night keep cobalt beds, cool rims and warm points beneath the Bell. Check the Diver's cream shoulder plates, cyan visor, open truss gaps, scarlet chips and dark tread through spray. Keep the same local material and damage through wetting and drying.
+- Keep the [six originals and transition](../design/wasteland/approved/README.md) as the visual reference. Wind moves grit along the ground, leaving blue sky between banks. At dusk keep long shadows and apricot light under violet clouds. At night keep cobalt beds, cool rims and warm points beneath the flume. Check the Diver's cream shoulder plates, cyan visor, open truss gaps, scarlet chips and dark tread through spray. Keep the same local material and damage through wetting and drying.
 
 ## 4. Data model
 
@@ -39,7 +39,7 @@ Use internal records in App. [Architecture §§5–9](../01-architecture.md) sti
 | Record | Key and initial state | Changes and reconstruction |
 |---|---|---|
 | Region | Layout version, signed 128 m square, half-open bounds. Example (−190,700) belongs to (−2,5). | Store definition hash and affected brick revisions. Keep the existing 0.5 m stone and 0.25 m works banks. Retain converted-patch membership even if every cell was removed. |
-| Place | Stable content ID such as `site_rain_bell`, authored bounds, approaches, clue anchors, support grid IDs and local cell boxes | An anchor resolves against current occupancy. Use local coordinates aboard the crossing. Overlap lists can name the same place in several squares. One definition owns each anchor. |
+| Place | Stable content ID such as `site_hanging_flume`, authored bounds, approaches, clue anchors, support grid IDs and local cell boxes | An anchor resolves against current occupancy. Use local coordinates aboard the crossing. Overlap lists can name the same place in several squares. One definition owns each anchor. |
 | Change | World identity, target ID, previous and resulting revision, tick, actor and sequence where applicable, local change set | Keep ordered additions, replacements and explicit air against the versioned base. Track the affected material and anchor connectivity. Reconstruct identical edits once even across a corner. |
 | Conditions | Seed, schedule version, tick, event ordinal and region. Clear on initial departure. | Derive front position, exposure and recent rain. Keep changed water compartments by ID, start depth in mm, transition tick, source and outlet state, target depth and revision. |
 | Observation | Place and fact IDs, first tick and observer, supporting grid and local anchor, observed revision | One world fact per key. Keep first discovery, last corroboration on a changed revision and known approaches. Personal view preferences and selected bearing stay local. |
@@ -62,11 +62,11 @@ Pin both owners at a seam until connectivity reaches a foundation or proves an i
 
 ### 5.2 A forecast the player can see
 
-Ship two moving fronts. Use a reproducible initial schedule in both modes. The first reaches the western edge at tick 7,200. Alternate dust from the west and rain from the north every 18,000 ticks thereafter. Use arrival tick `7200 + 18000 × ordinal + offset`. Offset is zero for the first front, then a deterministic integer from −1,800 to +1,800 keyed by seed and ordinal. Sample by world position. At 16 m/s, delay in ticks is the floor of 60 times distance from the entering edge divided by 16. At the Belfry origin, the first warning starts at tick 11,040.
+Ship two moving fronts. Use a reproducible initial schedule in both modes. The first reaches the western edge at tick 7,200. Alternate dust from the west and rain from the north every 18,000 ticks thereafter. Use arrival tick `7200 + 18000 × ordinal + offset`. Offset is zero for the first front, then a deterministic integer from −1,800 to +1,800 keyed by seed and ordinal. Sample by world position. At 16 m/s, delay in ticks is the floor of 60 times distance from the entering edge divided by 16. At the Switchyard origin, the first warning starts at tick 11,040.
 
 | Local ticks since arrival | What the driver sees | Consequence |
 |---|---|---|
-| 0–719 | Cable pennants line up, cups turn sideways, a distant curtain travels over the ridge. A low roll reaches the yard. | Twelve seconds to choose the bore, exposed shelf or shelter. Repeat the cue on the next visible post for a driver meeting the front at speed. |
+| 0–719 | Cable pennants line up, wind vanes turn sideways, a distant curtain travels over the ridge. A low roll reaches the yard. | Twelve seconds to choose the bore, exposed shelf or shelter. Repeat the cue on the next visible post for a driver meeting the front at speed. |
 | 720–1,079 | Shoulder grit streams across the track or the first drops darken bare steel. | Ease intensity from zero to full. Fade distant contrast first. |
 | 1,080–2,879 | Dust peels over crests or runoff streaks through the drain holes. | Preserve at least 90 m of legible road in dust and 150 m in rain where terrain permits. Fill marked basins during rain. Exposed metal gains a wet sheen. |
 | 2,880–3,599 | Trailing strips pass overhead. Water still falls from scuppers. | Ease airborne effects to zero. Leave wet ground and written traces on independent timers. |
@@ -93,27 +93,27 @@ Facts accumulate independently. A place page appears on crossing an approach thr
 
 Connect fragments without prescribing order. The school register counts 29 children. The skiff promises fruit for them. The watch asks the ferryman to wait for the small ones. Pair matching copies with their shared mark highlighted. The register plus tally lets the Diver annotate the model street with a branch towards the northern intake. The skiff plus tally points to the root return by its two-row planting. The watch plus a witnessed calf adds the time gap to the field sketch. Derive annotations from facts on load. Leave the fate of the town open.
 
-### 5.5 The Rain Bell
+### 5.5 The Hanging Flume
 
-**First sight.** From the cistern lookout at (−333,24,485), frame a pale scalloped rim against two dark towers, near (−190,700). Hang a 60 m wide collector on four breakable truss bundles above the existing river. Run cables up to anchored towers at X −230 and −150. Leave daylight below the span. Separate approaches from the suspended bank with 0.25 m expansion gaps and test wheel clearance. Only the four hangers carry the collector. From below, staggered drip trays sound like rain. A working high spring supplies the spill even in clear weather. Make each joint inspectable, with rubbed cream bands, blue steel cross-bracing, ochre mineral bloom down the rivets and chipped red lips.
+**First sight.** From the cistern lookout at (−333,24,485), frame a row of pale sluice gates against two dark towers, near (−190,700). Hang a 60 m wide collector on four breakable truss bundles above the existing river. Run cables up to anchored towers at X −230 and −150. Leave daylight below the span. Separate approaches from the suspended bank with 0.25 m expansion gaps and test wheel clearance. Only the four hangers carry the collector. From below, staggered drip trays sound like rain. A working high spring supplies the spill even in clear weather. Make each joint inspectable, with rubbed cream bands, blue steel cross-bracing, ochre mineral bloom down the rivets and chipped red lips.
 
 **Run.** Target 2–4 minutes from the cistern to the upper rest and back on a first visit with one stop. Shape and verify the following prototype coordinates against the baked plans. Keep the ordinary pier, intake ruins, outer lap and Undertow circuit clear.
 
 | Leg | Playable geometry and action | What it teaches |
 |---|---|---|
 | Approach | Follow the causeway east past X −273, turn north off the open side, cross the bench near (−215,600). Follow the bank to (−258,0,620). | The left bank shows a white high-water line. The dark right rut splashes almost to the rim after rain. A second fork follows the river under the collector. |
-| Ascent | Climb a 9 m wide west service ramp to (−258,18,700). Give the crest a 20 m turning apron. Turn east. Use 0.25 m breakable treads, rounded approach grades and paired rails outside both wheel lines. | The brass cup nearest the turn is silent. A spring overflow spills off the south side. The cream stripe leads straight into the flow. |
+| Ascent | Climb a 9 m wide west service ramp to (−258,18,700). Give the crest a 20 m turning apron. Turn east. Use 0.25 m breakable treads, rounded approach grades and paired rails outside both wheel lines. | The gauge nearest the turn is stuck halfway up. A spring overflow spills off the south side. The cream stripe leads straight into the flow. |
 | Wet line | Cross three 12 m troughs between X −208 and −172, centred at Z 700. Keep 8 m usable width. Beds at Y 17.5, high water at 18, lips flush with the approaches. Ease both ends over 4 m. | Four working pads ride the surface. Wheels dip and lose speed. A light wheeled rig can drive the bed or take the old inspectors' path. At low water the exposed cuts in the bed warn of real holes. |
 | Dry line | Fork before the trough. Two polished ribs form a continuous 2.5 m lane along Z 707. Dogleg around an open 5 m section using the 3 m wide outward brace at Z 711. Flare each bend to 6 m. | Trace the cream undersides from below to see the detour. Needle can roll through at walking speed. A short player-built span can straighten the bend. A wide rig has a turning bay before the fork. |
 | Foot line | From the undercroft climb the east tower on four 4.5 m flights of 0.25 m rises with 0.5 m treads, 2 m clear, flat landings. Wind through the open truss onto the east platform. | The stair needs no pack charge. Each landing shows the next pair of wear marks. A Diver coming from above can descend straight to the hidden rack. |
 
 **Find the room.** At the eastern apron, three service chutes descend beneath the trough. The loud pair end in open grates. Leave room to turn and see both outlets. The silent third has a dry handle with two fruit-shaped punches. Its stair leads west to a salt wall at (−182,13,691). Two rows of copper staples vanish into the crust. Aim X halfway between them. Leave at least 3 m from the cut centre to critical supports and the channel floor. A single normal 2.35 m cut opens a walkable gap into the suspended weighing room. The dry streak survives a lost handle. A Diver can also jet in through the broken west scales.
 
-**Reveal.** Behind the pans, 29 small hanging cups cast a stepped mountain onto the far wall. Their unequal stems form the profile of the Last Crossing mural, visible by silhouette in daylight and from one warm lamp after dark. A thirtieth cup on the floor catches water against a brass float. The custodian scratched *“Twenty-nine shares carried up. One left below for whoever rings.”* Step behind the scale to see the float point at a catch gallery running beneath the wet lane. Follow the matching cup marks out.
+**Reveal.** Behind the pans, 29 etched depth gauges cast a stepped mountain onto the far wall. Their high-water marks form the profile of the Last Crossing mural, visible by silhouette in daylight and from one warm lamp after dark. A thirtieth gauge sits in a narrow cut in the floor. Rising water pushes up its brass float. The custodian scratched *“Twenty-nine shares carried up. One left below for the last one through.”* Step behind the scale to see the float point at a catch gallery running beneath the wet lane. Follow the matching gauge marks out.
 
-**Consequence and return.** At the gallery's south end a crusted side outlet stands clear of the walking floor. Cut it to drain the centre trough through the hanging cups. Drain from a maximum of 500 mm at 3 mm/tick. Sound each struck cup in order. Isolate the three troughs with flush sills. A surviving feed refills its sealed compartment at 1 mm/tick. Show the dry bed, silent cups and open outlet together once empty. A marked one-cell throat in a thick housing can be plugged by an ordinary structural cell if the housing remains intact. Test both a precise removal and a wide cut that needs rebuilding. Opening this outlet never awards a second observation for the same discovery.
+**Consequence and return.** At the gallery's south end a crusted side outlet stands clear of the walking floor. Cut it to drain the centre trough past the gauge floats. Drain from a maximum of 500 mm at 3 mm/tick. Let the floats drop in sequence as the water passes, exposing a stripe of red paint down each gauge. Isolate the three troughs with flush sills. A surviving feed refills its sealed compartment at 1 mm/tick. Show the dry bed, red gauges and open outlet together once empty. A marked one-cell throat in a thick housing can be plugged by an ordinary structural cell if the housing remains intact. Test both a precise removal and a wide cut that needs rebuilding. Opening this outlet never awards a second observation for the same discovery.
 
-Take the eastern ramp down from (−124,18,700) to (−44,0,670), then follow the intake ruins back to the bore. A missed crossing drops through genuine gaps to a lower catch road at Y 8 with a western exit, outside the weighing room. Keep the river open below. A cut through both levels leaves the lower bank and stair. Removing the last hanger detaches unsupported cells, empties affected compartments and silences lost cups. Test arrival by the reverse ramp with the outlet already open.
+Take the eastern ramp down from (−124,18,700) to (−44,0,670), then follow the intake ruins back to the bore. A missed crossing drops through genuine gaps to a lower catch road at Y 8 with a western exit, outside the weighing room. Keep the river open below. A cut through both levels leaves the lower bank and stair. Removing the last hanger detaches unsupported cells, empties affected compartments and releases any unsupported gauges. Test arrival by the reverse ramp with the outlet already open.
 
 ### 5.6 Return to the inland sea
 
@@ -127,7 +127,7 @@ Take the eastern ramp down from (−124,18,700) to (−44,0,670), then follow th
 
 1. Give the same adult and calf stable identities. Between answers show parallel shallow ridges moving below the sand beyond the ribs. Keep both underground near the approach, with the calf's ridge trailing. On a valid call use the existing passage, adult leaving at offset 46 and calf 116 ticks later. Preserve the lower answering sound. A new obstruction in a breach envelope sends that animal beneath it with a travelling ripple and a visible emergence at the next clear interval. Require an actual sightline to the calf for its sketch. Never intersect a newly built deck. The pair remain unrideable. If the entire arc is obstructed, finish the passage underground.
 2. After landing leave paired furrows with a narrower inner print pointing back towards a sheltered hollow at (392,526). Retain the last two passages until the next dust front. Clip marks to current sand. Under the overhang the smaller print ends beside a polished strip of old ferry rail. Follow it west out of the hollow. Animals yield no loot.
-3. Set a flock of six reed runners along the flood bench. A loaded tyre within 12 m sends them up in pairs six ticks apart. A walking Diver can approach within 4 m. Glide towards standing reeds, settle after 480 quiet ticks, circle if flooded and choose the next intact perch by distance then stable ID. Rain sends them to the dry brace of the Bell. One flock can lead a driver there. Cosmetic members have no support or collision.
+3. Set a flock of six reed runners along the flood bench. A loaded tyre within 12 m sends them up in pairs six ticks apart. A walking Diver can approach within 4 m. Glide towards standing reeds, settle after 480 quiet ticks, circle if flooded and choose the next intact perch by distance then stable ID. Rain sends them to the dry brace of the flume. One flock can lead a driver there. Cosmetic members have no support or collision.
 4. At the Hanging Yard a surviving cable winds through three inspection marks every 1,800 ticks. Give the last mark a worn amber sleeve, a clank and a moving shadow across a slanted path beneath the platform. Removing the drive anchor stops the winding. Reconnect and resume from that phase. This mechanism supplies a visual clue with no moving load.
 
 ### 5.8 Two shorter loops
@@ -148,8 +148,8 @@ Keep changes internal. Prepare queries before motion. Sample conditions for the 
 
 | Disruption | Required result |
 |---|---|
-| Cut the Bell floor above a moving pad while someone reads below | Next probe loses that support. Water lands on the lower layer. Cancel the reading only if its own source or visibility was lost. |
-| Close a leak on the same tick as rain ends | Apply the final committed aperture once. Continue from actual depth without a jump or duplicate chime. |
+| Cut the flume floor above a moving pad while someone reads below | Next probe loses that support. Water lands on the lower layer. Cancel the reading only if its own source or visibility was lost. |
+| Close a leak on the same tick as rain ends | Apply the final committed aperture once. Continue from actual depth without a jump or repeated splash. |
 | Move home midway through the street trip or a herd passage | The street and herd keep moving. On return, local writing requires current support. |
 | Rebuild a sign with generic stock | Restore physical support where valid. A plain plate carries no lost lettering. Existing copies remain. |
 | Restore with changed layout or missing grid | Reject incompatible state before apply. Never silently regenerate an edited region. |
@@ -207,13 +207,13 @@ Paths below refer to [Drywake](../../Assets/Game/App/Drywake/) and [EditMode/App
 - **Acceptance criteria:** Reverse discovery order yields identical links. Destroying a source preserves earlier copies.
 - **Tests:** Compare tick 23 and 24, blocked sight, simultaneous readers and recovery between planes.
 
-### WILD-006 — Cross the Rain Bell
+### WILD-006 — Cross the Hanging Flume
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WILD-004, WILD-005
 - **Do:** Build and connect §5.5 including the weighing room and working drains.
-- **Files:** Basin, Waterworks, new Bell geometry, ExpeditionSound and route fixtures.
-- **Acceptance criteria:** Reach the cups by Undertow, Needle and empty-pack stair. Open and seal the outlet. Return by the lower road.
+- **Files:** Basin, Waterworks, new flume geometry, ExpeditionSound and route fixtures.
+- **Acceptance criteria:** Reach the gauges by Undertow, Needle and empty-pack stair. Open and seal the outlet. Return by the lower road.
 - **Tests:** Drive both ways, miss a rib, remove the final hanger and inspect each affected layer.
 
 ### WILD-007 — Complete the three inland sea returns
@@ -261,6 +261,6 @@ Paths below refer to [Drywake](../../Assets/Game/App/Drywake/) and [EditMode/App
 
 ## 11. References and native acceptance
 
-Use [guarded tools](../08-tools.md), [player evidence](../05-testing.md) and [the original drive](../QA-PLAYGROUND.md#inland-sea). Capture a fresh driver leaving the Belfry in Undertow, seeing the Bell from the cistern, taking a wrong chute, cutting the outlet and driving home. Return by Needle after the front. Record actual choices if they differ. Capture a separate uninterrupted spiral, street trip and choir climb with sound. Label scripted positions, staged weather and skipped travel.
+Use [guarded tools](../08-tools.md), [player evidence](../05-testing.md) and [the original drive](../QA-PLAYGROUND.md#inland-sea). Capture a fresh driver leaving the Switchyard in Undertow, seeing the flume from the cistern, taking a wrong chute, cutting the outlet and driving home. Return by Needle after the front. Record actual choices if they differ. Capture a separate uninterrupted spiral, street trip and choir climb with sound. Label scripted positions, staged weather and skipped travel.
 
 Pair each failure and recovery with tick, region, support, water level, observation and affected revisions. Compare both normal cameras, HUD hidden and shown, quiet weather against the six reference plates and a moving dusk through rain. Inspect an edited ride and a fresh cut after drying. Identify the tested executable on each platform. Keep synthetic replay, actual two-player evidence and human judgments distinct.

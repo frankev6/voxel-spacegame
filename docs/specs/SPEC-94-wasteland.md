@@ -1,4 +1,4 @@
-# SPEC-94 — Drywake · The Belfry playground
+# SPEC-94 — Drywake · The Switchyard playground
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ Every retained design is a physical, immediately usable machine. The nine smalle
 | Open frame hoist | **Spar**, light 4×4 | See the front tyres and place them precisely | Quick direction changes and clean sight lines between braces. Skips sideways sooner in deep ruts. |
 | Quarry steps | **Mantle**, 6×6 crawler | Crawl over broken ledges | Low gearing and independent articulation. Stays planted with a wheel hanging, gives up speed on salt. |
 | Freight shed | **Ballast**, six flotation tyres | Keep moving on soft sand under load | Wide tyre print and long braking distance. Rolls more slowly onto its outside springs than Mantle. |
-| Launch rail | **Kite**, short jump rig | Clear a missing span from a short approach | Paired vertical bells give one legible impulse. A visible recharge, no sustained flight. Losing one bell biases the kick. |
+| Launch rail | **Kite**, short jump rig | Clear a missing span from a short approach | Paired jump jets give one legible impulse. A visible recharge, no sustained flight. Losing one jet biases the kick. |
 | Side gate | **Splinter**, narrow trike | Carry speed through a slot | Fast sprint and precise front placement. Unload the inside wheel on a hard turn and feel the limit. |
 | Catwalk ramp | **Needle**, trail bike | Ride the service path and narrow shelf | Light steering, easy low-speed balance, visible lean. Forgives a correction that Vandal would punish. |
 | Raised sprint bay | **Vandal**, late-game bike | Chase top speed on a long straight | A stretched wheelbase, planted rear and hard jet surge. Needs space to turn. Available immediately here. |
@@ -82,7 +82,7 @@ Every retained design is a physical, immediately usable machine. The nine smalle
 
 ### 3.2 The valley
 
-Build the Belfry into a disused cable interchange on the edge of a salt basin. A shaded repair hall opens directly onto three kinds of ground. The hanging service decks climb into the gorge. From the starting rail the skyline reads left to right as a broken viaduct, a pale salt pan and a red arch. A moving windsock and cables show the wind. Keep giant decorative gears and flag forests out.
+Build the Switchyard into a disused cable interchange on the edge of a salt basin. A shaded repair hall opens directly onto three kinds of ground. The hanging service decks climb into the gorge. From the starting rail the skyline reads left to right as a broken viaduct, a pale salt pan and a red arch. A moving windsock and cables show the wind. Keep giant decorative gears and flag forests out.
 
 The sketch shows connections, independent of scale. Each line goes both ways or has a nearby rideable return. The north and south rims wrap around outside the yard. Driving through the hideout is optional.
 
@@ -91,7 +91,7 @@ The sketch shows connections, independent of scale. Each line goes both ways or 
                    │   ╲                      │       ╲       │
              switchbacks     upper path    launch lip   natural arch
                    │         ╲                │              │
-           HANGING YARD ─────── BELFRY ═══ fast apron ═══ wind bowl
+           HANGING YARD ─────── SWITCHYARD ═══ fast apron ═══ wind bowl
                    │             ║     ╲                     │
               quarry steps       ║      ╲             mountain bore
                    │             ║       ╲               ╱   │
@@ -124,7 +124,7 @@ Frank’s December 12 feedback puts two passes over the whole valley after the s
 
 Judge the result as a representative piece of the final world. Record where a fresh player stops, climbs, doubles back for a find or chooses a different machine on a second trip. The examples above are exploratory and do not add a campaign or a heist gate.
 
-### 3.3 The Belfry is a playground in its own right
+### 3.3 The Switchyard is a playground in its own right
 
 - **First view.** Place the Diver at the open edge of the mezzanine, already controllable. Show at least two contrasting rides, a choice of routes and a moving environmental detail in the first frame. A quick drop to Keel or Needle takes about ten seconds on foot. Every pitch is reachable without jet fuel.
 - **Ground floor.** A drive-through workshop, open repair pits with side ramps, parts racks and a turning apron big enough for the hauler. A bike can cross the hall on a narrow service line. A car can drift a complete loop past the workbenches without reversing. Give the hauler its own straight entry and room to turn outside.
@@ -150,7 +150,7 @@ This table specifies information and ownership. Field names below are descriptiv
 | Interaction | Tick, actor, sequence, target identity, operation, local cell or fitting, orientation, expected relevant revision | Validate at consumption, apply once, return success or a reason. Never identify a target by a scene name, array order or camera position alone. |
 | Presentation | Previous and current poses, suspension travel, wheel rotation, impact energy, ground material, slip, jet and wind samples | Read-only animation, camera, sound, UI and particles. Losing a frame or culling dust cannot change grip. |
 
-Use the existing 16³ brick representation, stable definition IDs and legal block orientations. A cell is part of a grid, never an individual GameObject. The starting placement cell is 25 cm on rigs and the Belfry, 50 cm on hard terrain. A placement can span several cells. The horizontal **2 × 1 jetpack** has two 50 cm socket positions across, with **two top and two rear** attachment faces. Its physical representation and the construction grid must agree. Keep all four accessible. Future friend-only edits, a bounded load and weight penalties remain design constraints. The solo playground must work with the stock pack and no companion.
+Use the existing 16³ brick representation, stable definition IDs and legal block orientations. A cell is part of a grid, never an individual GameObject. The starting placement cell is 25 cm on rigs and the Switchyard, 50 cm on hard terrain. A placement can span several cells. The horizontal **2 × 1 jetpack** has two 50 cm socket positions across, with **two top and two rear** attachment faces. Its physical representation and the construction grid must agree. Keep all four accessible. For future [characters](SPEC-25-diver.md), the wearer manages all four relic slots. Preserve flight and seating for every body plan. The solo playground must work with the stock pack and no companion.
 
 ### 4.2 One tick, multiple machines
 
@@ -347,7 +347,7 @@ The implementation team is the lead and **two GPT-6.3 Astra subagents**. The tab
 |---|---|---|
 | Lead | Branch and ledger, shared contracts, Drywake boot, input, pilot, seats, camera, HUD, voxel damage integration, cleanup, assembly and network boundaries, build tools and all Unity runs | Publish the narrow interfaces in §6, review both deliveries, resolve cross-system defects and produce one playable Mac build at each checkpoint. |
 | Astra A · Vehicles | Drive dynamics, suspension, wheel and lift modules, vehicle-specific tuning, parked machines definitions, wheel and chassis presentation, vehicle fixtures and tests | Give the lead poses and actual active devices. Give B contact and motion outputs. Keep terrain generation, effects rendering and seat authority outside this work. |
-| Astra B · World | World layout, Belfry geometry and pitches, terrain queries, sand and rock generation, material response, landmark art, atmospheric and contact effects, world fixtures and tests | Give A a measured mixed-surface strip and support data. Give the lead stable pitches, exits, support anchors and dirty-region notifications. Read slip and load directly from A. |
+| Astra B · World | World layout, Switchyard geometry and pitches, terrain queries, sand and rock generation, material response, landmark art, atmospheric and contact effects, world fixtures and tests | Give A a measured mixed-surface strip and support data. Give the lead stable pitches, exits, support anchors and dirty-region notifications. Read slip and load directly from A. |
 
 Start isolated task branches from integrated main under [ADR-0129](../decisions/ADR-0129-drywake-main.md). Keep the ledger’s Ready column authoritative for active work. Shared files, including `DriveSimulation.cs`, `Valley.cs`, `DrywakePlayer.cs`, `RigView.cs`, bake entry points, build scripts and the ledger, have one integrator. Extract task-specific code before crossing ownership. A owns `DriveSuspension.cs`. B owns `Sand.cs`, `Badlands.cs`, `RockBeds.cs`, `Slipstream.cs` and their terrain shaders. No agent removes a dependency another still uses.
 
@@ -418,12 +418,12 @@ Start pruning verified dead dependencies in 002. Do not save all deletion for 01
 - **Acceptance criteria:** Show independent travel, controlled slides, landing recovery and convincing bike balance. Moving the same load changes roll without changing mass.
 - **Tests:** DrywakeHandlingTests for single-wheel step, coasting, steering, traction in flight, brake transition, asymmetric landing and recorded tick replay.
 
-### WLD-007 — Make the Belfry playable from the first frame
+### WLD-007 — Make the Switchyard playable from the first frame
 - **Milestone:** M4
 - **Tier:** frontier — voxel architecture and scene composition
 - **Depends on:** `WLD-002`, `WLD-003`, `WLD-004`
 - **Do:** B. Complete the traversable hideout, three exits, short local loop and initial wind, dust and contact presentation. Furnish the space at humanoid scale.
-- **Files:** Belfry geometry, terrain, surface shaders, effects and site tests
+- **Files:** Switchyard geometry, terrain, surface shaders, effects and site tests
 - **Acceptance criteria:** Frame the first two rides at spawn. Reach every pitch on foot. Exit the hall in a heavy rig. Reach the roof by stairs and find an alternate return by sight.
 - **Tests:** DrywakeYardTests for occupied pitch bounds, aisle clearance and safe spawn. Review a HUD-free walk, bike run and return.
 
@@ -713,7 +713,7 @@ Use these defaults while working. Only an actual change of direction needs a dec
 | 6 | How does a swallowed player escape? | Return to the teeth from inside to trigger a release. Keep recovery available and rewards for the session. | Lead |
 | 7 | What counts as nearby and what is the new dry pace? | WLD-029 uses 7.5 m/s, 2.25 m between seats and 4.3 m from the eye. WLD-036 requests easier targeting on both sides of the empty cab while retaining reach and obstruction checks. | Lead |
 | 8 | How should we test the next trip and item shortcuts? | Use inventory shortcuts. The [review](../design/wasteland/field-guide/index.html#trip) keeps the reason to leave and return open. The earlier ferry and hoist example is retired. | Owner |
-| 9 | Which merchant and starter characters should we build? | Keep [the choices](../design/wasteland/field-guide/index.html#content) as studies. Test distinct traversal and silhouettes. No production selection yet. | Owner |
+| 9 | Which merchant and starter characters should we build? | Keep [the choices](../design/wasteland/field-guide/index.html#content) as studies. Compare distinct bodies on one crossing and in a shared seat. Every character can use a jetpack. Show a customer at each oversized stall. No production selection yet. | Owner |
 
 ## 11. References and final playtest
 
@@ -721,13 +721,13 @@ Use these defaults while working. Only an actual change of direction needs a dec
 
 Compare the six [approved originals](../design/wasteland/approved/README.md) beside HUD-free Unity player captures. Use the normal gameplay rendering path with matched framing, a fixed loadout and the same wear. For each phase capture both the parked Keel beside the Diver at a rock arch and the chase view with the Breakwater and airborne Diver. This is a camera and readability comparison. No heist mission is required.
 
-Inspect paint chips, cream plates, tyre grooves, openings in Trestle, silhouettes against the sky, layered voxel stone, shadow detail and night light pools. Watch the transition while parked and driving. Check for palette jumps, swimming wear and flickering edges. Check the same finish on another ride, in the Belfry, over a fresh cut and leaving a tunnel. Show the native evidence, identify mismatches, fix them and recapture before calling the look matched.
+Inspect paint chips, cream plates, tyre grooves, openings in Trestle, silhouettes against the sky, layered voxel stone, shadow detail and night light pools. Watch the transition while parked and driving. Check for palette jumps, swimming wear and flickering edges. Check the same finish on another ride, in the Switchyard, over a fresh cut and leaving a tunnel. Show the native evidence, identify mismatches, fix them and recapture before calling the look matched.
 
 ### A continuous acceptance drive
 
 The following is a playtest route for the team. Never turn it into a quest or require this order in the game.
 
-1. **Stand still.** Start in the Belfry as the Diver. Find the dune, gorge and salt exits without arrows. Watch the breeze move sand outside while the workshop stays sheltered. Walk upstairs, drop off the deck, arrest the fall and land beside a seat.
+1. **Stand still.** Start in the Switchyard as the Diver. Find the dune, gorge and salt exits without arrows. Watch the breeze move sand outside while the workshop stays sheltered. Walk upstairs, drop off the deck, arrest the fall and land beside a seat.
 2. **Pick a line.** Enter Keel, cross the sleepers at walking speed, then accelerate through the arch. Turn off the obvious path, drift the bowl, launch from the shelf and take the bore home. Repeat one section in first person. Inspect tyre load, camera stability, material changes and the landing.
 3. **Change machines.** Park off the apron. Get out, walk to Needle, take the high route and look down at the car you just left. Miss a gap on purpose. Return without a full reset. Compare a heavy machine on the same broken ground and cross the brine on Undertow.
 4. **Change the world.** Pull a plate from the hall, fit it to a rig and compare the handling. Break a critical part. Open a route through rock or a wall and pass through it. Bring another vehicle through from the opposite side. Revisit the damaged rig and make it driveable again.
@@ -742,4 +742,4 @@ The following is a playtest route for the team. Never turn it into a quest or re
 
 At `6d6133e8` the player started seated. W went straight through the arch, jump and tunnel. F ejected or took a pad from the moving roof. Space fired the pack on foot. G repaired the Keel. Those behaviours describe the earlier build. Keep its jump and tunnel as a regression sample. The old pad objective, straight-only proof and automatic repair do not define the playground.
 
-From the branch root, the existing Mac build command is `tools/build-drywake.sh`. Verify the actual reported path with `python3 tools/verify-drywake.py --app Builds/Unity/Drywake.app`, substituting that path as needed. `tools/compile.sh` and `tools/test.sh editmode Drywake` cover compilation and focused tests. Run in the background as in §9. The earlier first drive was archived locally at `Builds/Unity/SaltRoad/Drywake.app`. The [current run record](../design/wasteland/playground/README.md) covers the Belfry build and its remaining checks.
+From the branch root, the existing Mac build command is `tools/build-drywake.sh`. Verify the actual reported path with `python3 tools/verify-drywake.py --app Builds/Unity/Drywake.app`, substituting that path as needed. `tools/compile.sh` and `tools/test.sh editmode Drywake` cover compilation and focused tests. Run in the background as in §9. The earlier first drive was archived locally at `Builds/Unity/SaltRoad/Drywake.app`. The [current run record](../design/wasteland/playground/README.md) covers the Switchyard build and its remaining checks.

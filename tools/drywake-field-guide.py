@@ -15,7 +15,7 @@ IMAGES = GUIDE / "img"
 
 
 def validate(page):
-    excluded = re.search(r"\b(playground|belfry|keel|needle|vandal|forge|undertow|saltbed|breakwater|chorus|cistern|choir|(?-i:Ballast))\b",
+    excluded = re.search(r"\b(playground|belfry|switchyard|bells?|keel|needle|vandal|forge|undertow|saltbed|breakwater|chorus|cistern|choir|(?-i:Ballast))\b",
                          page, re.IGNORECASE)
     if excluded:
         raise SystemExit(f"Remove test content from the review near {excluded[0]!r}")

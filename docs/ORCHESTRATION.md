@@ -12,7 +12,7 @@ The lead works alongside at least two active subagents. Frank selected two GPT-6
 |---|---|---|
 | Lead | Shared interfaces, input, seats, camera, HUD, breakage integration, build and test runs, branch and ledger | Changes used by both agents, boot, bake entry points and shared files |
 | Vehicles | Drive dynamics, fitted devices, tuning, models, parking and vehicle tests | Contact telemetry, geometry, boarding clearance and mount locations |
-| World | Terrain and surfaces, the Belfry, landmarks, effects, lighting and world tests | Surface queries, support invalidation, pitches and route clearance |
+| World | Terrain and surfaces, the Switchyard, landmarks, effects, lighting and world tests | Surface queries, support invalidation, pitches and route clearance |
 
 Give each agent the user’s current request, claimed task and acceptance checks, absolute checkout, integrated commit, owned files, other owners, shared interfaces and Editor state. Confirm the branch and worktree before editing. Start separate task branches from the current local `main`. When using a shared checkout by agreement, assign one writer per file and stage only owned paths. Preserve other changes. Only the lead integrates and runs Unity.
 

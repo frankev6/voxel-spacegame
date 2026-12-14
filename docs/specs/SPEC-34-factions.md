@@ -22,7 +22,7 @@ SPEC-99 owns job consent, incident triggers, specific alarm escalations, prizes 
 
 - One shared world standing per crew, from −3 through +3, initially zero. Remember the responsible participant separately. Two players travelling together share consequences at a counter. Only witnessed participants in an active incident draw a chase.
 - Crews compete over resources. Their rivalry appears in queues, missing deliveries and requests for help. It never starts an unsolicited fight or makes a road impassable by decree.
-- A named territory follows a route and its service stops, independent of [streaming squares](SPEC-98-living-valley.md#51-stream-detail-without-losing-a-road). Alarms belong to the affected crew and territory. Preserve a clear Belfry and an ordinary path home.
+- A named territory follows a route and its service stops, independent of [streaming squares](SPEC-98-living-valley.md#51-stream-detail-without-losing-a-road). Alarms belong to the affected crew and territory. Preserve a clear Switchyard and an ordinary path home.
 - Run decisions at 60 Hz on Solo or Host. Menus on a connected peer never advance, freeze or reset a timer. Solo pause freezes it. No offline catch-up. Obtain an accepted ADR before adding authority, a writer, shared API, packet, package or reference. Preserve [current ownership](../01-architecture.md#8-state-ownership-single-writer).
 
 ## 4. Data model
@@ -75,7 +75,7 @@ Show status at the post and one line for participants. Pair every signal with a 
 | Phase | Visible change | Transition |
 |---|---|---|
 | Quiet | Counter open, working lamps steady | A committed job incident starts Curious. |
-| Curious | One raised vane, single chime | At 120 ticks, clear unsupported suspicion or enter Called on verified evidence. An explicit confirmed job call can advance earlier. |
+| Curious | One raised vane, one short radio pulse | At 120 ticks, clear unsupported suspicion or enter Called on verified evidence. An explicit confirmed job call can advance earlier. |
 | Called | Two raised vanes, local service paused | A warden joins a witnessed incident to start Chasing. Unknown culprit or unavailable wing stays local. Enter Cooling after 900 ticks without new evidence. |
 | Chasing | Moving crew badge above the answering wing | Follow only confirmed participants. After 300 ticks without a fresh sighting enter Searching. |
 | Searching | Broken badge and spaced call | Show the last known stretch. Reacquisition there resumes Chasing. After 900 ticks enter Cooling. |
@@ -83,7 +83,7 @@ Show status at the post and one line for participants. Pair every signal with a 
 
 Use the existing [WardenFlight](../../Assets/Game/App/Drywake/WardenFlight.cs) encounter path. Keep its three-member limit and separate practice state. In a chase, have one or two available wardens visibly leave the active post or escort, follow the confirmed ride and issue the familiar marked arcade challenge. Keep ordinary collision, damage and recovery. Resolve favouring the earliest incident then crew ID if a wing is already occupied. Queue the second call locally until expiry. No extra wing, appearance inside a player, damage to an uninvolved player or rewards for repeat recalls.
 
-Territory follows a 100 m wide band around each crew's road plus a 90 m radius at its sites. Overlapping claims retain separate incident IDs. Add an explicit job extension when needed. Exclude the 100 m Belfry refuge from road pursuit. Keep invited yard practice independent. A warden reaching the edge turns home. Enter Searching once all confirmed subjects have left. Changing seats, pressing T, leaving a vehicle or unloading a region never clears an incident. On foot offer return without directing arcade damage at the Diver. Losing all deployed wardens ends the chase in Cooling. Final prize ownership remains a job decision.
+Territory follows a 100 m wide band around each crew's road plus a 90 m radius at its sites. Overlapping claims retain separate incident IDs. Add an explicit job extension when needed. Exclude the 100 m Switchyard refuge from road pursuit. Keep invited yard practice independent. A warden reaching the edge turns home. Enter Searching once all confirmed subjects have left. Changing seats, pressing T, leaving a vehicle or unloading a region never clears an incident. On foot offer return without directing arcade damage at the Diver. Losing all deployed wardens ends the chase in Cooling. Final prize ownership remains a job decision.
 
 ### 5.4 Giving back a disputed load
 

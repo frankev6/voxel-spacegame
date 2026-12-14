@@ -38,7 +38,7 @@
     const id=build();
     $('system').disabled=location==='home';
     $('system').hidden=$('system').disabled;
-    document.querySelector('label[for=system]').textContent=location==='home'?'Belfry':'Build';
+    document.querySelector('label[for=system]').textContent=location==='home'?'Switchyard':'Build';
     if (!records.has(id)) records.set(id,{parts:initial(),undo:[],uid:1000});
     model=records.get(id);
     cursor=null;

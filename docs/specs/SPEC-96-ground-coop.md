@@ -81,7 +81,7 @@ flowchart LR
 1. Compare protocol, compatible build identifier, rules, mode, generator, catalogue and `Art.bytes` hashes. Platform binaries have separate checksums. Reject any mismatch before creating a Diver. Bind a fresh actor reservation and issue a separate resume credential.
 2. At committed tick T capture an immutable baseline with world seed and changed regions, actors, rides, plans, supports, chunks, shared outing and clock. Number and bound the fragments. Include total decoded size, canonical hash and journal position. Continue stepping the host and retain changes from T + 1.
 3. Stage verified data privately. Apply contiguous commits to an announced barrier, resolve references and rebuild queries. Acknowledge the resulting hash. On journal overrun restart once at a new T, then fail cleanly. Show progress and cancel. No controls before admission.
-4. On the next host tick choose a clear supported point at the Belfry, excluding both bodies and swept vehicle paths. Recheck clearance after edits. If none exists, return a blocked arrival and release the reservation. Publish admission once. Guest enables play after applying that record. A late join cannot replay earlier rewards, sounds or impacts.
+4. On the next host tick choose a clear supported point at the Switchyard, excluding both bodies and swept vehicle paths. Recheck clearance after edits. If none exists, return a blocked arrival and release the reservation. Publish admission once. Guest enables play after applying that record. A late join cannot replay earlier rewards, sounds or impacts.
 
 ### 5.2 One host tick
 
@@ -278,7 +278,7 @@ Follow [guarded builds](../08-tools.md), [Windows play](../WINDOWS.md) and the [
 2. Walk Breakwater's deck under acceleration, eject at speed, land under pack power and reboard a separate ride. Race a pull, repair and verify the winner's plan. Separate, cut a passage, reunite and drive through it.
 3. Disconnect during a committed change before its receipt arrives. Rejoin, verify one result, then try an expired credential. End sharing, pause solo and reset. Check teardown and another launch.
 4. Run the same scripted actions at clean loopback and with 100 ms round trip, ±20 ms jitter, 3% packet loss and a one-second blackout. Compare hashes at matching applied commits over sorted authoritative records, excluding interpolated poses. Compare motion against the exact acknowledged samples separately. Preserve the first discrepancy and reproduction seed.
-5. Compare both screens with [SPEC-94 §5.4](SPEC-94-wasteland.md) and the [approved originals](../design/wasteland/approved/README.md). Inspect both compositions at day, dusk and midnight and uninterrupted stationary and driving transitions. Check the other Diver's suit, wear, visor and repaired paint in the Belfry, at a fresh cut and leaving the bore. Log visible differences and correction jumps.
+5. Compare both screens with [SPEC-94 §5.4](SPEC-94-wasteland.md) and the [approved originals](../design/wasteland/approved/README.md). Inspect both compositions at day, dusk and midnight and uninterrupted stationary and driving transitions. Check the other Diver's suit, wear, visor and repaired paint in the Switchyard, at a fresh cut and leaving the bore. Log visible differences and correction jumps.
 
 ### Optional follow-up after DUO-010 — Internet invitations and matchmaking
 

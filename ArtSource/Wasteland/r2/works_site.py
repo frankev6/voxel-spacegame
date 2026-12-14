@@ -6,7 +6,7 @@ from studio import mesh, scenery
 import numpy as np
 
 CELL = {'works': .25, 'stone': .5}
-# Belfry.Paint. Apply the same surface classification used for existing studies.
+# Switchyard.Paint. Apply the same surface classification used for existing studies.
 PAINT = ('938f82','77766d','444846','b03d26','d6ceb0','db9539','337375',
          '+ffc06e','f0ae3d','+fa4823','2c2b29','+84dbe6','437927','9db335','e06c24')
 FACES = ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))

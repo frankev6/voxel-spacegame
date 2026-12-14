@@ -2,6 +2,12 @@
 
 **14 December 2026.** Drywake is the game on main under [ADR-0129](decisions/ADR-0129-drywake-main.md). The old space application, its task queues and the earlier Astra handoff are historical. Its last published main revision was `a7e3b4a4`. Keep local topic checkouts intact, including any unrelated performance work. From an existing checkout verify the branch and dirty files before acting.
 
+## WLD-037 · Pilots and traders
+
+[Compare three bodies in motion and in the same seat](design/wasteland/field-guide/index.html#content). Each can fly, swim and drive. Test a ground, air or water advantage by the route you would take across a single gap. [Four large stalls](design/wasteland/field-guide/index.html#market) show how a human-sized customer might trade with a giant. These are studies. No character or merchant has been selected. The Diver remains playable.
+
+Follow the [design guide](design/DESIGN-GUIDE.md#material-and-form). The current hideout is the Switchyard and block 17 is the Jump jet. Its fitting, mass and thrust are unchanged. Keep earlier captures and decisions as historical evidence.
+
 ## WLD-036 · Mechanics review
 
 Read [the revised guide](design/wasteland/field-guide/index.html) before using older proposals. The [inventory](design/wasteland/field-guide/index.html#inventory), [control examples](design/wasteland/field-guide/index.html#body), characters and four merchant options are review material. The game still has the solo palette, current driver assist and current recharge behaviour. A broader empty-cab target and recovery after full depletion at 20% are requested fixes.
@@ -46,7 +52,7 @@ Expedition remains an earlier proposal. The existing Forge pickup uses F. WLD-03
 
 ## Retained WLD-028 evidence
 
-The solo Playground now includes [Sounding Lake](../README.md#sounding-lake), north of the outside lap. Ten machines remain in the Belfry. Press **L** outside build mode for Lantern, the amphibious eleventh, or travel north on foot or wheels. Keep the ending out of previews. Run the [native dive](../tools/playtest/README.md#sounding-lake) and [manual route](QA-PLAYGROUND.md#sounding-lake) when changing water, controls, fog, materials or post-processing. Hold **Shift** underwater for thrust on Lantern or the Diver. The lake uses the river’s lighting and palette with independent waves. Keep the wet optical distance shared by the fog and line passes, and the physics waterline fixed.
+The solo Playground now includes [Sounding Lake](../README.md#sounding-lake), north of the outside lap. Ten machines remain in the Switchyard. Press **L** outside build mode for Lantern, the amphibious eleventh, or travel north on foot or wheels. Keep the ending out of previews. Run the [native dive](../tools/playtest/README.md#sounding-lake) and [manual route](QA-PLAYGROUND.md#sounding-lake) when changing water, controls, fog, materials or post-processing. Hold **Shift** underwater for thrust on Lantern or the Diver. The lake uses the river’s lighting and palette with independent waves. Keep the wet optical distance shared by the fog and line passes, and the physics waterline fixed.
 
 Frank kept the native Unity construction and rejected the [Blender replacements](../ArtSource/Wasteland/sounding/README.md). In 472ddb34 Forge sleeps in the lower vault. The jaw opens on approach and closes once the Diver clears the lip. The return path follows the paired blue lights. Keep the mouth, camera, vehicle and swimmer queries on the same stepped cross sections in `Forge.cs`. The cave remains excavatable. The body is a moving encounter with a solid passage and shelf supports. The decorative appendages, wreckage and divers have no separate contact, and the creature has no excavation or damage model. A full tide simulation is still outside this slice.
 

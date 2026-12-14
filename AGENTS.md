@@ -12,6 +12,7 @@ Drywake is a Unity 6.6 voxel driving game. The player is the Diver. The entry sc
 
 ## Keep the game playable
 
+- **No bells.**
 - Use [the architecture](docs/01-architecture.md) and [conventions](docs/02-conventions.md). Respect one writer, assembly boundaries, stable identities and fixed 60 Hz simulation. No frame delta, system or Unity randomness, or unstable hashes in simulation or saves. Change shared contracts, dependencies, packages and public APIs only under an accepted ADR. Keep the architecture tests meaningful.
 - Work in `Assets/Game/App/Drywake/`, the relevant shared module, or its corresponding test assembly. Keep the scene, Editor and native player on the same runtime. Preserve edits, camera, seat authority, recovery, collision and damage. Check the actual prefab or bake, shader, packed player and controls when applicable.
 - Use original work and approved sources. No copyrighted third-party art. Fonts must be SIL OFL 1.1. Each AI-generated asset requires Frank’s specific prior approval. Include Unity metadata and use Git LFS.

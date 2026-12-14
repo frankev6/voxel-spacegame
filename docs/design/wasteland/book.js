@@ -10,7 +10,7 @@ const plates = {
   wheel:'Mud wheel', seat:'Passenger seat', cargo:'Cargo cage', fan:'Sprint jet', pulse:'Pulse turret', magnet:'Tow magnet',
   bike:'Needle · Trail bike', crew:'Divers · Front & back', pack:'Pack · Empty',
   packjets:'Pack · Twin jets',packcargo:'Pack · Hauler',packmix:'Pack · Mixed',packsentry:'Pack · Turret',
-  home:'The Belfry · Ferry landing',roof:'The Belfry · Lookout',rig:'Breakwater · Scale study',
+  home:'The Switchyard · Ferry landing',roof:'The Switchyard · Lookout',rig:'Breakwater · Scale study',
   ride:'The chase',board:'The transfer',deck:'The prize',build:'The refit',
   step2:'Early cube study · Frame',step3:'Early cube study · Finished',wreck:'Early cube study · Damage'
 };
@@ -101,8 +101,8 @@ const beats={
   ride:['Catch the pump train.','Keep the truck just off your nose. Let your friend drive while you look for two cyan bars above the last axle. You can match speed on the straight or take a shorter, rougher line over the berm.','BREAKWATER &nbsp; / &nbsp; AFT DECK','<strong>108</strong> KM/H'],
   board:['Carry your speed.','Eject at any speed. The car rolls on and you keep its motion. Aim across the gap, then spend the last pulse on the landing. Your friend stays below to catch a falling prize or pick you up.','JETPACK &nbsp; / &nbsp; 2 PULSES','DECK &nbsp; +5.9 M'],
   deck:['Take one or take both.','Detach one cyan cassette and pass it down. The second wakes the escort. A matched pair gives the lift you need for the high road, but the driver has to give up both cargo slots to carry them.','TOLL UNION &nbsp; / &nbsp; AFT RACK','[ F ] &nbsp; RELEASE JET'],
-  build:['Build shoulder to shoulder.','Back at the Belfry, point at a face, rotate the ghost, then snap the part on. One player fits the jets while the other repairs the frame. If you reach for the same socket, the second ghost stays in hand. No lost part.','SHARED BAY &nbsp; / &nbsp; 2 BUILDERS','[ R ] ROTATE &nbsp; [ E ] FIT'],
-  pass:['The high road stays open.','Take the jump with your new jets, then lower a service ramp from the other side. Tomorrow a friend can bring up a heavier machine. On the relay roof, a bell answers your radio from somewhere under the lake.','BLUE TEETH &nbsp; / &nbsp; RELAY 03','<strong>812</strong> M']
+  build:['Build shoulder to shoulder.','Back at the Switchyard, point at a face, rotate the ghost, then snap the part on. One player fits the jets while the other repairs the frame. If you reach for the same socket, the second ghost stays in hand. No lost part.','SHARED BAY &nbsp; / &nbsp; 2 BUILDERS','[ R ] ROTATE &nbsp; [ E ] FIT'],
+  pass:['The high road stays open.','Take the jump with your new jets, then lower a service ramp from the other side. Tomorrow a friend can bring up a heavier machine. On the relay roof, a clipped voice answers your radio from somewhere under the lake.','BLUE TEETH &nbsp; / &nbsp; RELAY 03','<strong>812</strong> M']
 };
 pills('beats',key=>{
   const [title,body,task,value]=beats[key];

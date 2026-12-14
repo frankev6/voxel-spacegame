@@ -6,7 +6,7 @@ You only need the Windows build, a keyboard and a mouse. You can skip Unity, Git
 
 1. Right-click the **Windows player ZIP** in File Explorer and choose **Extract All**. GitHub’s **Download ZIP** contains project source.
 2. Open the extracted `Drywake` folder and double-click **Drywake.exe**. Keep `Drywake_Data`, `UnityPlayer.dll`, `MonoBleedingEdge` and the other files together.
-3. Look for the Diver standing above the vehicles in the Belfry. Move with **WASD**, look with the mouse and drop down to **Keel**, the blue 4×4 with red guards.
+3. Look for the Diver standing above the vehicles in the Switchyard. Move with **WASD**, look with the mouse and drop down to **Keel**, the blue 4×4 with red guards.
 4. Face the driver’s seat and press **F**. Drive through the arch, steer, switch camera with **V** and press **F** again to get out. Hold **Space** on foot to fire the jetpack.
 
 That confirms the game rendered, accepted input and handled a seat change on this PC. A successful Windows build on another machine only confirms packaging.

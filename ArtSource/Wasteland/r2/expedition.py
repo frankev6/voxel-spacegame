@@ -44,7 +44,7 @@ def traction(s=1,narrow=False):
     disc(t+.046,t+.051,.092,iron,8)
 
 
-def bell(on=False):
+def jump_jet(on=False):
     for a,b,ra,rb,c in [(-.46,-.127,.353,.216,iron),(-.122,.173,.218,.276,steel),
                          (.173,.366,.286,.294,trim),(.358,.418,.311,.292,iron)]:
         rod((0,0,a),(0,0,b),ra,c,48,rb)
@@ -164,7 +164,7 @@ def component(i,s=1,on=False):
     if i==15 or i==16:
         traction(s,i==16)
     elif i==17:
-        bell(on)
+        jump_jet(on)
     elif i==18:
         sprint()
     elif i==19:

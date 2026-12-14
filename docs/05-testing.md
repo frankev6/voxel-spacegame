@@ -41,7 +41,7 @@ Build the candidate and run the [asset audit and player proof](08-tools.md#4-bui
 
 | Evidence | What to establish |
 |---|---|
-| `verify-drywake.py` for stills, add `--film` for timing | Start on foot in the Belfry, reach Keel, drive, exit and reach Needle in one continuous shot. Keep the separately staged takeoff, tunnel and before/after rock cut distinct from the transfer. Compare the same landing from driver and chase views. |
+| `verify-drywake.py` for stills, add `--film` for timing | Start on foot in the Switchyard, reach Keel, drive, exit and reach Needle in one continuous shot. Keep the separately staged takeoff, tunnel and before/after rock cut distinct from the transfer. Compare the same landing from driver and chase views. |
 | Tour and scripted drives | Verify the ten real seats and body IDs, the selected routes and recorded outcomes. Identify staged starts, scripted inputs and cuts. Inspect motion around transitions, crests, contacts and dismounts. |
 | Workshop | Check the selected mesh, snapped rotation, valid and blocked states. Compare fitted, broken and repaired views of the same socket. Verify by hand that deliberately removed parts stay off. |
 | `-drywakeWardens`, `DrywakeWardenTests` and `DrywakeWardenInputTests` | Check the ordinary driver controls, visible response, defeat and reset. Confirm free play and the safe yard remain available. |

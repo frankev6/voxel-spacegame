@@ -16,19 +16,19 @@ On the first morning the service hall has a dead lift and a wet inspection pit. 
 
 ## 2. Scope
 
-Upgrade the existing walkable Belfry in place. Keep free building and all ten parking choices in Playground. Expedition uses local stock, limited machinery and manual alternatives. Base editing covers excavation, reclaim, spanning, fixtures, work orders, paint, stowage, test tools and a voluntary defence event. No remote fleet control, idle production while offline, recurring rent, needs meters or offscreen damage.
+Upgrade the existing walkable Switchyard in place. Keep free building and all ten parking choices in Playground. Expedition uses local stock, limited machinery and manual alternatives. Base editing covers excavation, reclaim, spanning, fixtures, work orders, paint, stowage, test tools and a voluntary defence event. No remote fleet control, idle production while offline, recurring rent, needs meters or offscreen damage.
 
 ## 3. Decisions
 
 ### The first twenty metres
 
-Start with Belfry.Spawn at (0,5,−12) and look for two visible paths. The upper stairs lead to the route table and a hole in the gantry overlooking the yard. The floor line leads to a striped receipt stand east of the inspection trench. In [Belfry.Foundations](../../Assets/Game/App/Drywake/Belfry.cs) the trench occupies X [−15,−13), Z [5,17), floor Y −2 m. Keep the north stair at Z [13,17) accessible from both levels. Keep the trench void, stairs, every bay’s swept access and Breakwater’s full exit. Survey the actual scene before committing new anchors. Mark each fixture origin with a placement ghost and save the clearances as a regression capture. Never solve an overlap by moving a stock vehicle out of the hall.
+Start with Switchyard.Spawn at (0,5,−12) and look for two visible paths. The upper stairs lead to the route table and a hole in the gantry overlooking the yard. The floor line leads to a striped receipt stand east of the inspection trench. In [Switchyard.Foundations](../../Assets/Game/App/Drywake/Switchyard.cs) the trench occupies X [−15,−13), Z [5,17), floor Y −2 m. Keep the north stair at Z [13,17) accessible from both levels. Keep the trench void, stairs, every bay’s swept access and Breakwater’s full exit. Survey the actual scene before committing new anchors. Mark each fixture origin with a placement ghost and save the clearances as a regression capture. Never solve an overlap by moving a stock vehicle out of the hall.
 
 The first trip should end with a choice at this trench. Dock the 44 kg lift pad underneath the rig to improve a loaded climb, or slide it under the dead workshop hoist to expose the underside of a new design. The same serial and scar move between jobs. A manual jack makes either choice reversible. No stolen device is required to get a basic car out of the pit.
 
 ## 4. Data model
 
-Use the existing 25 cm home bank, backed by stable region and address, plus versioned fixture records. Full terrain support remains with Badlands. Proposed Belfry coordinator requests region edits, item transfers and committed work state. Its views never own stock.
+Use the existing 25 cm home bank, backed by stable region and address, plus versioned fixture records. Full terrain support remains with Badlands. Proposed Switchyard coordinator requests region edits, item transfers and committed work state. Its views never own stock.
 
 | Record | Store | Recompute |
 |---|---|---|
@@ -53,7 +53,7 @@ For the survey below use the centre of the bottom face for each fixture origin. 
 | Secured service feed | 12 kW shared | Fixed outside the editable bank. Manual breaker, no dismantling, sale or salvage. It can operate the starter press or lift independently of any vehicle. |
 | Dynamo stand | 6×5×5 | Seats one recovered source. Use the RIG generation rating. Do not couple the building grid to a parked vehicle just by touching tyres. |
 | Lift | Two recessed 2×4×16 rail units, 12 kW when moving and a working lift pad | Move a stopped, unoccupied chassis up to 1.5 m in 180 ticks for inspection. Mechanical lock on loss of power. Manual service jack gives 0.5 m clearance in 300 held ticks. |
-| Task light / line bell | 1×2×1 at 250 W / passive | A cone shows an input hatch at night. The bell and a vibrating plate signal either a returning caller or finished press. Give each a distinct visual pattern. |
+| Task light / status flag | 1×2×1 at 250 W / passive | A cone shows an input hatch at night. A mechanical flag rises when someone returns. The press flips a striped plate when it finishes. |
 | Route table | 6×4×6, passive | View job proposals, known bearings and field observations together. Lost panel is recoverable via the same journal in Tab. |
 
 ### 5.1.1 Deliver the first pad without hand-carrying it
@@ -104,7 +104,7 @@ For the optional test **Night shift**, invite the crew at the table once power r
 
 ## 6. Public API and integration boundaries
 
-New fixture and work-order ownership needs a documented ADR. Compose with existing Valley, Belfry, CableWorks, Workshop, VoxelBank and DeckSurface. HAUL owns movement of items. KEEP stores DBAY and affected DITM/DREG, including output reservations, control releases, outstanding receipts, bed travel and loaded clamps. The proposed queue may publish a work-state snapshot to DUO. The route board requests job state from RAID. Target stock queries must run against world state, never against rendered rack contents.
+New fixture and work-order ownership needs a documented ADR. Compose with existing Valley, Switchyard, CableWorks, Workshop, VoxelBank and DeckSurface. HAUL owns movement of items. KEEP stores DBAY and affected DITM/DREG, including output reservations, control releases, outstanding receipts, bed travel and loaded clamps. The proposed queue may publish a work-state snapshot to DUO. The route board requests job state from RAID. Target stock queries must run against world state, never against rendered rack contents.
 
 ## 7. Edge cases and failure behaviour
 
@@ -121,7 +121,7 @@ Use incremental circuit rebuild on topology revision and cached grants until dem
 - **Tier:** frontier
 - **Depends on:** WLD-023, RIG-002
 - **Do:** Survey clearances, one hand bench and receipt stand, fallback anchor and fixture records.
-- **Files:** Belfry, CableWorks, Workshop, PilotHud
+- **Files:** Switchyard, CableWorks, Workshop, PilotHud
 - **Acceptance criteria:** Spawn after deck removal. Walk to a usable manual work surface. Drive all stock bays out.
 - **Tests:** HomeClearanceTests with collapsed roof, buried trench and parked Breakwater.
 
@@ -166,7 +166,7 @@ Use incremental circuit rebuild on topology revision and cached grants until dem
 - **Tier:** frontier
 - **Depends on:** HOME-005, CIV-005
 - **Do:** Add isolated practice bounds, explicit invite, timer, shutdown and one-time cosmetic.
-- **Files:** Belfry, route table, WardenFlight, cue presentation
+- **Files:** Switchyard, route table, WardenFlight, cue presentation
 - **Acceptance criteria:** No activity until the crew accepts. Leave during the practice and reopen with intact player goods.
 - **Tests:** HomeNightTests deactivation, repeat reward and safe gate bypass, day and night footage.
 
@@ -176,6 +176,6 @@ Provisional defaults are a removable pad-powered lift, portable manual service, 
 
 ## 11. References and native proof
 
-[Belfry layout](../../Assets/Game/App/Drywake/Belfry.cs) · [Construction](SPEC-95-vehicle-construction.md) · [Transfers](SPEC-97-physical-salvage.md) · [Saving](SPEC-06-world-saves.md)
+[Switchyard layout](../../Assets/Game/App/Drywake/Switchyard.cs) · [Construction](SPEC-95-vehicle-construction.md) · [Transfers](SPEC-97-physical-salvage.md) · [Saving](SPEC-06-world-saves.md)
 
 Deliver one walk from spawn through a recognisably altered workshop, the same structure after returning from a trip and after restarting, a loaded rack collapse, a stopped lift during a blackout, and the original ten Playground bays. Record identity, kW and receipt overlays separately from the clean view.

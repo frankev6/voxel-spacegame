@@ -3,7 +3,7 @@ from __main__ import *
 from kits import keel, block
 from reach import dust, ladder
 from desert import stack, skyline, arch, drift, trail, spray, clay, ochre, sand, slate
-from expedition import rig, component, bell, case, swivel
+from expedition import rig, component, jump_jet, case, swivel
 from crew import suit
 
 
@@ -49,7 +49,7 @@ def cradle(opened=False):
         with at((x,.153,.486)):
             block(0,2,trim)
         with at((x,.153,1.092)):
-            bell()
+            jump_jet()
     if opened:
         area((0,-.43,2.843),(0,.061,.7),89,2.1,'ffd997')
 

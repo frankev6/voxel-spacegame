@@ -107,23 +107,33 @@ strong{font-weight:600}
 #boost{touch-action:none;user-select:none;-webkit-user-select:none}
 #boost:disabled{opacity:.5;cursor:default}
 #state{font:13px var(--mono);color:var(--sea)}
-#content .three svg{background:#e3e4d9;border-radius:6px;margin-bottom:18px}
 .gallery{gap:32px;margin-top:32px}
-.gallery button{display:block;border-radius:6px;overflow:hidden;width:100%}
+.pilots{grid-template-columns:1fr}
+.pilots figure{display:grid;align-items:center;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(22px,3vw,46px)}
+.pilots figure+figure{padding-top:32px;border-top:1px solid var(--rule)}
+.pilots h3{font-size:clamp(1.8rem,3vw,2.6rem);margin-top:10px}
+.gallery.pilots figcaption{margin:0}
+.gallery button{cursor:zoom-in;display:block;border-radius:6px;overflow:hidden;width:100%}
 .gallery button:hover{outline:3px solid var(--orange)}
 .gallery figcaption{font-size:1rem;color:var(--ink);margin-top:14px}
 .gallery h3{margin-bottom:8px}
 .gallery .key{font-size:1rem;margin-right:6px}
+#content,#market{padding-top:clamp(32px,3vw,52px)}
+#content .note.space,#market .note+p{margin-top:16px}
+#market .note+p{max-width:none}
 dialog{background:var(--ink);color:white;padding:12px;width:min(1340px,96vw);border:0;border-radius:6px}
 dialog::backdrop{background:#07131de6}
 dialog img{width:auto;max-width:100%;max-height:75vh;margin:0 auto 12px}
 dialog button{padding:6px 14px;border:1px solid #769196;border-radius:4px}
+#approach summary{font-weight:650;color:var(--teal);font-size:1.1rem}
 #trip{background:#d8ebe2}
 footer{padding:28px 0 86px}
 summary{cursor:pointer}
 pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:930px){
  .wrap{width:calc(100% - 76px)}
+ .pilots figure{grid-template-columns:1fr;gap:20px}
+ .pilots figure p{max-width:none}
  .hero{grid-template-columns:1fr .85fr}
  .hero .go{display:table;margin-bottom:18px}
  .bench{grid-template-columns:1fr;gap:28px}
@@ -133,6 +143,11 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 }
 @media(max-width:720px){
  .hero,.two,.three,.gallery{grid-template-columns:1fr}
+ dialog{width:98vw;max-width:98vw;padding:6px}
+ dialog .rail{justify-content:center}
+ dialog button{padding:5px 9px;font-size:.9rem}
+ #portrait{order:-1;flex-basis:100%;text-align:center}
+ #content .gallery,#market .gallery{margin-top:22px}
  .hero{padding:38px 0 26px}
  .hero svg{max-height:280px}
  .three{gap:30px}
@@ -253,7 +268,7 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 <article class="row" id="home"><i data-review-from="mechanic-20"></i><span class="tag part">Partial</span><h3>Build a hideout</h3><p>You can already add and break individual blocks in the world. The goal is to shape the whole place you call home that way. Want another floor or a wider entrance? Build it yourself. You decide what counts as an upgrade.</p></article>
 <article class="row" id="save"><span class="tag future">Proposal</span><h3>Save &amp; reopen</h3><p>Leave the game and come back to your character, inventory, vehicle and the changes you made at home. Exactly what persists elsewhere depends on the larger loop.</p></article>
 <div class="eyebrow group">People &amp; exploration</div>
-<article class="row" id="choose"><span class="tag future">Planned</span><h3>Pick a character</h3><p>At the start of a playthrough, choose one of <a href='#content'>three characters</a>. Each has a distinct body, a different jetpack and a reason to take a different route.</p></article>
+<article class="row" id="choose"><span class="tag future">Planned</span><h3>Pick a character</h3><p>At the start of a playthrough, choose one of <a href='#content'>three characters</a>. All can fly with a jetpack. Each body has a different advantage on land, in the air or underwater.</p></article>
 <article class="row" id="navigate"><span class="tag part">Partial</span><h3>Read a map</h3><p>Today you can check bearings. Add a <a href='#navigation'>map</a> to see where you are and how the terrain connects, then put it away for an unobstructed view.</p></article>
 <article class="row" id="deal"><span class="tag future">Planned</span><h3>Trade</h3><p>Compare what a merchant wants with what you’ll receive. Accept to exchange items from inventory or walk away and keep them. Pricing and currency are open.</p></article>
 <article class="row" id="cooperate"><span class="tag future">Planned</span><h3>Play together</h3><p>Join a friend, work on the same vehicle at the same time and ride together. Each seat holds one player. The driver steers while the passenger is free to get out, even at speed.</p></article>
@@ -331,57 +346,66 @@ pre{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
 </article>
 </div></section>
 <section id="content"><div class="wrap">
-<div class="eyebrow">05 &nbsp; / &nbsp; Proposed content</div>
-<div class="note"><i data-review-from="mechanic-11"></i><h2>Three ways to travel</h2>
-<p class="intro">Choose a character for the playthrough. You should recognise a friend by their outline across a valley and see a different way through the same terrain on your next run.</p></div>
-<p class="note space"><i data-review-from="mechanic-31"></i><strong>First sketches.</strong> The three distinct characters and their different packs are the brief. These names, silhouettes and abilities are suggestions to try.</p>
-<div class="three space">
-<article id="character-1">
-<svg viewBox="0 0 240 190" aria-label="Kite silhouette study" role="img">
-<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
-<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M88 87 24 43H4V55L50 106H72V132H88ZM152 87 216 43H236V55L190 106H168V132H152Z"/><path stroke="#ffda93" stroke-width="4" d="M43 68 84 94M197 68 156 94"/>
-<path fill="#182f3d" d="M104 53V33H117V27H131V36H139V66H104Z M90 71H152V94H145V124H98V101H90ZM84 82H70V115H79V132H90ZM157 82H170V115H161V132H150Z M100 123H114V174H88V164H100ZM128 123H142V164H154V174H128Z"/><path stroke="#8ceadd" stroke-width="6" d="M111 47h28"/>
-<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">01</text></svg>
-<h3>Kite · Cross the gap</h3><p>Long folding fins open from a narrow back. The pack trades height for forward glide. Pick this one if you’d rather cross a valley in a single arc.</p>
-</article>
-<article id="character-2">
-<svg viewBox="0 0 240 190" aria-label="Jack silhouette study" role="img">
-<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
-<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M51 34H85V115H93V131H43V115H51ZM155 34H189V115H197V131H147V115H155Z"/><path stroke="#ffda93" stroke-width="4" d="M52 100H84M156 100H188"/>
-<path fill="#182f3d" d="M97 72V51H107V43H136V51H144V82H97ZM85 85H155V137H85ZM87 91H65V118H91ZM153 91H175V118H149ZM91 137H113V173H78V160H91ZM127 137H149V160H162V173H127Z"/><path stroke="#8ceadd" stroke-width="6" d="M104 64h38"/>
-<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">02</text></svg>
-<h3>Jack · Go straight up</h3><p>A short body hangs between two tall exhausts. One powerful vertical burst gets you onto a high shelf. You have little time to correct the landing.</p>
-</article>
-<article id="character-3">
-<svg viewBox="0 0 240 190" aria-label="Bell silhouette study" role="img">
-<path d="M12 175H228M12 118H228M12 61H228" stroke="#b8c4b9" stroke-dasharray="2 4"/>
-<path fill="#ed572b" stroke="#142431" stroke-width="3" d="M53 79V53H79V67H161V53H187V79H195V111H45V79ZM28 115H62V139H28ZM178 115H212V139H178Z"/><path stroke="#ffda93" stroke-width="4" d="M50 85H190M31 127H58M182 127H209"/>
-<path fill="#182f3d" d="M86 68V39H94V28H105V21H135V28H146V39H154V68ZM75 74H165V103H151V136H89V103H75ZM73 79H46V111H73ZM167 79H194V111H167ZM91 136H113V174H79V162H91ZM127 136H149V162H161V174H127Z"/><path stroke="#8ceadd" stroke-width="6" d="M94 50H146"/>
-<text x="12" y="21" font-family="Jet" font-size="11" fill="#526461">03</text></svg>
-<h3>Bell · Stop in midair</h3><p>A low, wide pack surrounds a domed helmet. Short pulses in opposite directions let you brake and hold position near a small opening. Long crossings cost more charge.</p>
-</article>
+<div class="eyebrow">05 &nbsp; / &nbsp; Character studies</div>
+<div class="note"><i data-review-from="mechanic-11"></i><h2>One flooded canyon, three ways across</h2>
+<p class="intro">Your ride is on the far bank. Follow the rim, fly across the gap or dive for the tunnel?</p></div>
+<p class="note space"><i data-review-from="mechanic-31"></i><strong>All three can run, fly, swim and drive.</strong> Pick one for the playthrough. Same controls, four slots on each jetpack. Open a picture to compare the seating poses.</p>
+<div class="gallery pilots">
+<figure id="character-1">
+<button aria-label="Enlarge Jackal"><img src="img/jackal.jpg" width="1280" height="720" alt="A long-eared runner on four sprung legs, then upright on its haunches with forepaws at the controls."></button>
+<figcaption><div class="eyebrow">01 &nbsp; / &nbsp; Ground speed</div>
+<h3>Jackal</h3><p>Take the rim at a gallop. The low jets push you forward as you leave a broken stretch of road. Touch down on four feet and keep your speed through the next bend.</p>
+<p>Fastest on the ground, slowest to gain height. Jackal sits back on its haunches to drive.</p></figcaption></figure>
+<figure id="character-2">
+<button aria-label="Enlarge Kestrel"><img src="img/kestrel.jpg" width="1280" height="720" alt="A hooked beak and broad blue flight feathers banking above the ground. The wings fold alongside the driver’s seat."></button>
+<figcaption><div class="eyebrow">02 &nbsp; / &nbsp; Flight range</div>
+<h3>Kestrel</h3><p>Burn straight up from the lip, spread both wings and coast over the cut. Bank into the wind and save a little charge for the landing.</p>
+<p>Furthest on one tank in open air. A low passage forces the wings in tight, the same way they fold when you sit.</p></figcaption></figure>
+<figure id="character-3">
+<button aria-label="Enlarge Brine"><img src="img/brine.jpg" width="1280" height="720" alt="A crimson swimmer with a fan of gills and curling arms. The lower arms tuck into the seat while the front pair steer."></button>
+<figcaption><div class="eyebrow">03 &nbsp; / &nbsp; Underwater agility</div>
+<h3>Brine</h3><p>Dive for the tunnel. Aim the water jets across the current, tuck the arms in to shoot through a narrow bend, then flare them to stop beside a side passage.</p>
+<p>Quickest to change direction underwater. On dry ground the arms pull you along more slowly. In a seat they curl round the base and leave the front pair free to steer.</p></figcaption></figure>
 </div>
 </div></section>
 <section id="market"><div class="wrap">
 <div class="eyebrow">06 &nbsp; / &nbsp; First merchant · four alternatives</div>
 <div class="note"><i data-review-from="mechanic-05"></i><h2>The only stall for 1,000 km</h2>
-<p class="intro">You know you’re getting ripped off. You also know how far it is to the next merchant. Which of these four would you still stop for?</p></div>
-<p>Open a picture to compare close-ups. The small figure sets the scale. The landscape is a backdrop for the study.</p>
+<p class="intro">You spot the shop from the ridge. Ten minutes later, you realise the thing moving above the roof is the shopkeeper.</p></div>
+<p>That tiny customer is you. You know you’re getting ripped off. Who would you still stop for?</p>
+<p><a href="#approach">Compare the view from the road ↓</a></p>
 <div class="gallery">
 <figure id="merchant-a">
-<button aria-label="Enlarge Underbite"><img src="img/0-underbite.jpg" width="1280" height="720" alt="A broad green merchant under a striped awning with one gold tusk and an orange ring."></button>
-<figcaption><h3><span class="key">A</span> Underbite</h3>One hand covers the price marks. He waits for you to name the first number.</figcaption></figure>
+<button aria-label="Enlarge Underbite"><img src="img/0-underbite.jpg" width="1280" height="720" alt="A tusked giant holds a wheel between two towers of parts. A customer stands at the drawer counter below."></button>
+<figcaption><h3><span class="key">A</span> Underbite</h3>You ask for a wheel. A hand the size of your car reaches past three storeys of spares and plucks out the right one. He’s already seen which tyre you’re limping on.</figcaption></figure>
 <figure id="merchant-b">
-<button aria-label="Enlarge Snip"><img src="img/1-snip.jpg" width="1280" height="720" alt="An amber mantis holds up two glowing samples, with a second pair of arms at the counter."></button>
-<figcaption><h3><span class="key">B</span> Snip</h3>The two samples look identical. His top hands keep you comparing them while the bottom pair count your change.</figcaption></figure>
+<button aria-label="Enlarge Snip"><img src="img/1-snip.jpg" width="1280" height="720" alt="An amber insect with several pairs of arms offers a sample between towering blue tanks and rows of small bottles."></button>
+<figcaption><h3><span class="key">B</span> Snip</h3>Blue light pours through the tanks at either end of the bar. Snip holds a sample up to the light with one claw. Another is already counting out your change.</figcaption></figure>
 <figure id="merchant-c">
-<button aria-label="Enlarge Tassel"><img src="img/2-tassel.jpg" width="1280" height="720" alt="A deep purple, tentacled merchant leans across stacked drawers with gold rings on its arms."></button>
-<figcaption><h3><span class="key">C</span> Tassel</h3>Every arm is busy. One curls around the part you just paid for while another asks for a second coin.</figcaption></figure>
+<button aria-label="Enlarge Tassel"><img src="img/2-tassel.jpg" width="1280" height="720" alt="A purple trader unfurls long arms over the ribs of a wreck, reaching down to a customer among crates and stacks of gold."></button>
+<figcaption><h3><span class="key">C</span> Tassel</h3>The counter runs the length of a broken hull. Follow an arm from the pile of coins to the part you want. Halfway there, another arm asks you to pay again.</figcaption></figure>
 <figure id="merchant-d">
-<button aria-label="Enlarge Double Take"><img src="img/3-double-take.jpg" width="1280" height="720" alt="Two pale, long-necked bird heads share one huge body in a blue coat."></button>
-<figcaption><h3><span class="key">D</span> Double Take</h3>One head promises a discount. The other acts scandalised. They’ve been doing this together for years.</figcaption></figure>
+<button aria-label="Enlarge Double Take"><img src="img/3-double-take.jpg" width="1280" height="720" alt="Two huge hooked heads lean over the steps of a travelling shop. Folding walls above the wheels open to reveal shelves of goods."></button>
+<figcaption><h3><span class="key">D</span> Double Take</h3>The shop drops its steps and unfolds two walls of stock. The heads have each chalked up a different price for the same part. They share a till.</figcaption></figure>
 </div>
-<dialog aria-label="Merchant close-up" aria-describedby="portrait"><img alt=""><div class="rail"><button id="prev">← Previous</button><strong id="portrait"></strong><button id="next">Next →</button><button id="closeup">Close</button></div></dialog>
+<details id="approach" class="rule space">
+<summary>Step back and compare the four shops from the road</summary>
+<div class="gallery">
+<figure id="approach-a">
+<button aria-label="Enlarge Underbite from the road"><img src="img/0-underbite-wide.jpg" width="1280" height="720" alt="The full salvage yard with a giant nestled between its storeys of stock and a customer beside the drawer counter."></button>
+<figcaption><h3><span class="key">A</span> Underbite · Parts yard</h3></figcaption></figure>
+<figure id="approach-b">
+<button aria-label="Enlarge Snip from the road"><img src="img/1-snip-wide.jpg" width="1280" height="720" alt="Pipes connect the rows of tiny bottles to blue cylinders towering over the far end of the shop."></button>
+<figcaption><h3><span class="key">B</span> Snip · Distillery</h3></figcaption></figure>
+<figure id="approach-c">
+<button aria-label="Enlarge Tassel from the road"><img src="img/2-tassel-wide.jpg" width="1280" height="720" alt="The broken ribs of the stranded barge curl around a purple trader with its own arms hanging over the sides."></button>
+<figcaption><h3><span class="key">C</span> Tassel · Stranded barge</h3></figcaption></figure>
+<figure id="approach-d">
+<button aria-label="Enlarge Double Take from the road"><img src="img/3-double-take-wide.jpg" width="1280" height="720" alt="A whole shop with its stock cabinets open on a heavy wheeled chassis, with two bird heads rising above the roof."></button>
+<figcaption><h3><span class="key">D</span> Double Take · Travelling shop</h3></figcaption></figure>
+</div>
+</details>
+<dialog aria-label="Concept close-up" aria-describedby="portrait"><img alt=""><div class="rail"><button id="prev">← Previous</button><strong id="portrait"></strong><button id="next">Next →</button><button id="closeup">Close</button></div></dialog>
 </div></section>
 <section id="trip"><div class="wrap">
 <div class="eyebrow">07 &nbsp; / &nbsp; Game loop · open for review</div>
@@ -546,18 +570,23 @@ $('#openmap').onclick=()=>{
  $('#openmap').setAttribute('aria-pressed',shown)
  boost.disabled=shown
 }
-const dialog=$('dialog'),portraits=[...document.querySelectorAll('.gallery button')]
-let which=0
+$('a[href="#approach"]').onclick=()=>{$('#approach').open=true}
+if(location.hash==='#approach')$('#approach').open=true
+const dialog=$('dialog')
+let which=0,portraits=[]
 function enlarge(index){
  which=(index+portraits.length)%portraits.length
  const button=portraits[which],image=button.querySelector('img')
  $('dialog img').src=image.src
  $('dialog img').alt=image.alt
  $('dialog img').dataset.reviewOriginal=button.parentElement.id
- $('#portrait').textContent=button.parentElement.querySelector('h3').innerText
+ $('#portrait').textContent=button.parentElement.querySelector('h3').innerText.trim()
  if(!dialog.open)dialog.showModal()
 }
-portraits.forEach((b,i)=>b.onclick=()=>enlarge(i))
+document.querySelectorAll('.gallery').forEach(gallery=>{
+ const group=[...gallery.querySelectorAll('button')]
+ group.forEach((button,i)=>button.onclick=()=>{portraits=group;enlarge(i)})
+})
 $('#prev').onclick=()=>enlarge(which-1)
 $('#next').onclick=()=>enlarge(which+1)
 $('#closeup').onclick=()=>dialog.close()

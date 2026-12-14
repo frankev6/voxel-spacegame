@@ -42,7 +42,7 @@ Support keyboard and mouse and one gamepad on Apple Silicon macOS and Windows x6
 
 ### 5.1 The first minute
 
-Start in control. Offer **Look around** once until the camera moves. Approach a chair to replace it with the effective binding, ride and seat role. Show the passenger limitation before boarding. After becoming the driver show acceleration and braking until the first moving stop. On foot after exit, offer bearings to the Belfry. A player who jets straight off the balcony gets pack and landing help first. Never move the camera, block input or spawn an encounter for a lesson.
+Start in control. Offer **Look around** once until the camera moves. Approach a chair to replace it with the effective binding, ride and seat role. Show the passenger limitation before boarding. After becoming the driver show acceleration and braking until the first moving stop. On foot after exit, offer bearings to the Switchyard. A player who jets straight off the balcony gets pack and landing help first. Never move the camera, block input or spawn an encounter for a lesson.
 
 Use committed outcomes to retire hints. Suppress the same dismissed lesson across launches. **Help → First drive** replays the cards for the current device without moving the actor. Offer **Skip tips** immediately. A failed action names the obstruction and a useful next step, such as **Seat blocked · Move the guard**. Aiming away clears stale prompts immediately.
 

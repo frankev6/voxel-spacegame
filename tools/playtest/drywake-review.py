@@ -130,8 +130,9 @@ for label,route in (('route',args.route),('freight',args.freight),('bowl',args.b
     if label=='route':
         markers=[]
         for row in rows:
-            stage=row['stage']
-            if stage in ('Deck','Sleepers','Arch','Shelf','Bore','Salt','Bore south','Swap','Viaduct','Brine','Brine south','Freight','Belfry') and not any(m[0]==stage for m in markers):
+            # Preserve the return marker in archived native drive traces.
+            stage='Switchyard' if row['stage']=='Belfry' else row['stage']
+            if stage in ('Deck','Sleepers','Arch','Shelf','Bore','Salt','Bore south','Swap','Viaduct','Brine','Brine south','Freight','Switchyard') and not any(m[0]==stage for m in markers):
                 markers.append([stage,int(row['frame'])/30])
         html=html.replace('const stages=[]','const stages='+json.dumps(markers))
     html=html.replace(f'id="{label}" hidden',f'id="{label}"').replace(f'hidden href="#{label}"',f'href="#{label}"')

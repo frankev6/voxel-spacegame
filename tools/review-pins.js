@@ -9,7 +9,7 @@ host.style.cssText='all:initial;position:fixed;inset:0;z-index:2147483646;pointe
 document.body.append(host)
 const ui=host.attachShadow({mode:'open'})
 ui.innerHTML='<style>'+
-':host{color-scheme:light}*{box-sizing:border-box}button,textarea,aside,div{font:14px/1.45 Inter,system-ui,sans-serif}button,textarea,aside{pointer-events:auto}button{cursor:pointer;border:none;background:#e1ece9;color:#132932;border-radius:6px;padding:8px 12px;text-align:left;font-weight:600}button:hover{background:#abd8cb}button:focus-visible{outline:3px solid #f87c48}button:disabled{opacity:.55}#toggle{position:absolute;right:16px;bottom:16px;border-radius:24px;background:#132836;color:#fff;padding:11px 16px;border:1px solid #8cafbb;box-shadow:0 3px 10px #11293845}#toggle span{color:#a5eddd;font-weight:500;margin-left:10px}#toggle[data-warn]{background:#872e16}aside{position:absolute;color:#172933;background:#fffdf6;width:min(385px,calc(100% - 24px));max-height:calc(100% - 92px);overflow:auto;overscroll-behavior:contain;right:14px;bottom:72px;box-shadow:0 12px 56px #08182350;border:1px solid #8ea4a6;border-radius:12px;padding:17px}h3{font-size:18px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}small{display:block;color:#516368;white-space:pre-wrap;overflow-wrap:anywhere}textarea{background:white;color:#102831;border:1px solid #88aaae;border-radius:7px;padding:10px;width:100%;min-height:125px;resize:vertical;margin:10px 0}#save{background:#175e59;color:white}#msg{margin-top:9px;font-size:13px;color:#974018}.pin{pointer-events:auto;position:absolute;transform:translate(-50%,-100%);border-radius:18px 18px 18px 2px;min-width:26px;height:26px;padding:2px 6px;text-align:center;border:2px solid white;font-size:12px;color:#132737;background:#ff8c56;box-shadow:0 1px 5px #14243188}.here{background:#96f5df}.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.row h3{flex:1;margin:0}.card{display:block;max-width:100%;width:100%;margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}.card small{font-weight:400}#location{margin:10px 0;border-left:3px solid #ff7b47;padding-left:9px}#close{font-size:18px;padding:4px 10px}#toggle[aria-expanded=true] span{display:none}@media(max-width:600px){#toggle span{display:none}}'+
+':host{color-scheme:light}*{box-sizing:border-box}button,textarea,aside,div{font:14px/1.45 Inter,system-ui,sans-serif}button,textarea,aside,summary{pointer-events:auto}summary{margin-top:12px;cursor:pointer;font-weight:600}button{cursor:pointer;border:none;background:#e1ece9;color:#132932;border-radius:6px;padding:8px 12px;text-align:left;font-weight:600}button:hover{background:#abd8cb}button:focus-visible{outline:3px solid #f87c48}button:disabled{opacity:.55}#toggle{position:absolute;right:16px;bottom:16px;border-radius:24px;background:#132836;color:#fff;padding:11px 16px;border:1px solid #8cafbb;box-shadow:0 3px 10px #11293845}#toggle span{color:#a5eddd;font-weight:500;margin-left:10px}#toggle[data-warn]{background:#872e16}aside{position:absolute;color:#172933;background:#fffdf6;width:min(385px,calc(100% - 24px));max-height:calc(100% - 92px);overflow:auto;overscroll-behavior:contain;right:14px;bottom:72px;box-shadow:0 12px 56px #08182350;border:1px solid #8ea4a6;border-radius:12px;padding:17px}h3{font-size:18px;margin:0 0 8px}p{margin:5px 0;overflow-wrap:anywhere}small{display:block;color:#516368;white-space:pre-wrap;overflow-wrap:anywhere}textarea{background:white;color:#102831;border:1px solid #88aaae;border-radius:7px;padding:10px;width:100%;min-height:125px;resize:vertical;margin:10px 0}#save{background:#175e59;color:white}#msg{margin-top:9px;font-size:13px;color:#974018}.pin{pointer-events:auto;position:absolute;transform:translate(-50%,-100%);border-radius:18px 18px 18px 2px;min-width:26px;height:26px;padding:2px 6px;text-align:center;border:2px solid white;font-size:12px;color:#132737;background:#ff8c56;box-shadow:0 1px 5px #14243188}.here{background:#96f5df}.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.row h3{flex:1;margin:0}.card{display:block;max-width:100%;width:100%;margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}.card small{font-weight:400}#location{margin:10px 0;border-left:3px solid #ff7b47;padding-left:9px}#close{font-size:18px;padding:4px 10px}#toggle[aria-expanded=true] span{display:none}@media(max-width:600px){#toggle span{display:none}}'+
 '</style><div id="pins"></div><button id="toggle" aria-expanded="false"></button><aside hidden aria-label="Page comments"><div class="row"><h3>Comments</h3><button id="close" aria-label="Close comments">×</button></div><div id="content"></div><div id="msg" role="status"></div></aside>'
 const $=s=>ui.querySelector(s), area=$('#content'),panel=$('aside'), toggle=$('#toggle')
 let notes=[],current=null,mode='',picking=false,online=false,busy=false,dirty=false,seq=0
@@ -61,7 +61,8 @@ function locate(ev){
  const para=cp?.offsetNode||range?.startContainer,off=cp?.offset??range?.startOffset
  const passage=para?.nodeType===3&&leaf.contains(para)?para.textContent.slice(Math.max(0,off-80),off+100).trim():''
  const heading=s.querySelector('h1,h2,h3,h4,summary')||leaf.closest('section')?.querySelector('h2')
- const topic=leaf.closest('article,details,figure,.diagram')?.querySelector('h3,summary,figcaption')
+ const group=leaf.closest('article,details,figure,.diagram')
+ const topic=group?.querySelector('h3,summary')||group?.querySelector('figcaption')
  return {id:crypto.randomUUID(),rev:0,passage,title:document.title.slice(0,300),section:textOf(heading)||s.id||'Page',topic:textOf(topic),anchor:a.id||s.id||'',selector:pathFor(leaf).slice(0,1000),quote:leaf===document.body?'':textOf(leaf),x:frac(ev.clientX-bounds.left,bounds.width),y:frac(ev.clientY-bounds.top,bounds.height),pageX:frac(ev.pageX,document.documentElement.scrollWidth),pageY:frac(ev.pageY,document.documentElement.scrollHeight),created:now,updated:now,state:'open',text:''}
 }
 function target(note){
@@ -157,10 +158,16 @@ function list(){
  if(draft?.text)area.append(button('Resume draft',()=>edit(draft,true)))
  if(!online||pending().length)setMessage('Offline or unsynced. Refresh to reconnect. Export keeps a copy.')
  else area.append(node('small','Saved beside this page on disk.'))
+ const resolved=node('details','')
+ const count=notes.filter(n=>n.state==='resolved').length
+ if(count)resolved.append(node('summary','Resolved ('+count+')'))
  notes.forEach((n,i)=>{
   const card=button((i+1)+' · '+(n.topic||n.section),()=>edit(n,true))
-  card.className='card';card.append(node('small',(n.state==='resolved'?'✓ Resolved · ':'')+n.text));area.append(card)
+  card.className='card';card.append(node('small',n.text))
+  const parent=n.state==='resolved'?resolved:area
+  parent.append(card)
  })
+ if(count)area.append(resolved)
 }
 async function refresh(){
  if(busy)return

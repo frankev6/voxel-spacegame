@@ -13,7 +13,7 @@ The ship commands and old co-op scenarios required the retired ship composition.
 
 `python3 tools/playtest/drywake-audit.py` compares the current tracked assets and packed build report to the last pre-cut tree. It flags stale references to removed Unity assets. It requires the original Git history.
 
-Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise walking up to and driving the ten Belfry machines from their own seats, followed by four independent regional samples. The TSV file records the driver seat, body identity, tick, movement and speed. The tour deliberately stages the approaches. The seat-change film takes the Diver from the starting deck to a second machine in one shot.
+Run the native executable with `-drywakeTour "$PWD/Logs/wld/tour"` to exercise walking up to and driving the ten Switchyard machines from their own seats, followed by four independent regional samples. The TSV file records the driver seat, body identity, tick, movement and speed. The tour deliberately stages the approaches. The seat-change film takes the Diver from the starting deck to a second machine in one shot.
 
 Add `-drywakeSprint` to `-drywakeTour` with a fresh output directory for a separate Vandal start, sprint up the tunnel wall, boosted flight and landing. The player saves 300 frames and a driving log.
 

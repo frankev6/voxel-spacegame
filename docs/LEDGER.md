@@ -19,7 +19,7 @@
 | M1 | 0 | 0 | 0 | 0 | 109 | 0 | 109 | 0 |
 | M2 | 8 | 1 | 0 | 0 | 83 | 0 | 92 | 6 |
 | M3 | 12 | 11 | 0 | 0 | 159 | 0 | 182 | 3 |
-| M4 | 119 | 14 | 0 | 1 | 137 | 1 | 272 | 14 |
+| M4 | 118 | 15 | 0 | 1 | 137 | 1 | 272 | 13 |
 | A0 | 4 | 1 | 0 | 0 | 12 | 0 | 17 | 0 |
 | A1 | 29 | 1 | 0 | 0 | 0 | 0 | 30 | 0 |
 | A2 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
@@ -516,12 +516,12 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | DMG-018 | M4: per-brick component labels for >1M-cell stations | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | frontier | DMG-016 | no | todo |  |  |  |  |
 | DMG-020 | Historical ship core thresholds and capacity checks | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | standard | DMG-013, SPEC-51 | no | done | lead (claude-opus-5-5) | 2026-10-18 | df4a4224 | `CoreFloorJob`, `HulkCause.CoreMalfunction`, `OverCoreCapacity`/`UnderCoreFloor`, four new 1×1 cores, five blueprints refitted. |
 | DMG-021 | Skip integrity selection scratch work for unchanged grids | [SPEC-13](specs/SPEC-13-damage-destruction.md) | M4 | frontier | DMG-009 | yes | done | runtime (gpt-6-astra) | 2026-11-06 | 07496a80 | Idle/mixed selection 5.81-10.90x; deferred-seed differential checks pass |
-| HOME-001 | Map buildable home space and fallback | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | WLD-023, RIG-002 | no | todo |  |  |  |  |
-| HOME-002 | Make home fixtures physical | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-001, HAUL-004 | no | todo |  |  |  |  |
-| HOME-003 | Connect power and lift a real chassis | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-002, RIG-005 | no | todo |  |  |  |  |
-| HOME-004 | Build a transactional bench | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-003, HAUL-006 | no | todo |  |  |  |  |
-| HOME-005 | Persist the changed home and shared work | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-004, KEEP-006 | no | todo |  |  |  |  |
-| HOME-006 | Give the rebuilt yard a voluntary night test | [SPEC-15](specs/SPEC-15-belfry.md) | M4 | frontier | HOME-005, CIV-005 | no | todo |  |  |  |  |
+| HOME-001 | Map buildable home space and fallback | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | WLD-023, RIG-002 | no | todo |  |  |  |  |
+| HOME-002 | Make home fixtures physical | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | HOME-001, HAUL-004 | no | todo |  |  |  |  |
+| HOME-003 | Connect power and lift a real chassis | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | HOME-002, RIG-005 | no | todo |  |  |  |  |
+| HOME-004 | Build a transactional bench | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | HOME-003, HAUL-006 | no | todo |  |  |  |  |
+| HOME-005 | Persist the changed home and shared work | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | HOME-004, KEEP-006 | no | todo |  |  |  |  |
+| HOME-006 | Give the rebuilt yard a voluntary night test | [SPEC-15](specs/SPEC-15-switchyard.md) | M4 | frontier | HOME-005, CIV-005 | no | todo |  |  |  |  |
 | FLT-014 | Engine spool and per-engine boost ceiling (ADR-0120) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-007, FLT-013 | yes | done | claude (claude-opus-5-5) | 2026-10-17 | 61f4df97 | ThrusterParams spool up/down and boost ceiling; allocator bounds per tick; two propulsion tests |
 | FLT-015 | The engine line content (ADR-0120) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | standard | FLT-014 | yes | in-progress | claude (claude-opus-5-5) | 2026-10-17 | 61f4df97 | Vernier, sprint S/M, torch L/XL with lathed nozzles; Standard spool on the old rows; racers measured. Waiting for owner play Owner 2026-10-17: not flown yet. Renders of the five engine blocks (docs/design/racing/img/engine_line.jpg) shown; owner: "engines look good". Still waiting for owner play. Render fixes from the review (332ae4d9): Sprint bodies closed (no see-through seam), nozzles bare heat-dark metal with no plating lights and a throttle glow inside, Torch XL its own design (radiator fins, six ribs, eight struts, banded bell); sheet revised. |
 | FLT-016 | Experimental 3D flight for the player ship (ADR-0123) | [SPEC-20](specs/SPEC-20-flight-propulsion.md) | M4 | frontier | FLT-014 | yes | done | claude (claude-opus-5-5) | 2026-11-04 | 35104965 | ADR-0123 accepted by the owner 2026-11-04; live check comes with DEV-031 (the toggle) |
@@ -529,12 +529,12 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WPN-016 | Per-instance fire groups (M4) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-011 | yes | todo |  |  |  |  |
 | WPN-019 | Charge beam delivery (owner request 2026-11-08) | [SPEC-21](specs/SPEC-21-weapons.md) | M4 | frontier | WPN-007, WPN-009, WPN-018 | yes | done | claude (claude-opus-5-5) | 2026-11-14 | d16085cc | Owner request 2026-11-08; weapon `wpn_charge_lance` on block `weapon_charge_lance`; 41/41 focused tests; owner checked live and asked to merge it to main (2026-11-14) |
 | ABL-006 | Emergency repairs | [SPEC-24](specs/SPEC-24-abilities.md) | M4 | frontier | ABL-005, DMG-019, DMG-020 | yes | done | lead (claude-opus-5-5) | 2026-10-18 | — | Engines first, 35% of what is missing, 150 E, 90 s, hull items for pilots; lost bricks and blocks rebuilt; scenarios `emergency_repair`, `emergency_repair_brick`. |
-| DVR-001 | Unify hand targeting and contextual prompts | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
-| DVR-002 | Keep loaded movement clear on steps and moving decks | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001 | no | todo |  |  |  |  |
+| DVR-001 | Unify interaction targeting and contextual prompts | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | WLD-023 | yes | todo |  |  |  |  |
+| DVR-002 | Keep each body clear on steps and moving decks | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001 | no | todo |  |  |  |  |
 | DVR-003 | Model the shell and its four independent faces | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-001, RIG-002 | no | todo |  |  |  |  |
-| DVR-004 | Add devices and load response | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-002, DVR-003 | no | todo |  |  |  |  |
-| DVR-005 | Permit a second Diver to service the pack | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004, DUO-006, HAUL-003 | no | todo |  |  |  |  |
-| DVR-006 | Ship two suit variants and audit the body | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004 | no | todo |  |  |  |  |
+| DVR-004 | Let a pilot equip and remove four relics | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-002, DVR-003 | no | todo |  |  |  |  |
+| DVR-005 | Protect personal pack edits in shared play | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004, DUO-006, HAUL-003 | no | todo |  |  |  |  |
+| DVR-006 | Compare approved character bodies in motion and seated | [SPEC-25](specs/SPEC-25-diver.md) | M4 | frontier | DVR-004 | no | todo |  |  |  |  |
 | MATE-001 | Establish the optional companion and one shoe | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | WLD-023, HAUL-003, RIG-003 | no | todo |  |  |  |  |
 | MATE-002 | Compare rolling, gliding and climbing | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-001 | no | todo |  |  |  |  |
 | MATE-003 | Dock and recover the same passenger | [SPEC-26](specs/SPEC-26-companions.md) | M4 | frontier | MATE-002, RIG-004 | no | todo |  |  |  |  |
@@ -694,7 +694,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WLD-004 | Lay out the valley and a mixed-surface proving route | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | VOX-012, PHY-005 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | 9bae0639 | Layered valley, ten parking envelopes, proving route. Integrated tests and views follow in 007. |
 | WLD-005 | Put the Diver in control of independent seats | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | codex (gpt-6) | 2026-12-12 | b963436c | Native foot to Keel to foot to Needle passed. Blocked exits and pack regression pending. |
 | WLD-006 | Tune Keel and Needle together | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004, DMG-019 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 0e4ca3bd | Seven handling fixtures and live exchange. Sleepers at speed exposed a chassis collision defect, carried to 008. |
-| WLD-007 | Make the Belfry playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | dad79fc8 | First yard, approach, walk, ride and effects. Day and night art follows in 010. |
+| WLD-007 | Make the Switchyard playable from the first frame | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-002, WLD-003, WLD-004 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | dad79fc8 | First yard, approach, walk, ride and effects. Day and night art follows in 010. |
 | WLD-008 | Make damage, refitting and terrain edits change play | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007, PHY-011, PHY-022, DMG-010, DMG-011, DMG-019 | yes | done | codex (gpt-6) | 2026-12-12 | 6997b312 | Physical refit, disconnected mass, expiry, overlap and revision checks. Native cut removed 175 cells. |
 | WLD-009 | Park and tune the ten rides | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | fleet (gpt-6.3-astra) | 2026-12-12 | 81e890c3 | Ten real seat authorities and supports passed. Eject for a coasting deck. Full native jump and bore cleared. |
 | WLD-010 | Finish the routes, wind, surface detail and speed feedback | [SPEC-94](specs/SPEC-94-wasteland.md) | M4 | frontier | WLD-005, WLD-006, WLD-007 | yes | done | world (gpt-6.3-astra) | 2026-12-12 | 677342a2 | Frank accepts visual fidelity for the MVP. Retain the six views as regression references. |
@@ -757,7 +757,7 @@ Drywake follows [ADR-0129](decisions/ADR-0129-drywake-main.md) and the [approved
 | WILD-003 | Bring fronts across the ridge | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-001 | no | todo |  |  |  |  |
 | WILD-004 | Change wet beds and exposed sediment | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-002, WILD-003 | no | todo |  |  |  |  |
 | WILD-005 | Record discoveries from real actions | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-001, UXD-003 | no | todo |  |  |  |  |
-| WILD-006 | Cross the Rain Bell | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
+| WILD-006 | Cross the Hanging Flume | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
 | WILD-007 | Complete the three inland sea returns | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
 | WILD-008 | Follow the answering family | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-006, WILD-007 | no | todo |  |  |  |  |
 | WILD-009 | Cut two local return roads | [SPEC-98](specs/SPEC-98-living-valley.md) | M4 | frontier | WILD-004, WILD-005 | no | todo |  |  |  |  |
@@ -1399,7 +1399,8 @@ Questions found while working. Use the *Default* until the *Decider* answers; th
 | 524 | 2026-12-14 | SPEC-82, KIT-001 | How much trial metadata ships? | None. Keep DWM1 and DW02 unchanged until a production contract has a consumer and an accepted decision. | Lead with RIG-001 | |
 | 525 | 2026-12-14 | SPEC-82, KIT-002 | How far should warm Unity reuse go? | Batch revisions in one guarded graphics session. Reuse a live Editor only if idle, compatible and verifiable. | Lead with KIT-002 | KIT-013 uses `--then` to share a frozen backdrop across trials in one guarded session. Fit and static yard accept up to three revisions apiece. Close the Editor before native trials. |
 | 526 | 2026-12-14 | SPEC-94, WLD-036 | Which post-MVP ideas remain in scope? | Inventory shortcuts, four self-managed relic slots, player or vehicle effects, three distinct traversal choices and a free-built home. | Owner | [Scope changes](POST-MVP.md) override earlier logistics, suits and upgrade tracks. Story, world and loop remain open. |
-| 527 | 2026-12-14 | SPEC-94, WLD-036 | Which merchant and characters should enter play? | Keep four [merchant options](design/wasteland/field-guide/index.html#market) and three silhouette studies available. | Owner | No variant selected. |
+| 527 | 2026-12-14 | SPEC-94, WLD-036 | Which merchant and characters should enter play? | Keep four [merchant options](design/wasteland/field-guide/index.html#market) and three silhouette studies available. | Owner | No variant selected. See 528 for the updated comparisons. |
+| 528 | 2026-12-14 | SPEC-25, SPEC-94, WLD-037 | How should the three characters differ? | Test the same crossing with different strengths on the ground, in flight and underwater. Show a seated pose for each. | Owner | Every character has a jetpack and can take a seat. Body shape is open. [Characters](design/wasteland/field-guide/index.html#content) and [shops](design/wasteland/field-guide/index.html#market) remain studies. |
 
 ## Measurements
 

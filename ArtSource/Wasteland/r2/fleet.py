@@ -9,7 +9,7 @@ import layout
 parts = [
     ('Flotation tyre',(3,7,7),55,128),
     ('Blade tyre',(2,4,4),14,44),
-    ('Jump bell',(3,3,4),37,75),
+    ('Jump jet',(3,3,4),37,75),
     ('Sprint jet',(2,4,2),21,43),
     ('Tempest turret',(4,4,4),51,106),
     ('Echo turret',(3,3,3),23,47),

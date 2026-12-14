@@ -71,7 +71,7 @@ A spring loading shoe on the rack can pull a loose piece over the rail. Require 
 
 **Unload a heavy piece.** Reverse the loading shoe with the receiving stand or a rolling jack locked in alignment. The carrier rack at (−3,1,−10) holds the pad over Y [2,4). The installed pad under the same deck has minimum (−3,−2,−10). Slide aft until the entire part clears the deck at Z −10, lower on the external jack, then slide forward underneath. Sweep the three segments and the final joining face, including jack, wheel travel, rails and adjacent players. Lock both endpoints and require a clear service pit or raised chassis. Keep cargo in the source through the preview. Abort to the original state if movement, contact, source revision or power invalidates the path. A tipped load on a manual cart follows the same path from floor level. A late cut that actually destroys the source releases one loose piece on that tick. The visual slide is never another physical copy.
 
-**Belfry path.** See [the measured stand proposal](SPEC-15-belfry.md#511-deliver-the-first-pad-without-hand-carrying-it) for the actual side-entry alternative at the trench. Never attempt the through-deck shortcut. If a player is mid-transfer on the manual stand, keep that physical socket as the single source until the new endpoint accepts.
+**Switchyard path.** See [the measured stand proposal](SPEC-15-switchyard.md#511-deliver-the-first-pad-without-hand-carrying-it) for the actual side-entry alternative at the trench. Never attempt the through-deck shortcut. If a player is mid-transfer on the manual stand, keep that physical socket as the single source until the new endpoint accepts.
 
 ### 5.3 Tow and recovery
 

@@ -1,4 +1,4 @@
-"""Three cuts of the Belfry outpost and an identical view through three storms."""
+"""Three cuts of the Switchyard outpost and an identical view through three storms."""
 from __main__ import *
 from kits import assembly,keel,lampbar
 from crew import suit

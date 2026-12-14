@@ -1,4 +1,4 @@
-# Drywake · The Belfry
+# Drywake · The Switchyard
 
 A solo, block-built driving playground in a destructible wasteland. You start on foot in an abandoned cable interchange. The blue 4×4 with red guards below the deck is Keel. Needle is the narrow bike on its right. There are eight other machines parked around the hall, including a hover rig and an eight-wheel hauler with a walkable deck.
 
@@ -23,7 +23,7 @@ Drop from the striped edge, aim at a seat and press **F**. On an empty ride a cl
 | Hold Tab | Home, last ride and route bearings | Home and route bearings |
 | H, N, Esc | HUD, advance daylight, pause | Same |
 
-Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry the launch angle. If you’re already steering at takeoff, release and tap that key again to roll. Tap W again to dip the nose, or pull up with S. For forward jets use W + Left Shift on the ground or Left Shift alone in midair. Release Left Shift to recharge. Kite fires its lift bells on the first press and burns its rear jets if you hold.
+Try Vandal, the twin-jet bike on the raised pad. Hold W over a crest to carry the launch angle. If you’re already steering at takeoff, release and tap that key again to roll. Tap W again to dip the nose, or pull up with S. For forward jets use W + Left Shift on the ground or Left Shift alone in midair. Release Left Shift to recharge. Kite fires its jump jets on the first press and burns its rear jets if you hold.
 
 In chase view, hold **S** to back up and let the camera swing round. Steer hard, then change to **W** and straighten out as you come around. If the vehicle you’re driving comes to rest on its side, it gently tips toward the ground or onto its roof.
 

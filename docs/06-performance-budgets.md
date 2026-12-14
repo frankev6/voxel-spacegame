@@ -20,7 +20,7 @@ Aim for smooth 60 FPS, about 16.7 ms per displayed frame, with no managed alloca
 
 | Exercise | Useful observations |
 |---|---|
-| Spawn above the Belfry, look across all ten rides, board Keel | Time to control, first-use hitches, main thread, visible geometry and residency |
+| Spawn above the Switchyard, look across all ten rides, board Keel | Time to control, first-use hitches, main thread, visible geometry and residency |
 | Boost Vandal across the approach and land | Frame pacing, effect and shadow cost, CPU and GPU times, missed input |
 | Cross the Floodline in Undertow and return | Terrain and vegetation updates, water, spray, memory after leaving the area |
 | Cut the hall or tunnel, change a fitting and repair a ride | Worst edit frame, rebuild cost, collision freshness, retained blobs and meshes |

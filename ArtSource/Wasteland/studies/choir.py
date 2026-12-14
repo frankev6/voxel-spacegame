@@ -87,7 +87,7 @@ def siphon(rng, hero, open_lip):
                     beam(q,tip,.148,PEACH if j%5==0 else HOT,.059)
                     if scales.random()<.32:
                         beam(p,p+normal*.093,.071,GLOW if j%3==0 else BONE)
-    # Bell plane tipped toward the ocean. Long dorsal lobes and small bottom
+    # Mantle tipped toward the ocean. Long dorsal lobes and small bottom
     # teeth give a broken horseshoe of light around the resonant cavity.
     with at(spine(1), (1.00, 0, 0)):
         count = 15

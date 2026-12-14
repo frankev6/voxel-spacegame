@@ -1,4 +1,4 @@
-# The Belfry · Native playtest
+# The Switchyard · Native playtest
 
 ## Summit VI · Patrols
 
@@ -86,7 +86,7 @@ The first Summit added two corrections to the Valley Run preview. The chase came
 
 ## Four longer drives
 
-The local comparison page plays silent 1280 × 720 captures at 30 fps. The simulation receives scripted inputs at 60 Hz. The script varies throttle and steering continuously. A keyboard driver has to feather W to cross the sleepers at the recorded speed. The first three drives start at the Belfry. The gorge ride starts on the lower bridge. Each film follows one continuous run. The log position follows the Diver, including the seat offset. Use the crossing chapter buttons to revisit the jump, cockpit view, seat swap and water.
+The local comparison page plays silent 1280 × 720 captures at 30 fps. The simulation receives scripted inputs at 60 Hz. The script varies throttle and steering continuously. A keyboard driver has to feather W to cross the sleepers at the recorded speed. The first three drives start at the Switchyard. The gorge ride starts on the lower bridge. Each film follows one continuous run. The log position follows the Diver, including the seat offset. Use the crossing chapter buttons to revisit the jump, cockpit view, seat swap and water.
 
 | Drive | What the recording covers | Log |
 |---|---|---|

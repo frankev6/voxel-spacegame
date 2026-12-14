@@ -36,7 +36,7 @@
 ## World
 
 - **Valley** is the continuous playable region and the name of the object coordinating terrain, rides and simulation.
-- **The Belfry** is the cable interchange where the Diver starts. A **pitch** here means a home parking position and orientation. In flight, pitch means nose rotation.
+- **The Switchyard** is the cable interchange where the Diver starts. A **pitch** here means a home parking position and orientation. In flight, pitch means nose rotation.
 - **Dune Sea**, **The Cut** and **Floodline** refer to the dunes, vertical gorge and brine channels. The **bore** is the mountain tunnel. The **Hanging Yard** is the elevated industrial site.
 - **Sand cap** means the smooth, uncut surface. Excavation converts the affected volume to voxels. **Brine** describes shallow water over a physical bed. Check the sampled support separately from the visible water.
 - **Wardens** are the moving mechanical opponents in the optional encounter. `WardenFlight` owns the encounter and `WardenView` draws it.

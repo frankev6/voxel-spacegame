@@ -4,7 +4,7 @@
 
 **Authoring · WLD-035 · 14 December.** Use [SPEC-82](specs/SPEC-82-authoring-tools.md) for the internal tools. The KIT tasks sit outside the thirteen game proposals and their field guide. The [four examples](../ArtSource/Wasteland/PREVIZ.md#repeat-the-four-trials) cover all three passes. The [roadmap](ROADMAP.md) gives each pass a concrete demonstration.
 
-**Scope review · WLD-036.** [Current owner direction](design/wasteland/field-guide/index.html) supersedes conflicting proposals below. Keep loot in inventory, use hotbar shortcuts, let players equip their own four relic slots and build their home with blocks. Character choice changes traversal. Retire hand carrying, cargo racks and spills, winches, towing, scripted home upgrades, suit swaps and mandatory buddy fitting. Hold crew, reputation and campaign work until the world and loop are settled.
+**Scope review · WLD-036.** [Current owner direction](design/wasteland/field-guide/index.html) supersedes conflicting proposals below. Keep loot in inventory, use hotbar shortcuts, let players equip their own four relic slots and build their home with blocks. Character choice changes traversal. All three can use a jetpack, swim and take a seat. Body shape is open. Retire hand carrying, cargo racks and spills, winches, towing, scripted home upgrades, suit swaps and mandatory buddy fitting. Hold crew, reputation and campaign work until the world and loop are settled.
 
 The historical examples below describe the previous design. Preserve useful work on shared editing, identity, damage and persistence independently of that design. All current Playground content is for testing.
 
@@ -31,12 +31,12 @@ The Diver remains the player. One controlled vehicle per Diver. A seat is physic
 | Read this specification | What a player can eventually do | Handoff to verify |
 |---|---|---|
 | [95 · Vehicle construction](specs/SPEC-95-vehicle-construction.md) | Design from an empty pad, inspect loads, change hardware and save a drawing | RIG-003 drives a real 17-part chassis. RIG-010 verifies failure, recovery and editor. |
-| [25 · The Diver](specs/SPEC-25-diver.md) | Carry, board, fit a friend’s pack and shed its load | DVR-005 rejects self-fitting and a fifth face, including on a moving surface. |
+| [25 · Characters](specs/SPEC-25-diver.md) | Travel differently with the same controls, board and manage your own pack | DVR-006 compares three routes and the same seat. DVR-005 checks ownership of the four slots. |
 | [96 · Ground co-op](specs/SPEC-96-ground-coop.md) | Join, ride together, edit the same rig, damage the world and recover a lost connection | DUO-010 proves the same changes on Mac and Windows with roles reversed. |
 | [97 · Physical salvage](specs/SPEC-97-physical-salvage.md) | Free a buried device, tow it, secure it or lose it | HAUL-007 returns the actual scarred piece. HAUL-008 races two claimants. |
-| [15 · The Belfry](specs/SPEC-15-belfry.md) | Alter the building, feed a press, lift a vehicle and restore power | HOME-005 reopens an altered shared garage. |
+| [15 · The Switchyard](specs/SPEC-15-switchyard.md) | Alter the building, feed a press, lift a vehicle and restore power | HOME-005 reopens an altered shared garage. |
 | [06 · World saves](specs/SPEC-06-world-saves.md) | Leave and return with the same discoveries, damage, equipment and work | KEEP-005 interrupts a save. KEEP-007 checks the combined world on both platforms. |
-| [98 · The living valley](specs/SPEC-98-living-valley.md) | Find a hanging reservoir, read weather and follow creatures through changing terrain | WILD-006 crosses the Rain Bell three ways. WILD-010 revisits all regions. |
+| [98 · The living valley](specs/SPEC-98-living-valley.md) | Find a hanging reservoir, read weather and follow creatures through changing terrain | WILD-006 crosses the Hanging Flume three ways. WILD-010 revisits all regions. |
 | [36 · The breathing sea](specs/SPEC-36-living-ocean.md) | Drive off a beach, trim a homebuilt rig, swim beneath a feeding giant and open the backward mill | TIDE-004 crosses the shelf. TIDE-010 repeats the live dive with a friend, damage and a restart. |
 | [34 · Road crews](specs/SPEC-34-factions.md) | Meet an ordinary working convoy, trade, intervene and see the effect later | CIV-003 shows a moving hauler without a job. CIV-008 checks passenger play and escape. |
 | [99 · Road heists](specs/SPEC-99-road-heists.md) | Board the moving target, release a prize and bring it back by road | RAID-005 closes the solo loop. RAID-006 proves a rolling catch. RAID-007 changes a whole site. |

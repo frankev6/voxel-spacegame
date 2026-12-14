@@ -12,7 +12,7 @@ Read [architecture](../01-architecture.md), [conventions](../02-conventions.md),
 
 ## 1. Purpose
 
-Walk down the Belfry steps. A companion catches up and settles beside one boot. Fit a lamp, board Keel, and watch that same lamp fold into place beside the rear rail. After an awkward landing you can tell where your companion ended up by following the light.
+Walk down the Switchyard steps. A companion catches up and settles beside one boot. Fit a lamp, board Keel, and watch that same lamp fold into place beside the rear rail. After an awkward landing you can tell where your companion ended up by following the light.
 
 ## 2. Scope
 
@@ -47,7 +47,7 @@ Prototype an empty 1×1 mount, **case** at 2 kg with one 1×1×1 find up to 2 kg
 
 ### 5.1 On foot
 
-1. At the Belfry service rail, opt into the current test candidate. Spawn it once on clear ground. Aim and use E for **Follow**, **Wait** or **Change fitting**. The player sees the actual selected block and projected clearance. Use the usual visible action picker on ambiguous targets. Keep F for seats.
+1. At the Switchyard service rail, opt into the current test candidate. Spawn it once on clear ground. Aim and use E for **Follow**, **Wait** or **Change fitting**. The player sees the actual selected block and projected clearance. Use the usual visible action picker on ambiguous targets. Keep F for seats.
 2. Require the assigned actor on foot within 2 m and a clear line of sight. Fit or release after 18 consecutive valid ticks while settled. Recheck mass, bounds, assignment, source, destination and revisions. A full hand and a blocked drop preserve the fitting. In Expedition move exactly one physical item. Playground uses free local stock.
 3. At 60 Hz record a supported trail sample after 0.5 m of travel or a support change. Follow from 1.5 m behind and 0.75 m to the clearer side. Stop at 1.2 m and resume beyond 2 m. Prefer the last clear side, then left. Sweep the loaded body along each move. Give the Diver room at doors and dismounts. Update moving anchors in support space. A severed support releases its point velocity once.
 4. Start Heel at up to 8 m/s on slopes below 35° with a 0.25 m step. Use radius and travelled distance for spin. Vellum seeks 1.1 m above sampled ground at up to 9 m/s, descending 0.8 m/s over gaps, 1.2 when carrying the full case. Bind advances at 5 m/s, extends up to 1.25 m and releases its rear only after a second valid grip. Break contact if the anchored cell disappears.
@@ -71,7 +71,7 @@ Use a compatible rear carrier, side rail or roof bar. Begin the approach on boar
 
 Commit one dock binding and add body plus gross mounted mass at the clamp using the RIG refit path. Begin with 12 kg per proxy for comparison. With a 2 kg case and 2 kg find, the proxy adds 16 kg. The closed pose follows the captured ride transform. Never grant a seat, drive input or extra support. Keep a reachable outer jaw for fitting changes while parked.
 
-On a stopped exit, search the near side, far side and clear rear for valid support and a swept opening. Keep the clamp occupied and the ride loaded until a supported handoff commits. A blocked exit leaves it docked. On a [Belfry lift](SPEC-15-belfry.md#53-circuits-and-motion) prohibit release, refitting and docking until the vehicle lands and the lift unlocks. At speed Heel and Bind stay secured. Vellum may launch only into a clear glide after the Diver clears the opening. Free its dock and transfer the point velocity in one tick. If the clamp breaks, release once with inherited linear and angular motion, then fall or glide and settle.
+On a stopped exit, search the near side, far side and clear rear for valid support and a swept opening. Keep the clamp occupied and the ride loaded until a supported handoff commits. A blocked exit leaves it docked. On a [Switchyard lift](SPEC-15-switchyard.md#53-circuits-and-motion) prohibit release, refitting and docking until the vehicle lands and the lift unlocks. At speed Heel and Bind stay secured. Vellum may launch only into a clear glide after the Diver clears the opening. Free its dock and transfer the point velocity in one tick. If the clamp breaks, release once with inherited linear and angular motion, then fall or glide and settle.
 
 **Recover** at the home rail applies only to an inaccessible, stationary, undocked body with a clear destination. Keep all mounted freight in its original region. Before recovery, show the fitting, case contents and local drop. Require confirmation and a safe local support or sealed HAUL recovery bundle. Check the entire item tree for disputed or contested goods. Refuse home recovery while any claim remains unresolved. Refuse active travel, docking, settlement or competing transfers. Commit the local unload and relocation together or leave both unchanged. Unreachable disputed goods use the original site’s recovery path. No recall, disconnection or docking settles a prize.
 
@@ -146,4 +146,4 @@ At most two companions in a shared valley. Budget 64 × 48 bytes per trail, 6 Ki
 
 ## 11. References and playable evidence
 
-Read the local second gallery with `git show 115e12f0:docs/design/wasteland/exo/second/index.html`. From the Belfry steps traverse scree, a drainage gap, a low doorway and a moving deck. Change one fitting, dock on Keel, drive into dusk, eject, break the clamp in a separate run and retrieve the load. Compare uncut native footage, snags, lost time, lamp readability, camera obstruction and custody traces across candidates. Label staging and remaining owner judgments. Leave the original study intact.
+Read the local second gallery with `git show 115e12f0:docs/design/wasteland/exo/second/index.html`. From the Switchyard steps traverse scree, a drainage gap, a low doorway and a moving deck. Change one fitting, dock on Keel, drive into dusk, eject, break the clamp in a separate run and retrieve the load. Compare uncut native footage, snags, lost time, lamp readability, camera obstruction and custody traces across candidates. Label staging and remaining owner judgments. Leave the original study intact.

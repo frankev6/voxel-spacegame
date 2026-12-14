@@ -13,7 +13,7 @@ Read [architecture §§5–8](../01-architecture.md), [conventions](../02-conven
 
 ## 1. Purpose
 
-Walk to an empty pad at the Belfry. Lay down six cast plates, hang the wheels outboard, bolt on a seat and power the hubs. Drive the sleepers, listen for the suspension hitting its stops, come back and move the load. After the next landing, see exactly which bracket gave way and decide whether to reinforce it or keep the speed. Save the design so a friend can build their own copy from the parts they have.
+Walk to an empty pad at the Switchyard. Lay down six cast plates, hang the wheels outboard, bolt on a seat and power the hubs. Drive the sleepers, listen for the suspension hitting its stops, come back and move the load. After the next landing, see exactly which bracket gave way and decide whether to reinforce it or keep the speed. Save the design so a friend can build their own copy from the parts they have.
 
 ## 2. Scope
 
@@ -59,13 +59,13 @@ Use 0.25 m cells. X right, Y up, +Z nose. Bounds include Min and exclude Min + S
 | Trestle 9–14 | 1³, 2×1×2, 3×1×2, 2×2×6, 1×4×1, 4×1×4 | 1.02 kg/cell, 26 HP/fitting. Open braces. Reserve the whole envelope. |
 | Seats 7, 23 | Chair 3×6×3, saddle 2×2×3 | Use authored pelvis, grip, eye and approach sockets. Assign driver or passenger explicitly. |
 | Wheels 6, 15, 16, 25 | Standard 2×6×6, flotation 3×7×7, blade 2×4×4, bogie 6×16×16 | Independent motor, brake, hub and adjustable suspension on each. Keep tyre-specific width, radius and terrain response. |
-| Propulsion 8, 17, 18 | Jet 2×2×3, Bell 3×4×3, Sprint 2×2×4 | Forward, vertical pulse and light forward boost. Direction follows the installed socket. |
+| Propulsion 8, 17, 18 | Jet 2×2×3, Jump jet 3×4×3, Sprint 2×2×4 | Forward, vertical pulse and light forward boost. Direction follows the installed socket. |
 | Pad 24 | 6×2×6, 44 kg, 71 HP | One working unit assists an axle. Four can carry a light skiff. |
 | Existing fittings 19–22 | Preserve published dimensions and models | Existing optional fittings keep SPEC-94 ownership and behaviour. A locker shell carries no implicit contents. |
 | Dynamo, storage cell, cooler | 4×2×3 at 66 kg/85 HP, 2×2×2 at 24 kg/48 HP, 4×1×2 at 18 kg/36 HP | Generate, buffer and reject heat per §5.4. |
 | Rack, work lamp | 6×1×6 at 8 kg/50 HP, 2×1×1 at 2 kg/18 HP | Reserve 6×2×6 above for up to 80 kg of secured cargo. Lamp uses 1 kW and shows a real pool at night. |
 
-Keep existing functional masses and strengths from `GarageDesigns`. Append new definitions with validated mesh, tint, sockets and icon. Structural parts support all proper rotations. Seats and pads remain upright, wheels parallel to the chassis, Bell up. Allow yaw turns on the other devices. Reject unsupported rotations before drawing a valid ghost. Check the bake, reader and old plans together. Preserve intentional factory exceptions only for exact original pairs on their origin ride.
+Keep existing functional masses and strengths from `GarageDesigns`. Append new definitions with validated mesh, tint, sockets and icon. Structural parts support all proper rotations. Seats and pads remain upright, wheels parallel to the chassis, jump jets pointing up. Allow yaw turns on the other devices. Reject unsupported rotations before drawing a valid ghost. Check the bake, reader and old plans together. Preserve intentional factory exceptions only for exact original pairs on their origin ride.
 
 ## 5. Systems, services and flow
 
@@ -129,7 +129,7 @@ Set steer per wheel to −100, −25, 0, 25 or 100 percent of speed-sensitive lo
 Run once per tick for each connected custom assembly before force integration. Sample contact eligibility first. Use integer watts and watt-ticks throughout allocation. No idle resource cost for a settled unpowered machine.
 
 - Each live enabled Dynamo supplies up to 120,000 W. A cell holds 14,400,000 watt-ticks (240 kJ). Draw up to 60,000 per tick from each cell after generation. Spend only granted aggregate load. Charge from unused generation up to 20,000 per tick per cell in ascending slot order. Never discharge and recharge in one tick. Free new cells begin full in Playground. Retain charge on an installed item across moves, exits and righting.
-- Allocate in order to lift, driven contacts, boost and lamps. Within a class divide proportionally to requests rounded down, then distribute leftover watts in slot order. Scale actual output by grant/request. A driven tyre requests 20 kW times absolute throttle when loaded and motoring. Jet, Sprint and Bell request 40, 30 and 60 kW respectively while active. Use Shift, the existing pulse/release rules and reserve timing. Apply thrust at the nozzle, starting at 4, 3 or 8 kN respectively. Spend reserve in proportion to delivered thrust. Trace blocked outlets at installation. A missing device produces no plume or impulse.
+- Allocate in order to lift, driven contacts, boost and lamps. Within a class divide proportionally to requests rounded down, then distribute leftover watts in slot order. Scale actual output by grant/request. A driven tyre requests 20 kW times absolute throttle when loaded and motoring. Jet, Sprint and Jump jet request 40, 30 and 60 kW respectively while active. Use Shift, the existing pulse/release rules and reserve timing. Apply thrust at the nozzle, starting at 4, 3 or 8 kN respectively. Spend reserve in proportion to delivered thrust. Trace blocked outlets at installation. A missing device produces no plume or impulse.
 - An enabled pad with valid ground requests 12 kW for at most 2 kN assist. Four or more enabled pads distributed around the COM permit full hover at 20 kW and 4 kN each. Require the projected COM inside the pad polygon. Use existing Undertow lift sampling, damping, drift and steering, with nominal supported mass 150 kg per full pad and 75 kg per assist. Cap normal force before multiplying by grant fraction. Only full powered mode gives pad propulsion. A missed probe removes only that patch’s force. Losing the fourth device drops surviving pads to assist. Never hover over a cut without a bed. Keep parked hover systems awake while they consume energy.
 - For stock retrofits preserve existing propulsion and add a dedicated 12 kW accessory allowance for one assist pad or shared accessories. A stock layout copied into a custom drawing needs its own source. Show the difference before applying.
 - Store heat on the ride as integer watt-ticks. Add one fifth of delivered consumer watts each tick, rounded down. Subtract 4,000 passive plus 16,000 per exposed cooler. Exposure equals free cells directly above the vent divided by eight, rounding cooling down. Clamp to 0–6,000,000 watt-ticks. Warn at 75%, cap available generation and discharge together to half at 90%, trip powered outputs at 100%, restart at ≤60%. Apply thresholds to the next tick. Continue cooling when stopped. Show the limiting cause and ticks to restart. Never clear heat by toggling a device or leaving a seat.
@@ -209,7 +209,7 @@ Paths below are relative to [Drywake](../../Assets/Game/App/Drywake/) unless qua
 - **Tier:** frontier — runtime registration
 - **Depends on:** RIG-002
 - **Do:** Implement the stand, launch checks, seat roles, working Dynamo and wheel demand, normal springs, dynamic registration and removal.
-- **Files:** Belfry, Valley, GroundSession, DriveSimulation, MotorPool, DriveSuspension, GarageView, PilotHud.
+- **Files:** Switchyard, Valley, GroundSession, DriveSimulation, MotorPool, DriveSuspension, GarageView, PilotHud.
 - **Acceptance criteria:** Assemble Roller from scratch, board, drive, exit, reboard Keel. Refuse a blocked pad without consuming the draft.
 - **Tests:** RigLaunchTests and RigLaunchPlayTests verify §5.2 mass, all four contacts, steering, one authority and repeated disposal.
 

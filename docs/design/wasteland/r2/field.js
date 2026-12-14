@@ -77,7 +77,7 @@ $('bolt').onclick = () => {
   installed = !installed;
   show($('fitting'),installed ? 'fit' : 'aim',installed ?
     'One quarter-turned slab protects the front wheel' :
-    'An empty six-cell volume over the front wheel in the Belfry');
+    'An empty six-cell volume over the front wheel in the Switchyard');
   $('pieceName').textContent = installed ? 'Slab · installed' : 'Slab · 1 available';
   $('bolt').textContent = installed ? 'Lift slab −' : 'Fit slab +';
   $('bolt').setAttribute('aria-pressed', installed);
@@ -94,7 +94,7 @@ buttonSet('looks', (i,name) => {
   ][i];
 });
 buttonSet('phase', (i,name) => {
-  show($('house'),'base' + i,'The Belfry · ' + name);
+  show($('house'),'base' + i,'The Switchyard · ' + name);
   $('baseName').textContent = name;
   $('baseStory').textContent = [
     'Drive in at ground level. There are 366 structural pieces in this bay, including the floor. In first person, one player can extend the roof while the other fits a seat or replaces cracked slabs below.',
@@ -153,7 +153,7 @@ plates('dig','exposure','cutName','cutText',[
 ]);
 plates('yard','yardShot','yardRole','yardText',[
   ['yard1','At the winch','Hook Ballast to the line and reverse to raise the lowest freight car. A friend on the cable calls the stop when both decks line up.'],
-  ['yard2','On the rail','Boost across the couplings while the driver holds tension. Pull the first bell out and the driver has to pay out cable for your way back.']
+  ['yard2','On the rail','Boost across the couplings while the driver holds tension. Pull the first jet out and the driver has to pay out cable for your way back.']
 ]);
 plates('flood','floodShot','floodRole','floodText',[
   ['flood1','In the cistern','Run across the maintenance bridge. One player unpins the pallet while the other climbs to the inlet wheel.'],

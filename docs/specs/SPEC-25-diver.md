@@ -1,8 +1,8 @@
-# SPEC-25 — A Diver who can carry and lend a hand
+# SPEC-25 — Three characters with a shared jetpack layout
 
 | | |
 |---|---|
-| **Status** | Proposed implementation after the accepted solo MVP. Values are initial fixtures. |
+| **Status** | Revised proposal under review. WLD-037 covers studies only. Wait for character selection and inventory scope before implementing these tasks. |
 | **Area code** | DVR |
 | **Module(s)** | Game.App, Game.Input, Game.Net, Game.Data |
 | **Depends on specs** | SPEC-94, SPEC-02, SPEC-03, SPEC-96, SPEC-97 |
@@ -12,91 +12,86 @@
 
 ## 1. Purpose
 
-At a flooded wreck, I can get my boots onto the hull, offer my pack to a friend, feel their addition on the next jump, board an open seat and shed the load if it strands me. On my own I can finish the same route with a stock pack and a tow.
+I pick my character at the beginning of a playthrough. My friend crosses a flooded cut overhead. I take the low route and brake inside the tunnel to see what we almost missed. We can each fly, swim and drive the same car. Switching seats leaves my body, charge, inventory and equipment with me.
 
 ## 2. Scope
 
-Keep the current walking, steering and flight curves as zero-load references. Add reliable hand interactions, loaded clearance, two further suit silhouettes, the horizontal pack and a small device family. Test each in first and third person, both on land and on moving supports. HAUL owns what is in the hands. DUO owns delivery of the request. This spec owns who may use the pack and how the body responds. No personal stat tree or weight debuff on vehicle controls.
+Keep the existing solo Diver as the reference for movement, feedback and size. Compare [the three pilot studies](../design/wasteland/field-guide/index.html#content) before selecting anything for production. The studies show travel and seated poses. They do not establish dimensions, animations or clearances. Keep the choice of individual characters open. Model the distinguishing movement first. Avoid making three cosmetic suits or three locks on required routes.
+
+Use the [current inventory direction](../design/wasteland/field-guide/index.html#inventory). Retire the offer window, friend-only fitting, manual carrying and forced shedding from the earlier proposal. The earlier HAUL tasks need reconciliation before implementation. No new dependencies on the campaign, economy or a fixed home.
 
 ## 3. Decisions
 
-### Reading the body
+### Common controls and different routes
 
-Preserve the approved ivory Diver, cyan visor, scarlet scarf, heavy boots and two exhaust ports. A second suit has a narrow mineral sampler’s hood, asymmetrical ceramic elbow guards and a rolled gaiter. A third has a wide line worker’s brow, a split coat and exposed ankle braces. Put the three on the same skeleton, collision envelope and hand anchors. Swapping at a Belfry mirror changes only appearance. Check seat clearance and scarf clipping for all three against Needle, a roofed Keel and the hauler. The head and local pack may hide in helmet view. Their shadows and remote models remain.
+- Give each character one ground pace at full input. Preserve proportional stick input, tap to jump, hold for jet thrust, swimming, underwater jets, ordinary steps and high-speed ejection. No sprint modifier, ledge grab or wall recharge. Use the existing 7.5 m/s Diver as the comparison.
+- Start with one test cut. Put a reachable parking apron across the water. Offer a longer dry rim with two breaks, an open span with a high lip and a flooded shortcut with a bend. All pilots must reach the far seat without a relic or a second player. Run the unmodified Diver first. Record the crossing time, charge at the far bank, number of forced stops and failed landings.
+- Change one advantage at a time. For a runner, test ground speed and forward takeoff. For a glider, test reduced sink when thrust is released in open air. For a swimmer, test steering and braking in current. These are proposed comparisons. If one body wins every route or the same line always wins, revisit geometry and tuning before adding abilities. Specials should use the existing movement inputs.
+- Measure takeoff, landing and water entry in both views, including after ejection. Compare empty, partially depleted and fully drained charge. Follow the requested [empty-charge recovery](../design/wasteland/field-guide/index.html#navigation) when it lands. Preserve the current flight curve as a control.
 
-### What feels different with weight
+### Shape and fit
 
-Extra mass is the sum of occupied pack loads including their contents plus hand payload, in kg. Never count rack or vehicle mass twice. Cap the pack alone at 26 kg, hands at 18 kg and combined wearable plus hand load at 32 kg. A freely hanging tow is a separate coupled body. Let m be the combined load. Scale the single 7.5 m/s ground target by 1 − 0.01m, ground acceleration by 1/(1 + m/80), and vertical jump launch by sqrt(80/(80+m)). Leave airborne horizontal momentum alone on a fit, drop or exit. Preserve the 0.105 s grace, 0.135 s buffer and 0.155 s ignition behaviour in DriveDiver. Apply 80/(80+m) to the upward thrust contribution before gravity. Fuel burn per second is 0.34 × (1 + m/80) × active jet factor, safe recharge remains 0.48. A 12 kg case alone gives 6.60 m/s at full input. Zero load follows the original arithmetic path. These are tuning defaults, record actual loaded reach before placing required ledges.
+A character may have any body plan that works in the shared seats. Author pilot-specific contacts for walking, resting, steering, tools and swimming. In the artwork, Jackal sits on its haunches, Kestrel folds its wings and Brine coils its lower arms. Test stable silhouettes from a distance. Check body, pack, outlets, controls, camera and exit paths against a saddle, roofed cab and passenger seat at actual game scale. A seat pose may fold appendages. It cannot rely on scaling the pilot down or making an appendage disappear for other players.
 
 ## 4. Data model
 
+These records describe the information needed for a trial. Agree the shared contracts separately before changing runtime types.
+
 | Record | Required fields and owner |
 |---|---|
-| Suit | Stable actor, cosmetic definition, palette, support ID and local feet, stance, hands mode, energy and pose events. DriveSimulation per actor. |
-| Pack | Wearer, pack revision, open-for-help flag and four face records. A face points at a single item with facing and revision. Derive mass, thrust and clearance on commit. |
-| Attachment | Definition, occupied cells relative to the mounting plane, required faces, outlet and swept clearance, dry and maximum gross mass, active mode. One primary face owns the load even if several faces are reserved. |
-| Ground support | Boot contact, relative motion, support identity, local pose and revision. Check the loaded envelope at ordinary steps. |
-| Hand action | Actor, item, operation, target revision, hold start, last valid tick. A hold is a cancellable intent. Only completion can change custody. |
+| Pilot | Stable actor and character keys, current locomotion state, support and local contact, seat, pose, velocity, charge. DriveSimulation owns movement per actor. |
+| Character definition | Stable key, reference pace, movement settings, travel and seated bounds, art groups, attachment and control frames. Render geometry follows the simulation. |
+| Pack | Wearer, revision, four slot references. Each slot is empty or points to a relic instance. Derive active effects from committed equipment. |
+| Relic | One identity and rolled properties that survive transfers. Exactly one location among inventory, pack and vehicle. Inventory shortcuts reference an identity and never own an additional copy. |
+| Support | Stable ID, local contact point and relative motion. Resolve moving ground before computing departure velocity. |
 
-Proposed body-local basis is +Y up, +Z forward, left/right from wearer. Take the centre of the pack shell from the actual harness attachment, never the camera. Two adjacent 0.50 m squares make the horizontal 2×1 shell. Pilot a 0.25 m shell depth. Left/right centres at X = −0.25/+0.25 m. Top faces Y = +0.25, normal +Y. Rear faces Z = −0.125, normal −Z. A half spans two 25 cm build cells horizontally. Top usable footprint 2×1 cells, rear 2×2. Snap root to the face centre or the selected subcell for a smaller part. A quarter turn rotates around the outward normal. Reserve actual cells in one shared pack-local grid so the rear lip and a tall top device cannot interpenetrate. No recursive sockets. Keep exhaust, head, arms and hand paths clear.
+Keep the horizontal **2 × 1** housing across the back. Use the actual harness frame with +Y up, +Z forward. Left and right centres are X = −0.25/+0.25 m. Try a 0.25 m shell depth with top faces at Y = +0.25 and rear at Z = −0.125. Two faces point up and two back. Reserve clearance for all four, including sitting and turning. Test the pack empty and full. These dimensions start the fitting trial. There is no recursive construction on a relic.
 
 ## 5. Systems, services and flow
 
-[TIDE §5.5](SPEC-36-living-ocean.md#55-let-the-diver-go-anywhere-the-body-fits) extends locomotion to deep water. Use the same suit, four faces, hand limits, clearance and passenger identity. Preserve free swimming with an empty pack.
+### 5.1 Action and movement
 
-### 5.1 One pointed action
+1. Resolve input focus before world actions. An inventory click, HUD interaction or workshop edit cannot also board a vehicle. Require a fresh edge after closing a panel. Keep the existing nearby find usable until its replacement is verified.
+2. Use the [boarding rule](SPEC-94-wasteland.md#52-the-diver-is-the-player). Show and request the same reachable seat. Test the planned broader driver preference on a short, empty cab. Retain the aimed passenger seat when the driver is occupied or out of reach at the far end of a long vehicle. Reject stale occupancy at commit. Never pass through a wall.
+3. Check ordinary steps up to 0.39 m in the support frame. Sweep the travelling body, pack and head. A 0.8 m lip needs a jump, thrust or another route. Preserve jump buffer and grace through normal steps. A removed support passes point velocity once.
+4. Test [deep water](SPEC-36-living-ocean.md#55-let-the-diver-go-anywhere-the-body-fits) with the same actor, view and pack. A pilot crossing the surface must keep velocity, charge and control. All bodies can thrust underwater. Switch the outlet effect to bubbles.
 
-1. Extend PlaygroundActions with a rebindable **Use** (default E on foot outside build mode, leave airborne ride yaw alone), **Shed** (J) and **Offer pack** (P). Move the Playground Forge pickup from F to Use when this ships. Reserve F for seats after that migration. Test the overlap with a parked Lantern and keep the current find until the new action succeeds. In build mode E still patches. A menu consumes all gameplay edges. After closing it require release before use. Use the centre ray plus the existing body occlusion test. Cast to 2 m from the eyes and require a clear hand-to-grip sweep no longer than 1.6 m. Prefer the nearest visible usable surface. Tie break by stable target then face ID. No interaction through a thin wall.
-2. For a loose piece, E grabs or places. For a secured piece the prompt says what will be released, wet mass and hold time. Show progress at the contact, play a latch click only on the accepted tick. Walking out of reach, entering a seat, support loss, another successful edit or damage to the grip cancels. After rejection name the reason and keep the original load.
-3. Keep one dry pace, with proportional stick input. A wall cannot initiate a pull-up, a climb or a charge refill. Use ordinary grounded steps up to 0.39 m. Check head, hands and mounted cargo against the entire path. Leave a blocked load on its last clear support. Use ramps or stairs for required routes. Tap Space to jump and hold to ignite the pack. Shift still powers vehicle and underwater jets.
-4. Resolve moving steps in support space. On a cut or departure, inherit point velocity once. A tall lip needs a real jump, thrust or another route. Test shoulder and helmet views. The body and camera must agree.
-5. Apply the [Playground boarding rule](SPEC-94-wasteland.md#52-the-diver-is-the-player) before showing the seat prompt. Send the resolved seat to [the host](SPEC-96-ground-coop.md#53-two-bodies-and-one-ride) with the targeted seat and observed occupancy. A racer cannot win the driver seat by retrying a stale passenger request.
+### 5.2 Manage your own four slots
 
-### 5.2 Friend-only build
+Open inventory, select a compatible relic, choose a free top or rear slot and confirm. Validate owner, source, target, revisions and compatibility together. Transfer the same instance and update the effect once. Removing it returns the same item to inventory. After any rejection, keep both locations and the active effect unchanged. A second actor cannot silently alter the wearer's pack. The [interactive mockup](../design/wasteland/field-guide/index.html#loadout) swaps occupied slots as an example. Decide swap behaviour with the inventory implementation.
 
-Wearer taps P on foot. Expose four small edge lights for 600 ticks, or until closed, seated, airborne or disconnected. A nearby second actor uses B on the offered pack. Replace vehicle snapping with face picking only while aiming at that shell. Show the actual rotated device, reserved neighbours, current and projected kg, predicted pace change and why a bad placement fails. Revalidate distinct actors, offer, both support states, line of sight, reach, item custody, gross weight, exhaust and body volume, then commit the item and pack revision together. A local fake guest or a replayed command cannot bypass the identity check. Friends can pull a device under the same offer. The wearer may switch, disable or shed it at any time but cannot self-install. A prank load is possible within the accepted limit. The wearer always has an exit.
+### 5.3 Crossing and boarding trial
 
-J tap disarms powered additions and opens a four-face picker. Release the selected device on confirm. Hold J for 30 ticks for emergency shed of all, bypassing the offer. Validate a free drop location from ground, rear and side candidates, matching support velocity. In a sealed cab try an empty rated rack, then the first valid outside release at safe stop. If none fits, keep the item physically attached but inert, queue retry and display **Unload blocked**. No mass relief until release. A co-op disconnect clears the offer and queued attach, never the installed payload.
-
-### 5.3 Device fixtures
-
-| Device | Envelope and dry mass | Player consequence |
-|---|---|---|
-| Marker lamp | 1×1 base, one cell out, 2 kg, any face | User toggles from pack picker. Light shows a companion’s landing patch. No extra thrust. |
-| Survey case | 2×2 rear, one out, 4 kg plus up to 8 kg | One small sample. A 9 kg sample is refused even in an otherwise empty pack. Contents follow the case. |
-| Assist bell | One rear half, 2×2×1, 7 kg | While flying add 18% thrust before the 80 kg factor, 30% more fuel burn per active bell, at most two. A blocked outlet cancels that bell only. Apply the pair additively. |
-| Lookout | One top half, 2×1×2, 9 kg | The wearer marks a visible game warden through the picker. Emits a short identifying pulse at most once per 180 ticks. Fold in seats, clear target on obstruction. An optional later automatic version uses the existing game encounter rules with owner enable and friendly exclusion. |
-
-Test a loaded case, lamp and assist bell together (21 kg). A top lookout would bring it to 30 and must fail. A seat may stow predefined folded devices, never silently delete a pack model to make room. Check the authored folded volume and ejection sweep. Show **Rear case blocks this seat** before boarding. If the seat is lost use the existing forced exit safety search, expanding for the loaded shape. The pilot and devices inherit the seat point velocity exactly once. On reboarding, handling sees the additional cargo at the occupied anchor, removed on exit.
+Use a basic movement relic as a test fixture. Measure the same pilot with it in inventory, on the pack and on a vehicle. Only the equipped target gains the applicable effect. Return it to inventory and compare the same run with baseline. Board while fully equipped, steer, swap perspective and eject at speed. Record controls, seat-point velocity and the next free tick. Immediate pack thrust must work before the first landing. Verify a failed exit leaves the seat occupied and the camera usable.
 
 ## 6. Public API and integration boundaries
 
-Keep the input map in Game.Input, the ray, clearance and per-pilot transitions in Game.App.Drywake. DiverView reads joint goals, TurbineTrail reads actual outlets, PilotHud displays prompts. HAUL validates item movement, DUO authenticates the actor. Propose a per-pilot snapshot and requests under DUO-001. A successful attach updates the source, pack, prompt and movement before the next integration. No view may change fuel or colliders. Solo harnesses can supply a second actor for tests, never to unlock self-fitting in a normal game.
+Game.Input maps actions. Game.App.Drywake owns movement and local transitions. DiverView reads joint goals, TurbineTrail reads the authored outlets and PilotHud reads prompts. Inventory owns item transfers. DUO validates actor identity and ordering for shared play. Retain the single-player path. No presentation code may refill charge, move an item or alter collision.
 
 ## 7. Edge cases and failure behaviour
 
-Recheck opposing simultaneous requests against the same face. Lower ordered valid request wins. At exactly 26 kg accept, one gram over reject. Empty charge, blocked thrust or a lost device must leave a safe foot route. In a low tunnel disallow a growth that starts in rock. If the support is removed under a hanging pilot, no stale local teleport. On quit persist stable attachments and contents, discard hand action progress and open invitations. On resume use the saved stable support or a validated clear landing.
+Reject a fifth slot, duplicate item, invalid target, stale revision or incompatible transfer atomically. Test a missing seat, a blocked roof, a cut deck, a disconnect during a transfer and a rapid air-to-water change. On forced ejection use the existing validated exit search. Never duplicate departure momentum. Once persistence exists, restore the chosen body and committed equipment by stable key. Discard uncommitted intent.
 
 ## 8. Performance and resource lifetime
 
-Four face records per pilot, fixed clearance scratch, no per-frame allocations for fit previews. Rebuild occupancy on revision. Sample only active sockets. Pool ribbons and small puffs. Record two loaded actors on a moving deck before spending either optimisation pass.
+Use four slot references per actor and fixed scratch for clearance. Rebuild occupancy on revision. Reuse pose and effect buffers. Measure seated and travelling actors on a moving deck before tuning.
 
 ## 9. Tasks
 
-### DVR-001 — Unify hand targeting and contextual prompts
+### DVR-001 — Unify interaction targeting and contextual prompts
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** WLD-023
 - **Do:** Route actions by focus and physical aim. Add a two-target and occluder scene.
 - **Files:** PlaygroundActions, DrywakePlayer, PilotHud, Valley
-- **Acceptance criteria:** F stays seat-only, E takes the nearer usable object and E in B never grabs. One press never activates two actions.
+- **Acceptance criteria:** Resolve an empty cab, a distant driver and an occupied seat correctly. A menu or workshop consumes its own inputs. One press never activates two actions.
 - **Tests:** DrywakeUseTests at zero and six ticks per frame, wall, pause and remap.
 
-### DVR-002 — Keep loaded movement clear on steps and moving decks
+### DVR-002 — Keep each body clear on steps and moving decks
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** DVR-001
-- **Do:** Sweep the loaded body over low steps in the support frame. Retarget hands to the carried article.
+- **Do:** Sweep the pilot and pack over low steps in the support frame. Verify contacts against the actual pose.
 - **Files:** DriveDiver, DeckSurface, DiverView
 - **Acceptance criteria:** Walk a 0.25 m tread. Stay blocked at a 0.8 m lip. Cut the support and fall with matching velocity and no fuel refill.
 - **Tests:** DrywakeStepTests cover a low step, raised lip, wet bank, low roof, support loss, jump grace and intentional boost.
@@ -106,43 +101,43 @@ Four face records per pilot, fixed clearance scratch, no per-frame allocations f
 - **Tier:** frontier
 - **Depends on:** DVR-001, RIG-002
 - **Do:** Author the 2×1 shell, both normal bases, reserved cells and folded seat bounds.
-- **Files:** DiverView, WorkshopGhost, suit definitions
-- **Acceptance criteria:** Four small lamps fit, an overlap across top and back fails. Inspect all four rotations.
+- **Files:** DiverView, pilot definitions, inventory preview
+- **Acceptance criteria:** Four relic fixtures fit. Two upper and two rear positions remain usable while riding. Verify all four from front and rear camera angles.
 - **Tests:** DrywakeHarnessTests with measured cells, head sweep and exit volumes.
 
-### DVR-004 — Add devices and load response
+### DVR-004 — Let a pilot equip and remove four relics
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** DVR-002, DVR-003
-- **Do:** Implement §5.3, include inertia, active state and on-foot release.
+- **Do:** Implement §5.2 and §5.3 using the agreed inventory writer. Use one compatible fixture on a pilot and a vehicle in turn.
 - **Files:** DriveDiver, DiverView, TurbineTrail, pilot HUD
-- **Acceptance criteria:** Compare reference pace, jump and burn, clamp empty charge, retain mass until actual drop.
-- **Tests:** DrywakePackTests for 0, 12, 21 and 26 kg plus overload, seat and hover exit.
+- **Acceptance criteria:** Effects follow the equipped target once. Moving a relic frees its old slot and preserves its properties.
+- **Tests:** DrywakePackTests for empty, full, invalid, transfer, repeated intent, seated and underwater use.
 
-### DVR-005 — Permit a second Diver to service the pack
+### DVR-005 — Protect personal pack edits in shared play
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** DVR-004, DUO-006, HAUL-003
-- **Do:** Validate offer, custody, action order, cancellation, shed and reconnection.
+- **Do:** Reconcile the older inventory dependency with the current direction. Verify ownership, transfer order and reconnection.
 - **Files:** Ground requests, Workshop, co-op tests
-- **Acceptance criteria:** Two people fit, enter, leave and drop one case that the second player can retrieve. A solo spoof and stale request both fail.
+- **Acceptance criteria:** Each player edits their own slots. A second actor, stale revision and repeated operation cannot replace or duplicate the equipped relic.
 - **Tests:** DrywakePackPairTests plus two native views under lost acknowledgements.
 
-### DVR-006 — Ship two suit variants and audit the body
+### DVR-006 — Compare approved character bodies in motion and seated
 - **Milestone:** M4
 - **Tier:** frontier
 - **Depends on:** DVR-004
-- **Do:** Bake and select variants, retarget IK, inspect under dusk and in a narrow cockpit.
+- **Do:** Implement the approved playthrough choices, travel and seat poses. Compare paths across the cut in §3 with identical inputs and equipment.
 - **Files:** ArtSource/Wasteland, ModelLibrary, DiverView, PilotHud
-- **Acceptance criteria:** The same clearance works across all three and both views. Save only cosmetic keys when KEEP is present.
-- **Tests:** Suit silhouette sheet, loaded walk, jump and moving ejection clips, no hidden local shadow regressions.
+- **Acceptance criteria:** All three fly, swim, drive, build and eject. Each has a measurable advantage on its intended route and can finish without a required relic. Character identity follows the player, including after a seat swap.
+- **Tests:** Route traces, quick silhouette comparison, moving exit in both views, underwater thrust, obstruction, four fitted slots and stock seat checks.
 
 ## 10. Open questions and working defaults
 
-Use 26 kg and a short offer as the first co-op playtest. Check whether the loaded pace and trust window feel fair. All suits start cosmetic. Default to a spotting module for the first top-mounted device. The active alternative remains a separate balance check.
+The owner has yet to select the three production bodies. Keep the [studies](../design/wasteland/field-guide/index.html#content) as proposals and preserve the solo Diver. Defer movement multipliers, occupied-slot swap rules and any save contract until their own trials. Review the earlier HAUL dependencies before scheduling.
 
 ## 11. References and native proof
 
 [Four-face decision](../decisions/ADR-0126-wasteland-study.md) · [Current movement](../../Assets/Game/App/Drywake/DriveDiver.cs) · [Existing limbs](../../Assets/Game/App/Drywake/DiverView.cs) · [Inputs](../../Assets/Game/Input/PlaygroundActions.cs)
 
-Film the same takeoff from both viewpoints with zero, 12 and 21 kg. Pair it with fuel, support, relative speed and position series. Then show an uncut friend fit, rejected overload, departure, safe shed and retrieval. Inspect the remote pose, especially the two missing-frame risks during the transition from seat to boots.
+Compare the three routes with the same starting charge and log support, speed and arrival. Capture a short continuous exit, thrust and reboard sequence where timing matters. Use stills for seated clearance. Inspect the remote pose and the first free tick after departure.
