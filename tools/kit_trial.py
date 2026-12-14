@@ -207,6 +207,25 @@ def verify(folder, cases):
     return float(tests[0].get('duration','0'))
 
 
+def drive_evidence(folder, index, case):
+    """Fail a missing or cross-wired recording before publishing a successful run."""
+    drive = json.loads((folder/f'drive-{index}.json').read_text())
+    name = f'turn-{index}.json' if index else 'turn.json'
+    trace = json.loads((folder/name).read_text())
+    if (trace['version'] != 1 or trace['hz'] != 60 or trace['modelSha256'] != case['sha']
+            or trace['sourceSha256'] != case['sourceSha256']):
+        raise ValueError(f'{name} / stale or incompatible recording')
+    rows = trace['samples']
+    cut, repair = drive['damageTick'], drive['repairTick']
+    if not (0 < cut < repair < len(rows) <= 360 and drive['original'] != drive['repaired']):
+        raise ValueError(f'{name} / incomplete wheel loss and restoration')
+    for tick,row in enumerate(rows,1):
+        owner = drive['original'] if tick <= cut else 0 if tick <= repair else drive['repaired']
+        if row['tick'] != tick or row['owner'] != owner or row['present'] != bool(owner):
+            raise ValueError(f'{name} / unexpected tick or owner at {tick}')
+    return dict(drive,trace=name,ticks=len(rows))
+
+
 def native(folder,cases):
     if sys.platform != 'darwin':
         raise RuntimeError('Use --check here. The graphics trial requires the Mac Unity runner.')
@@ -237,7 +256,7 @@ def native(folder,cases):
         duration = verify(folder,cases)
     if digest(art) != original:
         raise RuntimeError('Art.bytes changed during trial')
-    return dict(editorSeconds=monotonic()-start, caseSeconds=duration, stockSha256=original)
+    return dict(editorSeconds=monotonic()-start, caseSeconds=duration, stockSha256=original, testsPassed=1)
 
 
 def main():
@@ -302,14 +321,19 @@ def main():
             result['drives'] = []
             for i in range(len(cases)):
                 data = trial.verify(folder/f'{i}.dwmodel')
-                actual = json.loads((folder/f'drive-{i}.json').read_text())
+                actual = drive_evidence(folder,i,cases[i])
                 actual['fit'] = fit.report(data, measured)
                 result['drives'].append(actual)
                 print(f"{i} · {measured['workshop']} {actual['fit']['summary']}")
         elapsed = monotonic()-start
-        result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode')
-        (folder/'result.json').write_text(json.dumps(result,indent=2))
+        if digest(source)!=request['source']:
+            raise ValueError('Study changed during trial, retry')
+        result.update(id=folder.name,elapsed=elapsed,mode='export' if args.check else 'graphics PlayMode',
+                      requestSha256=digest(folder/'request.json'))
+        temporary = folder/'result.tmp'
+        temporary.write_text(json.dumps(result,indent=2,allow_nan=False))
+        temporary.replace(folder/'result.json')
         print(', '.join(c['sha'][:10] for c in cases),result['mode'],f'{elapsed:.2f}s',
-              'checked' if args.check else folder/'sheet.png')
+              'checked' if args.check else f"1 test passed · {folder/'sheet.png'}")
     except (ValueError,RuntimeError,OSError,subprocess.SubprocessError,KeyError,IndexError,struct.error,ElementTree.ParseError) as exc:
         raise SystemExit(f'Trial failed: {exc}\n{folder}') from None

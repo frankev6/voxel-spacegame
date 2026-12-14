@@ -80,6 +80,22 @@ class TrialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Incomplete'):
             trial.verify(self.run,self.cases)
 
+    def test_missing_loss_or_wrong_recording_cannot_pass(self):
+        case = dict(sha='m',sourceSha256='s')
+        (self.run/'drive-1.json').write_text(json.dumps(dict(damageTick=1,repairTick=2,original=5,repaired=7)))
+        data = dict(version=1,hz=60,modelSha256='m',sourceSha256='s',
+                    samples=[dict(tick=i,owner=owner,present=bool(owner)) for i,owner in enumerate([5,0,7],1)])
+        def check():
+            (self.run/'turn-1.json').write_text(json.dumps(data))
+            return trial.drive_evidence(self.run,1,case)
+        self.assertEqual(check()['ticks'],3)
+        data['samples'][1]['owner']=5
+        with self.assertRaisesRegex(ValueError,'owner at 2'):
+            check()
+        data['modelSha256']='other'
+        with self.assertRaisesRegex(ValueError,'stale'):
+            check()
+
     def test_stock_requires_materialized_lfs(self):
         self.src.write_bytes(b'version https://git-lfs.github.com/spec/v1')
         with self.assertRaisesRegex(ValueError,'git lfs pull'):
