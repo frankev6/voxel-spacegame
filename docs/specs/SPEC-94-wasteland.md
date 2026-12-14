@@ -746,6 +746,15 @@ See the [player run](../design/wasteland/crossings/README.md) and [continuous ma
 - **Acceptance criteria:** Starting at the worker instructions or the modeling guide, find the reference images and working recipes. Use the criteria to catch a slab-built creature or an arbitrary platform inside an animal. Apply the same level of finish to a working part without obscuring its placement, wear or motion.
 - **Tests:** Check the reference paths, inspect the examples, sync the ledger and run documentation and whitespace checks.
 
+### WLD-043 — Polish the Molter and its museum
+- **Milestone:** M4
+- **Tier:** frontier
+- **Depends on:** WLD-039, WLD-040, WLD-042
+- **Do:** Sculpt the living trader, the molts that frame the path and the exchange at the counter. Separate the face and gesture from the shell and make the stock legible on foot.
+- **Files:** Molter recipe, packed market, illustrated field guide, evidence, handoff and ledger.
+- **Acceptance criteria:** Take the Diver to stop four, follow the old shells and walk to the counter. Recognise the tilted head and presenting limb against the hollow behind them. Distinguish the stock from the body and read the path from both ends. Preserve all eight stops and the return route. Keep the moving gaze in the study and the static pose in the playground.
+- **Tests:** Compare road, counter and reverse views. Check the gaze, the other seven exports, Unity compile, focused tests, native market walk and ordinary launch.
+
 ## 10. Open questions
 
 Use these defaults while working. Only an actual change of direction needs a decision. The retained designs, solo priority, Unity and absence of heists are settled for this slice.
